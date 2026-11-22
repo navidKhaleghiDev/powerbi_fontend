@@ -32,6 +32,56 @@ ChartJS.register(
   Tooltip,
 );
 
+const dashboardDonutLabels: Plugin<'doughnut'> = {
+  id: 'dashboardDonutLabels',
+  afterDatasetsDraw(chart) {
+    if (!chart.canvas.parentElement?.classList.contains('is-donut-chart')) return;
+    const arcs = chart.getDatasetMeta(0).data;
+    const ctx = chart.ctx;
+    const { left, right } = chart.chartArea;
+    const labels = chart.data.labels ?? [];
+    const values = chart.data.datasets[0]?.data ?? [];
+    ctx.save();
+    ctx.font = `12px ${getComputedStyle(chart.canvas).fontFamily || 'sans-serif'}`;
+    ctx.fillStyle = '#e6e9f2';
+    ctx.strokeStyle = 'rgba(220,226,245,.72)';
+    ctx.lineWidth = 1;
+    arcs.forEach((arc, index) => {
+      const slice = arc as ArcElement;
+      const angle = (slice.startAngle + slice.endAngle) / 2;
+      const rightSide = Math.cos(angle) >= 0;
+      const x1 = slice.x + Math.cos(angle) * (slice.outerRadius + 1);
+      const y1 = slice.y + Math.sin(angle) * (slice.outerRadius + 1);
+      const x2 = slice.x + Math.cos(angle) * (slice.outerRadius + 18);
+      const y2 = slice.y + Math.sin(angle) * (slice.outerRadius + 10);
+      const x3 = rightSide ? Math.min(right - 3, x2 + 24) : Math.max(left + 3, x2 - 24);
+      const label = labels[index];
+      const labelText = Array.isArray(label)
+        ? label.join(' ')
+        : typeof label === 'string' || typeof label === 'number'
+          ? String(label)
+          : '';
+      const text = `${labelText} (${String(values[index] ?? 0)})`;
+      const textWidth = ctx.measureText(text).width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.lineTo(x3, y2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x1, y1, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.textAlign = rightSide ? 'left' : 'right';
+      ctx.textBaseline = 'middle';
+      const textX = rightSide
+        ? Math.min(x3 + 3, chart.width - textWidth - 4)
+        : Math.max(x3 - 3, textWidth + 4);
+      ctx.fillText(text, textX, y2);
+    });
+    ctx.restore();
+  },
+};
+
 const chartColors = ['#d4d4d8', '#b7b7bd', '#9c9ca3', '#808087', '#e4e4e7', '#68686f'];
 const glowFrames = new WeakMap<ChartJS, number>();
 const lineGlow: Plugin<'line'> = {
@@ -195,7 +245,7 @@ export const WarehouseChart = ({
   return (
     <div className="space-y-4">
       <div
-        className="workspace-chart-canvas relative h-[clamp(16rem,35dvh,25rem)] w-full min-w-0"
+        className={`workspace-chart-canvas relative h-[clamp(16rem,35dvh,25rem)] w-full min-w-0${kind === 'pie' && dashboard ? 'is-donut-chart' : ''}`}
         dir={rtl ? 'rtl' : 'ltr'}
       >
         {kind === 'heatmap' ? (
@@ -328,7 +378,15 @@ export const WarehouseChart = ({
         ) : canShowDistribution ? (
           <Doughnut
             {...canvasProps}
-            options={{ ...common, cutout: '68%' }}
+            plugins={[dashboardDonutLabels]}
+            options={{
+              ...common,
+              cutout: '68%',
+              layout: {
+                padding:
+                  kind === 'pie' && dashboard ? { top: 24, right: 52, bottom: 24, left: 52 } : 12,
+              },
+            }}
             data={{
               labels,
               datasets: [
@@ -353,7 +411,7 @@ export const WarehouseChart = ({
             {t('charts.noDistribution')}
           </p>
         )}
-        {kind === 'pie' && canShowDistribution && (
+        {kind === 'pie' && canShowDistribution && !dashboard && (
           <div className="donut-center" aria-live="polite">
             <strong>
               {number.format(values.reduce<number>((sum, value) => sum + (value ?? 0), 0))}
@@ -362,7 +420,7 @@ export const WarehouseChart = ({
           </div>
         )}
       </div>
-      {kind === 'pie' && canShowDistribution && (
+      {kind === 'pie' && canShowDistribution && !dashboard && (
         <ul aria-label={t('charts.categories')} className="donut-reference-legend">
           {rows.map((row, index) => (
             <li
@@ -384,7 +442,7 @@ export const WarehouseChart = ({
           ))}
         </ul>
       )}
-      {showValues && (
+      {showValues && !dashboard && (
         <details className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm">
           <summary className="cursor-pointer font-medium text-slate-600">
             {t('charts.viewValues')}

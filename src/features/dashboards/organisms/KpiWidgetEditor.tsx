@@ -35,6 +35,7 @@ export const KpiWidgetEditor = ({
     ...widget.kpiQuery,
     limit: DEFAULT_KPI_ROW_LIMIT,
     title: widget.title,
+    description: '',
     chart_type:
       widget.visual === 'card'
         ? 'number'
@@ -57,7 +58,11 @@ export const KpiWidgetEditor = ({
       createKpiSheetWidget(sheetId, {
         ...toKpiQuery(chart),
         title: chart.title.trim(),
+        description: chart.description.trim(),
         chart_type: chart.chart_type,
+        ...(chart.chart_type !== 'number'
+          ? { x_label: chart.x_label.trim(), y_label: chart.y_label.trim() }
+          : {}),
       }),
     retry: false,
     onSuccess: (created) => onApply(toDashboardWidget(created)),

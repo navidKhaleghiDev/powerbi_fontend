@@ -95,7 +95,6 @@
     "panelLoginOnly": "Open Reports from the sidebar to view your draft reports.",
     "sidebar": {
       "powerBiName": "Power BI",
-      "netsepLogo": "Netsep logo",
       "applicationLogo": "Control Center logo",
       "powerBiLogo": "Power BI logo",
       "menu": "Menu",
@@ -588,7 +587,7 @@
     },
     "sampleDataNotice": "Sample data is enabled. SAMPLE charts and rows are fictional and demonstrate the app; they are not live Power BI or database data. Sample reports are exploratory drafts.",
     "design": {
-      "brand": "netsep workspace",
+      "brand": "Power BI Control Center",
       "workspaceLabel": "YOUR DATA, IN ONE PLACE",
       "overviewTab": "Workspace snapshot",
       "mappingTab": "Data mapping",
@@ -869,6 +868,10 @@
     "editorHint": "Choose the visual, assign cube fields, and apply the query to this widget.",
     "closeEditor": "Close widget editor",
     "widgetTitle": "Widget title",
+    "widgetDescription": "Description",
+    "xLabel": "X axis label",
+    "yLabel": "Y axis label",
+    "filterHelp": "Filters limit which rows are used. Add multiple filters to narrow the results; they are combined with AND.",
     "size": "Widget size",
     "sizes": {
       "small": "Small",

@@ -18,6 +18,9 @@ export const DEFAULT_KPI_ROW_LIMIT = 100;
 export interface ChartDraft {
   id: string;
   title: string;
+  description: string;
+  x_label: string;
+  y_label: string;
   chart_type: KpiChartType;
   table_name: string;
   dimension: string;
@@ -33,6 +36,9 @@ export interface ChartDraft {
 export const newChart = (): ChartDraft => ({
   id: crypto.randomUUID(),
   title: '',
+  description: '',
+  x_label: '',
+  y_label: '',
   chart_type: 'bar',
   table_name: '',
   dimension: '',

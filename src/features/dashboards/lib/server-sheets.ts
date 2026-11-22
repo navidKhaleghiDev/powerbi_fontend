@@ -5,6 +5,7 @@ export const toDashboardWidget = (widget: KpiSheetWidget): DashboardWidget => ({
   id: `server-widget-${widget.id}`,
   savedWidgetId: widget.id,
   title: widget.title,
+  description: widget.description ?? '',
   visual: widget.chart_type === 'number' ? 'card' : (widget.chart_type ?? 'bar'),
   size: widget.chart_type === 'number' ? 'small' : 'wide',
   query: null,

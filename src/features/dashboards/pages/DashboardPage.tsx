@@ -38,7 +38,12 @@ import {
   type AnalyticsMetadata,
   type AnalyticsResult,
 } from '@/features/datasets/api/analytics';
-import { createKpiSheet, listKpiSheets, type KpiSheet } from '@/features/kpis/api/kpi-api';
+import {
+  createKpiSheet,
+  deleteKpiSheetWidget,
+  listKpiSheets,
+  type KpiSheet,
+} from '@/features/kpis/api/kpi-api';
 import { AppDialog } from '@/shared/components/molecules/app-dialog';
 import { IconTooltip } from '@/shared/components/molecules/icon-tooltip';
 import { Button, buttonVariants } from '@/shared/ui/atoms/button/button';
@@ -353,33 +358,30 @@ const LiveDashboard = ({
               }}
             >
               <div className="bi-widget-grid">
-                {widgets.map((widget, index) => (
+                {widgets.map((widget) => (
                   <AnalyticsWidgetCard
                     key={widget.id}
                     widget={widget}
                     datasets={metadata.datasets}
                     filters={appliedFilters}
-                    first={index === 0}
-                    last={index === widgets.length - 1}
                     onDuplicate={() =>
                       updateWidgets((items) => [
                         ...items,
                         { ...widget, id: crypto.randomUUID(), savedWidgetId: undefined },
                       ])
                     }
-                    onMove={(offset) =>
-                      updateWidgets((items) => {
-                        const next = [...items];
-                        const target = index + offset;
-                        if (target < 0 || target >= next.length) return items;
-                        [next[index], next[target]] = [next[target], next[index]];
-                        return next;
-                      })
-                    }
                     onEdit={() => editWidget(widget)}
-                    onRemove={() =>
-                      updateWidgets((items) => items.filter((item) => item.id !== widget.id))
-                    }
+                    onRemove={async () => {
+                      if (widget.savedWidgetId) {
+                        try {
+                          await deleteKpiSheetWidget(widget.savedWidgetId);
+                          void queryClient.invalidateQueries({ queryKey: ['kpi-sheets'] });
+                        } catch {
+                          return;
+                        }
+                      }
+                      updateWidgets((items) => items.filter((item) => item.id !== widget.id));
+                    }}
                   />
                 ))}
               </div>

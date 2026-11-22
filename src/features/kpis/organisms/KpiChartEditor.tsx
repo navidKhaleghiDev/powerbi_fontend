@@ -56,6 +56,7 @@ export const KpiChartEditor = ({
   embedded?: boolean;
 }) => {
   const t = useTranslations('kpis');
+  const a = useTranslations('analytics');
   const id = useId();
   const [previewRequested, setPreviewRequested] = useState(false);
   const manualPreview = useMutation({ mutationFn: () => queryKpi(toKpiQuery(chart)) });
@@ -93,7 +94,7 @@ export const KpiChartEditor = ({
       ),
     });
   const tableField = (
-    <label className="grid min-w-0 gap-1 text-sm">
+    <label className={`grid min-w-0 gap-1 text-sm ${embedded ? 'md:col-span-1' : ''}`}>
       {t('table')}
       <NativeSelect
         required
@@ -332,6 +333,16 @@ export const KpiChartEditor = ({
           />
         </label>
         {embedded && tableField}
+        {embedded && (
+          <label className="grid min-w-0 gap-1 text-sm md:col-span-2">
+            {a('widgetDescription')}
+            <Input
+              maxLength={500}
+              value={chart.description}
+              onChange={(event) => change({ description: event.target.value })}
+            />
+          </label>
+        )}
         {embedded && measureField}
         {embedded && dimensionField}
         {embedded && aggregationField}
@@ -413,6 +424,26 @@ export const KpiChartEditor = ({
           </>
         )}
         {embedded && chartTypeField}
+        {embedded && chart.chart_type !== 'number' && (
+          <>
+            <label className="grid gap-1 text-sm">
+              {a('xLabel')}
+              <Input
+                maxLength={100}
+                value={chart.x_label}
+                onChange={(event) => change({ x_label: event.target.value })}
+              />
+            </label>
+            <label className="grid gap-1 text-sm">
+              {a('yLabel')}
+              <Input
+                maxLength={100}
+                value={chart.y_label}
+                onChange={(event) => change({ y_label: event.target.value })}
+              />
+            </label>
+          </>
+        )}
         {!embedded && dimensionField}
         {!embedded && aggregationField}
         {!embedded && measureField}
@@ -431,6 +462,7 @@ export const KpiChartEditor = ({
       </div>
       {embedded && previewSection}
       <div className="kpi-editor-filters space-y-2">
+        {embedded && <p className="kpi-editor-empty">{a('filterHelp')}</p>}
         <div className="flex items-center justify-between">
           <h4 className="font-medium">{t('filters')}</h4>
           <Button

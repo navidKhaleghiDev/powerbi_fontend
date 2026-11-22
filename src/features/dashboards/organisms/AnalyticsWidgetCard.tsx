@@ -2,8 +2,6 @@ import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { useQuery } from '@tanstack/react-query';
 import {
   Activity,
-  ArrowLeft,
-  ArrowRight,
   Copy,
   Download,
   FileText,
@@ -53,9 +51,6 @@ export const AnalyticsWidgetCard = ({
   onEdit,
   onRemove,
   onDuplicate,
-  onMove,
-  first,
-  last,
 }: {
   widget: DashboardWidget;
   datasets: Dataset[];
@@ -63,9 +58,6 @@ export const AnalyticsWidgetCard = ({
   onEdit: () => void;
   onRemove: () => void;
   onDuplicate: () => void;
-  onMove: (offset: number) => void;
-  first: boolean;
-  last: boolean;
 }) => {
   const t = useTranslations('analytics');
   const trendGradientId = useId();
@@ -73,8 +65,6 @@ export const AnalyticsWidgetCard = ({
   const [records, setRecords] = useState(false);
   const [recordsOpen, setRecordsOpen] = useState(false);
   const menuRef = useRef<HTMLDetailsElement>(null);
-  const PreviousIcon = locale === 'fa' ? ArrowRight : ArrowLeft;
-  const NextIcon = locale === 'fa' ? ArrowLeft : ArrowRight;
   const closeMenu = useCallback(() => {
     if (menuRef.current) menuRef.current.open = false;
   }, []);
@@ -293,24 +283,6 @@ export const AnalyticsWidgetCard = ({
                 <Pencil aria-hidden="true" />
                 {t('edit')}
               </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={first}
-                onClick={() => runMenuAction(() => onMove(-1))}
-              >
-                <PreviousIcon aria-hidden="true" />
-                {t('moveEarlier')}
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={last}
-                onClick={() => runMenuAction(() => onMove(1))}
-              >
-                <NextIcon aria-hidden="true" />
-                {t('moveLater')}
-              </Button>
               <Button variant="ghost" size="sm" onClick={() => runMenuAction(onDuplicate)}>
                 <Copy aria-hidden="true" />
                 {t('duplicate')}
@@ -366,6 +338,7 @@ export const AnalyticsWidgetCard = ({
             </div>
           </details>
         </div>
+        {widget.description && <p className="bi-widget-description">{widget.description}</p>}
         {widget.visual === 'card' && (
           <span className="analytics-widget-metric-icon" aria-hidden="true">
             <Activity />
@@ -527,7 +500,7 @@ export const AnalyticsWidgetCard = ({
               kind={widget.visual}
               title={widget.title}
               rows={chartRows}
-              showValues={widget.showValues ?? false}
+              showValues={false}
               chartColor={widget.chartColor}
               categoryColors={widget.categoryColors}
             />
@@ -549,7 +522,7 @@ export const AnalyticsWidgetCard = ({
             {t('close')}
           </Button>
         </header>
-        {records && selected && (
+        {records && selected && widget.visual !== 'pie' && (
           <AnalyticsRecords
             key={JSON.stringify([selected.dataset.slug, selected.metric.key, filters])}
             dataset={selected.dataset}

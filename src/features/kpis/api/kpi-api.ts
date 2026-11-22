@@ -170,6 +170,7 @@ export const listKpiSheets = async (signal?: AbortSignal): Promise<KpiSheet[]> =
 export interface KpiSheetWidget {
   id: number;
   title: string;
+  description?: string | null;
   chart_type?: KpiChartType;
   table_name: string;
   dimension?: string;
@@ -181,6 +182,8 @@ export interface KpiSheetWidget {
   join_right_column?: string | null;
   limit?: number;
   filters?: KpiFilter[];
+  x_label?: string;
+  y_label?: string;
 }
 
 export const querySavedSheetWidget = async (
@@ -197,8 +200,13 @@ export const createKpiSheetWidget = (
   sheetId: number,
   widget: KpiQuery & {
     title: string;
+    description?: string;
     chart_type: KpiChartType;
     x_label?: string;
     y_label?: string;
   },
 ): Promise<KpiSheetWidget> => postJson(API_ENDPOINTS.kpiCreateWidget(sheetId), widget);
+
+export const deleteKpiSheetWidget = async (id: number): Promise<void> => {
+  await apiRequest(API_ENDPOINTS.kpiWidgetDelete(id), { method: 'DELETE' });
+};

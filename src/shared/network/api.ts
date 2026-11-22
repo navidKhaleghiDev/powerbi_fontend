@@ -22,6 +22,7 @@ export const API_ENDPOINTS = {
   kpiChartQuery: '/api/kpis/chart-query/',
   kpiCreateWidget: (id: number) => `/api/kpis/${id}/create-widget/`,
   kpiWidget: (id: number) => `/api/kpis/widgets/${id}/`,
+  kpiWidgetDelete: (id: number) => `/api/kpis/widgets/${id}/delete/`,
   kpiSheets: '/api/kpis/sheets/',
   kpiCreateSheet: '/api/kpis/create-sheet/',
   kpiCreateDashboard: '/api/kpis/create-dashboard/',

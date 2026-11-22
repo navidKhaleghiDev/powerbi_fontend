@@ -143,9 +143,6 @@ export const LoginPage = () => {
         >
           <Globe2 size={18} aria-hidden="true" />
         </Link>
-        <div className="login-brand">
-          <img src="/brand/netsep-logo.png" width={30} height={38} alt={t('brand')} />
-        </div>
       </header>
       <section
         className="login-panel"

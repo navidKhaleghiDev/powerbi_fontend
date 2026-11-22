@@ -7,6 +7,7 @@ export interface DashboardWidget {
   savedWidgetId?: number;
   id: string;
   title: string;
+  description?: string;
   visual: WidgetVisual;
   size: 'small' | 'medium' | 'wide';
   tableWidth?: 'half' | 'full';
