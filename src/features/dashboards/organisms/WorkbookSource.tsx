@@ -908,12 +908,10 @@ export const WorkbookSource = () => {
                           {fa ? 'نام جدول فعلی' : 'Current table name'}
                           <Input
                             value={tableNames[selected] ?? selected}
-                            onChange={(event) =>
-                              setTableNames((current) => ({
-                                ...current,
-                                [selected]: event.currentTarget.value,
-                              }))
-                            }
+                            onChange={(event) => {
+                              const value = event.currentTarget.value;
+                              setTableNames((current) => ({ ...current, [selected]: value }));
+                            }}
                             dir={fa ? 'rtl' : 'ltr'}
                           />
                         </label>

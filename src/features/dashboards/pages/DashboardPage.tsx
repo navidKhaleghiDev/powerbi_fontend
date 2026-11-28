@@ -9,7 +9,7 @@ import {
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { Plus, RefreshCw, Save, X } from 'lucide-react';
+import { Plus, RefreshCw, Save } from 'lucide-react';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useLocale, useTranslations } from 'use-intl';
@@ -461,7 +461,7 @@ const LiveDashboard = ({
             />
           </label>
           {createSheet.isError && <p role="alert">{createSheet.error.message}</p>}
-          <div className="flex flex-wrap justify-end gap-3">
+          <div className="app-dialog-actions flex-wrap">
             <Button
               type="button"
               variant="outline"
@@ -489,16 +489,6 @@ const LiveDashboard = ({
             </DialogTitle>
             <p>{t('widgetDrawerDescription')}</p>
           </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="bi-widget-drawer-close"
-            aria-label={t('close')}
-            onClick={() => setEditorOpen(false)}
-          >
-            <X aria-hidden="true" />
-          </Button>
         </header>
         {editing && (
           <DashboardWidgetEditor

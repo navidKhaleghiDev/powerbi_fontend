@@ -475,9 +475,6 @@ export const AnalyticsWidgetCard = ({
       >
         <header>
           <DialogTitle>{t('records')}</DialogTitle>
-          <Button variant="ghost" onClick={() => setRecordsOpen(false)}>
-            {t('close')}
-          </Button>
         </header>
         {records && selected && widget.visual !== 'pie' && (
           <AnalyticsRecords

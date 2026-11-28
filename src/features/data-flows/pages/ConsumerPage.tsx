@@ -142,18 +142,9 @@ const ColumnCredentialsProvider = ({
         className="consumer-credentials-dialog"
         describedBy="consumer-credentials-description"
       >
-        <div className="consumer-table-heading">
+        <header className="consumer-table-heading">
           <DialogTitle>{t('credentialsTitle')}</DialogTitle>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t('close')}
-            onClick={() => setOpen(false)}
-          >
-            <X aria-hidden="true" />
-          </Button>
-        </div>
+        </header>
         <p id="consumer-credentials-description" className="consumer-note">
           {t('credentialsDescription')}
         </p>
@@ -183,7 +174,7 @@ const ColumnCredentialsProvider = ({
             {errors.password && <span role="alert">{errors.password.message}</span>}
           </label>
           <p className="consumer-note">{t('credentialsMemoryNotice')}</p>
-          <div className="consumer-form-actions">
+          <div className="consumer-form-actions app-dialog-actions">
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
               {t('cancel')}
             </Button>

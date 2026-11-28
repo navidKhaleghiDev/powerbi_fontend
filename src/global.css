@@ -311,6 +311,65 @@ label [role='alert'] {
   margin: -4px 0 22px;
   padding-bottom: 16px;
   border-bottom: 1px solid var(--color-gray-300);
+  padding-inline-end: 34px;
+}
+.app-dialog-close {
+  position: absolute;
+  inset-block-start: 18px;
+  inset-inline-end: 18px;
+  z-index: 1;
+}
+.app-dialog > footer,
+.app-dialog .app-dialog-actions {
+  display: flex;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  direction: ltr;
+  margin-block-start: 1rem;
+}
+.app-dialog:not(.bi-widget-modal, .analytics-dialog, .consumer-credentials-dialog)
+  [data-slot='button'][data-variant='outline'] {
+  border-color: #cbd5e1;
+  background: #fff;
+  color: #24324a;
+}
+.app-dialog:not(.bi-widget-modal, .analytics-dialog, .consumer-credentials-dialog)
+  [data-slot='button'][data-variant='outline']:hover {
+  border-color: #91a5ca;
+  background: #edf1ff;
+  color: #203f9c;
+}
+.app-dialog:not(.bi-widget-modal, .analytics-dialog, .consumer-credentials-dialog)
+  [data-slot='button'][data-variant='ghost'] {
+  color: #52627a;
+}
+.app-dialog:not(.bi-widget-modal, .analytics-dialog, .consumer-credentials-dialog)
+  [data-slot='button'][data-variant='ghost']:hover {
+  background: #edf1ff;
+  color: #203f9c;
+}
+body.workspace-canvas
+  .app-dialog:is(.bi-widget-modal, .analytics-dialog, .consumer-credentials-dialog)
+  [data-slot='button'][data-variant='outline'] {
+  border-color: var(--night-border);
+  background: var(--night-raised);
+  color: var(--night-text);
+}
+body.workspace-canvas
+  .app-dialog:is(.bi-widget-modal, .analytics-dialog, .consumer-credentials-dialog)
+  [data-slot='button'][data-variant='outline']:hover {
+  background: var(--night-hover);
+  color: var(--night-text);
+}
+body.workspace-canvas
+  .app-dialog:is(.bi-widget-modal, .analytics-dialog, .consumer-credentials-dialog)
+  [data-slot='button'][data-variant='ghost'] {
+  color: var(--night-text);
+}
+body.workspace-canvas
+  .app-dialog:is(.bi-widget-modal, .analytics-dialog, .consumer-credentials-dialog)
+  [data-slot='button'][data-variant='ghost']:hover {
+  background: var(--night-hover);
 }
 .app-dialog > header h2 {
   margin: 0;
@@ -6772,12 +6831,19 @@ body.workspace-canvas
 .bi-widget-drawer-actions {
   display: flex;
   flex-shrink: 0;
-  justify-content: flex-end;
+  justify-content: flex-start;
+  direction: ltr;
   gap: 12px;
   padding: 16px clamp(16px, 3vw, 32px);
   padding-bottom: max(16px, env(safe-area-inset-bottom));
   border-top: 1px solid var(--night-border);
   background: var(--night-panel);
+}
+.app-dialog.bi-widget-modal > .app-dialog-close {
+  inset-block-start: 20px;
+  inset-inline-end: 20px;
+  color: var(--night-text);
+  background: var(--night-raised);
 }
 
 .bi-widget-drawer-actions > button {
@@ -8016,6 +8082,13 @@ body.workspace-canvas .bi-widget-grid .bi-widget-visual-pie .bi-widget-content >
   letter-spacing: 0.085em;
   padding-inline: 0.3rem;
 }
+.nb-workbook-header .nb-workbook-logout {
+  color: #f5f7ff;
+}
+.nb-workbook-header .nb-workbook-logout:hover {
+  background: rgb(255 255 255 / 14%);
+  color: #fff;
+}
 .nb-workbook-toolbar {
   min-height: 2.25rem;
   overflow-x: auto;
@@ -8080,6 +8153,25 @@ body.workspace-canvas .bi-widget-grid .bi-widget-visual-pie .bi-widget-content >
   border-block-start-color: var(--nb-border);
   border-block-end-color: var(--nb-accent);
   background: #fff;
+}
+.nb-workbook-sheet-tab {
+  display: flex;
+  flex: none;
+  align-items: center;
+  border-block-end: 2px solid transparent;
+}
+.nb-workbook-sheet-tab[data-active='true'] {
+  border-inline-color: var(--nb-border);
+  border-block-start-color: var(--nb-border);
+  border-block-end-color: var(--nb-accent);
+  background: #fff;
+}
+.nb-workbook-sheet-tab > button {
+  flex: none;
+  border-radius: 0;
+}
+.nb-workbook-sheet-close {
+  margin-inline-end: 0.2rem;
 }
 .nb-workbook-body {
   display: grid;
@@ -9903,10 +9995,7 @@ body.workspace-canvas
   color: #b42318;
 }
 .nb-source-delete-dialog > footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  margin-block-start: 1rem;
+  justify-content: flex-start;
 }
 .nb-source-mart-tab-name {
   overflow: hidden;
@@ -10102,4 +10191,22 @@ body.workspace-canvas .nb-workbook .nb-source .nb-mart-field-alias button {
 body.workspace-canvas .nb-workbook .nb-source .nb-mart-field-alias button:hover {
   background: #e7eef7 !important;
   color: #244cc2 !important;
+}
+
+/* Modal actions use the same blue treatment in both workspace themes. */
+body
+  .app-dialog
+  :is(footer, .app-dialog-actions, .nb-workbook-filter-actions)
+  > [data-slot='button'] {
+  border-color: var(--app-accent) !important;
+  background: var(--app-accent) !important;
+  color: #fff !important;
+}
+body
+  .app-dialog
+  :is(footer, .app-dialog-actions, .nb-workbook-filter-actions)
+  > [data-slot='button']:hover {
+  border-color: var(--app-accent-hover) !important;
+  background: var(--app-accent-hover) !important;
+  color: #fff !important;
 }

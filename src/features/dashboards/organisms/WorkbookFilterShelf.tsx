@@ -311,15 +311,6 @@ export const WorkbookFilterShelf = ({
         <Dialog open onClose={onCancel} className="nb-workbook-filter-dialog">
           <header>
             <DialogTitle>{t('filterEdit', { condition: editor.field.column })}</DialogTitle>
-            <Button
-              type="button"
-              size="icon-sm"
-              variant="ghost"
-              onClick={onCancel}
-              aria-label={t('close')}
-            >
-              <X aria-hidden />
-            </Button>
           </header>
           {editor.error ? (
             <>

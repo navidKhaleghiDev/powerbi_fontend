@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from '@tanstack/react-router';
 import {
   BarChart3,
   ChartArea,
@@ -7,6 +8,7 @@ import {
   Circle,
   Database,
   LayoutDashboard,
+  LogOut,
   Play,
   Plus,
   Redo2,
@@ -19,8 +21,9 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useEffect, useReducer, useRef, useState, type KeyboardEvent } from 'react';
-import { useTranslations } from 'use-intl';
+import { useLocale, useTranslations } from 'use-intl';
 
+import { clearAuthTokens } from '@/features/auth/api/auth-api';
 import {
   blankSheet,
   chartTypes,
@@ -71,6 +74,8 @@ const chartIcons: Record<Chart, LucideIcon> = {
 
 export const LocalWorkbookPage = () => {
   const t = useTranslations('localWorkbook');
+  const locale = useLocale();
+  const navigate = useNavigate();
   const [history, dispatch] = useReducer(reduceWorkbook, null, () => {
     const defaults = defaultWorkbook(t('workbook'), t('sheetNumber', { number: 1 }));
     const saved = readWorkbook();
@@ -82,12 +87,15 @@ export const LocalWorkbookPage = () => {
   const persistedWorkbook = useRef(workbook);
   const [selectedView, setView] = useState(() => workbook.sheets[0]?.id ?? 'dashboard');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [sheetToClose, setSheetToClose] = useState<string | null>(null);
+  const [logoutOpen, setLogoutOpen] = useState(false);
   const [filterTarget, setFilterTarget] = useState<{
     sheetId: string;
     field: CatalogField;
     condition?: WorkbookFilter;
   }>();
   const sheet = workbook.sheets.find(({ id }) => id === selectedView);
+  const closingSheet = workbook.sheets.find(({ id }) => id === sheetToClose);
   const { signedIn, catalog } = useWorkbookCatalog({ enabled: Boolean(sheet?.table) });
   const queryClient = useQueryClient();
   const findTable = (name: string) =>
@@ -191,14 +199,28 @@ export const LocalWorkbookPage = () => {
 
   const addSheet = () => {
     const id = createId();
+    change((current) => {
+      let number = 1;
+      while (current.sheets.some(({ name }) => name === t('sheetNumber', { number }))) number++;
+      return {
+        ...current,
+        sheets: [...current.sheets, blankSheet(id, t('sheetNumber', { number }))],
+      };
+    });
+    setView(id);
+  };
+  const closeSheet = (id: string) => {
+    const index = workbook.sheets.findIndex((item) => item.id === id);
+    if (index < 0) return;
+    if (selectedView === id) {
+      setView(workbook.sheets[index + 1]?.id ?? workbook.sheets[index - 1]?.id ?? 'dashboard');
+    }
+    if (filterTarget?.sheetId === id) setFilterTarget(undefined);
     change((current) => ({
       ...current,
-      sheets: [
-        ...current.sheets,
-        blankSheet(id, t('sheetNumber', { number: current.sheets.length + 1 })),
-      ],
+      sheets: current.sheets.filter((item) => item.id !== id),
+      dashboard: current.dashboard.filter((sheetId) => sheetId !== id),
     }));
-    setView(id);
   };
   const addWidget = (id: string) =>
     change((current) =>
@@ -230,6 +252,18 @@ export const LocalWorkbookPage = () => {
           <strong className="nb-workbook-brand" dir="ltr">
             NETBI
           </strong>
+          <IconTooltip label={t('logout')}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              className="nb-workbook-logout"
+              aria-label={t('logout')}
+              onClick={() => setLogoutOpen(true)}
+            >
+              <LogOut size={17} aria-hidden />
+            </Button>
+          </IconTooltip>
         </div>
         <div className="nb-workbook-toolbar" role="group" aria-label={t('toolbar')}>
           <div className="nb-workbook-tool-group">
@@ -398,15 +432,6 @@ export const LocalWorkbookPage = () => {
                   >
                     <header>
                       <DialogTitle>{t('chartSettings')}</DialogTitle>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label={t('close')}
-                        onClick={() => setSettingsOpen(false)}
-                      >
-                        <X size={16} aria-hidden />
-                      </Button>
                     </header>
                     <div className="nb-workbook-advanced-settings">
                       {sheet.chart !== 'pie' && sheet.chart !== 'table' && (
@@ -602,19 +627,31 @@ export const LocalWorkbookPage = () => {
             {t('source')}
           </Button>
           {workbook.sheets.map((item) => (
-            <Button
-              variant="ghost"
-              size="auto"
-              type="button"
-              key={item.id}
-              aria-pressed={view === item.id}
-              draggable
-              onDragStart={(event) => beginDrag(event, sheetType, item.id)}
-              onClick={() => setView(item.id)}
-            >
-              <BarChart3 size={16} aria-hidden />
-              {item.name || t('untitled')}
-            </Button>
+            <div className="nb-workbook-sheet-tab" data-active={view === item.id} key={item.id}>
+              <Button
+                variant="ghost"
+                size="auto"
+                type="button"
+                aria-pressed={view === item.id}
+                draggable
+                onDragStart={(event) => beginDrag(event, sheetType, item.id)}
+                onClick={() => setView(item.id)}
+              >
+                <BarChart3 size={16} aria-hidden />
+                {item.name || t('untitled')}
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                type="button"
+                className="nb-workbook-sheet-close"
+                aria-label={t('closeSheet', { name: item.name || t('untitled') })}
+                title={t('closeSheet', { name: item.name || t('untitled') })}
+                onClick={() => setSheetToClose(item.id)}
+              >
+                <X size={13} aria-hidden />
+              </Button>
+            </div>
           ))}
           <Button
             variant="ghost"
@@ -631,6 +668,49 @@ export const LocalWorkbookPage = () => {
             {t('newSheet')}
           </Button>
         </nav>
+        <Dialog open={Boolean(closingSheet)} onClose={() => setSheetToClose(null)}>
+          <header>
+            <DialogTitle>{t('closeSheetTitle')}</DialogTitle>
+          </header>
+          <p>{t('closeSheetWarning', { name: closingSheet?.name || t('untitled') })}</p>
+          <footer>
+            <Button type="button" variant="outline" onClick={() => setSheetToClose(null)}>
+              {t('cancelCloseSheet')}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                if (sheetToClose) closeSheet(sheetToClose);
+                setSheetToClose(null);
+              }}
+            >
+              {t('confirmCloseSheet')}
+            </Button>
+          </footer>
+        </Dialog>
+        <Dialog open={logoutOpen} onClose={() => setLogoutOpen(false)}>
+          <header>
+            <DialogTitle>{t('logoutTitle')}</DialogTitle>
+          </header>
+          <p>{t('logoutWarning')}</p>
+          <footer>
+            <Button type="button" variant="outline" onClick={() => setLogoutOpen(false)}>
+              {t('cancelLogout')}
+            </Button>
+            <Button
+              type="button"
+              onClick={() => {
+                setLogoutOpen(false);
+                clearAuthTokens();
+                queryClient.clear();
+                void navigate({ to: '/$locale/login', params: { locale }, replace: true });
+              }}
+            >
+              {t('confirmLogout')}
+            </Button>
+          </footer>
+        </Dialog>
       </div>
     </div>
   );

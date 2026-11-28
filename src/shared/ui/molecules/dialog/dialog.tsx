@@ -1,7 +1,10 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog';
+import { X } from 'lucide-react';
 import { useRef, type ReactNode } from 'react';
+import { useLocale } from 'use-intl';
 
 import { cn } from '@/shared/lib/utils';
+import { Button } from '@/shared/ui/atoms/button/button';
 
 export const DialogTitle = DialogPrimitive.Title;
 
@@ -23,6 +26,7 @@ export function Dialog({
   children,
 }: DialogProps) {
   const returnFocus = useRef<HTMLElement | null>(null);
+  const locale = useLocale();
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={(next) => !next && onClose()}>
@@ -43,6 +47,16 @@ export function Dialog({
           }}
         >
           {children}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            className="app-dialog-close"
+            aria-label={locale === 'fa' ? 'بستن' : 'Close'}
+            onClick={onClose}
+          >
+            <X aria-hidden="true" />
+          </Button>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
