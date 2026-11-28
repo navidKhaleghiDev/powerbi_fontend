@@ -18,10 +18,12 @@ import {
   type FilterDraft,
 } from '@/features/kpis/lib/chart-draft';
 import { KpiResultView } from '@/features/kpis/organisms/KpiResultView';
+import { createId } from '@/shared/lib/create-id';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Input } from '@/shared/ui/atoms/input/input';
-import { NativeSelect } from '@/shared/ui/atoms/native-select/native-select';
-import { Radio } from '@/shared/ui/atoms/radio/radio';
+import { Radio, RadioGroup } from '@/shared/ui/atoms/radio/radio';
+import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
+import { Typography } from '@/shared/ui/atoms/typography/typography';
 
 const aggregations: KpiAggregation[] = ['sum', 'avg', 'min', 'max', 'count', 'uniqExact'];
 const chartTypes: KpiChartType[] = ['bar', 'line', 'pie', 'table', 'number'];
@@ -96,12 +98,12 @@ export const KpiChartEditor = ({
   const tableField = (
     <label className={`grid min-w-0 gap-1 text-sm ${embedded ? 'md:col-span-1' : ''}`}>
       {t('table')}
-      <NativeSelect
+      <SelectField
         required
         value={chart.table_name}
-        onChange={(event) =>
+        onValueChange={(selectedValue) =>
           change({
-            table_name: event.target.value,
+            table_name: selectedValue,
             dimension: '',
             measure: '',
             join_table_name: '',
@@ -111,38 +113,38 @@ export const KpiChartEditor = ({
           })
         }
       >
-        <option value="">{t('choose')}</option>
+        <SelectOption value="">{t('choose')}</SelectOption>
         {tables.map((table) => (
-          <option key={table.name} value={table.name}>
+          <SelectOption key={table.name} value={table.name}>
             {table.name}
-          </option>
+          </SelectOption>
         ))}
-      </NativeSelect>
+      </SelectField>
     </label>
   );
   const measureHelpId = `${id}-measure-help`;
   const measureField = (
     <div className={`grid min-w-0 gap-1 text-sm ${embedded ? 'md:col-span-2' : ''}`}>
       <label htmlFor={`${id}-measure`}>{t('measure')}</label>
-      <NativeSelect
+      <SelectField
         id={`${id}-measure`}
         aria-describedby={embedded ? measureHelpId : undefined}
         required={chart.aggregation !== 'count'}
         disabled={!source}
         value={chart.measure}
-        onChange={(event) => change({ measure: event.target.value })}
+        onValueChange={(selectedValue) => change({ measure: selectedValue })}
       >
-        <option value="">{t('noMeasure')}</option>
+        <SelectOption value="">{t('noMeasure')}</SelectOption>
         {fields
           .filter(
             (field) => !['sum', 'avg'].includes(chart.aggregation) || isNumericColumn(field.type),
           )
           .map((field) => (
-            <option key={field.value} value={field.value}>
+            <SelectOption key={field.value} value={field.value}>
               {field.label}
-            </option>
+            </SelectOption>
           ))}
-      </NativeSelect>
+      </SelectField>
       {embedded && (
         <p id={measureHelpId} className="text-xs leading-relaxed text-slate-500">
           {t('measureHelp')}
@@ -154,21 +156,21 @@ export const KpiChartEditor = ({
   const dimensionField = (
     <div className="grid min-w-0 gap-1 text-sm">
       <label htmlFor={`${id}-dimension`}>{t('dimension')}</label>
-      <NativeSelect
+      <SelectField
         id={`${id}-dimension`}
         aria-describedby={embedded ? dimensionHelpId : undefined}
         required
         disabled={!source}
         value={chart.dimension}
-        onChange={(event) => change({ dimension: event.target.value })}
+        onValueChange={(selectedValue) => change({ dimension: selectedValue })}
       >
-        <option value="">{t('choose')}</option>
+        <SelectOption value="">{t('choose')}</SelectOption>
         {fields.map((field) => (
-          <option key={field.value} value={field.value}>
+          <SelectOption key={field.value} value={field.value}>
             {field.label}
-          </option>
+          </SelectOption>
         ))}
-      </NativeSelect>
+      </SelectField>
       {embedded && (
         <p id={dimensionHelpId} className="text-xs leading-relaxed text-slate-500">
           {t('dimensionHelp')}
@@ -180,13 +182,13 @@ export const KpiChartEditor = ({
   const aggregationField = (
     <div className="grid min-w-0 gap-1 text-sm">
       <label htmlFor={`${id}-aggregation`}>{t('aggregation')}</label>
-      <NativeSelect
+      <SelectField
         id={`${id}-aggregation`}
         aria-describedby={embedded ? aggregationHelpId : undefined}
         disabled={waitingForSource}
         value={chart.aggregation}
-        onChange={(event) => {
-          const aggregation = event.target.value as KpiAggregation;
+        onValueChange={(selectedValue) => {
+          const aggregation = selectedValue as KpiAggregation;
           const selectedMeasure = fields.find((field) => field.value === chart.measure);
           change({
             aggregation,
@@ -200,11 +202,11 @@ export const KpiChartEditor = ({
         }}
       >
         {aggregations.map((aggregation) => (
-          <option key={aggregation} value={aggregation}>
+          <SelectOption key={aggregation} value={aggregation}>
             {t(`aggregations.${aggregation}`)}
-          </option>
+          </SelectOption>
         ))}
-      </NativeSelect>
+      </SelectField>
       {embedded && (
         <p
           id={aggregationHelpId}
@@ -219,48 +221,54 @@ export const KpiChartEditor = ({
   const chartTypeField = embedded ? (
     <fieldset className="kpi-chart-type-field md:col-span-2" disabled={waitingForSource}>
       <legend>{t('chartType')}</legend>
-      <div className="kpi-chart-type-options">
+      <RadioGroup
+        className="kpi-chart-type-options"
+        aria-label={t('chartType')}
+        name={`${id}-chart-type`}
+        value={chart.chart_type}
+        disabled={waitingForSource}
+        onValueChange={(value) => {
+          const selected = chartTypes.find((type) => type === value);
+          if (selected) {
+            change({ chart_type: selected });
+            setPreviewRequested(true);
+          }
+        }}
+      >
         {chartTypes.map((type) => {
           const Icon = chartIcons[type];
           return (
             <label key={type} className="kpi-chart-type-option">
-              <Radio
-                name={`${id}-chart-type`}
-                value={type}
-                checked={chart.chart_type === type}
-                onClick={() => setPreviewRequested(true)}
-                onChange={() => {
-                  change({ chart_type: type });
-                  setPreviewRequested(true);
-                }}
-              />
+              <Radio value={type} onClick={() => setPreviewRequested(true)} />
               <Icon size={22} aria-hidden="true" />
               <span>{t(`chartTypes.${type}`)}</span>
             </label>
           );
         })}
-      </div>
+      </RadioGroup>
     </fieldset>
   ) : (
     <label className="grid gap-1 text-sm">
       {t('chartType')}
-      <NativeSelect
+      <SelectField
         value={chart.chart_type}
-        onChange={(event) => change({ chart_type: event.target.value as KpiChartType })}
+        onValueChange={(selectedValue) => change({ chart_type: selectedValue as KpiChartType })}
       >
         {chartTypes.map((type) => (
-          <option key={type} value={type}>
+          <SelectOption key={type} value={type}>
             {t(`chartTypes.${type}`)}
-          </option>
+          </SelectOption>
         ))}
-      </NativeSelect>
+      </SelectField>
     </label>
   );
   const previewSection = (
     <div className="kpi-editor-preview space-y-3">
       {embedded ? (
         <>
-          <h4 className="font-medium">{t('preview')}</h4>
+          <Typography as="h4" variant={null} className="font-medium">
+            {t('preview')}
+          </Typography>
           {!previewRequested && (
             <p className="kpi-editor-empty">{t('editorSelectTypeForPreview')}</p>
           )}
@@ -292,9 +300,9 @@ export const KpiChartEditor = ({
           {manualPreview.isError && <p role="alert">{manualPreview.error.message}</p>}
           {manualPreview.data && (
             <div aria-labelledby={id}>
-              <h4 id={id} className="sr-only">
+              <Typography as="h4" variant={null} id={id} className="sr-only">
                 {t('preview')}
-              </h4>
+              </Typography>
               <KpiResultView
                 result={manualPreview.data}
                 title={chart.title}
@@ -314,7 +322,9 @@ export const KpiChartEditor = ({
     >
       {!embedded && (
         <div className="kpi-editor-section-heading flex items-center justify-between gap-3">
-          <h3 className="font-semibold">{t('chart')}</h3>
+          <Typography as="h3" variant={null} className="font-semibold">
+            {t('chart')}
+          </Typography>
           {onRemove && (
             <Button type="button" variant="ghost" onClick={onRemove}>
               {t('removeChart')}
@@ -350,7 +360,23 @@ export const KpiChartEditor = ({
         {!embedded && tableField}
         <fieldset className="min-w-0 space-y-2 md:col-span-2" disabled={waitingForSource}>
           <legend className="text-sm">{t('joinTable')}</legend>
-          <div className="kpi-join-options">
+          <RadioGroup
+            className="kpi-join-options"
+            aria-label={t('joinTable')}
+            name={`${id}-join-table`}
+            value={chart.join_table_name}
+            disabled={waitingForSource}
+            onValueChange={(name) =>
+              change({
+                join_table_name: name,
+                dimension: '',
+                measure: '',
+                join_left_column: '',
+                join_right_column: '',
+                filters: [],
+              })
+            }
+          >
             {[
               '',
               ...tables
@@ -358,68 +384,55 @@ export const KpiChartEditor = ({
                 .map((table) => table.name),
             ].map((name) => (
               <label key={name} className="kpi-join-option">
-                <Radio
-                  name={`${id}-join-table`}
-                  value={name}
-                  checked={chart.join_table_name === name}
-                  disabled={!chart.table_name && name !== ''}
-                  onChange={() =>
-                    change({
-                      join_table_name: name,
-                      dimension: '',
-                      measure: '',
-                      join_left_column: '',
-                      join_right_column: '',
-                      filters: [],
-                    })
-                  }
-                />
+                <Radio value={name} disabled={!chart.table_name && name !== ''} />
                 <span>{name || t('noJoin')}</span>
               </label>
             ))}
-          </div>
+          </RadioGroup>
         </fieldset>
         {joined && (
           <>
             <label className="grid gap-1 text-sm">
               {t('joinType')}
-              <NativeSelect
+              <SelectField
                 value={chart.join_type}
-                onChange={(event) => change({ join_type: event.target.value as 'INNER' | 'LEFT' })}
+                onValueChange={(selectedValue) =>
+                  change({ join_type: selectedValue as 'INNER' | 'LEFT' })
+                }
               >
-                <option value="INNER">INNER</option>
-                <option value="LEFT">LEFT</option>
-              </NativeSelect>
+                <SelectOption value="INNER">INNER</SelectOption>
+                <SelectOption value="LEFT">LEFT</SelectOption>
+              </SelectField>
             </label>
             <label className="grid gap-1 text-sm">
               {t('joinLeft')}
-              <NativeSelect
+              <SelectField
                 required
                 value={chart.join_left_column}
-                onChange={(event) => change({ join_left_column: event.target.value })}
+                onValueChange={(selectedValue) => change({ join_left_column: selectedValue })}
               >
-                <option value="">{t('choose')}</option>
+                <SelectOption value="">{t('choose')}</SelectOption>
                 {source?.columns.map((column) => (
-                  <option key={column.name} value={column.name}>
+                  <SelectOption key={column.name} value={column.name}>
                     {column.name}
-                  </option>
+                  </SelectOption>
                 ))}
-              </NativeSelect>
+              </SelectField>
             </label>
             <label className="grid gap-1 text-sm">
               {t('joinRight')}
-              <NativeSelect
+              <SelectField
                 required
                 value={chart.join_right_column}
-                onChange={(event) => change({ join_right_column: event.target.value })}
+                onValueChange={(selectedValue) => change({ join_right_column: selectedValue })}
               >
-                <option value="">{t('choose')}</option>
+                <SelectOption value="">{t('choose')}</SelectOption>
                 {joined.columns.map((column) => (
-                  <option key={column.name} value={column.name}>
+                  <SelectOption key={column.name} value={column.name}>
                     {column.name}
-                  </option>
+                  </SelectOption>
                 ))}
-              </NativeSelect>
+              </SelectField>
             </label>
           </>
         )}
@@ -464,7 +477,9 @@ export const KpiChartEditor = ({
       <div className="kpi-editor-filters space-y-2">
         {embedded && <p className="kpi-editor-empty">{a('filterHelp')}</p>}
         <div className="flex items-center justify-between">
-          <h4 className="font-medium">{t('filters')}</h4>
+          <Typography as="h4" variant={null} className="font-medium">
+            {t('filters')}
+          </Typography>
           <Button
             type="button"
             variant="outline"
@@ -474,7 +489,7 @@ export const KpiChartEditor = ({
               change({
                 filters: [
                   ...chart.filters,
-                  { id: crypto.randomUUID(), column: '', operator: 'eq', value: '' },
+                  { id: createId(), column: '', operator: 'eq', value: '' },
                 ],
               })
             }
@@ -491,31 +506,31 @@ export const KpiChartEditor = ({
             key={filter.id}
             className="kpi-editor-filter-row grid gap-2 md:grid-cols-[1fr_1fr_1fr_auto]"
           >
-            <NativeSelect
+            <SelectField
               aria-label={t('filterColumn')}
               value={filter.column}
-              onChange={(event) => changeFilter(filter.id, { column: event.target.value })}
+              onValueChange={(selectedValue) => changeFilter(filter.id, { column: selectedValue })}
             >
-              <option value="">{t('choose')}</option>
+              <SelectOption value="">{t('choose')}</SelectOption>
               {fields.map((field) => (
-                <option key={field.value} value={field.value}>
+                <SelectOption key={field.value} value={field.value}>
                   {field.label}
-                </option>
+                </SelectOption>
               ))}
-            </NativeSelect>
-            <NativeSelect
+            </SelectField>
+            <SelectField
               aria-label={t('operator')}
               value={filter.operator}
-              onChange={(event) =>
-                changeFilter(filter.id, { operator: event.target.value as KpiFilterOperator })
+              onValueChange={(selectedValue) =>
+                changeFilter(filter.id, { operator: selectedValue as KpiFilterOperator })
               }
             >
               {operators.map((operator) => (
-                <option key={operator} value={operator}>
+                <SelectOption key={operator} value={operator}>
                   {operator}
-                </option>
+                </SelectOption>
               ))}
-            </NativeSelect>
+            </SelectField>
             <Input
               aria-label={t('value')}
               disabled={['is_null', 'is_not_null'].includes(filter.operator)}

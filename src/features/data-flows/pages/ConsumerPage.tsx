@@ -27,10 +27,13 @@ import {
   type CredentialsValues,
 } from '@/features/data-flows/lib/credentials-schema';
 import { AppDialog } from '@/shared/components/molecules/app-dialog';
+import { createId } from '@/shared/lib/create-id';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Checkbox } from '@/shared/ui/atoms/checkbox/checkbox';
 import { Input } from '@/shared/ui/atoms/input/input';
-import { NativeSelect } from '@/shared/ui/atoms/native-select/native-select';
+import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
+import { Typography } from '@/shared/ui/atoms/typography/typography';
+import { DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
 interface EditableMapping extends ConsumerColumnMapping {
   id: string;
@@ -140,7 +143,7 @@ const ColumnCredentialsProvider = ({
         describedBy="consumer-credentials-description"
       >
         <div className="consumer-table-heading">
-          <h2>{t('credentialsTitle')}</h2>
+          <DialogTitle>{t('credentialsTitle')}</DialogTitle>
           <Button
             type="button"
             variant="ghost"
@@ -193,14 +196,14 @@ const ColumnCredentialsProvider = ({
 };
 
 const newMapping = (): EditableMapping => ({
-  id: crypto.randomUUID(),
+  id: createId(),
   source: '',
   target: '',
   type: '',
 });
 
 const newTable = (sourceTable = ''): EditableTable => ({
-  id: crypto.randomUUID(),
+  id: createId(),
   source_table: sourceTable,
   target_table: '',
   columns: [newMapping()],
@@ -252,7 +255,9 @@ const ConsumerTableEditor = ({
   return (
     <section className="consumer-table-card">
       <div className="consumer-table-heading">
-        <h3>{t('table')}</h3>
+        <Typography as="h3" variant={null}>
+          {t('table')}
+        </Typography>
         <Button
           type="button"
           variant="ghost"
@@ -267,25 +272,25 @@ const ConsumerTableEditor = ({
       <div className="consumer-fields-grid">
         <label>
           <span>{t('sourceTable')}</span>
-          <NativeSelect
+          <SelectField
             value={table.source_table}
-            onChange={(event) => {
+            onValueChange={(selectedValue) => {
               onChange({
                 ...table,
-                source_table: event.target.value,
+                source_table: selectedValue,
                 columns: [newMapping()],
                 order_by: [],
               });
-              if (event.target.value && !credentials) requestCredentials();
+              if (selectedValue && !credentials) requestCredentials();
             }}
           >
-            <option value="">{t('chooseTable')}</option>
+            <SelectOption value="">{t('chooseTable')}</SelectOption>
             {tableNames.map((name) => (
-              <option key={name} value={name}>
+              <SelectOption key={name} value={name}>
                 {name}
-              </option>
+              </SelectOption>
             ))}
-          </NativeSelect>
+          </SelectField>
         </label>
         <label>
           <span>{t('targetTable')}</span>
@@ -317,30 +322,32 @@ const ConsumerTableEditor = ({
       )}
       {table.source_table && credentials && !columnsQuery.isFetching && !columnsQuery.isError && (
         <div className="consumer-column-mappings">
-          <h4>{t('columns')}</h4>
+          <Typography as="h4" variant={null}>
+            {t('columns')}
+          </Typography>
           {table.columns.map((column, index) => (
             <div className="consumer-mapping-row" key={column.id}>
-              <NativeSelect
+              <SelectField
                 aria-label={t('sourceColumn')}
                 value={column.source}
-                onChange={(event) => {
+                onValueChange={(selectedValue) => {
                   const selected = availableColumns.find(
-                    (item) => item.column_name === event.target.value,
+                    (item) => item.column_name === selectedValue,
                   );
                   updateColumn(index, {
-                    source: event.target.value,
-                    target: event.target.value,
+                    source: selectedValue,
+                    target: selectedValue,
                     type: selected ? clickHouseType(selected) : column.type,
                   });
                 }}
               >
-                <option value="">{t('chooseColumn')}</option>
+                <SelectOption value="">{t('chooseColumn')}</SelectOption>
                 {availableColumns.map((item) => (
-                  <option key={item.column_name} value={item.column_name}>
+                  <SelectOption key={item.column_name} value={item.column_name}>
                     {item.column_name}
-                  </option>
+                  </SelectOption>
                 ))}
-              </NativeSelect>
+              </SelectField>
               <Input
                 aria-label={t('targetColumn')}
                 value={column.target}
@@ -397,7 +404,7 @@ const ConsumerTableEditor = ({
                 <label key={target}>
                   <Checkbox
                     checked={table.order_by.includes(target)}
-                    onChange={() =>
+                    onCheckedChange={() =>
                       onChange({
                         ...table,
                         order_by: table.order_by.includes(target)
@@ -486,7 +493,9 @@ export const CreateConsumerPage = () => {
         </Link>
         <div>
           <p className="text-sm font-medium text-blue-700">{t('pageEyebrow')}</p>
-          <h1 className="mt-1 text-2xl font-semibold text-slate-900">{t('title')}</h1>
+          <Typography as="h1" variant={null} className="mt-1 text-2xl font-semibold text-slate-900">
+            {t('title')}
+          </Typography>
           <p className="mt-2 text-sm text-slate-600">{t('description', { name: connectorName })}</p>
         </div>
       </header>

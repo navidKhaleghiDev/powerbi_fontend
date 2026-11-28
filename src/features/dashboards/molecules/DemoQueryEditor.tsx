@@ -7,7 +7,7 @@ import {
   supportsDemoDimension,
 } from '@/features/dashboards/lib/sales-demo';
 import { Button } from '@/shared/ui/atoms/button/button';
-import { NativeSelect } from '@/shared/ui/atoms/native-select/native-select';
+import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
 
 import type { Query } from '@cubejs-client/core';
 
@@ -26,32 +26,35 @@ export const DemoQueryEditor = ({
       <div className="bi-editor-settings">
         <label>
           {t('measure')}
-          <NativeSelect
+          <SelectField
             value={measure}
-            onChange={(event) => {
-              setMeasure(event.target.value);
+            onValueChange={(selectedValue) => {
+              setMeasure(selectedValue);
               setDimension('');
             }}
           >
             {demoMeasures.map((key) => (
-              <option key={key} value={key}>
+              <SelectOption key={key} value={key}>
                 {t(`fields.${key}`)}
-              </option>
+              </SelectOption>
             ))}
-          </NativeSelect>
+          </SelectField>
         </label>
         <label>
           {t('groupBy')}
-          <NativeSelect value={dimension} onChange={(event) => setDimension(event.target.value)}>
-            <option value="">{t('total')}</option>
+          <SelectField
+            value={dimension}
+            onValueChange={(selectedValue) => setDimension(selectedValue)}
+          >
+            <SelectOption value="">{t('total')}</SelectOption>
             {demoDimensions
               .filter((key) => supportsDemoDimension(measure, key))
               .map((key) => (
-                <option key={key} value={key}>
+                <SelectOption key={key} value={key}>
                   {t(`fields.${key}`)}
-                </option>
+                </SelectOption>
               ))}
-          </NativeSelect>
+          </SelectField>
         </label>
       </div>
       <p>{t('recognitionNote')}</p>

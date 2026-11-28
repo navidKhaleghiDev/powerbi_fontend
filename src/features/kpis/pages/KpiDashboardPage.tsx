@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'use-intl';
 
 import { getKpiDashboard, querySavedKpiChart, type KpiChart } from '@/features/kpis/api/kpi-api';
 import { KpiResultView } from '@/features/kpis/organisms/KpiResultView';
+import { Typography } from '@/shared/ui/atoms/typography/typography';
 
 const SavedChart = ({ chart }: { chart: KpiChart }) => {
   const t = useTranslations('kpis');
@@ -13,7 +14,9 @@ const SavedChart = ({ chart }: { chart: KpiChart }) => {
   });
   return (
     <section className="min-h-64 rounded-xl border border-slate-200 bg-white p-4">
-      <h2 className="mb-4 font-semibold">{chart.title}</h2>
+      <Typography as="h2" variant={null} className="mb-4 font-semibold">
+        {chart.title}
+      </Typography>
       {result.isPending && <p role="status">{t('loading')}</p>}
       {result.isError && <p role="alert">{result.error.message}</p>}
       {result.data && (
@@ -47,7 +50,9 @@ export const KpiDashboardPage = () => {
       {dashboard.data && (
         <>
           <header>
-            <h1 className="text-2xl font-semibold">{dashboard.data.title}</h1>
+            <Typography as="h1" variant={null} className="text-2xl font-semibold">
+              {dashboard.data.title}
+            </Typography>
             <p>{dashboard.data.description}</p>
           </header>
           <div className="grid gap-4 md:grid-cols-2">

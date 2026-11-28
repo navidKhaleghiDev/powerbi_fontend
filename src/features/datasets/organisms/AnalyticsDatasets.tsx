@@ -13,7 +13,7 @@ import {
   Plus,
   Rocket,
 } from 'lucide-react';
-import { useEffect, useRef, useState, type ComponentProps } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useLocale, useTranslations } from 'use-intl';
 
@@ -31,10 +31,13 @@ import {
   type DatasetFormValues,
 } from '@/features/datasets/lib/dataset-form-schema';
 import { IconTooltip } from '@/shared/components/molecules/icon-tooltip';
+import { createId } from '@/shared/lib/create-id';
 import { Button, buttonVariants } from '@/shared/ui/atoms/button/button';
 import { Checkbox } from '@/shared/ui/atoms/checkbox/checkbox';
 import { Input } from '@/shared/ui/atoms/input/input';
-import { NativeSelect } from '@/shared/ui/atoms/native-select/native-select';
+import { ControlledSelect } from '@/shared/ui/atoms/select/controlled-select';
+import { SelectField, SelectOption, type SelectFieldProps } from '@/shared/ui/atoms/select/select';
+import { Typography } from '@/shared/ui/atoms/typography/typography';
 
 type Field = { id: string; name: string; column: string; type: 'date' | 'number' | 'string' };
 export const AnalyticsDatasets = ({
@@ -248,7 +251,7 @@ export const AnalyticsDatasets = ({
     setFields(
       Object.entries(dataset.mapping)
         .map(([name, field]) => ({
-          id: crypto.randomUUID(),
+          id: createId(),
           name,
           column: field.column ?? '',
           type: field.type,
@@ -295,23 +298,23 @@ export const AnalyticsDatasets = ({
     value: string,
     change: (value: string) => void,
     required = false,
-    inputProps?: ComponentProps<'select'>,
+    inputProps?: Partial<SelectFieldProps>,
   ) => (
     <label>
       {label}
-      <NativeSelect
+      <SelectField
         {...inputProps}
         value={value}
         required={required}
-        onChange={(e) => change(e.target.value)}
+        onValueChange={(selectedValue) => change(selectedValue)}
       >
-        <option value="">{t('selectColumn')}</option>
+        <SelectOption value="">{t('selectColumn')}</SelectOption>
         {columns.map((c) => (
-          <option key={c.name} value={c.name}>
+          <SelectOption key={c.name} value={c.name}>
             {c.name} ({c.type})
-          </option>
+          </SelectOption>
         ))}
-      </NativeSelect>
+      </SelectField>
     </label>
   );
   return (
@@ -323,7 +326,9 @@ export const AnalyticsDatasets = ({
           </div>
           <div>
             <p className="analytics-datasets-eyebrow">ClickHouse · Semantic layer</p>
-            <h1>{t('manageDatasets')}</h1>
+            <Typography as="h1" variant={null}>
+              {t('manageDatasets')}
+            </Typography>
             <p>{t('mappingHelp')}</p>
           </div>
           <div className="analytics-datasets-summary" aria-label={t('manageDatasets')}>
@@ -367,7 +372,9 @@ export const AnalyticsDatasets = ({
                 <Database aria-hidden="true" />
               </span>
               <div>
-                <h2 id="dataset-registry-title">{t('manageDatasets')}</h2>
+                <Typography as="h2" variant={null} id="dataset-registry-title">
+                  {t('manageDatasets')}
+                </Typography>
                 <p>{t('approvalHelp')}</p>
               </div>
             </div>
@@ -505,7 +512,9 @@ export const AnalyticsDatasets = ({
       )}
       {preview && (
         <div className="analytics-preview-result" role="status">
-          <h3>{t('previewResult')}</h3>
+          <Typography as="h3" variant={null}>
+            {t('previewResult')}
+          </Typography>
           <pre>{JSON.stringify(preview, null, 2)}</pre>
         </div>
       )}
@@ -527,7 +536,9 @@ export const AnalyticsDatasets = ({
                   ? `${editingDataset.slug} · v${editingDataset.revision}`
                   : t('draft')}
               </p>
-              <h2>{t(editingDataset ? 'editDataset' : 'newDataset')}</h2>
+              <Typography as="h2" variant={null}>
+                {t(editingDataset ? 'editDataset' : 'newDataset')}
+              </Typography>
               <p>{t('approvalHelp')}</p>
             </div>
             <Link
@@ -565,24 +576,24 @@ export const AnalyticsDatasets = ({
             </label>
             <label>
               {t('source')}
-              <NativeSelect
+              <ControlledSelect
                 aria-invalid={!!errors.source}
-                {...register('source', {
-                  onChange: () => {
-                    setValue('primaryKey', '');
-                    setValue('version', '');
-                    setValue('deleted', '');
-                    setFields((items) => items.map((f) => ({ ...f, column: '' })));
-                  },
-                })}
+                control={control}
+                name="source"
+                onValueChange={() => {
+                  setValue('primaryKey', '');
+                  setValue('version', '');
+                  setValue('deleted', '');
+                  setFields((items) => items.map((f) => ({ ...f, column: '' })));
+                }}
               >
-                <option value="">{t('selectSource')}</option>
+                <SelectOption value="">{t('selectSource')}</SelectOption>
                 {sources.data?.tables.map((table) => (
-                  <option key={table.name} value={table.name}>
+                  <SelectOption key={table.name} value={table.name}>
                     {table.name} ({table.engine})
-                  </option>
+                  </SelectOption>
                 ))}
-              </NativeSelect>
+              </ControlledSelect>
               {errors.source && <span role="alert">{errors.source.message}</span>}
             </label>
             <Controller
@@ -631,7 +642,9 @@ export const AnalyticsDatasets = ({
               {errors.timezone && <span role="alert">{errors.timezone.message}</span>}
             </label>
           </div>
-          <h4>{t('mapping')}</h4>
+          <Typography as="h4" variant={null}>
+            {t('mapping')}
+          </Typography>
           <p>{t('mappingTypes')}</p>
           {fields.map((field, index) => (
             <div className="analytics-mapping-row" key={field.id}>
@@ -647,39 +660,39 @@ export const AnalyticsDatasets = ({
                   )
                 }
               />
-              <NativeSelect
+              <SelectField
                 aria-label={t('type')}
                 value={field.type}
                 disabled={index === 0}
-                onChange={(e) =>
+                onValueChange={(selectedValue) =>
                   setFields((items) =>
                     items.map((f, i) =>
-                      i === index ? { ...f, type: e.target.value as Field['type'] } : f,
+                      i === index ? { ...f, type: selectedValue as Field['type'] } : f,
                     ),
                   )
                 }
               >
-                <option value="date">{t('date')}</option>
-                <option value="number">{t('number')}</option>
-                <option value="string">{t('string')}</option>
-              </NativeSelect>
-              <NativeSelect
+                <SelectOption value="date">{t('date')}</SelectOption>
+                <SelectOption value="number">{t('number')}</SelectOption>
+                <SelectOption value="string">{t('string')}</SelectOption>
+              </SelectField>
+              <SelectField
                 aria-label={t('sourceColumn')}
                 value={field.column}
                 required
-                onChange={(e) =>
+                onValueChange={(selectedValue) =>
                   setFields((items) =>
-                    items.map((f, i) => (i === index ? { ...f, column: e.target.value } : f)),
+                    items.map((f, i) => (i === index ? { ...f, column: selectedValue } : f)),
                   )
                 }
               >
-                <option value="">{t('selectColumn')}</option>
+                <SelectOption value="">{t('selectColumn')}</SelectOption>
                 {columns.map((c) => (
-                  <option key={c.name} value={c.name}>
+                  <SelectOption key={c.name} value={c.name}>
                     {c.name} ({c.type})
-                  </option>
+                  </SelectOption>
                 ))}
-              </NativeSelect>
+              </SelectField>
               {index > 0 && (
                 <Button
                   type="button"
@@ -697,7 +710,7 @@ export const AnalyticsDatasets = ({
             onClick={() =>
               setFields((items) => [
                 ...items,
-                { id: crypto.randomUUID(), name: '', column: '', type: 'string' },
+                { id: createId(), name: '', column: '', type: 'string' },
               ])
             }
           >
@@ -709,29 +722,29 @@ export const AnalyticsDatasets = ({
             <div className="analytics-form-grid">
               <label>
                 {t('historyTable')}
-                <NativeSelect {...register('history')}>
-                  <option value="">{t('disabled')}</option>
+                <ControlledSelect control={control} name="history">
+                  <SelectOption value="">{t('disabled')}</SelectOption>
                   {sources.data?.tables
                     .filter((table) => table.engine === 'MergeTree')
                     .map((table) => (
-                      <option key={table.name} value={table.name}>
+                      <SelectOption key={table.name} value={table.name}>
                         {table.name}
-                      </option>
+                      </SelectOption>
                     ))}
-                </NativeSelect>
+                </ControlledSelect>
               </label>
               <label>
                 {t('recordedAt')}
-                <NativeSelect {...register('recordedAt')}>
-                  <option value="">{t('selectColumn')}</option>
+                <ControlledSelect control={control} name="recordedAt">
+                  <SelectOption value="">{t('selectColumn')}</SelectOption>
                   {sources.data?.tables
                     .find((table) => table.name === history)
                     ?.columns.map((c) => (
-                      <option key={c.name} value={c.name}>
+                      <SelectOption key={c.name} value={c.name}>
                         {c.name}
-                      </option>
+                      </SelectOption>
                     ))}
-                </NativeSelect>
+                </ControlledSelect>
               </label>
               <label>
                 {t('historyStart')}
@@ -739,7 +752,9 @@ export const AnalyticsDatasets = ({
               </label>
             </div>
           </details>
-          <h4>{t('inclusionRules')}</h4>
+          <Typography as="h4" variant={null}>
+            {t('inclusionRules')}
+          </Typography>
           <p>{t('inclusionHelp')}</p>
           <div className="analytics-form-grid">
             {fields
@@ -760,9 +775,11 @@ export const AnalyticsDatasets = ({
                 </label>
               ))}
           </div>
-          <h4>{t('metrics')}</h4>
+          <Typography as="h4" variant={null}>
+            {t('metrics')}
+          </Typography>
           <label>
-            <Checkbox checked={custom} onChange={(e) => setCustom(e.target.checked)} />{' '}
+            <Checkbox checked={custom} onCheckedChange={(checked) => setCustom(checked === true)} />{' '}
             {t('customMetric')}
           </label>
           {custom ? (
@@ -789,32 +806,34 @@ export const AnalyticsDatasets = ({
               </label>
               <label>
                 {t('aggregation')}
-                <NativeSelect
+                <SelectField
                   value={aggregation}
-                  onChange={(e) => setAggregation(e.target.value as Metric['aggregation'])}
+                  onValueChange={(selectedValue) =>
+                    setAggregation(selectedValue as Metric['aggregation'])
+                  }
                 >
                   {(['sum', 'count', 'avg', 'min', 'max'] as const).map((a) => (
-                    <option value={a} key={a}>
+                    <SelectOption value={a} key={a}>
                       {t(a)}
-                    </option>
+                    </SelectOption>
                   ))}
-                </NativeSelect>
+                </SelectField>
               </label>
               {aggregation !== 'count' && (
                 <label>
                   {t('logicalField')}
-                  <NativeSelect
+                  <SelectField
                     value={customField}
-                    onChange={(e) => setCustomField(e.target.value)}
+                    onValueChange={(selectedValue) => setCustomField(selectedValue)}
                   >
                     {fields
                       .filter((f) => f.type === 'number')
                       .map((f) => (
-                        <option value={f.name} key={f.name}>
+                        <SelectOption value={f.name} key={f.name}>
                           {f.name}
-                        </option>
+                        </SelectOption>
                       ))}
-                  </NativeSelect>
+                  </SelectField>
                 </label>
               )}
             </div>
@@ -824,9 +843,9 @@ export const AnalyticsDatasets = ({
                 <label key={metric.key}>
                   <Checkbox
                     checked={keys.includes(metric.key)}
-                    onChange={(e) =>
+                    onCheckedChange={(checked) =>
                       setKeys((items) =>
-                        e.target.checked
+                        checked === true
                           ? [...items, metric.key]
                           : items.filter((key) => key !== metric.key),
                       )

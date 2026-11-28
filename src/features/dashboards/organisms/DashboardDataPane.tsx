@@ -9,8 +9,8 @@ import {
 } from '@/features/dashboards/lib/sales-demo';
 import { DashboardPane } from '@/features/dashboards/molecules/DashboardPane';
 import { Input } from '@/shared/ui/atoms/input/input';
-import { NativeSelect } from '@/shared/ui/atoms/native-select/native-select';
-import { Radio } from '@/shared/ui/atoms/radio/radio';
+import { Radio, RadioGroup } from '@/shared/ui/atoms/radio/radio';
+import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
 
 import type { DashboardWidget } from '@/features/dashboards/lib/dashboard';
 import type { Query } from '@cubejs-client/core';
@@ -42,20 +42,20 @@ export const DashboardDataPane = ({
     <DashboardPane className="bi-data-pane" title={t('data')}>
       <label className="bi-data-target">
         {d('selectedWidget')}
-        <NativeSelect
+        <SelectField
           value={selectedId ?? ''}
           disabled={!widgets.length}
-          onChange={(event) => onSelect(event.target.value)}
+          onValueChange={(selectedValue) => onSelect(selectedValue)}
         >
-          <option value="" disabled>
+          <SelectOption value="" disabled>
             {d('noSelectedWidget')}
-          </option>
+          </SelectOption>
           {widgets.map((widget) => (
-            <option key={widget.id} value={widget.id}>
+            <SelectOption key={widget.id} value={widget.id}>
               {widget.title}
-            </option>
+            </SelectOption>
           ))}
-        </NativeSelect>
+        </SelectField>
       </label>
       <p className="bi-data-selection-hint">
         {d(selected ? 'fieldChangesHint' : 'createFromMeasureHint')}
@@ -73,43 +73,51 @@ export const DashboardDataPane = ({
       <div className="bi-data-tree">
         <details open>
           <summary>{t('measures')}</summary>
-          <fieldset>
-            <legend className="sr-only">{t('measure')}</legend>
+          <RadioGroup
+            aria-label={t('measure')}
+            name={`${id}-measure`}
+            value={measure ?? ''}
+            onValueChange={(value) => {
+              const key = demoMeasures.find((item) => item === value);
+              if (!key) return;
+              if (!selected) {
+                onCreateMeasure(key);
+                return;
+              }
+              onQueryChange({
+                ...selected.query,
+                measures: [key],
+                dimensions: dimension && supportsDemoDimension(key, dimension) ? [dimension] : [],
+              });
+            }}
+          >
             {demoMeasures.filter(visible).map((key) => (
               <label key={key} className="bi-data-field">
-                <Radio
-                  name={`${id}-measure`}
-                  checked={measure === key}
-                  onChange={() => {
-                    if (!selected) {
-                      onCreateMeasure(key);
-                      return;
-                    }
-                    onQueryChange({
-                      ...selected.query,
-                      measures: [key],
-                      dimensions:
-                        dimension && supportsDemoDimension(key, dimension) ? [dimension] : [],
-                    });
-                  }}
-                />
+                <Radio value={key} />
                 <span>{t(`fields.${key}`)}</span>
               </label>
             ))}
-          </fieldset>
+          </RadioGroup>
         </details>
         <details open>
           <summary>{t('dimensions')}</summary>
-          <fieldset disabled={!measure}>
-            <legend className="sr-only">{t('groupBy')}</legend>
+          <RadioGroup
+            aria-label={t('groupBy')}
+            name={`${id}-dimension`}
+            value={dimension ?? ''}
+            disabled={!measure}
+            onValueChange={(value) => {
+              if (!measure) return;
+              const key = demoDimensions.find((item) => item === value);
+              onQueryChange({
+                ...selected?.query,
+                measures: [measure],
+                dimensions: key ? [key] : [],
+              });
+            }}
+          >
             <label className="bi-data-field">
-              <Radio
-                name={`${id}-dimension`}
-                checked={!dimension}
-                onChange={() =>
-                  onQueryChange({ ...selected?.query, measures: [measure], dimensions: [] })
-                }
-              />
+              <Radio value="" />
               <span>{t('total')}</span>
             </label>
             {demoDimensions.filter(visible).map((key) => (
@@ -122,18 +130,11 @@ export const DashboardDataPane = ({
                     : undefined
                 }
               >
-                <Radio
-                  name={`${id}-dimension`}
-                  checked={dimension === key}
-                  disabled={!!measure && !supportsDemoDimension(measure, key)}
-                  onChange={() =>
-                    onQueryChange({ ...selected?.query, measures: [measure], dimensions: [key] })
-                  }
-                />
+                <Radio value={key} disabled={!!measure && !supportsDemoDimension(measure, key)} />
                 <span>{t(`fields.${key}`)}</span>
               </label>
             ))}
-          </fieldset>
+          </RadioGroup>
         </details>
         {search.trim() && ![...demoMeasures, ...demoDimensions].some(visible) && (
           <p role="status">{d('noMatchingData')}</p>

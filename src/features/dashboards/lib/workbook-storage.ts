@@ -1,0 +1,121 @@
+import { z } from 'zod';
+
+import {
+  blankSheet,
+  chartTypes,
+  defaultChartColor,
+  dimensionGranularities,
+  workbookFilterLimit,
+  workbookFilterListLimit,
+  workbookFilterOperators,
+  workbookAggregations,
+  type Workbook,
+} from './local-workbook';
+
+const storageKey = 'netbi.local-workbook.v2';
+const sheetIdentity = z.object({
+  id: z
+    .string()
+    .min(1)
+    .refine((id) => id !== 'source' && id !== 'dashboard'),
+  name: z.string(),
+  chart: z.enum(chartTypes),
+});
+const presetColors = { blue: defaultChartColor, teal: '#087e71', purple: '#9148b3' };
+const chartColor = z.union([
+  z
+    .string()
+    .regex(/^#[0-9a-f]{6}$/i)
+    .transform((value) => value.toLowerCase()),
+  z.enum(['blue', 'teal', 'purple']).transform((value) => presetColors[value]),
+]);
+
+const filterScalar = z.union([z.string(), z.number(), z.boolean()]);
+const sheetSchema = sheetIdentity.extend({
+  widgetTitle: z.string().default(''),
+  table: z.string(),
+  dimension: z.string(),
+  dimensionGranularity: z.enum(dimensionGranularities).default('day'),
+  measure: z.string(),
+  aggregation: z.enum(workbookAggregations).default('sum'),
+  filters: z
+    .array(
+      z.object({
+        column: z.string().min(1),
+        operator: z.enum(workbookFilterOperators),
+        value: z
+          .union([filterScalar, z.array(filterScalar).min(1).max(workbookFilterListLimit)])
+          .optional(),
+      }),
+    )
+    .max(workbookFilterLimit)
+    .default([]),
+  transposed: z.boolean().default(false),
+  color: chartColor,
+  xAxisTitle: z.string().default(''),
+  yAxisTitle: z.string().default(''),
+  showGrid: z.boolean().default(true),
+  showLegend: z.boolean().default(true),
+  showValues: z.boolean().default(false),
+  showTooltip: z.boolean().default(true),
+  showXAxis: z.boolean().default(true),
+  showYAxis: z.boolean().default(true),
+  lineTension: z.number().min(0).max(0.5).default(0),
+  pointRadius: z.number().int().min(0).max(12).default(3),
+  lineWidth: z.number().min(1).max(5).default(2),
+  barRadius: z.number().int().min(0).max(20).default(4),
+});
+const layoutSchema = z.object({
+  name: z.string(),
+  dashboard: z.array(z.string()),
+});
+const workbookSchema = layoutSchema.extend({
+  sheets: z.array(sheetSchema),
+  tables: z.array(z.string().min(1)),
+});
+const legacySchema = layoutSchema.extend({ sheets: z.array(sheetIdentity) });
+
+export const parseWorkbook = (stored: string): Workbook | null => {
+  try {
+    const data: unknown = JSON.parse(stored);
+    const current = workbookSchema.safeParse(data);
+    const old = current.success ? null : legacySchema.safeParse(data);
+    const workbook = current.success
+      ? current.data
+      : old?.success
+        ? {
+            name: old.data.name,
+            dashboard: old.data.dashboard,
+            sheets: old.data.sheets
+              .filter(({ id }) => id !== 'monthly' && id !== 'products')
+              .map(({ id, name, chart }) => ({ ...blankSheet(id, name), chart })),
+            tables: [],
+          }
+        : null;
+    if (!workbook) return null;
+    const ids = new Set(workbook.sheets.map(({ id }) => id));
+    if (ids.size !== workbook.sheets.length) return null;
+    return {
+      ...workbook,
+      dashboard: [...new Set(workbook.dashboard)].filter((id) => ids.has(id)),
+      tables: [...new Set(workbook.tables)],
+    };
+  } catch {
+    return null;
+  }
+};
+
+export const readWorkbook = (): Workbook | null => {
+  try {
+    const stored =
+      window.localStorage.getItem(storageKey) ??
+      window.localStorage.getItem('netbi.local-workbook.v1');
+    return stored === null ? null : parseWorkbook(stored);
+  } catch {
+    return null;
+  }
+};
+
+export const saveWorkbook = (workbook: Workbook) => {
+  window.localStorage.setItem(storageKey, JSON.stringify(workbook));
+};

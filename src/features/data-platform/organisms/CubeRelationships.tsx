@@ -2,7 +2,7 @@ import { useTranslations } from 'use-intl';
 
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Input } from '@/shared/ui/atoms/input/input';
-import { NativeSelect } from '@/shared/ui/atoms/native-select/native-select';
+import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
 
 export interface ModelTable {
   schema: string;
@@ -37,30 +37,30 @@ export const CubeRelationships = ({ tables, columns, value, onChange }: Props) =
           <div key={item.id} className="grid gap-3 rounded-lg border p-3 sm:grid-cols-2">
             <label>
               {t('table')}
-              <NativeSelect
+              <SelectField
                 className="block w-full rounded-md border bg-white p-2"
                 value={item.table}
-                onChange={(event) => {
+                onValueChange={(selectedValue) => {
                   const table = tables.find(
-                    (entry) => `${entry.schema}.${entry.name}` === event.target.value,
+                    (entry) => `${entry.schema}.${entry.name}` === selectedValue,
                   );
                   update(item.id, {
-                    table: event.target.value,
+                    table: selectedValue,
                     cube: table?.name ?? '',
                     target: '',
                   });
                 }}
               >
-                <option value="">{t('choose')}</option>
+                <SelectOption value="">{t('choose')}</SelectOption>
                 {tables.map((table) => (
-                  <option
+                  <SelectOption
                     key={`${table.schema}.${table.name}`}
                     value={`${table.schema}.${table.name}`}
                   >
                     {table.schema}.{table.name}
-                  </option>
+                  </SelectOption>
                 ))}
-              </NativeSelect>
+              </SelectField>
             </label>
             <label>
               {t('cube')}
@@ -72,47 +72,47 @@ export const CubeRelationships = ({ tables, columns, value, onChange }: Props) =
             </label>
             <label>
               {t('source')}
-              <NativeSelect
+              <SelectField
                 className="block w-full rounded-md border bg-white p-2"
                 value={item.source}
-                onChange={(event) => update(item.id, { source: event.target.value })}
+                onValueChange={(selectedValue) => update(item.id, { source: selectedValue })}
               >
-                <option value="">{t('choose')}</option>
+                <SelectOption value="">{t('choose')}</SelectOption>
                 {columns.map((column) => (
-                  <option key={column.name} value={column.name}>
+                  <SelectOption key={column.name} value={column.name}>
                     {column.name}
-                  </option>
+                  </SelectOption>
                 ))}
-              </NativeSelect>
+              </SelectField>
             </label>
             <label>
               {t('target')}
-              <NativeSelect
+              <SelectField
                 className="block w-full rounded-md border bg-white p-2"
                 value={item.target}
-                onChange={(event) => update(item.id, { target: event.target.value })}
+                onValueChange={(selectedValue) => update(item.id, { target: selectedValue })}
               >
-                <option value="">{t('choose')}</option>
+                <SelectOption value="">{t('choose')}</SelectOption>
                 {target?.columns.map((column) => (
-                  <option key={column.name} value={column.name}>
+                  <SelectOption key={column.name} value={column.name}>
                     {column.name}
-                  </option>
+                  </SelectOption>
                 ))}
-              </NativeSelect>
+              </SelectField>
             </label>
             <label>
               {t('relationship')}
-              <NativeSelect
+              <SelectField
                 className="block w-full rounded-md border bg-white p-2"
                 value={item.relationship}
-                onChange={(event) => update(item.id, { relationship: event.target.value })}
+                onValueChange={(selectedValue) => update(item.id, { relationship: selectedValue })}
               >
                 {['many_to_one', 'one_to_many', 'one_to_one'].map((type) => (
-                  <option key={type} value={type}>
+                  <SelectOption key={type} value={type}>
                     {t(type)}
-                  </option>
+                  </SelectOption>
                 ))}
-              </NativeSelect>
+              </SelectField>
             </label>
             <Button
               type="button"

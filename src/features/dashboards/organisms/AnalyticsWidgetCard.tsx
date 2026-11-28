@@ -6,21 +6,11 @@ import {
   Download,
   FileText,
   GripVertical,
-  MoreVertical,
   Pencil,
   RefreshCw,
   Trash2,
 } from 'lucide-react';
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type CSSProperties,
-} from 'react';
+import { lazy, Suspense, useCallback, useId, useState, type CSSProperties } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { loadSampleAnalytics } from '@/features/dashboards/lib/dashboard-demo';
@@ -33,9 +23,11 @@ import {
 import { queryKpi, querySavedSheetWidget } from '@/features/kpis/api/kpi-api';
 import { KpiResultView } from '@/features/kpis/organisms/KpiResultView';
 import { AppDialog } from '@/shared/components/molecules/app-dialog';
-import { useOutsideClick } from '@/shared/hooks/useOutsideClick';
 import { formatSolarPeriod } from '@/shared/lib/solar-calendar';
 import { Button } from '@/shared/ui/atoms/button/button';
+import { Typography } from '@/shared/ui/atoms/typography/typography';
+import { DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
+import { ActionMenu, ActionMenuItem } from '@/shared/ui/molecules/dropdown-menu/dropdown-menu';
 
 import type { DashboardWidget } from '@/features/dashboards/lib/dashboard';
 
@@ -64,25 +56,6 @@ export const AnalyticsWidgetCard = ({
   const locale = useLocale();
   const [records, setRecords] = useState(false);
   const [recordsOpen, setRecordsOpen] = useState(false);
-  const menuRef = useRef<HTMLDetailsElement>(null);
-  const closeMenu = useCallback(() => {
-    if (menuRef.current) menuRef.current.open = false;
-  }, []);
-  const runMenuAction = (action: () => void) => {
-    closeMenu();
-    action();
-  };
-  useOutsideClick(menuRef, closeMenu);
-  useEffect(() => {
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && menuRef.current?.open) {
-        closeMenu();
-        menuRef.current.querySelector('summary')?.focus();
-      }
-    };
-    document.addEventListener('keydown', closeOnEscape);
-    return () => document.removeEventListener('keydown', closeOnEscape);
-  }, [closeMenu]);
   const {
     attributes,
     listeners,
@@ -239,7 +212,7 @@ export const AnalyticsWidgetCard = ({
       ref={setNodeRef}
       data-dragging={isDragging || undefined}
       data-drop-target={(isOver && !isDragging) || undefined}
-      data-table-width={widget.tableWidth ?? 'full'}
+      data-table-width={widget.visual === 'table' ? (widget.tableWidth ?? 'full') : undefined}
       data-widget-source={widget.kpiQuery ? 'kpi' : undefined}
       className={`bi-widget analytics-widget bi-widget-${widget.size} bi-widget-visual-${widget.visual}`}
       style={
@@ -261,7 +234,9 @@ export const AnalyticsWidgetCard = ({
           <GripVertical aria-hidden="true" />
         </Button>
         <div className="analytics-widget-heading-text">
-          <h2>{widget.title || selected?.metric.title}</h2>
+          <Typography as="h2" variant={null}>
+            {widget.title || selected?.metric.title}
+          </Typography>
           {!widget.kpiQuery && filters.from && filters.to && (
             <p className="analytics-widget-period" dir="auto">
               {filters.from} – {filters.to}
@@ -274,69 +249,51 @@ export const AnalyticsWidgetCard = ({
               <RefreshCw aria-hidden="true" />
             </span>
           )}
-          <details ref={menuRef} className="bi-widget-menu">
-            <summary aria-label={t('actions')} title={t('actions')}>
-              <MoreVertical aria-hidden="true" />
-            </summary>
-            <div className="analytics-widget-menu">
-              <Button variant="ghost" size="sm" onClick={() => runMenuAction(onEdit)}>
-                <Pencil aria-hidden="true" />
-                {t('edit')}
-              </Button>
-              <Button variant="ghost" size="sm" onClick={() => runMenuAction(onDuplicate)}>
-                <Copy aria-hidden="true" />
-                {t('duplicate')}
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={refreshing || (!selected && !widget.kpiQuery)}
-                onClick={() =>
-                  runMenuAction(() => {
-                    if (widget.kpiQuery) {
-                      void kpi.refetch();
-                      return;
-                    }
-                    void result.refetch();
-                    if (widget.visual === 'card' && trendDimension) void trend.refetch();
-                  })
+          <ActionMenu label={t('actions')}>
+            <ActionMenuItem onSelect={onEdit}>
+              <Pencil aria-hidden="true" />
+              {t('edit')}
+            </ActionMenuItem>
+            <ActionMenuItem onSelect={onDuplicate}>
+              <Copy aria-hidden="true" />
+              {t('duplicate')}
+            </ActionMenuItem>
+            <ActionMenuItem
+              disabled={refreshing || (!selected && !widget.kpiQuery)}
+              onSelect={() => {
+                if (widget.kpiQuery) {
+                  void kpi.refetch();
+                  return;
                 }
-              >
-                <RefreshCw aria-hidden="true" />
-                {t('refresh')}
-              </Button>
-              {data && (
-                <>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() =>
-                      runMenuAction(() => {
-                        setRecords(true);
-                        setRecordsOpen(true);
-                      })
-                    }
-                  >
-                    <FileText aria-hidden="true" />
-                    {t('records')}
-                  </Button>
-                  <Button variant="ghost" size="sm" onClick={() => runMenuAction(download)}>
-                    <Download aria-hidden="true" />
-                    {t('export')}
-                  </Button>
-                </>
-              )}
-              <Button
-                className="bi-widget-action-danger"
-                variant="ghost"
-                size="sm"
-                onClick={() => runMenuAction(onRemove)}
-              >
-                <Trash2 aria-hidden="true" />
-                {t('remove')}
-              </Button>
-            </div>
-          </details>
+                void result.refetch();
+                if (widget.visual === 'card' && trendDimension) void trend.refetch();
+              }}
+            >
+              <RefreshCw aria-hidden="true" />
+              {t('refresh')}
+            </ActionMenuItem>
+            {data && (
+              <>
+                <ActionMenuItem
+                  onSelect={() => {
+                    setRecords(true);
+                    setRecordsOpen(true);
+                  }}
+                >
+                  <FileText aria-hidden="true" />
+                  {t('records')}
+                </ActionMenuItem>
+                <ActionMenuItem onSelect={download}>
+                  <Download aria-hidden="true" />
+                  {t('export')}
+                </ActionMenuItem>
+              </>
+            )}
+            <ActionMenuItem className="bi-widget-action-danger" onSelect={onRemove}>
+              <Trash2 aria-hidden="true" />
+              {t('remove')}
+            </ActionMenuItem>
+          </ActionMenu>
         </div>
         {widget.description && <p className="bi-widget-description">{widget.description}</p>}
         {widget.visual === 'card' && (
@@ -517,7 +474,7 @@ export const AnalyticsWidgetCard = ({
         onAfterClose={() => setRecords(false)}
       >
         <header>
-          <h2>{t('records')}</h2>
+          <DialogTitle>{t('records')}</DialogTitle>
           <Button variant="ghost" onClick={() => setRecordsOpen(false)}>
             {t('close')}
           </Button>

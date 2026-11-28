@@ -2,11 +2,11 @@ import { useController, type Control, type FieldValues, type Path } from 'react-
 
 import { Checkbox } from '@/shared/ui/atoms/checkbox/checkbox';
 
-import type * as React from 'react';
+import type { ComponentProps } from 'react';
 
 type ControlledCheckboxProps<T extends FieldValues> = Omit<
-  Omit<React.ComponentProps<'input'>, 'type'>,
-  'checked' | 'defaultChecked' | 'onChange' | 'name' | 'value'
+  ComponentProps<typeof Checkbox>,
+  'checked' | 'defaultChecked' | 'onCheckedChange' | 'name' | 'value'
 > & {
   control: Control<T>;
   name: Path<T>;
@@ -17,16 +17,19 @@ export function ControlledCheckbox<T extends FieldValues>({
   name,
   ...props
 }: ControlledCheckboxProps<T>) {
-  const { field, fieldState } = useController({ control, name });
-  const { ref, ...rest } = field;
+  const {
+    field: { name: fieldName, ref, value: fieldValue, onBlur, onChange },
+    fieldState: { invalid },
+  } = useController({ control, name });
   return (
     <Checkbox
       {...props}
-      {...rest}
+      name={fieldName}
       ref={ref}
-      checked={Boolean(field.value)}
-      onChange={(event) => field.onChange(event.target.checked)}
-      aria-invalid={Boolean(fieldState.error)}
+      onBlur={onBlur}
+      checked={Boolean(fieldValue)}
+      onCheckedChange={(value) => onChange(value === true)}
+      aria-invalid={invalid}
     />
   );
 }

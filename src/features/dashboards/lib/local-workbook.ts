@@ -1,0 +1,192 @@
+import type { KpiAggregation } from '@/features/kpis/api/kpi-api';
+
+export const chartTypes = [
+  'automatic',
+  'bar',
+  'line',
+  'area',
+  'square',
+  'circle',
+  'shape',
+  'table',
+  'pie',
+] as const;
+export const workbookAggregations = [
+  'sum',
+  'avg',
+  'min',
+  'max',
+  'count',
+  'uniqExact',
+] as const satisfies readonly KpiAggregation[];
+export const dimensionGranularities = ['day', 'exact'] as const;
+export const defaultChartColor = '#3656c6';
+export type Chart = (typeof chartTypes)[number];
+
+export const workbookFilterOperators = [
+  'eq',
+  'ne',
+  'gt',
+  'gte',
+  'lt',
+  'lte',
+  'like',
+  'in',
+  'not_in',
+  'is_null',
+  'is_not_null',
+] as const;
+
+export const workbookFilterLimit = 50;
+export const workbookFilterListLimit = 1000;
+export type WorkbookFilterScalar = string | number | boolean;
+
+export interface WorkbookFilter {
+  column: string;
+  operator: (typeof workbookFilterOperators)[number];
+  value?: WorkbookFilterScalar | WorkbookFilterScalar[];
+}
+
+export interface Sheet {
+  id: string;
+  name: string;
+  widgetTitle: string;
+  table: string;
+  dimension: string;
+  dimensionGranularity: (typeof dimensionGranularities)[number];
+  measure: string;
+  aggregation: KpiAggregation;
+  filters: WorkbookFilter[];
+  transposed: boolean;
+  chart: Chart;
+  color: string;
+  xAxisTitle: string;
+  yAxisTitle: string;
+  showGrid: boolean;
+  showLegend: boolean;
+  showValues: boolean;
+  showTooltip: boolean;
+  showXAxis: boolean;
+  showYAxis: boolean;
+  lineTension: number;
+  pointRadius: number;
+  lineWidth: number;
+  barRadius: number;
+}
+
+export interface Workbook {
+  name: string;
+  sheets: Sheet[];
+  dashboard: string[];
+  tables: string[];
+}
+
+export const blankSheet = (id: string, name: string): Sheet => ({
+  id,
+  name,
+  widgetTitle: '',
+  table: '',
+  dimension: '',
+  dimensionGranularity: 'day',
+  measure: '',
+  aggregation: 'sum',
+  filters: [],
+  transposed: false,
+  chart: 'bar',
+  color: defaultChartColor,
+  xAxisTitle: '',
+  yAxisTitle: '',
+  showGrid: true,
+  showLegend: true,
+  showValues: false,
+  showTooltip: true,
+  showXAxis: true,
+  showYAxis: true,
+  lineTension: 0,
+  pointRadius: 3,
+  lineWidth: 2,
+  barRadius: 4,
+});
+
+export const defaultWorkbook = (name: string, sheetName: string): Workbook => ({
+  name,
+  sheets: [blankSheet('worksheet-1', sheetName)],
+  dashboard: [],
+  tables: [],
+});
+
+export interface WorkbookHistory {
+  past: Workbook[];
+  current: Workbook;
+  future: Workbook[];
+}
+
+export type WorkbookAction =
+  { type: 'edit'; update: (current: Workbook) => Workbook } | { type: 'undo' } | { type: 'redo' };
+
+export const workbookHistory = (current: Workbook): WorkbookHistory => ({
+  past: [],
+  current,
+  future: [],
+});
+
+export const reduceWorkbook = (
+  history: WorkbookHistory,
+  action: WorkbookAction,
+): WorkbookHistory => {
+  const { past, current, future } = history;
+  if (action.type === 'undo') {
+    const previous = past.at(-1);
+    return previous
+      ? { past: past.slice(0, -1), current: previous, future: [current, ...future] }
+      : history;
+  }
+  if (action.type === 'redo') {
+    const [next, ...rest] = future;
+    return next ? { past: [...past, current], current: next, future: rest } : history;
+  }
+  const next = action.update(current);
+  return next === current
+    ? history
+    : { past: [...past.slice(-49), current], current: next, future: [] };
+};
+
+export const isNumericColumn = (type: string) =>
+  /^(?:(?:Nullable|LowCardinality)\()*(?:U?Int|Float|BFloat|Decimal)(?:\d|\()/i.test(type);
+
+export const isDateColumn = (type: string) =>
+  /^(?:(?:Nullable|LowCardinality)\(\s*)*Date(?:32|Time(?:64)?)?(?:\(|$)/i.test(type.trim());
+
+export type AxisShelf = 'columns' | 'rows';
+
+export const columnRole = ({ name, type }: { name: string; type: string }) =>
+  isNumericColumn(type) && !/(^|_)id$/i.test(name) ? 'measure' : 'dimension';
+
+export const axisField = (sheet: Sheet, shelf: AxisShelf) =>
+  (shelf === 'columns') !== sheet.transposed ? 'dimension' : 'measure';
+
+export const placeAxisField = (
+  sheet: Sheet,
+  table: string,
+  column: { name: string; type: string },
+  shelf: AxisShelf,
+): Sheet => {
+  const role = columnRole(column);
+  const other = role === 'dimension' ? 'measure' : 'dimension';
+  const transposed = (shelf === 'columns') === (role === 'measure');
+  const switchingTable = sheet.table !== table;
+
+  if (!switchingTable && sheet[role] === column.name && sheet.transposed === transposed)
+    return sheet;
+
+  return {
+    ...sheet,
+    table,
+    transposed,
+    filters: switchingTable ? [] : sheet.filters,
+    [role]: column.name,
+    [other]: switchingTable || sheet.transposed !== transposed ? '' : sheet[other],
+    aggregation:
+      role === 'dimension' && (switchingTable || !sheet.measure) ? 'count' : sheet.aggregation,
+  };
+};

@@ -10,7 +10,11 @@ const notifyError = (error: unknown): void => {
 };
 
 export const queryClient = new QueryClient({
-  queryCache: new QueryCache({ onError: notifyError }),
+  queryCache: new QueryCache({
+    onError: (error, query) => {
+      if (query.meta?.errorPresentation !== 'inline') notifyError(error);
+    },
+  }),
   mutationCache: new MutationCache({
     onError: notifyError,
   }),

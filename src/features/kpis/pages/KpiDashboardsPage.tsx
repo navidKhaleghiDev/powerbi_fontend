@@ -23,6 +23,7 @@ import {
 import { KpiChartEditor } from '@/features/kpis/organisms/KpiChartEditor';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Input } from '@/shared/ui/atoms/input/input';
+import { Typography } from '@/shared/ui/atoms/typography/typography';
 
 export const KpiDashboardsPage = () => {
   const t = useTranslations('kpis');
@@ -66,11 +67,15 @@ export const KpiDashboardsPage = () => {
   return (
     <section className="kpi-management-page mx-auto max-w-6xl space-y-6 p-6">
       <header className="space-y-2">
-        <h1 className="text-2xl font-semibold">{t('title')}</h1>
+        <Typography as="h1" variant={null} className="text-2xl font-semibold">
+          {t('title')}
+        </Typography>
         <p>{t('description')}</p>
       </header>
       <section className="kpi-management-panel space-y-3">
-        <h2 className="text-xl font-semibold">{t('savedDashboards')}</h2>
+        <Typography as="h2" variant={null} className="text-xl font-semibold">
+          {t('savedDashboards')}
+        </Typography>
         {dashboards.isPending && <p role="status">{t('loading')}</p>}
         {dashboards.isError && <p role="alert">{dashboards.error.message}</p>}
         {dashboards.data?.length === 0 && <p>{t('noDashboards')}</p>}
@@ -95,7 +100,9 @@ export const KpiDashboardsPage = () => {
           if (charts.length && charts.every(isValidChart)) create.mutate(values);
         })}
       >
-        <h2 className="text-xl font-semibold">{t('createDashboard')}</h2>
+        <Typography as="h2" variant={null} className="text-xl font-semibold">
+          {t('createDashboard')}
+        </Typography>
         <label className="grid gap-1 text-sm">
           {t('dashboardTitle')}
           <Input maxLength={100} aria-invalid={!!errors.title} {...register('title')} />

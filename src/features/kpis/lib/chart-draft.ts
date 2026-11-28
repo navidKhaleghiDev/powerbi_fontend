@@ -1,3 +1,5 @@
+import { createId } from '@/shared/lib/create-id';
+
 import type {
   KpiAggregation,
   KpiChartCreate,
@@ -34,7 +36,7 @@ export interface ChartDraft {
   filters: FilterDraft[];
 }
 export const newChart = (): ChartDraft => ({
-  id: crypto.randomUUID(),
+  id: createId(),
   title: '',
   description: '',
   x_label: '',

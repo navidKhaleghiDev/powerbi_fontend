@@ -13,6 +13,7 @@ import {
   type ChartDraft,
 } from '@/features/kpis/lib/chart-draft';
 import { KpiChartEditor } from '@/features/kpis/organisms/KpiChartEditor';
+import { createId } from '@/shared/lib/create-id';
 import { Button } from '@/shared/ui/atoms/button/button';
 
 import type { DashboardWidget } from '@/features/dashboards/lib/dashboard';
@@ -44,7 +45,7 @@ export const KpiWidgetEditor = ({
           : 'bar',
     filters: (widget.kpiQuery?.filters ?? []).map((filter) => ({
       ...filter,
-      id: crypto.randomUUID(),
+      id: createId(),
       value: Array.isArray(filter.value) ? filter.value.join(',') : String(filter.value ?? ''),
     })),
   }));

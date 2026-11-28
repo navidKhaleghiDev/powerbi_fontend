@@ -11,6 +11,7 @@ import {
   type Turn,
 } from '@/features/assistant/lib/core';
 import { appEnv } from '@/shared/config/env';
+import { createId } from '@/shared/lib/create-id';
 
 export const AssistantProvider = ({ children }: { children: ReactNode }) => {
   const { pathname } = useLocation();
@@ -68,7 +69,7 @@ export const AssistantProvider = ({ children }: { children: ReactNode }) => {
       retry && previous
         ? previous
         : {
-            id: crypto.randomUUID(),
+            id: createId(),
             question: question?.trim() ?? '',
             context: structuredClone({
               version: 1 as const,

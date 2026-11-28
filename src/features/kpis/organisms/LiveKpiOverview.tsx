@@ -9,6 +9,7 @@ import {
   querySavedKpiChart,
 } from '@/features/kpis/api/kpi-api';
 import { KpiResultView } from '@/features/kpis/organisms/KpiResultView';
+import { Typography } from '@/shared/ui/atoms/typography/typography';
 
 export const LiveKpiOverview = () => {
   const t = useTranslations('kpis');
@@ -37,7 +38,9 @@ export const LiveKpiOverview = () => {
       aria-label={t('title')}
     >
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-semibold">{t('title')}</h2>
+        <Typography as="h2" variant={null} className="font-semibold">
+          {t('title')}
+        </Typography>
         <Link to="/$locale/kpis" params={{ locale }} className="text-sm underline">
           {t('viewAll')}
         </Link>

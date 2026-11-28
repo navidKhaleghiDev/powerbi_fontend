@@ -1,0 +1,637 @@
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  BarChart3,
+  ChartArea,
+  ChartLine,
+  ChartPie,
+  Circle,
+  Database,
+  LayoutDashboard,
+  Play,
+  Plus,
+  Redo2,
+  Settings2,
+  Shapes,
+  Square,
+  Table2,
+  Undo2,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
+import { useEffect, useReducer, useRef, useState, type KeyboardEvent } from 'react';
+import { useTranslations } from 'use-intl';
+
+import {
+  blankSheet,
+  chartTypes,
+  dimensionGranularities,
+  isDateColumn,
+  defaultWorkbook,
+  axisField,
+  placeAxisField,
+  type AxisShelf,
+  type Chart,
+  reduceWorkbook,
+  workbookHistory,
+  workbookFilterLimit,
+  type Sheet,
+  type Workbook,
+  type WorkbookFilter,
+} from '@/features/dashboards/lib/local-workbook';
+import { useWorkbookCatalog } from '@/features/dashboards/lib/use-workbook-catalog';
+import { beginDrag, sheetType, type CatalogField } from '@/features/dashboards/lib/workbook-drag';
+import { readWorkbook, saveWorkbook } from '@/features/dashboards/lib/workbook-storage';
+import { WorkbookAxisShelf } from '@/features/dashboards/organisms/WorkbookAxisShelf';
+import { WorkbookDashboard } from '@/features/dashboards/organisms/WorkbookDashboard';
+import { WorkbookFilterShelf } from '@/features/dashboards/organisms/WorkbookFilterShelf';
+import { WorkbookResult } from '@/features/dashboards/organisms/WorkbookResult';
+import { WorkbookSource } from '@/features/dashboards/organisms/WorkbookSource';
+import { WorkbookTableCatalog } from '@/features/dashboards/organisms/WorkbookTableCatalog';
+import { IconTooltip } from '@/shared/components/molecules/icon-tooltip';
+import { createId } from '@/shared/lib/create-id';
+import { Button } from '@/shared/ui/atoms/button/button';
+import { Checkbox } from '@/shared/ui/atoms/checkbox/checkbox';
+import { Input } from '@/shared/ui/atoms/input/input';
+import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
+import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
+
+import type { MartTableDetails } from '@/features/kpis/api/kpi-api';
+
+const chartIcons: Record<Chart, LucideIcon> = {
+  automatic: Play,
+  bar: BarChart3,
+  line: ChartLine,
+  area: ChartArea,
+  square: Square,
+  circle: Circle,
+  shape: Shapes,
+  table: Table2,
+  pie: ChartPie,
+};
+
+export const LocalWorkbookPage = () => {
+  const t = useTranslations('localWorkbook');
+  const [history, dispatch] = useReducer(reduceWorkbook, null, () => {
+    const defaults = defaultWorkbook(t('workbook'), t('sheetNumber', { number: 1 }));
+    const saved = readWorkbook();
+    return workbookHistory(
+      saved ? { ...saved, sheets: saved.sheets.length ? saved.sheets : defaults.sheets } : defaults,
+    );
+  });
+  const workbook = history.current;
+  const persistedWorkbook = useRef(workbook);
+  const [selectedView, setView] = useState(() => workbook.sheets[0]?.id ?? 'dashboard');
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [filterTarget, setFilterTarget] = useState<{
+    sheetId: string;
+    field: CatalogField;
+    condition?: WorkbookFilter;
+  }>();
+  const sheet = workbook.sheets.find(({ id }) => id === selectedView);
+  const { signedIn, catalog } = useWorkbookCatalog({ enabled: Boolean(sheet?.table) });
+  const queryClient = useQueryClient();
+  const findTable = (name: string) =>
+    catalog.data?.find(({ name: tableName }) => tableName === name) ??
+    queryClient.getQueryData<MartTableDetails>(['workbook-mart-columns', name]);
+  const dimension = signedIn
+    ? findTable(sheet?.table ?? '')?.columns.find(({ name }) => name === sheet?.dimension)
+    : undefined;
+  const view = selectedView === 'source' || sheet ? selectedView : 'dashboard';
+  const navigateHistory = (type: 'undo' | 'redo') => {
+    setFilterTarget(undefined);
+    dispatch({ type });
+  };
+  const change = (update: (current: Workbook) => Workbook) => dispatch({ type: 'edit', update });
+  const editSheet = (id: string, patch: Partial<Sheet>) =>
+    change((current) => ({
+      ...current,
+      sheets: current.sheets.map((item) => (item.id === id ? { ...item, ...patch } : item)),
+    }));
+  const updateSheetTable = (id: string, update: (sheet: Sheet) => Sheet) =>
+    change((current) => {
+      const active = current.sheets.find((item) => item.id === id);
+      if (!active) return current;
+      const updated = update(active);
+      if (updated === active) return current;
+      return {
+        ...current,
+        tables: current.tables.includes(updated.table)
+          ? current.tables
+          : [...current.tables, updated.table],
+        sheets: current.sheets.map((item) => (item.id === id ? updated : item)),
+      };
+    });
+  const assignColumn = (field: CatalogField, shelf: AxisShelf | 'filters') => {
+    if (!sheet || !signedIn) return;
+    const table = findTable(field.table);
+    const column = table?.columns.find(({ name }) => name === field.column);
+    if (!table || !column) return;
+    if (shelf === 'filters') {
+      setFilterTarget({ sheetId: sheet.id, field });
+      return;
+    }
+    setFilterTarget(undefined);
+    updateSheetTable(sheet.id, (active) => placeAxisField(active, table.name, column, shelf));
+  };
+  const activeFilter = filterTarget?.sheetId === sheet?.id ? filterTarget : undefined;
+  const targetField = activeFilter?.field;
+  const targetColumn =
+    signedIn && targetField
+      ? findTable(targetField.table)?.columns.find(({ name }) => name === targetField.column)
+      : undefined;
+  const filterEditor =
+    sheet && targetField
+      ? {
+          field: targetField,
+          type: targetColumn?.type ?? '',
+          condition: activeFilter?.condition,
+          error: !targetColumn
+            ? t('filterColumnUnavailable')
+            : sheet.table && sheet.table !== targetField.table
+              ? t('filterSameTable')
+              : sheet.filters.length >= workbookFilterLimit && !activeFilter?.condition
+                ? t('filterLimit')
+                : undefined,
+        }
+      : undefined;
+  const applyFilters = (incoming: WorkbookFilter[]) => {
+    if (!sheet || !filterEditor || filterEditor.error) return;
+    const {
+      field: { table },
+      condition,
+    } = filterEditor;
+    updateSheetTable(sheet.id, (active) => {
+      if (active.table && active.table !== table) return active;
+      if (condition && !active.filters.includes(condition)) return active;
+      const replacedColumns = new Set(incoming.map(({ column }) => column));
+      const filters = [
+        ...active.filters.filter((item) => !replacedColumns.has(item.column)),
+        ...incoming,
+      ];
+      if (filters.length > workbookFilterLimit) return active;
+      if (JSON.stringify(active.filters) === JSON.stringify(filters)) return active;
+      return { ...active, table, filters };
+    });
+    setFilterTarget(undefined);
+  };
+  const applyFilter = (filter: WorkbookFilter) => applyFilters([filter]);
+  const applyFilterRange = (filters: WorkbookFilter[]) => applyFilters(filters);
+  const persist = (value: Workbook) => {
+    try {
+      saveWorkbook(value);
+      persistedWorkbook.current = value;
+    } catch {
+      // The workbook remains usable in memory when storage is unavailable.
+    }
+  };
+
+  useEffect(() => {
+    if (persistedWorkbook.current !== workbook) persist(workbook);
+  }, [workbook]);
+
+  const addSheet = () => {
+    const id = createId();
+    change((current) => ({
+      ...current,
+      sheets: [
+        ...current.sheets,
+        blankSheet(id, t('sheetNumber', { number: current.sheets.length + 1 })),
+      ],
+    }));
+    setView(id);
+  };
+  const addWidget = (id: string) =>
+    change((current) =>
+      current.dashboard.includes(id) || !current.sheets.some((item) => item.id === id)
+        ? current
+        : { ...current, dashboard: [...current.dashboard, id] },
+    );
+  const handleShortcuts = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+    if (event.code === 'KeyS') {
+      event.preventDefault();
+      persist(workbook);
+      return;
+    }
+    if (
+      event.target instanceof HTMLElement &&
+      event.target.closest('input, textarea, select, [contenteditable="true"]')
+    )
+      return;
+    if (event.code === 'KeyZ' || event.code === 'KeyY') {
+      event.preventDefault();
+      navigateHistory(event.shiftKey || event.code === 'KeyY' ? 'redo' : 'undo');
+    }
+  };
+  return (
+    <div className="nb-workbook" onKeyDown={handleShortcuts}>
+      <header className="nb-workbook-chrome">
+        <div className="nb-workbook-header">
+          <strong className="nb-workbook-brand" dir="ltr">
+            NETBI
+          </strong>
+        </div>
+        <div className="nb-workbook-toolbar" role="group" aria-label={t('toolbar')}>
+          <div className="nb-workbook-tool-group">
+            <IconTooltip label={t('undo')}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-keyshortcuts="Control+Z Meta+Z"
+                disabled={!history.past.length}
+                onClick={() => navigateHistory('undo')}
+              >
+                <Undo2 size={15} aria-hidden />
+              </Button>
+            </IconTooltip>
+            <IconTooltip label={t('redo')}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y"
+                disabled={!history.future.length}
+                onClick={() => navigateHistory('redo')}
+              >
+                <Redo2 size={15} aria-hidden />
+              </Button>
+            </IconTooltip>
+          </div>
+          <IconTooltip label={t('model')}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-pressed={view === 'source'}
+              onClick={() => setView('source')}
+            >
+              <Database size={15} aria-hidden />
+            </Button>
+          </IconTooltip>
+        </div>
+      </header>
+      <div className="nb-workbook-stage">
+        {view === 'source' && <WorkbookSource />}
+        {view !== 'source' && sheet && (
+          <div className="nb-workbook-body nb-workbook-sheet">
+            <WorkbookTableCatalog onColumnPick={assignColumn} searchMode="tables" />
+            <div className="nb-workbook-content">
+              {(['columns', 'rows'] as const).map((shelf) => {
+                const field = axisField(sheet, shelf);
+                return (
+                  <WorkbookAxisShelf
+                    key={shelf}
+                    shelf={shelf}
+                    value={sheet[field]}
+                    kind={field}
+                    aggregation={sheet.aggregation}
+                    onAssign={assignColumn}
+                    onAggregationChange={(aggregation) =>
+                      updateSheetTable(sheet.id, (active) =>
+                        field === 'measure'
+                          ? { ...active, aggregation }
+                          : { ...active, aggregation: 'count', measure: '' },
+                      )
+                    }
+                    onClear={() =>
+                      editSheet(sheet.id, {
+                        [field]: '',
+                        ...(field === 'measure' ? { aggregation: 'count' } : {}),
+                      })
+                    }
+                  />
+                );
+              })}
+              <div className="nb-workbook-sheet-settings">
+                <fieldset className="nb-workbook-appearance nb-workbook-chart-config">
+                  <legend>{t('chartAppearance')}</legend>
+                  <label>
+                    {t('marks')}
+                    <SelectField
+                      value={sheet.chart}
+                      onValueChange={(selectedValue) => {
+                        const chart = chartTypes.find((item) => item === selectedValue);
+                        if (chart) editSheet(sheet.id, { chart });
+                      }}
+                    >
+                      {chartTypes.map((chart) => {
+                        const Icon = chartIcons[chart];
+                        const label = t(chart);
+                        return (
+                          <SelectOption key={chart} value={chart} textValue={label}>
+                            <span className="inline-flex items-center gap-2">
+                              <Icon className="size-4 shrink-0" aria-hidden />
+                              {label}
+                            </span>
+                          </SelectOption>
+                        );
+                      })}
+                    </SelectField>
+                  </label>
+                  {dimension && isDateColumn(dimension.type) && (
+                    <label>
+                      {t('dateGrouping')}
+                      <SelectField
+                        value={sheet.dimensionGranularity}
+                        onValueChange={(value) => {
+                          const dimensionGranularity = dimensionGranularities.find(
+                            (item) => item === value,
+                          );
+                          if (dimensionGranularity) editSheet(sheet.id, { dimensionGranularity });
+                        }}
+                      >
+                        <SelectOption value="day">{t('groupByDay')}</SelectOption>
+                        <SelectOption value="exact">{t('groupByExactTime')}</SelectOption>
+                      </SelectField>
+                    </label>
+                  )}
+                  <label>
+                    {t('color')}
+                    <Input
+                      type="color"
+                      className="nb-workbook-color"
+                      value={sheet.color}
+                      onInput={(event) => {
+                        const color = event.currentTarget.value;
+                        if (sheet.color !== color) editSheet(sheet.id, { color });
+                      }}
+                    />
+                  </label>
+                  {sheet.chart !== 'pie' && sheet.chart !== 'table' && (
+                    <>
+                      <label>
+                        {t('xAxisTitle')}
+                        <Input
+                          value={sheet.xAxisTitle}
+                          onChange={(event) =>
+                            editSheet(sheet.id, { xAxisTitle: event.currentTarget.value })
+                          }
+                        />
+                      </label>
+                      <label>
+                        {t('yAxisTitle')}
+                        <Input
+                          value={sheet.yAxisTitle}
+                          onChange={(event) =>
+                            editSheet(sheet.id, { yAxisTitle: event.currentTarget.value })
+                          }
+                        />
+                      </label>
+                    </>
+                  )}
+                  <IconTooltip label={t('moreChartSettings')}>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-xs"
+                      className="nb-workbook-settings-trigger"
+                      onClick={() => setSettingsOpen(true)}
+                    >
+                      <Settings2 size={14} aria-hidden />
+                    </Button>
+                  </IconTooltip>
+                  <Dialog
+                    open={settingsOpen}
+                    onClose={() => setSettingsOpen(false)}
+                    className="nb-workbook-settings-dialog"
+                  >
+                    <header>
+                      <DialogTitle>{t('chartSettings')}</DialogTitle>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={t('close')}
+                        onClick={() => setSettingsOpen(false)}
+                      >
+                        <X size={16} aria-hidden />
+                      </Button>
+                    </header>
+                    <div className="nb-workbook-advanced-settings">
+                      {sheet.chart !== 'pie' && sheet.chart !== 'table' && (
+                        <>
+                          <label className="nb-workbook-setting-check">
+                            <Checkbox
+                              checked={sheet.showGrid}
+                              onCheckedChange={(checked) =>
+                                editSheet(sheet.id, { showGrid: checked === true })
+                              }
+                            />
+                            <span>{t('showGrid')}</span>
+                          </label>
+                        </>
+                      )}
+                      <label className="nb-workbook-setting-check">
+                        <Checkbox
+                          checked={sheet.showLegend}
+                          onCheckedChange={(checked) =>
+                            editSheet(sheet.id, { showLegend: checked === true })
+                          }
+                        />
+                        <span>{t('showLegend')}</span>
+                      </label>
+                      {sheet.chart !== 'table' && (
+                        <label className="nb-workbook-setting-check">
+                          <Checkbox
+                            checked={sheet.showTooltip}
+                            onCheckedChange={(checked) =>
+                              editSheet(sheet.id, { showTooltip: checked === true })
+                            }
+                          />
+                          <span>{t('showTooltip')}</span>
+                        </label>
+                      )}
+                      {sheet.chart !== 'pie' && sheet.chart !== 'table' && (
+                        <>
+                          <label className="nb-workbook-setting-check">
+                            <Checkbox
+                              checked={sheet.showValues}
+                              onCheckedChange={(checked) =>
+                                editSheet(sheet.id, { showValues: checked === true })
+                              }
+                            />
+                            <span>{t('showValues')}</span>
+                          </label>
+                          <label className="nb-workbook-setting-check">
+                            <Checkbox
+                              checked={sheet.showXAxis}
+                              onCheckedChange={(checked) =>
+                                editSheet(sheet.id, { showXAxis: checked === true })
+                              }
+                            />
+                            <span>{t('showXAxis')}</span>
+                          </label>
+                          <label className="nb-workbook-setting-check">
+                            <Checkbox
+                              checked={sheet.showYAxis}
+                              onCheckedChange={(checked) =>
+                                editSheet(sheet.id, { showYAxis: checked === true })
+                              }
+                            />
+                            <span>{t('showYAxis')}</span>
+                          </label>
+                        </>
+                      )}
+                      {['line', 'area'].includes(sheet.chart) && (
+                        <label>
+                          {t('lineTension')}
+                          <Input
+                            type="range"
+                            min={0}
+                            max={0.5}
+                            step={0.05}
+                            value={sheet.lineTension}
+                            onChange={(event) =>
+                              editSheet(sheet.id, {
+                                lineTension: event.currentTarget.valueAsNumber,
+                              })
+                            }
+                          />
+                        </label>
+                      )}
+                      {['line', 'area', 'square', 'circle', 'shape'].includes(sheet.chart) && (
+                        <label>
+                          {t('pointRadius')}
+                          <Input
+                            type="number"
+                            min={0}
+                            max={12}
+                            step={1}
+                            value={sheet.pointRadius}
+                            onChange={(event) => {
+                              const pointRadius = event.currentTarget.valueAsNumber;
+                              if (Number.isFinite(pointRadius)) {
+                                editSheet(sheet.id, {
+                                  pointRadius: Math.max(0, Math.min(12, pointRadius)),
+                                });
+                              }
+                            }}
+                          />
+                        </label>
+                      )}
+                      {['line', 'area'].includes(sheet.chart) && (
+                        <label>
+                          {t('lineWidth')}
+                          <Input
+                            type="number"
+                            min={1}
+                            max={5}
+                            step={0.5}
+                            value={sheet.lineWidth}
+                            onChange={(event) => {
+                              const lineWidth = event.currentTarget.valueAsNumber;
+                              if (Number.isFinite(lineWidth)) {
+                                editSheet(sheet.id, {
+                                  lineWidth: Math.max(1, Math.min(5, lineWidth)),
+                                });
+                              }
+                            }}
+                          />
+                        </label>
+                      )}
+                      {['automatic', 'bar'].includes(sheet.chart) && (
+                        <label>
+                          {t('barRadius')}
+                          <Input
+                            type="number"
+                            min={0}
+                            max={20}
+                            step={1}
+                            value={sheet.barRadius}
+                            onChange={(event) => {
+                              const barRadius = event.currentTarget.valueAsNumber;
+                              if (Number.isFinite(barRadius)) {
+                                editSheet(sheet.id, {
+                                  barRadius: Math.max(0, Math.min(20, barRadius)),
+                                });
+                              }
+                            }}
+                          />
+                        </label>
+                      )}
+                    </div>
+                  </Dialog>
+                </fieldset>
+                <WorkbookFilterShelf
+                  key={sheet.id}
+                  filters={sheet.filters}
+                  editor={filterEditor}
+                  onPick={(field) => assignColumn(field, 'filters')}
+                  onConfigure={(condition) => {
+                    setFilterTarget({
+                      sheetId: sheet.id,
+                      field: { table: sheet.table, column: condition.column },
+                      condition,
+                    });
+                  }}
+                  onApply={applyFilter}
+                  onApplyRange={applyFilterRange}
+                  onCancel={() => setFilterTarget(undefined)}
+                  onRemove={(condition) => {
+                    setFilterTarget(undefined);
+                    editSheet(sheet.id, {
+                      filters: sheet.filters.filter((item) => item !== condition),
+                    });
+                  }}
+                />
+              </div>
+              <div className="nb-workbook-plot">
+                <WorkbookResult key={sheet.id} sheet={sheet} />
+              </div>
+            </div>
+          </div>
+        )}
+        {view === 'dashboard' && (
+          <WorkbookDashboard
+            workbook={workbook}
+            openSheet={setView}
+            addWidget={addWidget}
+            change={change}
+          />
+        )}
+        <nav className="nb-workbook-tabs" aria-label={t('workbook')}>
+          <Button
+            variant="ghost"
+            size="auto"
+            type="button"
+            aria-pressed={view === 'source'}
+            onClick={() => setView('source')}
+          >
+            <Database size={16} aria-hidden />
+            {t('source')}
+          </Button>
+          {workbook.sheets.map((item) => (
+            <Button
+              variant="ghost"
+              size="auto"
+              type="button"
+              key={item.id}
+              aria-pressed={view === item.id}
+              draggable
+              onDragStart={(event) => beginDrag(event, sheetType, item.id)}
+              onClick={() => setView(item.id)}
+            >
+              <BarChart3 size={16} aria-hidden />
+              {item.name || t('untitled')}
+            </Button>
+          ))}
+          <Button
+            variant="ghost"
+            size="auto"
+            type="button"
+            aria-pressed={view === 'dashboard'}
+            onClick={() => setView('dashboard')}
+          >
+            <LayoutDashboard size={16} aria-hidden />
+            {t('dashboard')}
+          </Button>
+          <Button variant="ghost" size="auto" type="button" onClick={addSheet}>
+            <Plus size={16} aria-hidden />
+            {t('newSheet')}
+          </Button>
+        </nav>
+      </div>
+    </div>
+  );
+};

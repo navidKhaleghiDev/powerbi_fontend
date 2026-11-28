@@ -8,11 +8,14 @@ import {
   createCubeQueryFormSchema,
   type CubeQueryFormValues,
 } from '@/features/data-platform/lib/cube-query-form-schema';
+import { createId } from '@/shared/lib/create-id';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Checkbox } from '@/shared/ui/atoms/checkbox/checkbox';
 import { Input } from '@/shared/ui/atoms/input/input';
-import { NativeSelect } from '@/shared/ui/atoms/native-select/native-select';
-import { Radio } from '@/shared/ui/atoms/radio/radio';
+import { Radio, RadioGroup } from '@/shared/ui/atoms/radio/radio';
+import { ControlledSelect } from '@/shared/ui/atoms/select/controlled-select';
+import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
+import { Typography } from '@/shared/ui/atoms/typography/typography';
 
 import type { createCubeClient } from '@/features/data-platform/lib/cube';
 import type { Query } from '@cubejs-client/core';
@@ -98,7 +101,7 @@ export const CubeQueryPanel = ({
       if (!submitted || !client) throw new Error('No connection or query');
       const result = await client.load(submitted);
       return (result.rawData() as Record<string, unknown>[]).map((row) => ({
-        id: crypto.randomUUID(),
+        id: createId(),
         values: row,
       }));
     },
@@ -138,20 +141,22 @@ export const CubeQueryPanel = ({
           : '—';
   return (
     <section className="space-y-3 rounded-lg border p-4" aria-labelledby={`${id}-title`}>
-      <h3 id={`${id}-title`} className="font-bold">
+      <Typography as="h3" variant={null} id={`${id}-title`} className="font-bold">
         {d('title')}
-      </h3>
+      </Typography>
       <p className="text-sm text-slate-500">{d('description')}</p>
       <div className="grid min-h-[65vh] gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
         <aside className="space-y-3 rounded-lg border bg-slate-100/20 p-3">
-          <h4 className="font-semibold">{d('cubes')}</h4>
+          <Typography as="h4" variant={null} className="font-semibold">
+            {d('cubes')}
+          </Typography>
           <label className="block text-sm">
             {d('source')}
-            <NativeSelect
+            <SelectField
               className="mt-1 w-full rounded-md border bg-white p-2"
               value={cube}
-              onChange={(event) => {
-                setCube(event.target.value);
+              onValueChange={(selectedValue) => {
+                setCube(selectedValue);
                 setMeasure('');
                 setDimension('');
                 setValue('time', '');
@@ -159,13 +164,13 @@ export const CubeQueryPanel = ({
                 setSubmitted(null);
               }}
             >
-              <option value="">{d('all')}</option>
+              <SelectOption value="">{d('all')}</SelectOption>
               {cubes.map((name) => (
-                <option key={name} value={name}>
+                <SelectOption key={name} value={name}>
                   {name}
-                </option>
+                </SelectOption>
               ))}
-            </NativeSelect>
+            </SelectField>
           </label>
           <label className="block" htmlFor={`${id}-search`}>
             {t('memberSearch')}
@@ -176,10 +181,19 @@ export const CubeQueryPanel = ({
             onChange={(event) => setMemberSearch(event.target.value)}
           />
           <label className="flex items-center gap-2 text-sm">
-            <Checkbox checked={usedOnly} onChange={(event) => setUsedOnly(event.target.checked)} />
+            <Checkbox
+              checked={usedOnly}
+              onCheckedChange={(checked) => setUsedOnly(checked === true)}
+            />
             {t('usedOnly')}
           </label>
-          <div className="max-h-[65vh] space-y-3 overflow-auto">
+          <RadioGroup
+            aria-label={t('measure')}
+            name={`${id}-measure`}
+            value={measure}
+            onValueChange={setMeasure}
+            className="max-h-[65vh] space-y-3 overflow-auto"
+          >
             {[...new Set([...measures, ...dimensions].map((item) => item.name.split('.')[0]))].map(
               (cubeName) => {
                 const visible = (item: Member) =>
@@ -205,11 +219,7 @@ export const CubeQueryPanel = ({
                           key={item.name}
                           className={`flex items-start gap-2 rounded-md p-2 text-sm ${measure === item.name ? 'bg-zinc-300/10' : ''}`}
                         >
-                          <Radio
-                            name={`${id}-measure`}
-                            checked={measure === item.name}
-                            onChange={() => setMeasure(item.name)}
-                          />
+                          <Radio value={item.name} />
                           <span className="min-w-0 break-all" dir="ltr">
                             # {item.title}
                             <small className="block text-slate-500">{item.name}</small>
@@ -229,7 +239,7 @@ export const CubeQueryPanel = ({
                           >
                             <Checkbox
                               checked={checked}
-                              onChange={() => {
+                              onCheckedChange={() => {
                                 if (isTime) setValue('time', checked ? '' : item.name);
                                 else {
                                   setDimension(checked ? '' : item.name);
@@ -249,7 +259,7 @@ export const CubeQueryPanel = ({
                 );
               },
             )}
-          </div>
+          </RadioGroup>
         </aside>
         <div className="min-w-0 space-y-4">
           <div className="flex flex-wrap gap-2 border-b pb-3">
@@ -293,58 +303,62 @@ export const CubeQueryPanel = ({
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="rounded-lg border p-3 text-sm">
               <span className="mb-2 block font-semibold">{d('columns')}</span>
-              <NativeSelect
+              <SelectField
                 className="w-full rounded-md border bg-white p-2"
                 value={dimension}
-                onChange={(event) => {
-                  setDimension(event.target.value);
+                onValueChange={(selectedValue) => {
+                  setDimension(selectedValue);
                   setValue('filter', '');
                 }}
               >
-                <option value="">{t('none')}</option>
+                <SelectOption value="">{t('none')}</SelectOption>
                 {dimensions
                   .filter(
                     (item) => item.type !== 'time' && (!cube || item.name.startsWith(`${cube}.`)),
                   )
                   .map((item) => (
-                    <option key={item.name} value={item.name}>
+                    <SelectOption key={item.name} value={item.name}>
                       {item.title}
-                    </option>
+                    </SelectOption>
                   ))}
-              </NativeSelect>
+              </SelectField>
             </label>
             <label className="rounded-lg border p-3 text-sm">
               <span className="mb-2 block font-semibold">{d('rows')}</span>
-              <NativeSelect
+              <SelectField
                 className="w-full rounded-md border bg-white p-2"
                 value={measure}
-                onChange={(event) => setMeasure(event.target.value)}
+                onValueChange={(selectedValue) => setMeasure(selectedValue)}
               >
-                <option value="">{t('none')}</option>
+                <SelectOption value="">{t('none')}</SelectOption>
                 {measures
                   .filter((item) => !cube || item.name.startsWith(`${cube}.`))
                   .map((item) => (
-                    <option key={item.name} value={item.name}>
+                    <SelectOption key={item.name} value={item.name}>
                       {item.title}
-                    </option>
+                    </SelectOption>
                   ))}
-              </NativeSelect>
+              </SelectField>
             </label>
             <section className="space-y-2 rounded-lg border p-3 text-sm">
-              <h4 className="font-semibold">{d('marks')}</h4>
+              <Typography as="h4" variant={null} className="font-semibold">
+                {d('marks')}
+              </Typography>
               <label className="flex items-center gap-2">
                 <Checkbox
                   checked={showValues}
-                  onChange={(event) => {
-                    setShowValues(event.target.checked);
-                    onShowValuesChange?.(event.target.checked);
+                  onCheckedChange={(checked) => {
+                    setShowValues(checked === true);
+                    onShowValuesChange?.(checked === true);
                   }}
                 />
                 {d('values')}
               </label>
             </section>
             <section className="space-y-2 rounded-lg border p-3 text-sm">
-              <h4 className="font-semibold">{d('suggestions')}</h4>
+              <Typography as="h4" variant={null} className="font-semibold">
+                {d('suggestions')}
+              </Typography>
               <p className="text-slate-500">
                 {d(time ? 'timeHint' : dimension ? 'categoryHint' : 'tableHint')}
               </p>
@@ -414,35 +428,37 @@ export const CubeQueryPanel = ({
               </label>
               <label>
                 {t('timeDimension')}
-                <NativeSelect
+                <ControlledSelect
                   className="block w-full rounded-md border bg-white p-2"
-                  {...register('time')}
+                  control={control}
+                  name="time"
                 >
-                  <option value="">{t('none')}</option>
+                  <SelectOption value="">{t('none')}</SelectOption>
                   {dimensions
                     .filter(
                       (item) => item.type === 'time' && (!cube || item.name.startsWith(`${cube}.`)),
                     )
                     .map((item) => (
-                      <option key={item.name} value={item.name}>
+                      <SelectOption key={item.name} value={item.name}>
                         {item.title}
-                      </option>
+                      </SelectOption>
                     ))}
-                </NativeSelect>
+                </ControlledSelect>
               </label>
               <label>
                 {t('granularity')}
-                <NativeSelect
+                <ControlledSelect
                   disabled={!time}
                   className="block w-full rounded-md border bg-white p-2"
-                  {...register('granularity')}
+                  control={control}
+                  name="granularity"
                 >
                   {['day', 'week', 'month', 'quarter', 'year'].map((unit) => (
-                    <option key={unit} value={unit}>
+                    <SelectOption key={unit} value={unit}>
                       {t(`units.${unit}`)}
-                    </option>
+                    </SelectOption>
                   ))}
-                </NativeSelect>
+                </ControlledSelect>
               </label>
               <label>
                 {t('from')}

@@ -6,18 +6,19 @@ import {
   Copy,
   Download,
   Pencil,
-  MoreVertical,
   RefreshCw,
   Trash2,
   GripVertical,
 } from 'lucide-react';
-import { lazy, Suspense, useCallback, useEffect, useRef } from 'react';
+import { lazy, Suspense, useCallback } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { loadDemoQuery, type DemoFilters } from '@/features/dashboards/lib/sales-demo';
-import { useOutsideClick } from '@/shared/hooks/useOutsideClick';
+import { createId } from '@/shared/lib/create-id';
 import { formatSolarPeriod } from '@/shared/lib/solar-calendar';
 import { Button } from '@/shared/ui/atoms/button/button';
+import { Typography } from '@/shared/ui/atoms/typography/typography';
+import { ActionMenu, ActionMenuItem } from '@/shared/ui/molecules/dropdown-menu/dropdown-menu';
 
 import type { DashboardWidget } from '@/features/dashboards/lib/dashboard';
 
@@ -56,30 +57,8 @@ export const DashboardWidgetCard = ({
   const q = useTranslations('cubeQuery');
   const demo = useTranslations('salesDemo');
   const locale = useLocale();
-  const menuRef = useRef<HTMLDetailsElement>(null);
   const PreviousIcon = locale === 'fa' ? ArrowRight : ArrowLeft;
   const NextIcon = locale === 'fa' ? ArrowLeft : ArrowRight;
-  const moveWidget = (offset: number) => {
-    if (menuRef.current) menuRef.current.open = false;
-    onMove(offset);
-    menuRef.current?.querySelector('summary')?.focus();
-  };
-  useOutsideClick(
-    menuRef,
-    useCallback(() => {
-      if (menuRef.current) menuRef.current.open = false;
-    }, []),
-  );
-  useEffect(() => {
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && menuRef.current?.open) {
-        menuRef.current.open = false;
-        menuRef.current.querySelector('summary')?.focus();
-      }
-    };
-    document.addEventListener('keydown', closeOnEscape);
-    return () => document.removeEventListener('keydown', closeOnEscape);
-  }, []);
   const {
     attributes,
     listeners,
@@ -100,7 +79,7 @@ export const DashboardWidgetCard = ({
     queryFn: async () => {
       if (!widget.query) throw new Error('No query');
       const data = await loadDemoQuery(widget.query, filters);
-      return data.map((values) => ({ id: crypto.randomUUID(), values }));
+      return data.map((values) => ({ id: createId(), values }));
     },
     enabled: !!widget.query,
     retry: false,
@@ -175,7 +154,6 @@ export const DashboardWidgetCard = ({
     link.download = 'sample-dashboard-data.csv';
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    if (menuRef.current) menuRef.current.open = false;
   };
   return (
     <article
@@ -235,7 +213,9 @@ export const DashboardWidgetCard = ({
           <GripVertical size={15} aria-hidden="true" />
         </Button>
         <div>
-          <h2>{widget.title}</h2>
+          <Typography as="h2" variant={null}>
+            {widget.title}
+          </Typography>
         </div>
         <div className="bi-widget-actions">
           {result.isFetching && (
@@ -243,60 +223,49 @@ export const DashboardWidgetCard = ({
               <RefreshCw aria-hidden="true" />
             </span>
           )}
-          <details ref={menuRef} className="bi-widget-menu">
-            <summary aria-label={t('moreActions')} title={t('moreActions')}>
-              <MoreVertical aria-hidden="true" />
-            </summary>
-            <div>
-              <Button variant="ghost" size="sm" onClick={onEdit}>
-                <Pencil />
-                {t('editWidget')}
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={!query || result.isFetching}
-                onClick={() => void result.refetch()}
+          <ActionMenu label={t('moreActions')}>
+            <ActionMenuItem onSelect={onEdit}>
+              <Pencil />
+              {t('editWidget')}
+            </ActionMenuItem>
+            <ActionMenuItem
+              disabled={!query || result.isFetching}
+              onSelect={() => void result.refetch()}
+            >
+              <RefreshCw className={result.isFetching ? 'animate-spin' : ''} />
+              {t('refreshWidget')}
+            </ActionMenuItem>
+            <ActionMenuItem
+              disabled={!result.data?.length || result.isFetching}
+              onSelect={exportCsv}
+            >
+              <Download />
+              {t('exportCsv')}
+            </ActionMenuItem>
+            {widget.visual === 'table' && (
+              <ActionMenuItem
+                onSelect={() => onTableWidthChange(widget.tableWidth === 'full' ? 'half' : 'full')}
               >
-                <RefreshCw className={result.isFetching ? 'animate-spin' : ''} />
-                {t('refreshWidget')}
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={!result.data?.length || result.isFetching}
-                onClick={exportCsv}
-              >
-                <Download />
-                {t('exportCsv')}
-              </Button>
-              {widget.visual === 'table' && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => onTableWidthChange(widget.tableWidth === 'full' ? 'half' : 'full')}
-                >
-                  {t(widget.tableWidth === 'full' ? 'tableHalfWidth' : 'tableFullWidth')}
-                </Button>
-              )}
-              <Button variant="ghost" size="sm" disabled={first} onClick={() => moveWidget(-1)}>
-                <PreviousIcon aria-hidden="true" />
-                {t('moveEarlier')}
-              </Button>
-              <Button variant="ghost" size="sm" disabled={last} onClick={() => moveWidget(1)}>
-                <NextIcon aria-hidden="true" />
-                {t('moveLater')}
-              </Button>
-              <Button variant="ghost" size="sm" onClick={onDuplicate}>
-                <Copy />
-                {t('duplicate')}
-              </Button>
-              <Button variant="ghost" size="sm" onClick={onRemove}>
-                <Trash2 />
-                {t('remove')}
-              </Button>
-            </div>
-          </details>
+                {t(widget.tableWidth === 'full' ? 'tableHalfWidth' : 'tableFullWidth')}
+              </ActionMenuItem>
+            )}
+            <ActionMenuItem disabled={first} onSelect={() => onMove(-1)}>
+              <PreviousIcon aria-hidden="true" />
+              {t('moveEarlier')}
+            </ActionMenuItem>
+            <ActionMenuItem disabled={last} onSelect={() => onMove(1)}>
+              <NextIcon aria-hidden="true" />
+              {t('moveLater')}
+            </ActionMenuItem>
+            <ActionMenuItem onSelect={onDuplicate}>
+              <Copy />
+              {t('duplicate')}
+            </ActionMenuItem>
+            <ActionMenuItem onSelect={onRemove}>
+              <Trash2 />
+              {t('remove')}
+            </ActionMenuItem>
+          </ActionMenu>
         </div>
       </header>
       <div className="bi-widget-content" aria-busy={result.isFetching}>

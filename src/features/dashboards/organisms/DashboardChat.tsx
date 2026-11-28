@@ -12,8 +12,9 @@ import {
 } from '@/features/dashboards/lib/chat-form-schema';
 import { DashboardPane } from '@/features/dashboards/molecules/DashboardPane';
 import { Button } from '@/shared/ui/atoms/button/button';
-import { NativeSelect } from '@/shared/ui/atoms/native-select/native-select';
+import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
 import { Textarea } from '@/shared/ui/atoms/textarea/textarea';
+import { Typography } from '@/shared/ui/atoms/typography/typography';
 
 // React text rendering escapes HTML. Fences are rendered as inert LTR code, never HTML.
 const Answer = ({ text }: { text: string }) => (
@@ -69,7 +70,9 @@ export const DashboardChat = () => {
               <span>
                 <Sparkles size={24} aria-hidden="true" />
               </span>
-              <h3>{t('welcome')}</h3>
+              <Typography as="h3" variant={null}>
+                {t('welcome')}
+              </Typography>
             </div>
           )}
           {turns.map((turn) => (
@@ -162,19 +165,19 @@ export const DashboardChat = () => {
                 <p>{t('privacy')}</p>
               </details>
               <div className="bi-chat-composer-controls">
-                <NativeSelect
+                <SelectField
                   id="dashboard-chat-model"
                   aria-label={t('model')}
                   value={model}
-                  onChange={(event) => assistant.setModel(event.target.value)}
+                  onValueChange={(selectedValue) => assistant.setModel(selectedValue)}
                   disabled={pending}
                 >
                   {SUPPORTED_MODELS.map((id) => (
-                    <option key={id} value={id}>
+                    <SelectOption key={id} value={id}>
                       {id === 'openrouter/free' ? t('freeModel') : id}
-                    </option>
+                    </SelectOption>
                   ))}
-                </NativeSelect>
+                </SelectField>
               </div>
             </div>
             {pending ? (

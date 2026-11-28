@@ -5,6 +5,7 @@ import { IntlProvider } from 'use-intl';
 import { WorkspaceShell } from '@/app/layouts/app-layout';
 import { PageTransition } from '@/app/layouts/PageTransition';
 import { WorkspaceProviders } from '@/app/providers/WorkspaceProviders';
+import { Typography } from '@/shared/ui/atoms/typography/typography';
 
 import en from '../../public/locales/en.json';
 import fa from '../../public/locales/fa.json';
@@ -12,7 +13,9 @@ import fa from '../../public/locales/fa.json';
 export const LocaleWorkspace = () => {
   const { locale } = useParams({ from: '/$locale' });
   const { pathname } = useLocation();
-  const login = pathname.replace(/\/$/, '').endsWith('/login');
+  const routePath = pathname.replace(/\/$/, '');
+  const login = routePath.endsWith('/login');
+  const workbook = routePath === `/${locale}/dashboard`;
   const messages = locale === 'en' ? en : fa;
 
   useEffect(() => {
@@ -34,6 +37,10 @@ export const LocaleWorkspace = () => {
         </a>
         {login ? (
           <Outlet />
+        ) : workbook ? (
+          <main id="workspace-content" className="netbi-editor-main" tabIndex={-1}>
+            <Outlet />
+          </main>
         ) : (
           <WorkspaceShell>
             <Outlet />
@@ -46,7 +53,9 @@ export const LocaleWorkspace = () => {
 
 export const NotFound = () => (
   <main className="p-8">
-    <h1>404</h1>
+    <Typography as="h1" variant={null}>
+      404
+    </Typography>
     <Link to="/$locale/dashboard" params={{ locale: 'fa' }}>
       {fa.workspace.title}
     </Link>

@@ -43,8 +43,9 @@ const dashboardDonutLabels: Plugin<'doughnut'> = {
     const values = chart.data.datasets[0]?.data ?? [];
     ctx.save();
     ctx.font = `12px ${getComputedStyle(chart.canvas).fontFamily || 'sans-serif'}`;
-    ctx.fillStyle = '#e6e9f2';
-    ctx.strokeStyle = 'rgba(220,226,245,.72)';
+    const styles = getComputedStyle(document.body);
+    ctx.fillStyle = styles.getPropertyValue('--chart-foreground').trim() || 'currentColor';
+    ctx.strokeStyle = styles.getPropertyValue('--chart-border').trim() || 'currentColor';
     ctx.lineWidth = 1;
     arcs.forEach((arc, index) => {
       const slice = arc as ArcElement;
@@ -82,39 +83,18 @@ const dashboardDonutLabels: Plugin<'doughnut'> = {
   },
 };
 
-const chartColors = ['#d4d4d8', '#b7b7bd', '#9c9ca3', '#808087', '#e4e4e7', '#68686f'];
-const glowFrames = new WeakMap<ChartJS, number>();
-const lineGlow: Plugin<'line'> = {
-  id: 'dashboardLineGlow',
-  afterInit(chart) {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let lastFrame = 0;
-    const frame = (time: number) => {
-      if (!document.hidden && time - lastFrame >= 66) {
-        chart.draw();
-        lastFrame = time;
-      }
-      glowFrames.set(chart, requestAnimationFrame(frame));
-    };
-    glowFrames.set(chart, requestAnimationFrame(frame));
-  },
-  afterDatasetsDraw(chart) {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const line = chart.getDatasetMeta(0).dataset;
-    if (!(line instanceof LineElement)) return;
-    const ctx = chart.ctx;
-    ctx.save();
-    const color = chart.data.datasets[0]?.borderColor;
-    ctx.shadowColor = typeof color === 'string' ? color : '#d4d4d8';
-    ctx.shadowBlur = 3 + 5 * (0.5 + 0.5 * Math.sin(performance.now() / 550));
-    line.draw(ctx, chart.chartArea);
-    ctx.restore();
-  },
-  afterDestroy(chart) {
-    const frame = glowFrames.get(chart);
-    if (frame !== undefined) cancelAnimationFrame(frame);
-    glowFrames.delete(chart);
-  },
+const chartTokens = () => {
+  const styles = getComputedStyle(document.body);
+  const read = (name: string, fallback: string) => styles.getPropertyValue(name).trim() || fallback;
+  return {
+    series: [1, 2, 3, 4, 5, 6].map((n) => read(`--chart-${n}`, 'currentColor')),
+    text: read('--chart-muted', 'currentColor'),
+    foreground: read('--chart-foreground', 'currentColor'),
+    grid: read('--chart-grid', 'currentColor'),
+    border: read('--chart-border', 'currentColor'),
+    surface: read('--chart-surface', 'Canvas'),
+    tooltip: read('--chart-tooltip', 'Canvas'),
+  };
 };
 type VisualKind = 'bar' | 'line' | 'doughnut';
 interface Props {
@@ -149,18 +129,9 @@ export const WarehouseChart = ({
     };
   }, [locale]);
 
-  const defaultColor =
-    kind === 'bar' || kind === 'horizontalBar'
-      ? '#d4d4d8'
-      : kind === 'radar'
-        ? '#b7b7bd'
-        : kind === 'heatmap'
-          ? '#9c9ca3'
-          : '#d4d4d8';
-  const primary = chartColor ?? (dashboard ? '#5279fa' : defaultColor);
-  const colors =
-    categoryColors ??
-    (kind === 'pie' ? ['#8b65ff', '#3267ff', '#5bdab5', '#f5b75c', '#ef7197'] : chartColors);
+  const tokens = chartTokens();
+  const primary = chartColor ?? tokens.series[0];
+  const colors = categoryColors ?? tokens.series;
   const rtl = locale === 'fa';
   const labels = rows.map((row) => String(row.label ?? t('allRows')));
   const values = rows.map((row) => {
@@ -182,17 +153,22 @@ export const WarehouseChart = ({
         position: 'bottom' as const,
         rtl,
         textDirection: rtl ? 'rtl' : 'ltr',
-        labels: { color: '#d4d4d8', padding: 20, usePointStyle: true, boxWidth: 10, font },
+        labels: { color: tokens.text, padding: 16, usePointStyle: true, boxWidth: 10, font },
       },
       tooltip: {
         rtl,
         textDirection: rtl ? 'rtl' : 'ltr',
-        backgroundColor: dashboard ? '#202023' : '#0f172a',
+        backgroundColor: tokens.tooltip,
+        titleColor: tokens.foreground,
+        bodyColor: tokens.foreground,
+        borderColor: tokens.border,
+        borderWidth: 1,
         titleFont: font,
         bodyFont: font,
         padding: 12,
-        cornerRadius: 10,
-        displayColors: kind === 'pie',
+        cornerRadius: 6,
+        displayColors: true,
+        usePointStyle: true,
         callbacks: {
           label: (context: { dataIndex: number }) =>
             `${title}: ${formatExactValue(rows[context.dataIndex]?.value, locale)}`,
@@ -208,7 +184,7 @@ export const WarehouseChart = ({
         grid: { display: false },
         border: { display: false },
         ticks: {
-          color: dashboard ? '#85858f' : '#d4d4d8',
+          color: tokens.text,
           font,
           maxRotation: 0,
           autoSkip: true,
@@ -222,10 +198,10 @@ export const WarehouseChart = ({
       y: {
         beginAtZero: true,
         position: rtl ? ('right' as const) : ('left' as const),
-        grid: { color: dashboard ? 'rgba(255,255,255,0.06)' : '#3d3d42' },
+        grid: { color: tokens.grid },
         border: { display: false },
         ticks: {
-          color: dashboard ? '#85858f' : '#d4d4d8',
+          color: tokens.text,
           font,
           maxTicksLimit: 7,
           padding: 10,
@@ -261,10 +237,8 @@ export const WarehouseChart = ({
                   style={{
                     backgroundColor:
                       value == null
-                        ? '#202023'
-                        : `${primary}${Math.round((0.12 + intensity * 0.55) * 255)
-                            .toString(16)
-                            .padStart(2, '0')}`,
+                        ? tokens.surface
+                        : `color-mix(in srgb, ${primary} ${Math.round((0.12 + intensity * 0.55) * 100)}%, ${tokens.surface})`,
                   }}
                   title={`${labels[index]}: ${formatExactValue(row.value, locale)}`}
                 >
@@ -283,9 +257,9 @@ export const WarehouseChart = ({
                 r: {
                   beginAtZero: true,
                   ticks: { display: false },
-                  grid: { color: dashboard ? 'rgba(255,255,255,0.06)' : '#3d3d42' },
-                  angleLines: { color: '#3d3d42' },
-                  pointLabels: { color: '#d4d4d8', font },
+                  grid: { color: tokens.grid },
+                  angleLines: { color: tokens.grid },
+                  pointLabels: { color: tokens.text, font },
                 },
               },
             }}
@@ -296,7 +270,7 @@ export const WarehouseChart = ({
                   label: title,
                   data: values,
                   borderColor: primary,
-                  backgroundColor: `${primary}37`,
+                  backgroundColor: `color-mix(in srgb, ${primary} 22%, transparent)`,
                   pointBackgroundColor: primary,
                   borderWidth: 2,
                   pointRadius: 3,
@@ -325,10 +299,15 @@ export const WarehouseChart = ({
                 {
                   label: title,
                   data: values,
-                  backgroundColor: `${primary}bb`,
+                  backgroundColor: `color-mix(in srgb, ${primary} 82%, transparent)`,
                   hoverBackgroundColor: primary,
-                  borderRadius: dashboard ? 3 : 9,
-                  maxBarThickness: dashboard ? 38 : 64,
+                  borderRadius: {
+                    topLeft: kind === 'horizontalBar' ? 0 : 4,
+                    topRight: 4,
+                    bottomLeft: 0,
+                    bottomRight: kind === 'horizontalBar' ? 4 : 0,
+                  },
+                  maxBarThickness: 32,
                 },
               ],
             }}
@@ -336,7 +315,6 @@ export const WarehouseChart = ({
         ) : kind === 'line' ? (
           <Line
             {...canvasProps}
-            plugins={dashboard ? [lineGlow] : []}
             options={cartesian}
             data={{
               labels,
@@ -347,26 +325,24 @@ export const WarehouseChart = ({
                   borderColor: primary,
                   backgroundColor: (context) => {
                     const { ctx, chartArea } = context.chart;
-                    if (!dashboard || !chartArea) return `${primary}28`;
+                    if (!dashboard || !chartArea) {
+                      return `color-mix(in srgb, ${primary} 16%, transparent)`;
+                    }
                     const gradient = ctx.createLinearGradient(
                       0,
                       chartArea.top,
                       0,
                       chartArea.bottom,
                     );
-                    gradient.addColorStop(0, `${primary}38`);
-                    gradient.addColorStop(1, `${primary}00`);
+                    gradient.addColorStop(0, `color-mix(in srgb, ${primary} 22%, transparent)`);
+                    gradient.addColorStop(1, `color-mix(in srgb, ${primary} 0%, transparent)`);
                     return gradient;
                   },
                   fill: true,
-                  tension: dashboard ? 0 : 0.35,
+                  tension: 0,
                   borderWidth: 2,
-                  pointRadius: dashboard
-                    ? values.map((_, index) => (index === values.length - 1 ? 4 : 0))
-                    : values.length > 60
-                      ? 0
-                      : 2.5,
-                  pointBackgroundColor: '#171719',
+                  pointRadius: values.map((_, index) => (index === values.length - 1 ? 3 : 0)),
+                  pointBackgroundColor: tokens.surface,
                   pointBorderWidth: 2,
                   pointHoverRadius: 6,
                   pointHitRadius: 12,

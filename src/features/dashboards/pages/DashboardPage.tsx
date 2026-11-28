@@ -46,11 +46,15 @@ import {
 } from '@/features/kpis/api/kpi-api';
 import { AppDialog } from '@/shared/components/molecules/app-dialog';
 import { IconTooltip } from '@/shared/components/molecules/icon-tooltip';
+import { createId } from '@/shared/lib/create-id';
 import { Button, buttonVariants } from '@/shared/ui/atoms/button/button';
-import { Checkbox } from '@/shared/ui/atoms/checkbox/checkbox';
+import { ControlledCheckbox } from '@/shared/ui/atoms/checkbox/controlled-checkbox';
 import { Input } from '@/shared/ui/atoms/input/input';
-import { NativeSelect } from '@/shared/ui/atoms/native-select/native-select';
+import { ControlledSelect } from '@/shared/ui/atoms/select/controlled-select';
+import { SelectOption, SelectOptionGroup } from '@/shared/ui/atoms/select/select';
 import { Textarea } from '@/shared/ui/atoms/textarea/textarea';
+import { Typography } from '@/shared/ui/atoms/typography/typography';
+import { DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 import { DialogAction } from '@/shared/ui/molecules/dialog/dialog-action';
 
 import type {
@@ -58,12 +62,6 @@ import type {
   DashboardWidget,
   WidgetVisual,
 } from '@/features/dashboards/lib/dashboard';
-
-const widgetDrawerVariants = {
-  initial: { opacity: 0, transform: 'translateX(-100%)' },
-  animate: { opacity: 1, transform: 'translateX(0)' },
-  exit: { opacity: 0, transform: 'translateX(-100%)' },
-};
 
 const visuals: WidgetVisual[] = [
   'card',
@@ -91,7 +89,9 @@ export const DashboardPage = () => {
   if (metadata.isError || (dashboard.isError && !dashboard.data))
     return (
       <section className="analytics-loading" role="alert">
-        <h1>{t('titleDashboard')}</h1>
+        <Typography as="h1" variant={null}>
+          {t('titleDashboard')}
+        </Typography>
         <p>{metadata.error?.message ?? dashboard.error?.message}</p>
         <Button
           onClick={() => {
@@ -265,7 +265,7 @@ const LiveDashboard = ({
   });
   const dirty = JSON.stringify(widgetDrafts) !== savedContent;
   const newWidget = () =>
-    editWidget({ id: crypto.randomUUID(), title: '', visual: 'card', size: 'small', query: null });
+    editWidget({ id: createId(), title: '', visual: 'card', size: 'small', query: null });
   const openSheetDialog = () => {
     setSheetTitle(`${t('defaultSheet')} ${sheets.length + 1}`);
     setSheetDescription('');
@@ -321,13 +321,17 @@ const LiveDashboard = ({
         <div className="bi-canvas-area">
           {!sheets.length ? (
             <div className="bi-empty-board">
-              <h2>{t('noSheets')}</h2>
+              <Typography as="h2" variant={null}>
+                {t('noSheets')}
+              </Typography>
               <p>{t('noSheetsHelp')}</p>
               <Button onClick={openSheetDialog}>{d('createSheet')}</Button>
             </div>
           ) : !metadata.datasets.length ? (
             <div className="bi-empty-board">
-              <h2>{t('noDatasets')}</h2>
+              <Typography as="h2" variant={null}>
+                {t('noDatasets')}
+              </Typography>
               <p>{t(metadata.can_manage ? 'noDatasetsAdmin' : 'noDatasetsUser')}</p>
               {metadata.can_manage && (
                 <Link to="/$locale/datasets" params={{ locale }} className={buttonVariants()}>
@@ -337,7 +341,9 @@ const LiveDashboard = ({
             </div>
           ) : !widgets.length ? (
             <div className="bi-empty-board">
-              <h2>{t('noWidgets')}</h2>
+              <Typography as="h2" variant={null}>
+                {t('noWidgets')}
+              </Typography>
               <DialogAction onOpen={newWidget}>{t('addWidget')}</DialogAction>
             </div>
           ) : (
@@ -367,7 +373,7 @@ const LiveDashboard = ({
                     onDuplicate={() =>
                       updateWidgets((items) => [
                         ...items,
-                        { ...widget, id: crypto.randomUUID(), savedWidgetId: undefined },
+                        { ...widget, id: createId(), savedWidgetId: undefined },
                       ])
                     }
                     onEdit={() => editWidget(widget)}
@@ -427,7 +433,7 @@ const LiveDashboard = ({
         }}
       >
         <header>
-          <h2>{d('createSheet')}</h2>
+          <DialogTitle>{d('createSheet')}</DialogTitle>
         </header>
         <form
           className="analytics-form"
@@ -472,14 +478,15 @@ const LiveDashboard = ({
       </AppDialog>
       <AppDialog
         open={editorOpen}
-        className="bi-edit-dialog bi-widget-drawer"
-        variants={widgetDrawerVariants}
+        className="bi-edit-dialog bi-widget-modal"
         onClose={() => setEditorOpen(false)}
         onAfterClose={() => setEditing(null)}
       >
         <header className="bi-widget-drawer-header">
           <div className="bi-widget-drawer-header-copy">
-            <h2>{t(editingExistingWidget ? 'editWidgetTitle' : 'createWidgetTitle')}</h2>
+            <DialogTitle>
+              {t(editingExistingWidget ? 'editWidgetTitle' : 'createWidgetTitle')}
+            </DialogTitle>
             <p>{t('widgetDrawerDescription')}</p>
           </div>
           <Button
@@ -576,45 +583,47 @@ const WidgetEditor = ({
       <div className="bi-widget-drawer-content">
         <label>
           {t('metric')}
-          <NativeSelect
+          <ControlledSelect
             aria-invalid={!!errors.measure}
-            {...register('measure', { onChange: () => setValue('dimension', '') })}
+            control={control}
+            name="measure"
+            onValueChange={() => setValue('dimension', '')}
           >
-            <option value="">{t('selectMetric')}</option>
+            <SelectOption value="">{t('selectMetric')}</SelectOption>
             {metadata.datasets.map((dataset) => (
-              <optgroup key={dataset.slug} label={dataset.title}>
+              <SelectOptionGroup key={dataset.slug} label={dataset.title}>
                 {dataset.metrics.map((metric) => (
-                  <option key={metric.key} value={metricId(dataset, metric)}>
+                  <SelectOption key={metric.key} value={metricId(dataset, metric)}>
                     {metric.title}
-                  </option>
+                  </SelectOption>
                 ))}
-              </optgroup>
+              </SelectOptionGroup>
             ))}
-          </NativeSelect>
+          </ControlledSelect>
           {errors.measure && <span role="alert">{errors.measure.message}</span>}
         </label>
         <p>{selected?.metric.description}</p>
         <label>
           {t('visual')}
-          <NativeSelect {...register('visual')}>
+          <ControlledSelect control={control} name="visual">
             {visuals.map((value) => (
-              <option key={value} value={value}>
+              <SelectOption key={value} value={value}>
                 {visualLabel(value)}
-              </option>
+              </SelectOption>
             ))}
-          </NativeSelect>
+          </ControlledSelect>
         </label>
         {visual !== 'card' && (
           <label>
             {t('groupBy')}
-            <NativeSelect aria-invalid={!!errors.dimension} {...register('dimension')}>
-              <option value="">{t('total')}</option>
+            <ControlledSelect aria-invalid={!!errors.dimension} control={control} name="dimension">
+              <SelectOption value="">{t('total')}</SelectOption>
               {selected?.metric.dimensions.map((field) => (
-                <option key={field} value={field}>
+                <SelectOption key={field} value={field}>
                   {['day', 'month', 'year'].includes(field) ? t(field) : field}
-                </option>
+                </SelectOption>
               ))}
-            </NativeSelect>
+            </ControlledSelect>
             {errors.dimension && <span role="alert">{errors.dimension.message}</span>}
           </label>
         )}
@@ -629,7 +638,7 @@ const WidgetEditor = ({
           {errors.color && <span role="alert">{errors.color.message}</span>}
         </label>
         <label>
-          <Checkbox {...register('showValues')} />
+          <ControlledCheckbox control={control} name="showValues" />
           {t('showValues')}
         </label>
       </div>

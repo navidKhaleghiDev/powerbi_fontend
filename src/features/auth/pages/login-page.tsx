@@ -12,6 +12,7 @@ import { toast } from '@/shared/lib/toast';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { ControlledInput } from '@/shared/ui/atoms/input/controlled-input';
 import { ControlledPasswordInput } from '@/shared/ui/atoms/password-input/controlled-password-input';
+import { Typography } from '@/shared/ui/atoms/typography/typography';
 
 const descriptionSteps = ['description', 'loop.dataFlows', 'loop.dashboards', 'loop.kpis'] as const;
 
@@ -151,7 +152,9 @@ export const LoginPage = () => {
       >
         <div className="login-form-content">
           <header className="login-form-header">
-            <h1 id="login-title">{t('welcome')}</h1>
+            <Typography as="h1" variant={null} id="login-title">
+              {t('welcome')}
+            </Typography>
             <p className="sr-only">{t('description')}</p>
             <div className="login-description-loop" aria-hidden="true">
               <span key={`${locale}-${descriptionIndex}`} className="login-description-loop-item">

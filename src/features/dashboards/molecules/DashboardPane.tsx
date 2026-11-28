@@ -3,6 +3,7 @@ import { useId, useState, type ReactNode } from 'react';
 import { useTranslations } from 'use-intl';
 
 import { Button } from '@/shared/ui/atoms/button/button';
+import { Typography } from '@/shared/ui/atoms/typography/typography';
 
 export const DashboardPane = ({
   title,
@@ -29,7 +30,11 @@ export const DashboardPane = ({
       aria-label={title}
     >
       <div className="bi-pane-title">
-        {!collapsed && <h2>{title}</h2>}
+        {!collapsed && (
+          <Typography as="h2" variant={null}>
+            {title}
+          </Typography>
+        )}
         <div className="bi-pane-buttons">
           {!collapsed && actions}
           <Button

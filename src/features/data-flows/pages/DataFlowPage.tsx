@@ -24,7 +24,8 @@ import {
 } from '@/features/data-flows/api/data-flow-api';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Input } from '@/shared/ui/atoms/input/input';
-import { NativeSelect } from '@/shared/ui/atoms/native-select/native-select';
+import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
+import { Typography } from '@/shared/ui/atoms/typography/typography';
 
 type Step = 'source' | 'connection' | 'tables' | 'columns' | 'connector' | 'complete';
 const steps: Exclude<Step, 'complete'>[] = [
@@ -196,7 +197,13 @@ export const DataFlowPage = () => {
           </span>
           <div>
             <p className="text-sm font-medium text-blue-700">{t('eyebrow')}</p>
-            <h1 className="mt-1 text-2xl font-semibold text-slate-900">{t('title')}</h1>
+            <Typography
+              as="h1"
+              variant={null}
+              className="mt-1 text-2xl font-semibold text-slate-900"
+            >
+              {t('title')}
+            </Typography>
             <p className="mt-2 max-w-3xl text-sm text-slate-600">{t('description')}</p>
           </div>
         </div>
@@ -233,7 +240,9 @@ export const DataFlowPage = () => {
         {step === 'source' ? (
           <div className="space-y-5">
             <div>
-              <h2 className="text-xl font-semibold text-slate-900">{t('sourceTitle')}</h2>
+              <Typography as="h2" variant={null} className="text-xl font-semibold text-slate-900">
+                {t('sourceTitle')}
+              </Typography>
               <p className="mt-1 text-sm text-slate-600">{t('sourceHelp')}</p>
             </div>
             <div className="grid gap-3 md:grid-cols-[1fr_auto_auto]">
@@ -250,38 +259,38 @@ export const DataFlowPage = () => {
                   setPage(1);
                 }}
               />
-              <NativeSelect
+              <SelectField
                 className={inputClass}
                 aria-label={t('category')}
                 value={category}
-                onChange={(event) => {
-                  setCategory(event.target.value);
+                onValueChange={(selectedValue) => {
+                  setCategory(selectedValue);
                   setPage(1);
                 }}
               >
-                <option value="">{t('allCategories')}</option>
+                <SelectOption value="">{t('allCategories')}</SelectOption>
                 {(['sql', 'analytic', 'nosql'] as const).map((value) => (
-                  <option key={value} value={value}>
+                  <SelectOption key={value} value={value}>
                     {t(`categoryNames.${value}`)}
-                  </option>
+                  </SelectOption>
                 ))}
-              </NativeSelect>
-              <NativeSelect
+              </SelectField>
+              <SelectField
                 className={inputClass}
                 aria-label={t('sort')}
                 value={ordering}
-                onChange={(event) => setOrdering(event.target.value)}
+                onValueChange={(selectedValue) => setOrdering(selectedValue)}
               >
                 {(['db_type', '-db_type', 'category', '-category', 'id', '-id'] as const).map(
                   (value) => (
-                    <option key={value} value={value}>
+                    <SelectOption key={value} value={value}>
                       {t(`ordering.${value.startsWith('-') ? 'descending' : 'ascending'}`, {
                         field: value.replace('-', ''),
                       })}
-                    </option>
+                    </SelectOption>
                   ),
                 )}
-              </NativeSelect>
+              </SelectField>
             </div>
             {typesQuery.isPending ? (
               <div className="flex items-center gap-2 py-12 text-sm text-slate-600">
@@ -377,7 +386,9 @@ export const DataFlowPage = () => {
         {step === 'connection' ? (
           <div className="space-y-5">
             <div>
-              <h2 className="text-xl font-semibold text-slate-900">{t('connectionTitle')}</h2>
+              <Typography as="h2" variant={null} className="text-xl font-semibold text-slate-900">
+                {t('connectionTitle')}
+              </Typography>
               <p className="mt-1 text-sm text-slate-600">
                 {t('connectionHelp', { type: source?.db_type ?? '' })}
               </p>
@@ -446,7 +457,9 @@ export const DataFlowPage = () => {
         {step === 'tables' ? (
           <div className="space-y-5">
             <div>
-              <h2 className="text-xl font-semibold text-slate-900">{t('tablesTitle')}</h2>
+              <Typography as="h2" variant={null} className="text-xl font-semibold text-slate-900">
+                {t('tablesTitle')}
+              </Typography>
               <p className="mt-1 text-sm text-slate-600">
                 {t('tablesHelp', { database: connection.database })}
               </p>
@@ -517,7 +530,9 @@ export const DataFlowPage = () => {
         {step === 'columns' ? (
           <div className="space-y-5">
             <div>
-              <h2 className="text-xl font-semibold text-slate-900">{t('columnsTitle')}</h2>
+              <Typography as="h2" variant={null} className="text-xl font-semibold text-slate-900">
+                {t('columnsTitle')}
+              </Typography>
               <p className="mt-1 text-sm text-slate-600">
                 {t('columnsHelp', { table: currentTableNames })}
               </p>
@@ -528,7 +543,9 @@ export const DataFlowPage = () => {
                 const tableColumns = columnsByTable[qualifiedName] ?? [];
                 return (
                   <section key={qualifiedName} className="space-y-3">
-                    <h3 className="font-semibold text-slate-900">{qualifiedName}</h3>
+                    <Typography as="h3" variant={null} className="font-semibold text-slate-900">
+                      {qualifiedName}
+                    </Typography>
                     <div className="overflow-x-auto rounded-xl border border-slate-200">
                       <table className="w-full min-w-[34rem] text-start text-sm">
                         <thead className="bg-slate-50 text-slate-600">
@@ -589,7 +606,9 @@ export const DataFlowPage = () => {
         {step === 'connector' ? (
           <div className="space-y-5">
             <div>
-              <h2 className="text-xl font-semibold text-slate-900">{t('connectorTitle')}</h2>
+              <Typography as="h2" variant={null} className="text-xl font-semibold text-slate-900">
+                {t('connectorTitle')}
+              </Typography>
               <p className="mt-1 text-sm text-slate-600">
                 {t('connectorHelp', { table: currentTableNames })}
               </p>
@@ -652,7 +671,9 @@ export const DataFlowPage = () => {
             <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-green-50 text-green-700">
               <Check size={28} aria-hidden="true" />
             </span>
-            <h2 className="text-2xl font-semibold text-slate-900">{t('completeTitle')}</h2>
+            <Typography as="h2" variant={null} className="text-2xl font-semibold text-slate-900">
+              {t('completeTitle')}
+            </Typography>
             <p className="text-sm text-slate-600">
               {t('completeDescription', { name: connectorName, table: currentTableNames })}
             </p>

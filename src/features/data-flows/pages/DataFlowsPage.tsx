@@ -20,6 +20,7 @@ import {
 import { CreateConsumerAction } from '@/features/data-flows/molecules/CreateConsumerAction';
 import { IconTooltip } from '@/shared/components/molecules/icon-tooltip';
 import { Button, buttonVariants } from '@/shared/ui/atoms/button/button';
+import { Typography } from '@/shared/ui/atoms/typography/typography';
 
 export const DataFlowsPage = () => {
   const t = useTranslations('cdcConnections');
@@ -64,7 +65,13 @@ export const DataFlowsPage = () => {
           </span>
           <div>
             <p className="text-sm font-medium text-blue-700">{t('eyebrow')}</p>
-            <h1 className="mt-1 text-lg font-semibold text-slate-900">{t('title')}</h1>
+            <Typography
+              as="h1"
+              variant={null}
+              className="mt-1 text-lg font-semibold text-slate-900"
+            >
+              {t('title')}
+            </Typography>
             <p className="mt-2 max-w-3xl text-sm text-slate-600">{t('description')}</p>
           </div>
         </div>
@@ -104,7 +111,9 @@ export const DataFlowsPage = () => {
       ) : connectionsQuery.data.length === 0 ? (
         <div className="rounded-2xl border border-slate-200 bg-white/80 px-6 py-14 text-center">
           <Database className="mx-auto text-slate-600" size={34} aria-hidden="true" />
-          <h2 className="mt-4 text-lg font-semibold text-slate-900">{t('emptyTitle')}</h2>
+          <Typography as="h2" variant={null} className="mt-4 text-lg font-semibold text-slate-900">
+            {t('emptyTitle')}
+          </Typography>
           <p className="mx-auto mt-2 max-w-lg text-sm text-slate-600">{t('emptyHelp')}</p>
           <Link
             to="/$locale/cdc-connections/new"
