@@ -7,6 +7,8 @@ import { useLocale, useTranslations } from 'use-intl';
 
 import {
   createKpiDashboard,
+  createKpiChart,
+  attachKpiChart,
   getKpiAvailableTables,
   listKpiDashboards,
 } from '@/features/kpis/api/kpi-api';
@@ -51,11 +53,17 @@ export const KpiDashboardsPage = () => {
   });
   const create = useMutation({
     mutationFn: (values: DashboardFormValues) =>
-      createKpiDashboard({
-        title: values.title,
-        description: values.description,
-        charts: charts.map(toKpiChart),
-      }),
+      (async () => {
+        const dashboard = await createKpiDashboard({
+          title: values.title,
+          description: values.description,
+        });
+        for (const [position, draft] of charts.entries()) {
+          const chart = await createKpiChart(toKpiChart(draft, position));
+          await attachKpiChart(dashboard.id, chart.id);
+        }
+        return dashboard;
+      })(),
     onSuccess: (dashboard) => {
       void client.invalidateQueries({ queryKey: ['kpi-dashboards'] });
       void navigate({

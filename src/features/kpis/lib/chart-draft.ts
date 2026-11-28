@@ -69,23 +69,19 @@ const toFilter = (filter: FilterDraft): KpiFilter => ({
           : numericValue(filter.value.trim()),
       }),
 });
-export const toKpiChart = (chart: ChartDraft, position: number): KpiChartCreate => ({
+export const toKpiChart = (chart: ChartDraft, _position: number): KpiChartCreate => ({
   title: chart.title.trim(),
-  chart_type: chart.chart_type,
+  description: chart.description.trim(),
+  info: {
+    chart_type: chart.chart_type,
+    x_label: chart.x_label.trim(),
+    y_label: chart.y_label.trim(),
+  },
   table_name: chart.table_name,
   dimension: chart.dimension,
   aggregation: chart.aggregation,
-  position,
   limit: chart.limit,
   ...(chart.aggregation === 'count' && !chart.measure ? {} : { measure: chart.measure }),
-  ...(chart.join_table_name
-    ? {
-        join_table_name: chart.join_table_name,
-        join_type: chart.join_type,
-        join_left_column: chart.join_left_column,
-        join_right_column: chart.join_right_column,
-      }
-    : {}),
   filters: chart.filters.filter((filter) => filter.column).map(toFilter),
 });
 export const isValidKpiQuery = (chart: ChartDraft): boolean =>
@@ -112,6 +108,6 @@ export const isValidChart = (chart: ChartDraft): boolean =>
   Boolean(chart.title.trim() && chart.title.trim().length <= 100 && isValidKpiQuery(chart));
 
 export const toKpiQuery = (chart: ChartDraft): KpiQuery => {
-  const { title: _title, chart_type: _type, position: _position, ...query } = toKpiChart(chart, 0);
+  const { title: _title, description: _description, info: _info, ...query } = toKpiChart(chart, 0);
   return query;
 };

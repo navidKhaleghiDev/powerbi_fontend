@@ -380,7 +380,10 @@ const LiveDashboard = ({
                     onRemove={async () => {
                       if (widget.savedWidgetId) {
                         try {
-                          await deleteKpiSheetWidget(widget.savedWidgetId);
+                          await deleteKpiSheetWidget(
+                            sheets.find((sheet) => sheet.id === active)?.serverId ?? 0,
+                            widget.savedWidgetId,
+                          );
                           void queryClient.invalidateQueries({ queryKey: ['kpi-sheets'] });
                         } catch {
                           return;

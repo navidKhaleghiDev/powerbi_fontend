@@ -4,7 +4,11 @@ import { useTranslations } from 'use-intl';
 
 import { toDashboardWidget } from '@/features/dashboards/lib/server-sheets';
 import { WidgetEditorActions } from '@/features/dashboards/molecules/WidgetEditorActions';
-import { createKpiSheetWidget, getKpiAvailableTables } from '@/features/kpis/api/kpi-api';
+import {
+  createKpiSheetWidget,
+  detachKpiChart,
+  getKpiAvailableTables,
+} from '@/features/kpis/api/kpi-api';
 import {
   DEFAULT_KPI_ROW_LIMIT,
   isValidChart,
@@ -55,16 +59,20 @@ export const KpiWidgetEditor = ({
     retry: false,
   });
   const create = useMutation({
-    mutationFn: () =>
-      createKpiSheetWidget(sheetId, {
+    mutationFn: async () => {
+      const created = await createKpiSheetWidget(sheetId, {
         ...toKpiQuery(chart),
         title: chart.title.trim(),
         description: chart.description.trim(),
-        chart_type: chart.chart_type,
-        ...(chart.chart_type !== 'number'
-          ? { x_label: chart.x_label.trim(), y_label: chart.y_label.trim() }
-          : {}),
-      }),
+        info: {
+          chart_type: chart.chart_type,
+          x_label: chart.x_label.trim(),
+          y_label: chart.y_label.trim(),
+        },
+      });
+      if (widget.savedWidgetId) await detachKpiChart(sheetId, widget.savedWidgetId);
+      return created;
+    },
     retry: false,
     onSuccess: (created) => onApply(toDashboardWidget(created)),
   });

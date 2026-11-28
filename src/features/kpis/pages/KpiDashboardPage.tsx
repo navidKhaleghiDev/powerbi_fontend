@@ -20,7 +20,11 @@ const SavedChart = ({ chart }: { chart: KpiChart }) => {
       {result.isPending && <p role="status">{t('loading')}</p>}
       {result.isError && <p role="alert">{result.error.message}</p>}
       {result.data && (
-        <KpiResultView result={result.data} title={chart.title} kind={chart.chart_type} />
+        <KpiResultView
+          result={result.data}
+          title={chart.title}
+          kind={chart.info?.chart_type ?? 'bar'}
+        />
       )}
     </section>
   );
