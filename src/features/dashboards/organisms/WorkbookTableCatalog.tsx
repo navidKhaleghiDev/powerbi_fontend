@@ -289,7 +289,12 @@ export const WorkbookTableCatalog = ({
               className="nb-workbook-catalog-tab"
               onClick={() => setActiveTab('tables')}
             >
-              {locale === 'fa' ? 'جدول‌های پیش‌فرض' : 'Default tables'}
+              <span
+                className="nb-workbook-catalog-tab-label"
+                title={locale === 'fa' ? 'جدول‌های پیش‌فرض' : 'Default tables'}
+              >
+                {locale === 'fa' ? 'جدول‌های پیش‌فرض' : 'Default tables'}
+              </span>
             </Button>
           </div>
           {activeTab === 'marts' ? (

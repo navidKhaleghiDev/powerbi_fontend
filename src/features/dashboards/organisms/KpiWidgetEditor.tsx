@@ -14,6 +14,7 @@ import {
   isValidChart,
   newChart,
   toKpiQuery,
+  toKpiChart,
   type ChartDraft,
 } from '@/features/kpis/lib/chart-draft';
 import { KpiChartEditor } from '@/features/kpis/organisms/KpiChartEditor';
@@ -64,11 +65,7 @@ export const KpiWidgetEditor = ({
         ...toKpiQuery(chart),
         title: chart.title.trim(),
         description: chart.description.trim(),
-        info: {
-          chart_type: chart.chart_type,
-          x_label: chart.x_label.trim(),
-          y_label: chart.y_label.trim(),
-        },
+        info: toKpiChart(chart, 0).info,
       });
       if (widget.savedWidgetId) await detachKpiChart(sheetId, widget.savedWidgetId);
       return created;

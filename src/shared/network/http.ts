@@ -1,37 +1,3 @@
-import { API_CONFIG } from './config';
-
-const API_BASE_URL = API_CONFIG.baseURL;
-
-export const apiUrl = (endpoint: string): string => {
-  const path = endpoint.startsWith('/api/') ? endpoint : `/api/${endpoint.replace(/^\/+/, '')}`;
-  return `${API_BASE_URL}${path}`;
-};
-
-export const rawApiRequest = async (
-  endpoint: string,
-  init: RequestInit = {},
-): Promise<Response> => {
-  const headers = new Headers(API_CONFIG.headers);
-  new Headers(init.headers).forEach((value, name) => {
-    headers.set(name, value);
-  });
-  const locale = document.documentElement.lang === 'en' ? 'en' : 'fa';
-  headers.set('Accept-Language', locale);
-  headers.set('Content-Language', locale);
-
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), API_CONFIG.timeout);
-  const abort = () => controller.abort();
-  init.signal?.addEventListener('abort', abort, { once: true });
-  if (init.signal?.aborted) controller.abort();
-  try {
-    return await fetch(apiUrl(endpoint), { ...init, headers, signal: controller.signal });
-  } finally {
-    clearTimeout(timeout);
-    init.signal?.removeEventListener('abort', abort);
-  }
-};
-
 const messageFromErrorBody = (body: unknown): string | null => {
   if (typeof body === 'string') return body.trim() || null;
   if (Array.isArray(body)) {

@@ -23,6 +23,7 @@ export interface ChartDraft {
   description: string;
   x_label: string;
   y_label: string;
+  info_json: string;
   chart_type: KpiChartType;
   table_name: string;
   dimension: string;
@@ -41,6 +42,7 @@ export const newChart = (): ChartDraft => ({
   description: '',
   x_label: '',
   y_label: '',
+  info_json: '{}',
   chart_type: 'bar',
   table_name: '',
   dimension: '',
@@ -69,10 +71,21 @@ const toFilter = (filter: FilterDraft): KpiFilter => ({
           : numericValue(filter.value.trim()),
       }),
 });
+export const parseChartInfo = (source: string): Record<string, unknown> | null => {
+  try {
+    const value: unknown = JSON.parse(source);
+    return value !== null && typeof value === 'object' && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+};
 export const toKpiChart = (chart: ChartDraft, _position: number): KpiChartCreate => ({
   title: chart.title.trim(),
   description: chart.description.trim(),
   info: {
+    ...parseChartInfo(chart.info_json),
     chart_type: chart.chart_type,
     x_label: chart.x_label.trim(),
     y_label: chart.y_label.trim(),
@@ -105,7 +118,12 @@ export const isValidKpiQuery = (chart: ChartDraft): boolean =>
   );
 
 export const isValidChart = (chart: ChartDraft): boolean =>
-  Boolean(chart.title.trim() && chart.title.trim().length <= 100 && isValidKpiQuery(chart));
+  Boolean(
+    chart.title.trim() &&
+    chart.title.trim().length <= 100 &&
+    parseChartInfo(chart.info_json) &&
+    isValidKpiQuery(chart),
+  );
 
 export const toKpiQuery = (chart: ChartDraft): KpiQuery => {
   const { title: _title, description: _description, info: _info, ...query } = toKpiChart(chart, 0);

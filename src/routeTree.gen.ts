@@ -28,6 +28,7 @@ import { Route as LocaleKpisDashboardIdRouteImport } from './routes/$locale/kpis
 import { Route as LocaleCdcConnectionsConnectorNameConsumerRouteImport } from './routes/$locale/cdc-connections/$connectorName/consumer'
 import { Route as LocaleDatasetsDatasetIdCloneRouteImport } from './routes/$locale/datasets/$datasetId/clone'
 import { Route as LocaleDatasetsDatasetIdEditRouteImport } from './routes/$locale/datasets/$datasetId/edit'
+import { Route as LocaleKpisChartsNewRouteImport } from './routes/$locale/kpis/charts/new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -129,6 +130,11 @@ const LocaleDatasetsDatasetIdEditRoute =
     path: '/$datasetId/edit',
     getParentRoute: () => LocaleDatasetsRoute,
   } as any)
+const LocaleKpisChartsNewRoute = LocaleKpisChartsNewRouteImport.update({
+  id: '/charts/new',
+  path: '/charts/new',
+  getParentRoute: () => LocaleKpisRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -150,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/$locale/cdc-connections/$connectorName/consumer': typeof LocaleCdcConnectionsConnectorNameConsumerRoute
   '/$locale/datasets/$datasetId/clone': typeof LocaleDatasetsDatasetIdCloneRoute
   '/$locale/datasets/$datasetId/edit': typeof LocaleDatasetsDatasetIdEditRoute
+  '/$locale/kpis/charts/new': typeof LocaleKpisChartsNewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -168,6 +175,7 @@ export interface FileRoutesByTo {
   '/$locale/cdc-connections/$connectorName/consumer': typeof LocaleCdcConnectionsConnectorNameConsumerRoute
   '/$locale/datasets/$datasetId/clone': typeof LocaleDatasetsDatasetIdCloneRoute
   '/$locale/datasets/$datasetId/edit': typeof LocaleDatasetsDatasetIdEditRoute
+  '/$locale/kpis/charts/new': typeof LocaleKpisChartsNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -190,6 +198,7 @@ export interface FileRoutesById {
   '/$locale/cdc-connections/$connectorName/consumer': typeof LocaleCdcConnectionsConnectorNameConsumerRoute
   '/$locale/datasets/$datasetId/clone': typeof LocaleDatasetsDatasetIdCloneRoute
   '/$locale/datasets/$datasetId/edit': typeof LocaleDatasetsDatasetIdEditRoute
+  '/$locale/kpis/charts/new': typeof LocaleKpisChartsNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -213,6 +222,7 @@ export interface FileRouteTypes {
     | '/$locale/cdc-connections/$connectorName/consumer'
     | '/$locale/datasets/$datasetId/clone'
     | '/$locale/datasets/$datasetId/edit'
+    | '/$locale/kpis/charts/new'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -231,6 +241,7 @@ export interface FileRouteTypes {
     | '/$locale/cdc-connections/$connectorName/consumer'
     | '/$locale/datasets/$datasetId/clone'
     | '/$locale/datasets/$datasetId/edit'
+    | '/$locale/kpis/charts/new'
   id:
     | '__root__'
     | '/'
@@ -252,6 +263,7 @@ export interface FileRouteTypes {
     | '/$locale/cdc-connections/$connectorName/consumer'
     | '/$locale/datasets/$datasetId/clone'
     | '/$locale/datasets/$datasetId/edit'
+    | '/$locale/kpis/charts/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -394,6 +406,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleDatasetsDatasetIdEditRouteImport
       parentRoute: typeof LocaleDatasetsRoute
     }
+    '/$locale/kpis/charts/new': {
+      id: '/$locale/kpis/charts/new'
+      path: '/charts/new'
+      fullPath: '/$locale/kpis/charts/new'
+      preLoaderRoute: typeof LocaleKpisChartsNewRouteImport
+      parentRoute: typeof LocaleKpisRouteRoute
+    }
   }
 }
 
@@ -419,11 +438,13 @@ const LocaleCdcConnectionsRouteRouteWithChildren =
 interface LocaleKpisRouteRouteChildren {
   LocaleKpisDashboardIdRoute: typeof LocaleKpisDashboardIdRoute
   LocaleKpisIndexRoute: typeof LocaleKpisIndexRoute
+  LocaleKpisChartsNewRoute: typeof LocaleKpisChartsNewRoute
 }
 
 const LocaleKpisRouteRouteChildren: LocaleKpisRouteRouteChildren = {
   LocaleKpisDashboardIdRoute: LocaleKpisDashboardIdRoute,
   LocaleKpisIndexRoute: LocaleKpisIndexRoute,
+  LocaleKpisChartsNewRoute: LocaleKpisChartsNewRoute,
 }
 
 const LocaleKpisRouteRouteWithChildren = LocaleKpisRouteRoute._addFileChildren(

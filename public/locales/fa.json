@@ -1560,7 +1560,25 @@
     "trendLabel": "روند به تفکیک {period}",
     "trendUnavailable": "روند در دسترس نیست"
   },
+  "dashboardHome": {
+    "customInfoJson": "اطلاعات تکمیلی ویجت (JSON)",
+    "customInfoJsonError": "یک شیء JSON معتبر وارد کنید.",
+    "title": "داشبورد",
+    "description": "برای کار با داده‌های خود، یکی از گزینه‌های زیر را انتخاب کنید.",
+    "createChart": "ساخت نمودار جدید",
+    "createChartHelp": "با استفاده از جدول‌های شاخص موجود، نمودار بسازید و نتیجه را پیش‌نمایش کنید.",
+    "dataSources": "منابع داده",
+    "dataSourcesHelp": "نمای منبع دادهٔ کاربرگ را برای بررسی جدول‌ها و رابطه‌ها باز کنید.",
+    "createDataFlow": "ساخت جریان داده",
+    "createDataFlowHelp": "برای ورود داده به فضای کاری، یک جریان جدید تنظیم کنید.",
+    "backToDashboard": "بازگشت به داشبورد",
+    "saveChart": "ذخیره نمودار",
+    "chartCreated": "نمودار ساخته شد",
+    "createAnotherChart": "ساخت نمودار دیگر"
+  },
   "kpis": {
+    "customInfoJson": "اطلاعات تکمیلی ویجت (JSON)",
+    "customInfoJsonError": "یک شیء JSON معتبر وارد کنید.",
     "editorData": "داده و محاسبه",
     "editorNoFilters": "فیلتری اضافه نشده است. همهٔ ردیف‌ها در نظر گرفته می‌شوند.",
     "editorPreviewReady": "پیش از اعمال ویجت، نتیجه را پیش‌نمایش کنید.",

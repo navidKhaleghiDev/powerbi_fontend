@@ -13,6 +13,7 @@ import {
 import {
   isValidChart,
   isValidKpiQuery,
+  parseChartInfo,
   toKpiQuery,
   type ChartDraft,
   type FilterDraft,
@@ -457,6 +458,20 @@ export const KpiChartEditor = ({
             </label>
           </>
         )}
+        <label className="grid gap-1 text-sm">
+          {t('customInfoJson')}
+          <textarea
+            className="min-h-28 w-full rounded-md border border-slate-300 bg-white p-2 font-mono text-sm text-slate-900"
+            dir="ltr"
+            spellCheck={false}
+            value={chart.info_json}
+            onChange={(event) => change({ info_json: event.target.value })}
+            aria-invalid={parseChartInfo(chart.info_json) === null}
+          />
+          {parseChartInfo(chart.info_json) === null && (
+            <span className="text-red-700">{t('customInfoJsonError')}</span>
+          )}
+        </label>
         {!embedded && dimensionField}
         {!embedded && aggregationField}
         {!embedded && measureField}

@@ -1560,7 +1560,25 @@
     "trendLabel": "Trend by {period}",
     "trendUnavailable": "Trend unavailable"
   },
+  "dashboardHome": {
+    "customInfoJson": "Additional widget info (JSON)",
+    "customInfoJsonError": "Enter a valid JSON object.",
+    "title": "Dashboard",
+    "description": "Choose where to start working with your data.",
+    "createChart": "Create new chart",
+    "createChartHelp": "Build a chart from an available KPI table and preview the result.",
+    "dataSources": "Data sources",
+    "dataSourcesHelp": "Open the workbook data source view to explore tables and relationships.",
+    "createDataFlow": "Create data flow",
+    "createDataFlowHelp": "Set up a new flow to bring data into your workspace.",
+    "backToDashboard": "Back to dashboard",
+    "saveChart": "Save chart",
+    "chartCreated": "Chart created",
+    "createAnotherChart": "Create another chart"
+  },
   "kpis": {
+    "customInfoJson": "Additional widget info (JSON)",
+    "customInfoJsonError": "Enter a valid JSON object.",
     "editorData": "Data and calculation",
     "editorNoFilters": "No filters added. All rows are included.",
     "editorPreviewReady": "Preview your result before applying this widget.",

@@ -60,6 +60,7 @@ export interface Sheet {
   transposed: boolean;
   chart: Chart;
   color: string;
+  infoJson: string;
   xAxisTitle: string;
   yAxisTitle: string;
   showGrid: boolean;
@@ -94,6 +95,7 @@ export const blankSheet = (id: string, name: string): Sheet => ({
   transposed: false,
   chart: 'bar',
   color: defaultChartColor,
+  infoJson: '{}',
   xAxisTitle: '',
   yAxisTitle: '',
   showGrid: true,

@@ -1,7 +1,8 @@
-import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, X } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 
-import { beginDrag, receiveDrag, sheetType } from '@/features/dashboards/lib/workbook-drag';
+import { receiveDrag, sheetType } from '@/features/dashboards/lib/workbook-drag';
+import { DashboardActions } from '@/features/dashboards/organisms/DashboardActions';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Typography } from '@/shared/ui/atoms/typography/typography';
 
@@ -12,11 +13,20 @@ import type { Workbook } from '@/features/dashboards/lib/local-workbook';
 interface Props {
   workbook: Workbook;
   openSheet: (id: string) => void;
+  openSource: () => void;
+  createSheet: () => void;
   addWidget: (id: string) => void;
   change: (update: (current: Workbook) => Workbook) => void;
 }
 
-export const WorkbookDashboard = ({ workbook, openSheet, addWidget, change }: Props) => {
+export const WorkbookDashboard = ({
+  workbook,
+  openSheet,
+  openSource,
+  createSheet,
+  addWidget,
+  change,
+}: Props) => {
   const t = useTranslations('localWorkbook');
   const widgets = workbook.dashboard.flatMap((id) => {
     const item = workbook.sheets.find((candidate) => candidate.id === id);
@@ -31,30 +41,9 @@ export const WorkbookDashboard = ({ workbook, openSheet, addWidget, change }: Pr
       return { ...current, dashboard };
     });
   return (
-    <div className="nb-workbook-body">
-      <aside className="nb-workbook-sidebar" aria-label={t('sheets')}>
-        <Typography as="h2" variant={null}>
-          {t('sheets')}
-        </Typography>
-        <p>{t('sheetHelp')}</p>
-        {workbook.sheets.map((item) => (
-          <Button
-            variant="ghost"
-            size="auto"
-            type="button"
-            key={item.id}
-            disabled={workbook.dashboard.includes(item.id)}
-            draggable={!workbook.dashboard.includes(item.id)}
-            onDragStart={(event) => beginDrag(event, sheetType, item.id)}
-            onClick={() => addWidget(item.id)}
-          >
-            <Plus size={15} aria-hidden />
-            {item.name || t('untitled')}
-          </Button>
-        ))}
-      </aside>
+    <div className="nb-workbook-body nb-workbook-dashboard-body">
       <div
-        className="nb-workbook-content nb-workbook-dashboard"
+        className={`nb-workbook-content nb-workbook-dashboard${widgets.length ? '' : 'nb-workbook-dashboard--empty'}`}
         {...receiveDrag(sheetType, addWidget)}
       >
         <div className="nb-workbook-sheet-heading">
@@ -62,6 +51,7 @@ export const WorkbookDashboard = ({ workbook, openSheet, addWidget, change }: Pr
             {t('dashboard')}
           </Typography>
         </div>
+        {!widgets.length && <DashboardActions openSource={openSource} createSheet={createSheet} />}
         <div className="nb-workbook-grid">
           {widgets.map((item, index) => (
             <section

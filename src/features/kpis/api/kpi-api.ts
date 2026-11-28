@@ -1,4 +1,22 @@
-import { API_ENDPOINTS, apiRequest } from '@/shared/network/api';
+import {
+  API_KPIS_AVAILABLE_TABLES,
+  API_KPIS_CHARTS,
+  API_KPIS_CHARTS_ID,
+  API_KPIS_CHARTS_ID_DELETE,
+  API_KPIS_CHECK_MART_JOIN,
+  API_KPIS_CREATE_CHART,
+  API_KPIS_CREATE_DASHBOARD,
+  API_KPIS_CREATE_MART,
+  API_KPIS_DASHBOARDS,
+  API_KPIS_DASHBOARDS_ID,
+  API_KPIS_DASHBOARD_CHART_ATTACH,
+  API_KPIS_DASHBOARD_CHART_DETACH,
+  API_KPIS_MARTS,
+  API_KPIS_MARTS_NAME,
+  API_KPIS_MARTS_NAME_COLUMNS,
+  API_KPIS_QUERY,
+  http,
+} from '@/shared/network/api';
 
 export type KpiAggregation = 'sum' | 'avg' | 'min' | 'max' | 'count' | 'uniqExact';
 export type KpiChartType = 'bar' | 'line' | 'pie' | 'table' | 'number';
@@ -36,7 +54,7 @@ export const checkMartJoin = async (request: {
   table_name: string;
   joins: MartJoin[];
 }): Promise<MartJoinCheckResponse> => {
-  const result = await postJson<MartJoinCheckResponse>(API_ENDPOINTS.kpiCheckMartJoin, request);
+  const result = await postJson<MartJoinCheckResponse>(API_KPIS_CHECK_MART_JOIN, request);
   if (!result.success || !Number.isInteger(result.join_count))
     throw new Error('Join validation failed');
   return result;
@@ -49,13 +67,13 @@ export interface MartCreatedResponse {
   message: string;
 }
 export const createMart = async (request: CreateMartRequest): Promise<MartCreatedResponse> => {
-  const result = await postJson<MartCreatedResponse>(API_ENDPOINTS.kpiCreateMart, request);
+  const result = await postJson<MartCreatedResponse>(API_KPIS_CREATE_MART, request);
   if (!result.success || typeof result.table_name !== 'string')
     throw new Error(result.message || 'Mart creation failed');
   return result;
 };
 export const deleteMart = async (name: string): Promise<void> => {
-  const response = await apiRequest(API_ENDPOINTS.kpiMart(name), { method: 'DELETE' });
+  const response = await http.request(API_KPIS_MARTS_NAME(name), { method: 'DELETE' });
   if (response.status === 204) return;
   const result = (await response.json().catch(() => null)) as {
     success?: unknown;
@@ -91,15 +109,13 @@ export const getMartColumns = async (
   name: string,
   signal?: AbortSignal,
 ): Promise<MartTableDetails> => {
-  const result = await readJson<MartColumnsResponse>(
-    await apiRequest(API_ENDPOINTS.kpiMartColumns(name), { signal }),
-  );
+  const result = await http.get<MartColumnsResponse>(API_KPIS_MARTS_NAME_COLUMNS(name), { signal });
   if (!result.success || result.table?.name !== name || !Array.isArray(result.table.columns))
     throw new Error('The mart columns response has an unexpected format');
   return result.table;
 };
 export const listMarts = async (signal?: AbortSignal): Promise<MartListResponse> => {
-  const result = await readJson<unknown>(await apiRequest(API_ENDPOINTS.kpiMarts, { signal }));
+  const result = await http.get<unknown>(API_KPIS_MARTS, { signal });
   if (Array.isArray(result) && result.every((name) => typeof name === 'string'))
     return { marts: result, descriptions: {} };
   if (!result || typeof result !== 'object')
@@ -158,9 +174,7 @@ export const getMartStatus = async (
   name: string,
   signal?: AbortSignal,
 ): Promise<MartStatusResponse> => {
-  const result = await readJson<MartStatusResponse>(
-    await apiRequest(API_ENDPOINTS.kpiMart(name), { signal }),
-  );
+  const result = await http.get<MartStatusResponse>(API_KPIS_MARTS_NAME(name), { signal });
   if (!result.success || result.table_name !== name || typeof result.ready !== 'boolean')
     throw new Error('The mart status response has an unexpected format');
   return result;
@@ -186,7 +200,11 @@ export interface KpiQuery {
 export interface KpiChartCreate extends KpiQuery {
   title: string;
   description?: string | null;
-  info?: { chart_type?: KpiChartType; x_label?: string; y_label?: string };
+  info?: Record<string, unknown> & {
+    chart_type?: KpiChartType;
+    x_label?: string;
+    y_label?: string;
+  };
 }
 export interface KpiChart extends KpiChartCreate {
   id: number;
@@ -205,16 +223,8 @@ export interface KpiResult {
   message?: string;
 }
 
-const readJson = async <T>(response: Response): Promise<T> => response.json() as Promise<T>;
-const postJson = async <T>(endpoint: string, body: unknown, signal?: AbortSignal): Promise<T> =>
-  readJson<T>(
-    await apiRequest(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      signal,
-    }),
-  );
+const postJson = <T>(endpoint: string, body: unknown, signal?: AbortSignal): Promise<T> =>
+  http.post<T>(endpoint, body, { signal });
 const assertKpiResult = (result: KpiResult): KpiResult => {
   if (!result.success) throw new Error(result.message || 'KPI query failed');
   if (!Array.isArray(result.x) || !Array.isArray(result.y))
@@ -223,8 +233,9 @@ const assertKpiResult = (result: KpiResult): KpiResult => {
 };
 
 export const getKpiAvailableTables = async (signal?: AbortSignal): Promise<KpiTable[]> => {
-  const payload = await readJson<{ success: boolean; tables: KpiTable[]; message?: string }>(
-    await apiRequest(API_ENDPOINTS.kpiAvailableTables, { signal }),
+  const payload = await http.get<{ success: boolean; tables: KpiTable[]; message?: string }>(
+    API_KPIS_AVAILABLE_TABLES,
+    { signal },
   );
   if (!payload.success) throw new Error(payload.message || 'Unable to load KPI tables');
   if (
@@ -244,14 +255,14 @@ export const getKpiAvailableTables = async (signal?: AbortSignal): Promise<KpiTa
   return payload.tables;
 };
 export const queryKpi = async (query: KpiQuery, signal?: AbortSignal): Promise<KpiResult> =>
-  assertKpiResult(await postJson<KpiResult>(API_ENDPOINTS.kpiQuery, query, signal));
+  assertKpiResult(await postJson<KpiResult>(API_KPIS_QUERY, query, signal));
 export const getKpiChart = async (
   id: number,
   signal?: AbortSignal,
 ): Promise<{ chart: KpiChart; query: KpiResult }> => {
-  const payload = await readJson<{ chart: KpiChart; query: KpiResult }>(
-    await apiRequest(API_ENDPOINTS.kpiChart(id), { signal }),
-  );
+  const payload = await http.get<{ chart: KpiChart; query: KpiResult }>(API_KPIS_CHARTS_ID(id), {
+    signal,
+  });
   return { chart: payload.chart, query: assertKpiResult(payload.query) };
 };
 export const querySavedKpiChart = async (
@@ -260,35 +271,35 @@ export const querySavedKpiChart = async (
   signal?: AbortSignal,
 ): Promise<KpiResult> => (await getKpiChart(id, signal)).query;
 export const createKpiChart = (chart: KpiChartCreate): Promise<KpiChart> =>
-  postJson(API_ENDPOINTS.kpiCreateChart, chart);
+  postJson(API_KPIS_CREATE_CHART, chart);
 export const listKpiCharts = async (
   signal?: AbortSignal,
 ): Promise<{ id: number; title: string; description: string | null; dashboards: number[] }[]> =>
-  readJson(await apiRequest(API_ENDPOINTS.kpiCharts, { signal }));
+  http.get(API_KPIS_CHARTS, { signal });
 export const createKpiDashboard = (dashboard: {
   title: string;
   description: string;
-}): Promise<KpiDashboard> => postJson(API_ENDPOINTS.kpiCreateDashboard, dashboard);
+}): Promise<KpiDashboard> => postJson(API_KPIS_CREATE_DASHBOARD, dashboard);
 export const attachKpiChart = async (dashboardId: number, chartId: number): Promise<void> => {
-  await apiRequest(API_ENDPOINTS.kpiAttachChart(dashboardId, chartId), { method: 'POST' });
+  await http.request(API_KPIS_DASHBOARD_CHART_ATTACH(dashboardId, chartId), { method: 'POST' });
 };
 export const detachKpiChart = async (dashboardId: number, chartId: number): Promise<void> => {
-  await apiRequest(API_ENDPOINTS.kpiDetachChart(dashboardId, chartId), { method: 'DELETE' });
+  await http.request(API_KPIS_DASHBOARD_CHART_DETACH(dashboardId, chartId), { method: 'DELETE' });
 };
 export const deleteKpiChart = async (id: number): Promise<void> => {
-  await apiRequest(API_ENDPOINTS.kpiChartDelete(id), { method: 'DELETE' });
+  await http.request(API_KPIS_CHARTS_ID_DELETE(id), { method: 'DELETE' });
 };
 export const listKpiDashboards = async (
   signal?: AbortSignal,
 ): Promise<{ id: number; title: string; description: string | null; charts: number[] }[]> =>
-  readJson(await apiRequest(API_ENDPOINTS.kpiDashboards, { signal }));
+  http.get(API_KPIS_DASHBOARDS, { signal });
 export const getKpiDashboard = async (id: number, signal?: AbortSignal): Promise<KpiDashboard> => {
-  const dashboard = await readJson<{
+  const dashboard = await http.get<{
     id: number;
     title: string;
     description: string | null;
     charts: { id: number; title: string; description: string | null }[];
-  }>(await apiRequest(API_ENDPOINTS.kpiDashboard(id), { signal }));
+  }>(API_KPIS_DASHBOARDS_ID(id), { signal });
   const charts = await Promise.all(
     dashboard.charts.map(async (summary) => (await getKpiChart(summary.id, signal)).chart),
   );

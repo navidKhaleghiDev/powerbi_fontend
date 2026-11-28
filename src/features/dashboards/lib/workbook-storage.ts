@@ -52,6 +52,7 @@ const sheetSchema = sheetIdentity.extend({
     .default([]),
   transposed: z.boolean().default(false),
   color: chartColor,
+  infoJson: z.string().default('{}'),
   xAxisTitle: z.string().default(''),
   yAxisTitle: z.string().default(''),
   showGrid: z.boolean().default(true),

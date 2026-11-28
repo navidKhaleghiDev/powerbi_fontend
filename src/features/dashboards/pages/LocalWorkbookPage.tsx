@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import {
   BarChart3,
   ChartArea,
@@ -12,6 +12,7 @@ import {
   Play,
   Plus,
   Redo2,
+  Workflow,
   Settings2,
   Shapes,
   Square,
@@ -50,6 +51,7 @@ import { WorkbookFilterShelf } from '@/features/dashboards/organisms/WorkbookFil
 import { WorkbookResult } from '@/features/dashboards/organisms/WorkbookResult';
 import { WorkbookSource } from '@/features/dashboards/organisms/WorkbookSource';
 import { WorkbookTableCatalog } from '@/features/dashboards/organisms/WorkbookTableCatalog';
+import { parseChartInfo } from '@/features/kpis/lib/chart-draft';
 import { IconTooltip } from '@/shared/components/molecules/icon-tooltip';
 import { createId } from '@/shared/lib/create-id';
 import { Button } from '@/shared/ui/atoms/button/button';
@@ -74,6 +76,7 @@ const chartIcons: Record<Chart, LucideIcon> = {
 
 export const LocalWorkbookPage = () => {
   const t = useTranslations('localWorkbook');
+  const home = useTranslations('dashboardHome');
   const locale = useLocale();
   const navigate = useNavigate();
   const [history, dispatch] = useReducer(reduceWorkbook, null, () => {
@@ -85,7 +88,7 @@ export const LocalWorkbookPage = () => {
   });
   const workbook = history.current;
   const persistedWorkbook = useRef(workbook);
-  const [selectedView, setView] = useState(() => workbook.sheets[0]?.id ?? 'dashboard');
+  const [selectedView, setView] = useState('dashboard');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [sheetToClose, setSheetToClose] = useState<string | null>(null);
   const [logoutOpen, setLogoutOpen] = useState(false);
@@ -266,6 +269,53 @@ export const LocalWorkbookPage = () => {
           </IconTooltip>
         </div>
         <div className="nb-workbook-toolbar" role="group" aria-label={t('toolbar')}>
+          <div className="nb-workbook-tool-group nb-workbook-nav-group">
+            <IconTooltip label={t('dashboard')}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t('dashboard')}
+                aria-pressed={view === 'dashboard'}
+                onClick={() => setView('dashboard')}
+              >
+                <LayoutDashboard size={16} aria-hidden />
+              </Button>
+            </IconTooltip>
+            <IconTooltip label={t('model')}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t('model')}
+                aria-pressed={view === 'source'}
+                onClick={() => setView('source')}
+              >
+                <Database size={16} aria-hidden />
+              </Button>
+            </IconTooltip>
+            <IconTooltip label={home('createDataFlow')}>
+              <Link
+                className="nb-workbook-toolbar-link"
+                to="/$locale/data-flows/new"
+                params={{ locale }}
+                aria-label={home('createDataFlow')}
+              >
+                <Workflow size={16} aria-hidden />
+              </Link>
+            </IconTooltip>
+            <IconTooltip label={home('createChart')}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label={home('createChart')}
+                onClick={addSheet}
+              >
+                <BarChart3 size={16} aria-hidden />
+              </Button>
+            </IconTooltip>
+          </div>
           <div className="nb-workbook-tool-group">
             <IconTooltip label={t('undo')}>
               <Button
@@ -292,17 +342,6 @@ export const LocalWorkbookPage = () => {
               </Button>
             </IconTooltip>
           </div>
-          <IconTooltip label={t('model')}>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              aria-pressed={view === 'source'}
-              onClick={() => setView('source')}
-            >
-              <Database size={15} aria-hidden />
-            </Button>
-          </IconTooltip>
         </div>
       </header>
       <div className="nb-workbook-stage">
@@ -414,6 +453,22 @@ export const LocalWorkbookPage = () => {
                       </label>
                     </>
                   )}
+                  <label>
+                    {home('customInfoJson')}
+                    <textarea
+                      className="nb-workbook-info-json"
+                      dir="ltr"
+                      spellCheck={false}
+                      value={sheet.infoJson ?? '{}'}
+                      onChange={(event) =>
+                        editSheet(sheet.id, { infoJson: event.currentTarget.value })
+                      }
+                      aria-invalid={parseChartInfo(sheet.infoJson ?? '{}') === null}
+                    />
+                    {parseChartInfo(sheet.infoJson ?? '{}') === null && (
+                      <span role="alert">{home('customInfoJsonError')}</span>
+                    )}
+                  </label>
                   <IconTooltip label={t('moreChartSettings')}>
                     <Button
                       type="button"
@@ -609,6 +664,8 @@ export const LocalWorkbookPage = () => {
         )}
         {view === 'dashboard' && (
           <WorkbookDashboard
+            openSource={() => setView('source')}
+            createSheet={addSheet}
             workbook={workbook}
             openSheet={setView}
             addWidget={addWidget}
