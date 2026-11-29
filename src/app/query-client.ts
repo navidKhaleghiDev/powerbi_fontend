@@ -4,7 +4,8 @@ import { toast } from '@/shared/lib/toast';
 import { getApiErrorMessage } from '@/shared/network/config';
 
 const notifyError = (error: unknown): void => {
-  if (error instanceof Error && error.name === 'AbortError') return;
+  if (error instanceof Error && (error.name === 'AbortError' || error.name === 'CanceledError'))
+    return;
   const message = getApiErrorMessage(error);
   toast.error(message, message);
 };

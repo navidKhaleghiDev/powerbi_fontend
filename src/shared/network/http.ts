@@ -1,6 +1,26 @@
+import axios from 'axios';
+
+import { API_CONFIG } from './config';
+
+/** The single transport used by JSON, authentication, and file requests. */
+export const axiosClient = axios.create({
+  baseURL: API_CONFIG.baseURL,
+  timeout: API_CONFIG.timeout,
+  headers: API_CONFIG.headers,
+  validateStatus: () => true,
+});
+
+axiosClient.interceptors.request.use((config) => {
+  const locale =
+    typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'en' : 'fa';
+  config.headers.set('Accept-Language', locale);
+  config.headers.set('Content-Language', locale);
+  return config;
+});
+
 const MAX_ERROR_DEPTH = 100;
 
-const messageFromErrorBody = (body: unknown, depth = 0): string | null => {
+export const messageFromErrorBody = (body: unknown, depth = 0): string | null => {
   if (depth > MAX_ERROR_DEPTH) return null;
   if (typeof body === 'string') return body.trim() || null;
   if (Array.isArray(body)) {
