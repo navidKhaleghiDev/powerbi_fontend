@@ -13,28 +13,48 @@ const server = await createServer({
   server: { middlewareMode: true, hmr: false },
   appType: 'custom',
 });
-const { Http } = await server.ssrLoadModule('/src/shared/network/http/api.ts');
-const { axiosClient } = await server.ssrLoadModule('/src/shared/network/http/http.ts');
+const { Http } = await server.ssrLoadModule('/src/shared/network/http/http.ts');
 const { saveBlob, parseDownloadFilename } = await server.ssrLoadModule(
   '/src/shared/network/utils/save-blob.ts',
 );
 const { TOKEN_CONFIG } = await server.ssrLoadModule('/src/shared/network/config.ts');
-const originalAdapter = axiosClient.defaults.adapter;
+let mockAdapter = async () => {
+  throw new Error('No adapter configured');
+};
+const createHttp = () => new Http({ adapter: (config) => mockAdapter(config) });
 const tokens = new Map();
+const legacyStorage = new Map();
+const cookieWrites = [];
 globalThis.localStorage = {
-  getItem: (key) => tokens.get(key) ?? null,
-  setItem: (key, value) => tokens.set(key, value),
-  removeItem: (key) => tokens.delete(key),
+  getItem: (key) => legacyStorage.get(key) ?? null,
+  setItem: (key, value) => legacyStorage.set(key, value),
+  removeItem: (key) => legacyStorage.delete(key),
 };
 globalThis.window = { dispatchEvent() {} };
 globalThis.document = { documentElement: { lang: 'en' } };
+Object.defineProperty(globalThis.document, 'cookie', {
+  get: () =>
+    [...tokens]
+      .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+      .join('; '),
+  set: (cookie) => {
+    cookieWrites.push(cookie);
+    const [pair] = cookie.split(';');
+    const separator = pair.indexOf('=');
+    const key = decodeURIComponent(pair.slice(0, separator));
+    const value = decodeURIComponent(pair.slice(separator + 1));
+    if (cookie.includes('Max-Age=0')) tokens.delete(key);
+    else tokens.set(key, value);
+  },
+});
 
 after(async () => {
-  axiosClient.defaults.adapter = originalAdapter;
   await server.close();
 });
 before(() => {
   tokens.clear();
+  legacyStorage.clear();
+  cookieWrites.length = 0;
 });
 
 const reply = (config, status, data, headers = {}) => ({
@@ -48,13 +68,13 @@ const reply = (config, status, data, headers = {}) => ({
 test('HTTP methods, auth header, custom headers, and cancellation', async () => {
   const seen = [];
   tokens.set(TOKEN_CONFIG.accessTokenKey, 'access');
-  axiosClient.defaults.adapter = async (config) => {
+  mockAdapter = async (config) => {
     seen.push(config);
     if (config.signal?.aborted)
       throw Object.assign(new Error('cancelled'), { code: 'ERR_CANCELED', __CANCEL__: true });
     return reply(config, 200, { ok: true });
   };
-  const http = new Http();
+  const http = createHttp();
   await http.get('/items/', { headers: { 'X-Test': 'yes' } });
   await http.post('/items/', { name: 'a' });
   await http.put('/items/', { name: 'b' });
@@ -75,7 +95,7 @@ test('concurrent 401s share refresh and retry with rotated token', async () => {
   tokens.set(TOKEN_CONFIG.accessTokenKey, 'old');
   tokens.set(TOKEN_CONFIG.refreshTokenKey, 'refresh');
   let refreshes = 0;
-  axiosClient.defaults.adapter = async (config) => {
+  mockAdapter = async (config) => {
     if (config.url === '/token/refresh/') {
       refreshes++;
       await new Promise((resolve) => setImmediate(resolve));
@@ -85,7 +105,7 @@ test('concurrent 401s share refresh and retry with rotated token', async () => {
       ok: true,
     });
   };
-  const http = new Http();
+  const http = createHttp();
   const result = await Promise.all([http.get('/a/'), http.get('/b/')]);
   assert.deepEqual(result, [{ ok: true }, { ok: true }]);
   assert.equal(refreshes, 1);
@@ -94,7 +114,7 @@ test('concurrent 401s share refresh and retry with rotated token', async () => {
 
 test('upload, download, progress callbacks, and blob errors', async () => {
   const seen = [];
-  axiosClient.defaults.adapter = async (config) => {
+  mockAdapter = async (config) => {
     seen.push(config);
     if (config.url === '/bad/')
       return reply(
@@ -104,7 +124,7 @@ test('upload, download, progress callbacks, and blob errors', async () => {
       );
     return reply(config, 200, config.responseType === 'blob' ? new Blob(['file']) : { ok: true });
   };
-  const http = new Http();
+  const http = createHttp();
   const form = new FormData();
   form.append('file', new Blob(['a']), 'a.txt');
   form.append('file', new Blob(['b']), 'b.txt');
@@ -150,7 +170,7 @@ test('skipAuthRefresh avoids refresh and failed refresh resets for a later reque
   tokens.set(TOKEN_CONFIG.accessTokenKey, 'old');
   tokens.set(TOKEN_CONFIG.refreshTokenKey, 'refresh');
   let refreshes = 0;
-  axiosClient.defaults.adapter = async (config) => {
+  mockAdapter = async (config) => {
     if (config.url === '/token/refresh/') {
       refreshes++;
       return reply(
@@ -163,7 +183,7 @@ test('skipAuthRefresh avoids refresh and failed refresh resets for a later reque
       detail: 'Unauthorized',
     });
   };
-  const http = new Http();
+  const http = createHttp();
   await assert.rejects(http.get('/private/', { skipAuthRefresh: true }), { status: 401 });
   assert.equal(refreshes, 0);
   await assert.rejects(Promise.all([http.get('/private/'), http.get('/private/')]), {
@@ -175,11 +195,11 @@ test('skipAuthRefresh avoids refresh and failed refresh resets for a later reque
 });
 
 test('binary response and timeout normalization', async () => {
-  axiosClient.defaults.adapter = async (config) => reply(config, 200, new ArrayBuffer(3));
-  const http = new Http();
+  mockAdapter = async (config) => reply(config, 200, new ArrayBuffer(3));
+  const http = createHttp();
   const response = await http.getResponse('/binary/', { responseType: 'arraybuffer' });
   assert.equal(response.data.byteLength, 3);
-  axiosClient.defaults.adapter = async () => {
+  mockAdapter = async () => {
     throw new AxiosError('timeout', 'ECONNABORTED');
   };
   await assert.rejects(http.get('/slow/', { timeout: 1000 }), { message: 'Request timed out' });
@@ -189,13 +209,13 @@ test('a retried 401 stops after one retry and clears stale tokens', async () => 
   tokens.set(TOKEN_CONFIG.accessTokenKey, 'old');
   tokens.set(TOKEN_CONFIG.refreshTokenKey, 'refresh');
   let protectedCalls = 0;
-  axiosClient.defaults.adapter = async (config) => {
+  mockAdapter = async (config) => {
     if (config.url === '/token/refresh/')
       return reply(config, 200, JSON.stringify({ access: 'new' }));
     protectedCalls++;
     return reply(config, 401, { detail: 'Still unauthorized' });
   };
-  await assert.rejects(new Http().get('/private/'), { status: 401 });
+  await assert.rejects(createHttp().get('/private/'), { status: 401 });
   assert.equal(protectedCalls, 2);
   assert.equal(tokens.get(TOKEN_CONFIG.accessTokenKey), undefined);
 });
@@ -204,21 +224,78 @@ test('public login request uses shared transport without refresh', async () => {
   tokens.set(TOKEN_CONFIG.accessTokenKey, 'old');
   tokens.set(TOKEN_CONFIG.refreshTokenKey, 'refresh');
   let refreshes = 0;
-  axiosClient.defaults.adapter = async (config) => {
+  let loginAuthorization;
+  mockAdapter = async (config) => {
     if (config.url === '/token/refresh/') refreshes++;
+    if (config.url === '/login/') loginAuthorization = config.headers.get('Authorization');
     return reply(config, 401, JSON.stringify({ detail: 'Invalid credentials' }));
   };
-  const response = await new Http().requestRaw('/login/', { method: 'POST', body: '{}' });
+  const response = await createHttp().requestRaw('/login/', { method: 'POST', body: '{}' });
   assert.equal(response.status, 401);
   assert.equal(refreshes, 0);
+  assert.equal(loginAuthorization, undefined);
+});
+
+test('Fetch response adapter uses the shared auth interceptors', async () => {
+  tokens.set(TOKEN_CONFIG.accessTokenKey, 'old');
+  tokens.set(TOKEN_CONFIG.refreshTokenKey, 'refresh');
+  let refreshes = 0;
+  mockAdapter = async (config) => {
+    if (config.url === '/token/refresh/') {
+      refreshes++;
+      assert.equal(config.headers.get('Authorization'), undefined);
+      return reply(config, 200, JSON.stringify({ access: 'new' }));
+    }
+    return reply(
+      config,
+      config.headers.get('Authorization') === 'Bearer new' ? 200 : 401,
+      JSON.stringify({ ok: true }),
+    );
+  };
+  const response = await createHttp().request('/private/');
+  assert.deepEqual(await response.json(), { ok: true });
+  assert.equal(refreshes, 1);
 });
 
 test('JSON methods reject malformed JSON while raw text responses remain available', async () => {
-  axiosClient.defaults.adapter = async (config) => reply(config, 200, '{broken');
-  const http = new Http();
+  mockAdapter = async (config) => reply(config, 200, '{broken');
+  const http = createHttp();
   await assert.rejects(http.get('/broken/'), {
     message: 'The server returned an invalid JSON response',
   });
   const response = await http.getResponse('/broken/', { responseType: 'text' });
   assert.equal(response.data, '{broken');
+});
+
+test('each Http instance owns its adapter without injecting locale headers', async () => {
+  const first = new Http({ adapter: async (config) => reply(config, 200, { source: 'first' }) });
+  const second = new Http({ adapter: async (config) => reply(config, 200, { source: 'second' }) });
+  const firstResponse = await first.getResponse('/source/');
+  const secondResponse = await second.getResponse('/source/');
+  assert.equal(firstResponse.data.source, 'first');
+  assert.equal(secondResponse.data.source, 'second');
+  assert.equal(firstResponse.config.headers.get('Accept-Language'), undefined);
+  assert.equal(secondResponse.config.headers.get('Content-Language'), undefined);
+});
+
+test('Http token methods delegate to the auth session', () => {
+  tokens.set(TOKEN_CONFIG.accessTokenKey, 'access');
+  tokens.set(TOKEN_CONFIG.refreshTokenKey, 'refresh');
+  const http = createHttp();
+  assert.equal(http.readAccessToken(), 'access');
+  http.removeAuthTokens();
+  assert.equal(http.readAccessToken(), null);
+  assert.equal(tokens.get(TOKEN_CONFIG.refreshTokenKey), undefined);
+});
+
+test('login tokens use cookies and remove old localStorage secrets', async () => {
+  const { saveTokens, getRefreshToken } = await server.ssrLoadModule(
+    '/src/features/auth/api/auth-session.ts',
+  );
+  legacyStorage.set('control-center.access-token', 'old');
+  saveTokens({ access: 'a.b+c', refresh: 'r=1' });
+  assert.equal(tokens.get(TOKEN_CONFIG.accessTokenKey), 'a.b+c');
+  assert.equal(getRefreshToken(), 'r=1');
+  assert.equal(legacyStorage.has('control-center.access-token'), false);
+  assert.ok(cookieWrites.every((write) => write.includes('Path=/; SameSite=Strict')));
 });

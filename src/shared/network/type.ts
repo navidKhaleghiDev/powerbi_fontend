@@ -1,3 +1,5 @@
+import type { AxiosRequestConfig } from 'axios';
+
 type ApiError = {
   message: string;
   status: number;
@@ -9,4 +11,17 @@ type TokenResponse = {
   refresh_token?: string;
 };
 
-export type { ApiError, TokenResponse };
+type HttpRequestConfig = Omit<AxiosRequestConfig, 'signal'> & {
+  signal?: AbortSignal;
+  skipAuthRefresh?: boolean;
+};
+
+declare module 'axios' {
+  interface AxiosRequestConfig {
+    skipAuthRefresh?: boolean;
+    rawResponse?: boolean;
+    authRetried?: boolean;
+  }
+}
+
+export type { ApiError, TokenResponse, HttpRequestConfig };

@@ -1,11 +1,11 @@
-import { axiosClient } from './http';
 import { normalizeError } from '../utils/normalize-error';
 
-import type { HttpRequestConfig } from './client';
-import type { AxiosResponse } from 'axios';
+import type { HttpRequestConfig } from '../type';
+import type { AxiosInstance, AxiosResponse } from 'axios';
 
 /** Adapter for existing callers that consume a Fetch Response. */
 export const requestRawResponse = async (
+  client: AxiosInstance,
   endpoint: string,
   init: RequestInit = {},
   options: HttpRequestConfig = {},
@@ -13,7 +13,7 @@ export const requestRawResponse = async (
   const headers = Object.fromEntries(new Headers(init.headers).entries());
   let response: AxiosResponse<string>;
   try {
-    response = await axiosClient.request<string>({
+    response = await client.request<string>({
       url: endpoint,
       method: init.method ?? 'GET',
       headers,
@@ -24,6 +24,7 @@ export const requestRawResponse = async (
       onDownloadProgress: options.onDownloadProgress,
       responseType: 'text',
       rawResponse: true,
+      skipAuthRefresh: options.skipAuthRefresh,
     });
   } catch (error) {
     throw await normalizeError(error);

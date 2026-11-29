@@ -5,9 +5,7 @@ The frontend uses three distinct outbound integrations. The application backend 
 | Layer                                                                           | Responsibility                                                 |
 | ------------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | `shared/network/http/api.ts`                                                    | Stable public facade, shared `http` instance, endpoint exports |
-| `shared/network/http/client.ts`                                                 | Typed HTTP methods and request orchestration                   |
-| `shared/network/http/api.ts`                                                    | Compatibility wrapper for `apiRequest`                         |
-| `shared/network/http/http.ts`                                                   | Configured Axios transport and locale headers                  |
+| `shared/network/http/http.ts`                                                   | Axios creation, interceptors, typed methods, and token helpers |
 | `shared/network/http/refresh.ts`                                                | Single-flight access-token refresh                             |
 | `shared/network/http/legacy-response.ts`                                        | Fetch `Response` compatibility for existing callers            |
 | `shared/network/utils/error-body.ts`, `shared/network/utils/normalize-error.ts` | Backend message extraction and error normalization             |
@@ -15,7 +13,7 @@ The frontend uses three distinct outbound integrations. The application backend 
 | `features/assistant/api/openrouter.ts`                                          | OpenRouter request and response handling                       |
 | `features/data-platform/api/cube.ts`                                            | Cube SDK client and result handling                            |
 
-The shared `http` instance in `src/shared/network/http/api.ts` uses the Axios transport in `src/shared/network/http/http.ts`. The top-level `network/api.ts` and `network/http.ts` re-export those entries for existing imports. Its `get`, `post`, `put`, `patch`, and `delete` methods return parsed response data. `getResponse` returns the full Axios response when a caller needs headers, status, text, or an ArrayBuffer. `request` and `requestRaw` retain the older Fetch `Response` contract used by existing authentication and API services.
+The shared `http` instance in `src/shared/network/http/api.ts` constructs its own Axios transport and registers a response interceptor in `src/shared/network/http/http.ts`. Its `get`, `post`, `put`, `patch`, and `delete` methods return parsed response data. `getResponse` returns the full Axios response when a caller needs headers, status, text, or an ArrayBuffer. `request` and `requestRaw` retain the older Fetch `Response` contract used by existing authentication and API services.
 
 ```ts
 import { http, parseDownloadFilename, saveBlob } from '@/shared/network/http/api';
@@ -53,6 +51,6 @@ const blob = await http.download('/reports/export/');
 
 `http.upload` and `http.download` use a bounded default timeout of two minutes. Each accepts the usual Axios configuration, including custom headers, `signal`, timeout, and progress callbacks. Cancelled requests reject with an `AbortError`; the shared TanStack Query notification handler ignores them. Backend HTTP errors reject with `ApiRequestError`, including status, message, code when supplied by Axios, and backend details. JSON errors returned as Blobs are parsed before rejection.
 
-Access and refresh tokens remain in localStorage under the existing keys. One refresh promise serves concurrent 401 responses; each request retries at most once. `skipAuthRefresh` suppresses refresh for a request. The login and refresh endpoints do not trigger refresh. The backend authentication contract was not changed. HttpOnly cookies would require backend support and a separate migration. The current project has no impersonation or admin session flow.
+Access and refresh tokens are stored as browser session cookies under the configured keys, with `Path=/`, `SameSite=Strict`, and `Secure` on HTTPS. Old localStorage token keys are removed but never read for authentication. `http.readAccessToken()` reads the current access token and `http.removeAuthTokens()` clears both tokens. Locale headers are not injected by the HTTP client. One refresh promise serves concurrent 401 responses; each request retries at most once. `skipAuthRefresh` suppresses refresh for a request. The login and refresh endpoints do not trigger refresh. These frontend-set cookies remain readable by JavaScript; HttpOnly cookies require backend support and a separate migration. The current project has no impersonation or admin session flow.
 
 Run the mocked networking tests with `node tests/network.test.mjs`. The tests use Node's built-in test runner and Vite's module loader; in restricted sandboxes Vite may log a nonfatal WebSocket bind warning. No real backend is required.

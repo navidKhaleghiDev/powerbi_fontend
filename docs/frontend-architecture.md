@@ -30,7 +30,7 @@ These names describe composition, not visual size. Keep a component in its featu
 
 ## Data flow
 
-- `src/shared/network/http/api.ts` exports the shared HTTP instance; `http/http.ts` configures Axios and `http/refresh.ts` handles token refresh. The top-level `network/api.ts` and `network/http.ts` remain compatibility exports. Feature API modules call the shared instance; components use TanStack Query for server responses.
+- `src/shared/network/http/api.ts` exports the shared HTTP instance; `http/http.ts` creates Axios and registers the response interceptor, while `http/refresh.ts` handles token refresh. Feature API modules call the shared instance; components use TanStack Query for server responses.
 - `src/app/query-client.ts` sets global query and mutation feedback. `WorkspaceProviders` clears server cache when the session changes.
 - The dashboard's sample adapter uses synthetic sales records and browser storage. Its sample badge must remain visible; it is not a live warehouse integration.
 - All application CSS lives in `src/global.css`, with section comments for theme, layout, and feature rules. This is the only CSS entry point imported by `src/main.tsx`.
