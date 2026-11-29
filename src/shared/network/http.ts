@@ -18,4 +18,4 @@ axiosClient.interceptors.request.use((config) => {
   return config;
 });
 
-export { messageFromErrorBody, readError } from './error-body';
+export { messageFromErrorBody, readError } from './http/error-body';

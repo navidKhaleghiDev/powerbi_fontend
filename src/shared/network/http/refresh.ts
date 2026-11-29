@@ -5,7 +5,7 @@ import {
   saveAccessToken,
 } from '@/features/auth/api/auth-session';
 
-import { API_TOKEN_REFRESH } from './endpoints';
+import { API_TOKEN_REFRESH } from '../endpoints';
 import { readError } from './error-body';
 import { ApiRequestError } from './normalize-error';
 

@@ -1,9 +1,9 @@
 import { clearAuthTokens, getAccessToken } from '@/features/auth/api/auth-session';
 
-import { API_CONFIG } from './config';
-import { API_LOGIN, API_TOKEN_REFRESH } from './endpoints';
+import { API_CONFIG } from '../config';
+import { API_LOGIN, API_TOKEN_REFRESH } from '../endpoints';
 import { messageFromErrorBody, readError } from './error-body';
-import { axiosClient } from './http';
+import { axiosClient } from '../http';
 import { requestRawResponse } from './legacy-response';
 import { ApiRequestError, normalizeError } from './normalize-error';
 import { TokenRefresh } from './refresh';

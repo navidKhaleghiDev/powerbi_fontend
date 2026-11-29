@@ -1,4 +1,4 @@
-import { axiosClient } from './http';
+import { axiosClient } from '../http';
 import { normalizeError } from './normalize-error';
 
 import type { HttpRequestConfig } from './client';

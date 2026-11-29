@@ -16,7 +16,7 @@ const server = await createServer({
 const { Http } = await server.ssrLoadModule('/src/shared/network/api.ts');
 const { axiosClient } = await server.ssrLoadModule('/src/shared/network/http.ts');
 const { saveBlob, parseDownloadFilename } = await server.ssrLoadModule(
-  '/src/shared/network/save-blob.ts',
+  '/src/shared/network/http/save-blob.ts',
 );
 const { TOKEN_STORAGE_KEYS } = await server.ssrLoadModule('/src/shared/network/config.ts');
 const originalAdapter = axiosClient.defaults.adapter;
