@@ -4,10 +4,10 @@ The frontend uses three distinct outbound integrations. The application backend 
 
 | Layer                                                                         | Responsibility                                                 |
 | ----------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| `shared/network/api.ts`                                                       | Stable public facade, shared `http` instance, endpoint exports |
+| `shared/network/http/api.ts`                                                  | Stable public facade, shared `http` instance, endpoint exports |
 | `shared/network/http/client.ts`                                               | Typed HTTP methods and request orchestration                   |
 | `shared/network/http/api-request.ts`                                          | Compatibility wrapper for `apiRequest`                         |
-| `shared/network/http.ts`                                                      | Configured Axios transport and locale headers                  |
+| `shared/network/http/http.ts`                                                 | Configured Axios transport and locale headers                  |
 | `shared/network/http/refresh.ts`                                              | Single-flight access-token refresh                             |
 | `shared/network/http/legacy-response.ts`                                      | Fetch `Response` compatibility for existing callers            |
 | `shared/network/http/error-body.ts`, `shared/network/http/normalize-error.ts` | Backend message extraction and error normalization             |
@@ -15,10 +15,10 @@ The frontend uses three distinct outbound integrations. The application backend 
 | `features/assistant/api/openrouter.ts`                                        | OpenRouter request and response handling                       |
 | `features/data-platform/api/cube.ts`                                          | Cube SDK client and result handling                            |
 
-The shared `http` instance in `src/shared/network/api.ts` uses the Axios transport in `src/shared/network/http.ts`. Its `get`, `post`, `put`, `patch`, and `delete` methods return parsed response data. `getResponse` returns the full Axios response when a caller needs headers, status, text, or an ArrayBuffer. `request` and `requestRaw` retain the older Fetch `Response` contract used by existing authentication and API services.
+The shared `http` instance in `src/shared/network/http/api.ts` uses the Axios transport in `src/shared/network/http/http.ts`. The top-level `network/api.ts` and `network/http.ts` re-export those entries for existing imports. Its `get`, `post`, `put`, `patch`, and `delete` methods return parsed response data. `getResponse` returns the full Axios response when a caller needs headers, status, text, or an ArrayBuffer. `request` and `requestRaw` retain the older Fetch `Response` contract used by existing authentication and API services.
 
 ```ts
-import { http, parseDownloadFilename, saveBlob } from '@/shared/network/api';
+import { http, parseDownloadFilename, saveBlob } from '@/shared/network/http/api';
 
 const controller = new AbortController();
 const users = await http.get<User[]>('/users/', { signal: controller.signal });

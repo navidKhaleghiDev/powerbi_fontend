@@ -10,11 +10,11 @@ export const API_DATABASES_TABLES = '/database/tables/';
 export const API_DATABASE_COLUMNS = '/database/columns/';
 export const API_KPIS_AVAILABLE_TABLES = '/kpis/available-tables/';
 export const API_CONNECT = '/connect/';
+export const API_CONSUMER = '/consumer/';
 export const API_CONNECT_NAME = (name: string): string =>
   `${API_CONNECT}${encodeURIComponent(name)}/`;
 export const API_CONNECT_NAME_CONFIG = (source: string): string =>
   `${API_CONNECT_NAME(source)}config/`;
-export const API_CONSUMER = '/consumer/';
 
 //Marts
 export const API_KPIS_CREATE_MART = '/kpis/create-mart/';

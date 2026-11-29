@@ -1,7 +1,7 @@
 import { saveTokens } from '@/features/auth/api/auth-session';
-import { http } from '@/shared/network/api';
 import { API_LOGIN } from '@/shared/network/endpoints';
-import { readError } from '@/shared/network/http';
+import { http } from '@/shared/network/http/api';
+import { readError } from '@/shared/network/http/http';
 
 export { clearAuthTokens, getAccessToken, hasAccessToken } from './auth-session';
 

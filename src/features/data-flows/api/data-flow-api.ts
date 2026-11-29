@@ -9,7 +9,7 @@ import {
   API_DATABASE_TYPES,
   API_DATA_TYPES,
   http,
-} from '@/shared/network/api';
+} from '@/shared/network/http/api';
 
 export type DatabaseCategory = 'sql' | 'analytic' | 'nosql';
 

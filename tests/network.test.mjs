@@ -13,8 +13,8 @@ const server = await createServer({
   server: { middlewareMode: true, hmr: false },
   appType: 'custom',
 });
-const { Http } = await server.ssrLoadModule('/src/shared/network/api.ts');
-const { axiosClient } = await server.ssrLoadModule('/src/shared/network/http.ts');
+const { Http } = await server.ssrLoadModule('/src/shared/network/http/api.ts');
+const { axiosClient } = await server.ssrLoadModule('/src/shared/network/http/http.ts');
 const { saveBlob, parseDownloadFilename } = await server.ssrLoadModule(
   '/src/shared/network/http/save-blob.ts',
 );
