@@ -10,13 +10,12 @@ import {
   type PageData,
   type Turn,
 } from '@/features/assistant/lib/core';
-import { appEnv } from '@/shared/config/env';
 import { createId } from '@/shared/lib/create-id';
 
 export const AssistantProvider = ({ children }: { children: ReactNode }) => {
   const { pathname } = useLocation();
   const locale = useLocale();
-  const apiKey = appEnv.openRouterApiKey;
+  const apiKey = import.meta.env.VITE_OPENROUTER_API_KEY?.trim() ?? '';
   const [model, setModel] = useState('openrouter/free');
   const [turns, setTurns] = useState<Turn[]>([]);
   const [registration, setRegistration] = useState<{

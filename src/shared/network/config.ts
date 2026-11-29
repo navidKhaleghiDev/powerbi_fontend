@@ -1,14 +1,16 @@
-import { appEnv } from '@/shared/config/env';
 
 import type { CreateAxiosDefaults } from 'axios';
 
 export const API_CONFIG = {
-  baseURL: appEnv.apiBaseUrl,
-  timeout: 30_000,
+  baseURL: import.meta.env.VITE_API_BASE_URL ?? "https://localhost",
+  timeout: Number(import.meta.env.VITE_API_TIMEOUT_MS) ?? 30_000,
+  withCredentials : true,
   headers: { Accept: 'application/json' },
-} satisfies CreateAxiosDefaults;
+} satisfies CreateAxiosDefaults
 
 export const TOKEN_CONFIG = {
   accessTokenKey: 'AT',
   refreshTokenKey: 'RF',
 } as const;
+
+

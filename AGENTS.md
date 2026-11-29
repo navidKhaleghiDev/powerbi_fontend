@@ -4,6 +4,8 @@ This is an independent Power BI/Data Platform project, not the CRM. Read the col
 
 Define frontend API routes as individually exported `API_*` constants or parameterized functions in `src/shared/network/endpoints.ts`, and re-export them from `src/shared/network/api.ts`. Name each export from its URL path (for example, `API_LOGIN` and `API_DATABASES_TABLES` for `/database/tables/`). Reuse existing route constants and builders for shared prefixes or duplicate URLs; do not create endpoint objects or repeat route literals in feature modules.
 
+Before adding a new frontend API call, define its endpoint in `src/shared/network/endpoints.ts` under the appropriate category. Every feature API action must use the exported endpoint constant or builder instead of constructing its route path locally.
+
 Keep `/api` only in `VITE_API_BASE_URL` (for example, `http://127.0.0.1:8000/api`). Endpoint constants and feature requests begin after that base path; the shared HTTP client joins the base URL and endpoint without inserting another `/api`.
 
 Use the shared `Http` instance in `src/shared/network/api.ts` for frontend requests. Feature API modules should call its typed `get`, `post`, `put`, `patch`, and `delete` methods; use `request` or `getResponse` only when status or headers are needed. Keep authorization, locale headers, timeout, error handling, and single-flight token refresh in the shared network layer. Add request methods there when needed, and keep endpoint paths in `endpoints.ts`. Do not create feature-specific HTTP clients or duplicate token refresh logic.

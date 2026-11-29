@@ -1,10 +1,8 @@
 import cubejs from '@cubejs-client/core';
 
-import { appEnv } from '@/shared/config/env';
-
 export const cubeDefaults = {
-  url: appEnv.cubeApiUrl,
-  token: appEnv.cubeToken,
+  url: import.meta.env.VITE_CUBE_API_URL?.trim().replace(/\/+$/, '') ?? '',
+  token: import.meta.env.VITE_CUBE_TOKEN?.trim() ?? '',
 };
 
 export const createCubeClient = (url: string, token: string) =>
