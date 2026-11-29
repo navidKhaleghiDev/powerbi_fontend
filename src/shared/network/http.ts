@@ -1,8 +1,11 @@
-const messageFromErrorBody = (body: unknown): string | null => {
+const MAX_ERROR_DEPTH = 100;
+
+const messageFromErrorBody = (body: unknown, depth = 0): string | null => {
+  if (depth > MAX_ERROR_DEPTH) return null;
   if (typeof body === 'string') return body.trim() || null;
   if (Array.isArray(body)) {
     const messages = body
-      .map(messageFromErrorBody)
+      .map((item) => messageFromErrorBody(item, depth + 1))
       .filter((message): message is string => Boolean(message));
     return messages.length ? messages.join(' · ') : null;
   }
@@ -11,12 +14,12 @@ const messageFromErrorBody = (body: unknown): string | null => {
   const record = body as Record<string, unknown>;
   for (const key of ['detail', 'message', 'error', 'errors', 'msg', 'non_field_errors']) {
     if (key in record) {
-      const message = messageFromErrorBody(record[key]);
+      const message = messageFromErrorBody(record[key], depth + 1);
       if (message) return message;
     }
   }
   const fields = Object.entries(record).flatMap(([field, value]) => {
-    const message = messageFromErrorBody(value);
+    const message = messageFromErrorBody(value, depth + 1);
     return message ? [`${field}: ${message}`] : [];
   });
   return fields.length ? fields.join(' · ') : null;

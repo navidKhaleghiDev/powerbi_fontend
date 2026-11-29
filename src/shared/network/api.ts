@@ -13,6 +13,8 @@ import { API_LOGIN, API_TOKEN_REFRESH } from './endpoints';
 
 export * from './endpoints';
 
+type RequestOptions = Pick<RequestInit, 'signal'>;
+
 export class Http {
   private refreshInProgress: Promise<string | null> | null = null;
 
@@ -75,24 +77,50 @@ export class Http {
     return retryResponse;
   }
 
-  public async get<T>(endpoint: string): Promise<T> {
-    return http.get<T>(endpoint);
+  public async get<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
+    return this.requestJson<T>(endpoint, { signal: options.signal });
   }
 
-  public async post<T>(endpoint: string, data: unknown): Promise<T> {
-    return http.post<T>(endpoint, data);
+  public async post<T>(endpoint: string, data: unknown, options: RequestOptions = {}): Promise<T> {
+    return this.requestJson<T>(endpoint, this.jsonRequestInit('POST', data, options));
   }
 
-  public async put<T>(endpoint: string, data: unknown): Promise<T> {
-    return http.put<T>(endpoint, data);
+  public async put<T>(endpoint: string, data: unknown, options: RequestOptions = {}): Promise<T> {
+    return this.requestJson<T>(endpoint, this.jsonRequestInit('PUT', data, options));
   }
 
-  public async patch<T>(endpoint: string, data: unknown): Promise<T> {
-    return http.patch<T>(endpoint, data);
+  public async patch<T>(endpoint: string, data: unknown, options: RequestOptions = {}): Promise<T> {
+    return this.requestJson<T>(endpoint, this.jsonRequestInit('PATCH', data, options));
   }
 
-  public async delete<T>(endpoint: string): Promise<T> {
-    return http.delete<T>(endpoint);
+  public async delete<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
+    return this.requestJson<T>(endpoint, { method: 'DELETE', signal: options.signal });
+  }
+
+  private jsonRequestInit(
+    method: 'POST' | 'PUT' | 'PATCH',
+    data: unknown,
+    options: RequestOptions,
+  ) {
+    return {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      ...(data === undefined ? {} : { body: JSON.stringify(data) }),
+      signal: options.signal,
+    } satisfies RequestInit;
+  }
+
+  private async requestJson<T>(endpoint: string, init: RequestInit): Promise<T> {
+    const response = await this.request(endpoint, init);
+    if (response.status === 204 || response.status === 205) return undefined as T;
+
+    const body = await response.text();
+    if (!body.trim()) return undefined as T;
+    try {
+      return JSON.parse(body) as T;
+    } catch {
+      throw new Error('The server returned an invalid JSON response');
+    }
   }
 
   public async requestRaw(endpoint: string, init: RequestInit = {}): Promise<Response> {

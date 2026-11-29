@@ -26,11 +26,14 @@ const fallbackMessage = (): string =>
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-const messageFromValue = (value: unknown): string | null => {
+const MAX_ERROR_DEPTH = 100;
+
+const messageFromValue = (value: unknown, depth = 0): string | null => {
+  if (depth > MAX_ERROR_DEPTH) return null;
   if (typeof value === 'string') return value.trim() || null;
   if (Array.isArray(value)) {
     const messages = value
-      .map(messageFromValue)
+      .map((item) => messageFromValue(item, depth + 1))
       .filter((message): message is string => Boolean(message));
     return messages.length ? messages.map((message) => `• ${message}`).join('\n') : null;
   }

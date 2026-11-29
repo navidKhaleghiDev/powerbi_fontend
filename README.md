@@ -14,6 +14,17 @@ Run `pnpm run build`. Deploy the generated `dist/` directory to a static web hos
 
 No application backend, database, environment secrets, or API routes are required. Docker is an optional way to run the frontend.
 
+### Docker
+
+Build the production image and serve it on port 3001:
+
+```bash
+docker build -t netbi:local .
+docker run --rm -p 3001:8080 netbi:local
+```
+
+Open `http://localhost:3001`. The image builds the Vite app, then serves it with unprivileged Nginx and client-side route fallback. To configure the API URL, pass `--build-arg VITE_API_BASE_URL=https://api.example.com` when building. The `.env` file is excluded from the build context; do not pass secrets as build arguments.
+
 ## Available UI
 
 Configuration: `/en/data-platform` or `/fa/data-platform`. Analytics: `/en/analytics/reports` or `/fa/analytics/reports`, with KPI and data-browser pages alongside it. The root opens the Persian configuration page. Invalid locales and unknown paths display a 404 view. Navigation preserves locale and query parameters, including legacy `?report=` links.
