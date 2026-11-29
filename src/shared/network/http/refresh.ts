@@ -6,8 +6,8 @@ import {
 } from '@/features/auth/api/auth-session';
 
 import { API_TOKEN_REFRESH } from '../endpoints';
-import { readError } from './error-body';
-import { ApiRequestError } from './normalize-error';
+import { readError } from '../utils/error-body';
+import { ApiRequestError } from '../utils/normalize-error';
 
 type RawRequest = (endpoint: string, init: RequestInit) => Promise<Response>;
 

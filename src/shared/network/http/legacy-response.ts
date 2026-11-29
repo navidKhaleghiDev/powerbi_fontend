@@ -1,5 +1,5 @@
 import { axiosClient } from './http';
-import { normalizeError } from './normalize-error';
+import { normalizeError } from '../utils/normalize-error';
 
 import type { HttpRequestConfig } from './client';
 import type { AxiosResponse } from 'axios';
@@ -23,6 +23,7 @@ export const requestRawResponse = async (
       onUploadProgress: options.onUploadProgress,
       onDownloadProgress: options.onDownloadProgress,
       responseType: 'text',
+      rawResponse: true,
     });
   } catch (error) {
     throw await normalizeError(error);

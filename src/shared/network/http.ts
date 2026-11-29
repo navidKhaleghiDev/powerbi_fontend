@@ -1,2 +1,2 @@
-// Preserve the established Axios transport import path.
+// Keep the established transport import path.
 export { axiosClient, messageFromErrorBody, readError } from './http/http';

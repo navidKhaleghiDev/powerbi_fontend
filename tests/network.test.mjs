@@ -16,9 +16,9 @@ const server = await createServer({
 const { Http } = await server.ssrLoadModule('/src/shared/network/http/api.ts');
 const { axiosClient } = await server.ssrLoadModule('/src/shared/network/http/http.ts');
 const { saveBlob, parseDownloadFilename } = await server.ssrLoadModule(
-  '/src/shared/network/http/save-blob.ts',
+  '/src/shared/network/utils/save-blob.ts',
 );
-const { TOKEN_STORAGE_KEYS } = await server.ssrLoadModule('/src/shared/network/config.ts');
+const { TOKEN_CONFIG } = await server.ssrLoadModule('/src/shared/network/config.ts');
 const originalAdapter = axiosClient.defaults.adapter;
 const tokens = new Map();
 globalThis.localStorage = {
@@ -47,7 +47,7 @@ const reply = (config, status, data, headers = {}) => ({
 
 test('HTTP methods, auth header, custom headers, and cancellation', async () => {
   const seen = [];
-  tokens.set(TOKEN_STORAGE_KEYS.ACCESS_TOKEN, 'access');
+  tokens.set(TOKEN_CONFIG.accessTokenKey, 'access');
   axiosClient.defaults.adapter = async (config) => {
     seen.push(config);
     if (config.signal?.aborted)
@@ -72,8 +72,8 @@ test('HTTP methods, auth header, custom headers, and cancellation', async () => 
 });
 
 test('concurrent 401s share refresh and retry with rotated token', async () => {
-  tokens.set(TOKEN_STORAGE_KEYS.ACCESS_TOKEN, 'old');
-  tokens.set(TOKEN_STORAGE_KEYS.REFRESH_TOKEN, 'refresh');
+  tokens.set(TOKEN_CONFIG.accessTokenKey, 'old');
+  tokens.set(TOKEN_CONFIG.refreshTokenKey, 'refresh');
   let refreshes = 0;
   axiosClient.defaults.adapter = async (config) => {
     if (config.url === '/token/refresh/') {
@@ -89,7 +89,7 @@ test('concurrent 401s share refresh and retry with rotated token', async () => {
   const result = await Promise.all([http.get('/a/'), http.get('/b/')]);
   assert.deepEqual(result, [{ ok: true }, { ok: true }]);
   assert.equal(refreshes, 1);
-  assert.equal(tokens.get(TOKEN_STORAGE_KEYS.ACCESS_TOKEN), 'new');
+  assert.equal(tokens.get(TOKEN_CONFIG.accessTokenKey), 'new');
 });
 
 test('upload, download, progress callbacks, and blob errors', async () => {
@@ -147,8 +147,8 @@ test('filename parsing and object URL cleanup', () => {
 });
 
 test('skipAuthRefresh avoids refresh and failed refresh resets for a later request', async () => {
-  tokens.set(TOKEN_STORAGE_KEYS.ACCESS_TOKEN, 'old');
-  tokens.set(TOKEN_STORAGE_KEYS.REFRESH_TOKEN, 'refresh');
+  tokens.set(TOKEN_CONFIG.accessTokenKey, 'old');
+  tokens.set(TOKEN_CONFIG.refreshTokenKey, 'refresh');
   let refreshes = 0;
   axiosClient.defaults.adapter = async (config) => {
     if (config.url === '/token/refresh/') {
@@ -186,8 +186,8 @@ test('binary response and timeout normalization', async () => {
 });
 
 test('a retried 401 stops after one retry and clears stale tokens', async () => {
-  tokens.set(TOKEN_STORAGE_KEYS.ACCESS_TOKEN, 'old');
-  tokens.set(TOKEN_STORAGE_KEYS.REFRESH_TOKEN, 'refresh');
+  tokens.set(TOKEN_CONFIG.accessTokenKey, 'old');
+  tokens.set(TOKEN_CONFIG.refreshTokenKey, 'refresh');
   let protectedCalls = 0;
   axiosClient.defaults.adapter = async (config) => {
     if (config.url === '/token/refresh/')
@@ -197,12 +197,12 @@ test('a retried 401 stops after one retry and clears stale tokens', async () => 
   };
   await assert.rejects(new Http().get('/private/'), { status: 401 });
   assert.equal(protectedCalls, 2);
-  assert.equal(tokens.get(TOKEN_STORAGE_KEYS.ACCESS_TOKEN), undefined);
+  assert.equal(tokens.get(TOKEN_CONFIG.accessTokenKey), undefined);
 });
 
 test('public login request uses shared transport without refresh', async () => {
-  tokens.set(TOKEN_STORAGE_KEYS.ACCESS_TOKEN, 'old');
-  tokens.set(TOKEN_STORAGE_KEYS.REFRESH_TOKEN, 'refresh');
+  tokens.set(TOKEN_CONFIG.accessTokenKey, 'old');
+  tokens.set(TOKEN_CONFIG.refreshTokenKey, 'refresh');
   let refreshes = 0;
   axiosClient.defaults.adapter = async (config) => {
     if (config.url === '/token/refresh/') refreshes++;
@@ -211,4 +211,14 @@ test('public login request uses shared transport without refresh', async () => {
   const response = await new Http().requestRaw('/login/', { method: 'POST', body: '{}' });
   assert.equal(response.status, 401);
   assert.equal(refreshes, 0);
+});
+
+test('JSON methods reject malformed JSON while raw text responses remain available', async () => {
+  axiosClient.defaults.adapter = async (config) => reply(config, 200, '{broken');
+  const http = new Http();
+  await assert.rejects(http.get('/broken/'), {
+    message: 'The server returned an invalid JSON response',
+  });
+  const response = await http.getResponse('/broken/', { responseType: 'text' });
+  assert.equal(response.data, '{broken');
 });

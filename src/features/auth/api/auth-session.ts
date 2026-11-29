@@ -1,7 +1,7 @@
-import { TOKEN_STORAGE_KEYS } from '@/shared/network/config';
+import { TOKEN_CONFIG } from '@/shared/network/config';
 
-const ACCESS_TOKEN_KEY = TOKEN_STORAGE_KEYS.ACCESS_TOKEN;
-const REFRESH_TOKEN_KEY = TOKEN_STORAGE_KEYS.REFRESH_TOKEN;
+const ACCESS_TOKEN_KEY = TOKEN_CONFIG.accessTokenKey;
+const REFRESH_TOKEN_KEY = TOKEN_CONFIG.refreshTokenKey;
 
 const readToken = (key: string): string | null => {
   try {

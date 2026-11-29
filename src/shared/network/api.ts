@@ -1,2 +1,2 @@
-// Preserve the established public import path for application features and tests.
+// Keep the established application import path.
 export * from './http/api';

@@ -2,11 +2,12 @@ import { clearAuthTokens, getAccessToken } from '@/features/auth/api/auth-sessio
 
 import { API_CONFIG } from '../config';
 import { API_LOGIN, API_TOKEN_REFRESH } from '../endpoints';
-import { messageFromErrorBody, readError } from './error-body';
 import { axiosClient } from './http';
 import { requestRawResponse } from './legacy-response';
-import { ApiRequestError, normalizeError } from './normalize-error';
 import { TokenRefresh } from './refresh';
+import { responseError } from './response-interceptor';
+import { readError } from '../utils/error-body';
+import { normalizeError } from '../utils/normalize-error';
 
 import type { AxiosRequestConfig, AxiosResponse } from 'axios';
 
@@ -46,32 +47,12 @@ export class Http {
           response = await axiosClient.request<T>({
             ...requestConfig,
             headers: Object.fromEntries(retryHeaders.entries()),
+            authRetried: true,
           });
           if (response.status === 401 && getAccessToken() === refreshed) clearAuthTokens();
         }
       }
-      if (response.status < 200 || response.status >= 300) {
-        let body: unknown = response.data;
-        if (body instanceof Blob) {
-          const text = await body.text();
-          try {
-            body = JSON.parse(text) as unknown;
-          } catch {
-            body = text;
-          }
-        }
-        throw new ApiRequestError(
-          messageFromErrorBody(body) ?? `Request failed (${response.status})`,
-          {
-            status: response.status,
-            code:
-              body && typeof body === 'object' && 'code' in body && typeof body.code === 'string'
-                ? body.code
-                : undefined,
-            details: body,
-          },
-        );
-      }
+      if (response.status < 200 || response.status >= 300) throw await responseError(response);
       return response;
     } catch (error) {
       throw await normalizeError(error);
@@ -181,15 +162,15 @@ export class Http {
   }
 
   private async responseData<T>(endpoint: string, config: HttpRequestConfig): Promise<T> {
-    const response = await this.axiosResponse<T>(endpoint, config);
+    // JSON decoding is method-specific: raw, text, and binary callers retain their response types.
+    const response = await this.axiosResponse<T>(endpoint, {
+      ...config,
+      responseType: config.responseType ?? 'json',
+      transitional: { ...config.transitional, silentJSONParsing: false },
+    });
     if (response.status === 204 || response.status === 205 || response.data === '')
       return undefined as T;
-    if (typeof response.data !== 'string') return response.data;
-    try {
-      return JSON.parse(response.data) as T;
-    } catch {
-      throw new Error('The server returned an invalid JSON response');
-    }
+    return response.data;
   }
 
   public requestRaw(

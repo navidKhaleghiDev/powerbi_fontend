@@ -39,12 +39,14 @@ export const normalizeError = async (error: unknown): Promise<Error> => {
     }
   }
   const message =
-    messageFromErrorBody(details) ??
-    (error.code === 'ECONNABORTED'
-      ? 'Request timed out'
-      : typeof navigator !== 'undefined' && navigator.onLine === false
-        ? 'You are offline'
-        : error.message);
+    error.code === 'ERR_BAD_RESPONSE' && error.response?.status === 200
+      ? 'The server returned an invalid JSON response'
+      : (messageFromErrorBody(details) ??
+        (error.code === 'ECONNABORTED'
+          ? 'Request timed out'
+          : typeof navigator !== 'undefined' && navigator.onLine === false
+            ? 'You are offline'
+            : error.message));
   const backendCode =
     details && typeof details === 'object' && 'code' in details && typeof details.code === 'string'
       ? details.code
