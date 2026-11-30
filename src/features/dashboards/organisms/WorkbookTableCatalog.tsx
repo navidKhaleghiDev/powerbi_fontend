@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import {
   Braces,
@@ -178,13 +178,7 @@ const CatalogTable = ({
   );
 };
 
-export const WorkbookTableCatalog = ({
-  searchMode,
-  onColumnPick,
-}: {
-  searchMode: 'tables' | 'fields';
-  onColumnPick?: ColumnPick;
-}) => {
+export const WorkbookTableCatalog = ({ onColumnPick }: { onColumnPick?: ColumnPick }) => {
   const t = useTranslations('localWorkbook');
   const locale = useLocale();
   const [activeTab, setActiveTab] = useState<'marts' | 'tables'>('marts');
@@ -210,12 +204,26 @@ export const WorkbookTableCatalog = ({
   const searchLabel = t(activeTab === 'tables' ? 'catalogSearchTables' : 'catalogSearch');
   const term = search.trim().toLowerCase();
   const matches = (name: string) => name.toLowerCase().includes(term);
-  const visibleMarts =
-    marts.data?.marts.filter((name) => searchMode !== 'tables' || matches(name)) ?? [];
-  const activeMart = martColumns.data;
-  const visibleColumns =
-    activeMart?.columns.filter(({ name }) => !term || searchMode === 'tables' || matches(name)) ??
-    [];
+  const martSearchResults = useQueries({
+    queries: (marts.data?.marts ?? []).map((name) => ({
+      queryKey: ['workbook-mart-columns', name],
+      queryFn: ({ signal }: { signal: AbortSignal }) => getMartColumns(name, signal),
+      enabled: signedIn && activeTab === 'marts' && Boolean(term),
+      retry: false,
+    })),
+  });
+  const visibleMarts = (marts.data?.marts ?? []).flatMap((name, index) => {
+    const details =
+      martSearchResults[index]?.data ?? (name === openedMart ? martColumns.data : undefined);
+    const tableMatches = matches(name);
+    const columns =
+      details?.columns.filter(
+        ({ name: columnName }) => !term || tableMatches || matches(columnName),
+      ) ?? [];
+    return !term || tableMatches || columns.length
+      ? [{ name, details, columns, openForSearch: Boolean(term && columns.length) }]
+      : [];
+  });
   const visibleTables = (catalog.data ?? [])
     .map((table) => {
       const tableMatches = !term || matches(table.name);
@@ -231,37 +239,6 @@ export const WorkbookTableCatalog = ({
 
   return (
     <aside className="nb-workbook-sidebar nb-workbook-catalog" aria-label={t('tables')}>
-      {signedIn && (
-        <div className="nb-workbook-catalog-search-field" role="search">
-          <label htmlFor={searchId}>{searchLabel}</label>
-          <div className="nb-workbook-catalog-search">
-            <Search size={15} aria-hidden />
-            <Input
-              id={searchId}
-              ref={searchInput}
-              type="search"
-              dir="auto"
-              value={search}
-              onChange={(event) => updateSearch(event.target.value)}
-            />
-            {search && (
-              <Button
-                variant="ghost"
-                size="auto"
-                type="button"
-                aria-label={t('catalogClearSearch')}
-                title={t('catalogClearSearch')}
-                onClick={() => {
-                  updateSearch('');
-                  searchInput.current?.focus();
-                }}
-              >
-                <X size={13} aria-hidden />
-              </Button>
-            )}
-          </div>
-        </div>
-      )}
       {!signedIn ? (
         <Link className="nb-workbook-catalog-link" to="/$locale/login" params={{ locale }}>
           {t('catalogSignIn')}
@@ -297,6 +274,35 @@ export const WorkbookTableCatalog = ({
               </span>
             </Button>
           </div>
+          <div className="nb-workbook-catalog-search-field" role="search">
+            <label htmlFor={searchId}>{searchLabel}</label>
+            <div className="nb-workbook-catalog-search">
+              <Search size={15} aria-hidden />
+              <Input
+                id={searchId}
+                ref={searchInput}
+                type="search"
+                dir="auto"
+                value={search}
+                onChange={(event) => updateSearch(event.target.value)}
+              />
+              {search && (
+                <Button
+                  variant="ghost"
+                  size="auto"
+                  type="button"
+                  aria-label={t('catalogClearSearch')}
+                  title={t('catalogClearSearch')}
+                  onClick={() => {
+                    updateSearch('');
+                    searchInput.current?.focus();
+                  }}
+                >
+                  <X size={13} aria-hidden />
+                </Button>
+              )}
+            </div>
+          </div>
           {activeTab === 'marts' ? (
             marts.isPending && !marts.data ? (
               <p aria-live="polite">
@@ -316,6 +322,9 @@ export const WorkbookTableCatalog = ({
               </div>
             ) : !marts.data?.marts.length ? (
               <p>{t('catalogEmpty')}</p>
+            ) : visibleMarts.length === 0 &&
+              martSearchResults.some((result) => result.isPending) ? (
+              <p role="status">{t('catalogLoading')}</p>
             ) : visibleMarts.length === 0 ? (
               <p role="status">{t('catalogNoTablesMatch')}</p>
             ) : (
@@ -323,14 +332,14 @@ export const WorkbookTableCatalog = ({
                 className="nb-workbook-marts"
                 aria-label={locale === 'fa' ? 'مارت‌ها' : 'Marts'}
               >
-                {visibleMarts.map((name) => (
+                {visibleMarts.map(({ name, details, columns, openForSearch }) => (
                   <div className="nb-workbook-mart-entry" key={name}>
                     <Button
                       variant="ghost"
                       size="auto"
                       type="button"
                       className="nb-workbook-catalog-row nb-workbook-mart-tab"
-                      aria-expanded={openedMart === name}
+                      aria-expanded={openedMart === name || openForSearch}
                       onClick={() => {
                         const next = openedMart === name ? '' : name;
                         setOpenedMart(next);
@@ -346,13 +355,13 @@ export const WorkbookTableCatalog = ({
                       <Table2 size={14} aria-hidden />
                       <bdi>{name}</bdi>
                     </Button>
-                    {openedMart === name && (
+                    {(openedMart === name || openForSearch) && (
                       <div className="nb-workbook-mart-columns">
-                        {martColumns.isPending ? (
+                        {!details && martColumns.isPending ? (
                           <p aria-live="polite">
                             {locale === 'fa' ? 'در حال بارگذاری ستون‌ها…' : 'Loading columns…'}
                           </p>
-                        ) : martColumns.isError ? (
+                        ) : !details && martColumns.isError ? (
                           <div role="alert">
                             <p>
                               {martColumns.error instanceof Error
@@ -368,11 +377,11 @@ export const WorkbookTableCatalog = ({
                               {t('catalogRetry')}
                             </Button>
                           </div>
-                        ) : activeMart ? (
-                          visibleColumns.length ? (
+                        ) : details ? (
+                          columns.length ? (
                             <CatalogColumns
-                              tableName={activeMart.name}
-                              columns={visibleColumns}
+                              tableName={details.name}
+                              columns={columns}
                               onColumnPick={onColumnPick}
                             />
                           ) : (

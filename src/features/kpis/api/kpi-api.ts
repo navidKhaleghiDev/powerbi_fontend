@@ -3,12 +3,15 @@ import {
   API_KPIS_CHARTS,
   API_KPIS_CHARTS_ID,
   API_KPIS_CHARTS_ID_DELETE,
+  API_KPIS_CHARTS_ID_FILTERS_ID_VALUES,
+  API_KPIS_CHARTS_CREATE_CHART_FILTER,
   API_KPIS_CHECK_MART_JOIN,
   API_KPIS_CREATE_CHART,
   API_KPIS_CREATE_DASHBOARD,
   API_KPIS_CREATE_MART,
   API_KPIS_DASHBOARDS,
   API_KPIS_DASHBOARDS_ID,
+  API_KPIS_ID_DELETE_DASHBOARD,
   API_KPIS_DASHBOARD_CHART_ATTACH,
   API_KPIS_DASHBOARD_CHART_DETACH,
   API_KPIS_MARTS,
@@ -202,6 +205,7 @@ export interface KpiChartCreate extends KpiQuery {
   description?: string | null;
   info?: Record<string, unknown> & {
     chart_type?: KpiChartType;
+    type?: KpiChartType;
     x_label?: string;
     y_label?: string;
   };
@@ -209,6 +213,22 @@ export interface KpiChartCreate extends KpiQuery {
 export interface KpiChart extends KpiChartCreate {
   id: number;
   dashboards?: { id: number; title: string }[];
+  chart_filters?: KpiChartFilter[];
+}
+export interface KpiChartFilter {
+  id: number;
+  title: string;
+  column: string;
+  filter_type: 'date' | 'text' | 'number' | 'boolean';
+}
+export type KpiChartFilterSelection =
+  | { filter_id: number; values: (string | number | boolean | null)[] }
+  | { filter_id: number; from_date: string; to_date: string };
+export interface KpiChartFilterValues {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: (string | number | boolean | null)[];
 }
 export interface KpiDashboard {
   id: number;
@@ -259,12 +279,30 @@ export const queryKpi = async (query: KpiQuery, signal?: AbortSignal): Promise<K
 export const getKpiChart = async (
   id: number,
   signal?: AbortSignal,
+  selections: KpiChartFilterSelection[] = [],
 ): Promise<{ chart: KpiChart; query: KpiResult }> => {
   const payload = await http.get<{ chart: KpiChart; query: KpiResult }>(API_KPIS_CHARTS_ID(id), {
     signal,
+    ...(selections.length ? { params: { filters: JSON.stringify(selections) } } : {}),
   });
   return { chart: payload.chart, query: assertKpiResult(payload.query) };
 };
+export const getKpiChartFilterValues = (
+  chartId: number,
+  filterId: number,
+  offset = 0,
+  signal?: AbortSignal,
+): Promise<KpiChartFilterValues> =>
+  http.get<KpiChartFilterValues>(API_KPIS_CHARTS_ID_FILTERS_ID_VALUES(chartId, filterId), {
+    params: { limit: 100, offset },
+    signal,
+  });
+export const createKpiChartFilter = (input: {
+  charts: number[];
+  title: string;
+  column: string;
+}): Promise<KpiChartFilter> =>
+  http.post<KpiChartFilter>(API_KPIS_CHARTS_CREATE_CHART_FILTER, input);
 export const querySavedKpiChart = async (
   id: number,
   _limit?: number,
@@ -281,14 +319,16 @@ export const createKpiDashboard = (dashboard: {
   description: string;
 }): Promise<KpiDashboard> => postJson(API_KPIS_CREATE_DASHBOARD, dashboard);
 export const attachKpiChart = async (dashboardId: number, chartId: number): Promise<void> => {
-  await http.request(API_KPIS_DASHBOARD_CHART_ATTACH(dashboardId, chartId), { method: 'POST' });
+  await http.post<KpiChart>(API_KPIS_DASHBOARD_CHART_ATTACH(dashboardId, chartId), undefined);
 };
 export const detachKpiChart = async (dashboardId: number, chartId: number): Promise<void> => {
-  await http.request(API_KPIS_DASHBOARD_CHART_DETACH(dashboardId, chartId), { method: 'DELETE' });
+  await http.delete<void>(API_KPIS_DASHBOARD_CHART_DETACH(dashboardId, chartId));
 };
 export const deleteKpiChart = async (id: number): Promise<void> => {
-  await http.request(API_KPIS_CHARTS_ID_DELETE(id), { method: 'DELETE' });
+  await http.delete<void>(API_KPIS_CHARTS_ID_DELETE(id));
 };
+export const deleteKpiDashboard = (id: number): Promise<void> =>
+  http.delete<void>(API_KPIS_ID_DELETE_DASHBOARD(id));
 export const listKpiDashboards = async (
   signal?: AbortSignal,
 ): Promise<{ id: number; title: string; description: string | null; charts: number[] }[]> =>

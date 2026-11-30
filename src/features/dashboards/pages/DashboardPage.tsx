@@ -9,7 +9,7 @@ import {
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { Plus, RefreshCw, Save } from 'lucide-react';
+import { Plus, RefreshCw, Save, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useLocale, useTranslations } from 'use-intl';
@@ -36,12 +36,17 @@ import {
 } from '@/features/datasets/api/analytics';
 import {
   createKpiSheet,
+  deleteKpiChart,
+  deleteKpiDashboard,
   deleteKpiSheetWidget,
   listKpiSheets,
+  type KpiChartFilterSelection,
   type KpiSheet,
 } from '@/features/kpis/api/kpi-api';
+import { DashboardChartManager } from '@/features/kpis/organisms/DashboardChartManager';
 import { AppDialog } from '@/shared/components/molecules/app-dialog';
 import { IconTooltip } from '@/shared/components/molecules/icon-tooltip';
+import { confirmDestructiveAction } from '@/shared/lib/confirm-destructive-action';
 import { createId } from '@/shared/lib/create-id';
 import { Button, buttonVariants } from '@/shared/ui/atoms/button/button';
 import { ControlledCheckbox } from '@/shared/ui/atoms/checkbox/controlled-checkbox';
@@ -128,6 +133,7 @@ const LiveDashboard = ({
 }) => {
   const t = useTranslations('analytics');
   const d = useTranslations('dashboard');
+  const m = useTranslations('chartManagement');
   const locale = useLocale();
   const queryClient = useQueryClient();
   const sensors = useSensors(
@@ -151,6 +157,8 @@ const LiveDashboard = ({
       widgetDrafts[`server-sheet-${sheet.id}`] ?? (sheet.widgets ?? []).map(toDashboardWidget),
   }));
   const [sheetDialogOpen, setSheetDialogOpen] = useState(false);
+  const [chartActionError, setChartActionError] = useState('');
+  const [filterSelections, setFilterSelections] = useState<KpiChartFilterSelection[]>([]);
   const [sheetTitle, setSheetTitle] = useState('');
   const [sheetDescription, setSheetDescription] = useState('');
   const createSheet = useMutation({
@@ -163,6 +171,17 @@ const LiveDashboard = ({
       ]);
       setActive(`server-sheet-${created.id}`);
       setSheetDialogOpen(false);
+      void queryClient.invalidateQueries({ queryKey: ['kpi-sheets'] });
+    },
+  });
+  const deleteSheet = useMutation({
+    mutationFn: deleteKpiDashboard,
+    onSuccess: (_result, id) => {
+      setWidgetDrafts((items) => {
+        const next = { ...items };
+        delete next[`server-sheet-${id}`];
+        return next;
+      });
       void queryClient.invalidateQueries({ queryKey: ['kpi-sheets'] });
     },
   });
@@ -190,6 +209,17 @@ const LiveDashboard = ({
           }
         : items,
     );
+  const refreshServerCharts = (action: 'attach' | 'filter' = 'attach') => {
+    if (action === 'attach')
+      setWidgetDrafts((items) => {
+        const next = { ...items };
+        delete next[active];
+        return next;
+      });
+    void queryClient.invalidateQueries({ queryKey: ['kpi-sheets'] });
+    void queryClient.invalidateQueries({ queryKey: ['kpi-charts'] });
+    void queryClient.invalidateQueries({ queryKey: ['kpi-chart'] });
+  };
   const save = useMutation({
     mutationFn: () => Promise.resolve(saveSampleDashboard(sheets, revision)),
     onSuccess: (value) => {
@@ -251,8 +281,27 @@ const LiveDashboard = ({
           </Button>
         </p>
       )}
+      {deleteSheet.isError && (
+        <p className="analytics-alert" role="alert">
+          {deleteSheet.error.message}
+        </p>
+      )}
+      {chartActionError && (
+        <p className="analytics-alert" role="alert">
+          {chartActionError}
+        </p>
+      )}
       <div className="bi-board-layout">
         <div className="bi-canvas-area">
+          {Boolean(sheets.find((sheet) => sheet.id === active)?.serverId) && (
+            <DashboardChartManager
+              dashboardId={sheets.find((sheet) => sheet.id === active)?.serverId ?? 0}
+              charts={
+                serverSheets.find((sheet) => `server-sheet-${sheet.id}` === active)?.widgets ?? []
+              }
+              onChanged={refreshServerCharts}
+            />
+          )}
           {!sheets.length ? (
             <div className="bi-empty-board">
               <Typography as="h2" variant={null}>
@@ -304,6 +353,14 @@ const LiveDashboard = ({
                     widget={widget}
                     datasets={metadata.datasets}
                     filters={appliedFilters}
+                    chartFilters={
+                      serverSheets
+                        .find((sheet) => `server-sheet-${sheet.id}` === active)
+                        ?.widgets?.find((chart) => chart.id === widget.savedWidgetId)
+                        ?.chart_filters ?? []
+                    }
+                    sharedSelections={filterSelections}
+                    onSharedSelectionsChange={setFilterSelections}
                     onDuplicate={() =>
                       updateWidgets((items) => [
                         ...items,
@@ -312,18 +369,40 @@ const LiveDashboard = ({
                     }
                     onEdit={() => editWidget(widget)}
                     onRemove={async () => {
+                      if (!confirmDestructiveAction(m('confirmRemove'))) return;
+                      setChartActionError('');
                       if (widget.savedWidgetId) {
                         try {
                           await deleteKpiSheetWidget(
                             sheets.find((sheet) => sheet.id === active)?.serverId ?? 0,
                             widget.savedWidgetId,
                           );
-                          void queryClient.invalidateQueries({ queryKey: ['kpi-sheets'] });
-                        } catch {
+                          refreshServerCharts();
+                          return;
+                        } catch (error) {
+                          setChartActionError(
+                            error instanceof Error ? error.message : t('unavailable'),
+                          );
                           return;
                         }
                       }
                       updateWidgets((items) => items.filter((item) => item.id !== widget.id));
+                    }}
+                    onDelete={async () => {
+                      if (
+                        !widget.savedWidgetId ||
+                        !confirmDestructiveAction(m('confirmDeleteChart'))
+                      )
+                        return;
+                      setChartActionError('');
+                      try {
+                        await deleteKpiChart(widget.savedWidgetId);
+                        refreshServerCharts();
+                      } catch (error) {
+                        setChartActionError(
+                          error instanceof Error ? error.message : t('unavailable'),
+                        );
+                      }
                     }}
                   />
                 ))}
@@ -333,18 +412,32 @@ const LiveDashboard = ({
           <footer className="bi-canvas-footer">
             <div className="bi-sheet-tabs" role="tablist" aria-label={t('sheets')}>
               {sheets.map((sheet) => (
-                <IconTooltip key={sheet.id} label={sheet.description || sheet.name}>
+                <div key={sheet.id} className="flex items-center">
+                  <IconTooltip label={sheet.description || sheet.name}>
+                    <Button
+                      variant="ghost"
+                      role="tab"
+                      aria-label={sheet.name}
+                      aria-description={sheet.description || undefined}
+                      aria-selected={active === sheet.id}
+                      onClick={() => setActive(sheet.id)}
+                    >
+                      {sheet.name}
+                    </Button>
+                  </IconTooltip>
                   <Button
                     variant="ghost"
-                    role="tab"
-                    aria-label={sheet.name}
-                    aria-description={sheet.description || undefined}
-                    aria-selected={active === sheet.id}
-                    onClick={() => setActive(sheet.id)}
+                    size="icon-xs"
+                    aria-label={`${m('deleteDashboard')}: ${sheet.name}`}
+                    disabled={deleteSheet.isPending}
+                    onClick={() => {
+                      if (sheet.serverId && confirmDestructiveAction(m('confirmDeleteDashboard')))
+                        deleteSheet.mutate(sheet.serverId);
+                    }}
                   >
-                    {sheet.name}
+                    <Trash2 aria-hidden="true" />
                   </Button>
-                </IconTooltip>
+                </div>
               ))}
             </div>
             <IconTooltip label={t('addSheet')}>

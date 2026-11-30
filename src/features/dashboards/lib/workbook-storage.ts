@@ -32,6 +32,7 @@ const chartColor = z.union([
 
 const filterScalar = z.union([z.string(), z.number(), z.boolean()]);
 const sheetSchema = sheetIdentity.extend({
+  savedChartId: z.number().int().positive().optional(),
   widgetTitle: z.string().default(''),
   table: z.string(),
   dimension: z.string(),
@@ -69,6 +70,38 @@ const sheetSchema = sheetIdentity.extend({
 const layoutSchema = z.object({
   name: z.string(),
   dashboard: z.array(z.string()),
+  dashboardCards: z
+    .record(
+      z.string(),
+      z.object({
+        width: z.number().int().min(1).max(4),
+        height: z.number().int().min(1).max(4),
+        order: z.number().int().min(0).optional(),
+      }),
+    )
+    .default({}),
+  dashboardNotes: z
+    .array(z.object({ id: z.string(), title: z.string(), text: z.string() }))
+    .default([]),
+  refreshSeconds: z.number().int().min(0).max(3600).default(0),
+  dashboardDrafts: z
+    .record(
+      z.string(),
+      z.object({
+        dashboard: z.array(z.string()),
+        dashboardCards: z.record(
+          z.string(),
+          z.object({
+            width: z.number().int().min(1).max(4),
+            height: z.number().int().min(1).max(4),
+            order: z.number().int().min(0).optional(),
+          }),
+        ),
+        dashboardNotes: z.array(z.object({ id: z.string(), title: z.string(), text: z.string() })),
+        refreshSeconds: z.number().int().min(0).max(3600),
+      }),
+    )
+    .default({}),
 });
 const workbookSchema = layoutSchema.extend({
   sheets: z.array(sheetSchema),
@@ -87,6 +120,10 @@ export const parseWorkbook = (stored: string): Workbook | null => {
         ? {
             name: old.data.name,
             dashboard: old.data.dashboard,
+            dashboardCards: old.data.dashboardCards,
+            dashboardNotes: old.data.dashboardNotes,
+            refreshSeconds: old.data.refreshSeconds,
+            dashboardDrafts: old.data.dashboardDrafts,
             sheets: old.data.sheets
               .filter(({ id }) => id !== 'monthly' && id !== 'products')
               .map(({ id, name, chart }) => ({ ...blankSheet(id, name), chart })),
@@ -99,6 +136,12 @@ export const parseWorkbook = (stored: string): Workbook | null => {
     return {
       ...workbook,
       dashboard: [...new Set(workbook.dashboard)].filter((id) => ids.has(id)),
+      dashboardDrafts: Object.fromEntries(
+        Object.entries(workbook.dashboardDrafts).map(([key, draft]) => [
+          key,
+          { ...draft, dashboard: [...new Set(draft.dashboard)].filter((id) => ids.has(id)) },
+        ]),
+      ),
       tables: [...new Set(workbook.tables)],
     };
   } catch {

@@ -21,10 +21,12 @@ export const KpiResultView = ({
   result,
   title,
   kind,
+  onSelectValue,
 }: {
   result: KpiResult;
   title: string;
   kind: KpiChartType;
+  onSelectValue?: (value: string) => void;
 }) => {
   const t = useTranslations('kpis');
   const gradientId = useId();
@@ -90,7 +92,13 @@ export const KpiResultView = ({
   if (kind !== 'table' && rows.every((row) => Number.isFinite(row.value)))
     return (
       <Suspense fallback={<p role="status">{t('loading')}</p>}>
-        <WarehouseChart kind={kind === 'pie' ? 'pie' : kind} title={title} rows={rows} dashboard />
+        <WarehouseChart
+          kind={kind === 'pie' ? 'pie' : kind}
+          title={title}
+          rows={rows}
+          dashboard
+          onSelectValue={onSelectValue}
+        />
       </Suspense>
     );
   return (
@@ -107,6 +115,7 @@ export const KpiResultView = ({
             <tr
               key={`${display(x)}-${display(result.y[index])}`}
               className="border-t border-slate-200"
+              onClick={() => onSelectValue?.(display(x))}
             >
               <td className="p-2">{display(x)}</td>
               <td className="p-2">{display(result.y[index])}</td>

@@ -79,7 +79,10 @@ export const demoDefaults: DemoFilters = {
   incomeType: '',
   paymentTerms: '',
 };
-export const queryDemo = (query: DashboardQuery, filters: DemoFilters): Record<string, unknown>[] => {
+export const queryDemo = (
+  query: DashboardQuery,
+  filters: DemoFilters,
+): Record<string, unknown>[] => {
   const measure = query.measures?.[0] ?? 'income';
   const requestedDimension = query.dimensions?.[0];
   const dimension =
