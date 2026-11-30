@@ -1,4 +1,5 @@
-import { apiRequest } from '@/shared/network/api';
+import { API_ANALYTICS } from '@/shared/network/endpoints';
+import { http } from '@/shared/network/http/http';
 
 export interface Metric {
   key: string;
@@ -66,13 +67,12 @@ export const analyticsRequest = async <T>(
   method?: string,
   signal?: AbortSignal,
 ): Promise<T> => {
-  const response = await apiRequest(`/api/analytics/${path}`, {
-    method: method ?? (body === undefined ? 'GET' : 'POST'),
-    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-    signal,
-  });
-  return response.json() as Promise<T>;
+  const endpoint = `${API_ANALYTICS}${path}`;
+  if (method === 'DELETE') return http.delete<T>(endpoint, { signal });
+  if (method === 'PUT') return http.put<T>(endpoint, body, { signal });
+  if (method === 'PATCH') return http.patch<T>(endpoint, body, { signal });
+  if (method === 'POST' || body !== undefined) return http.post<T>(endpoint, body, { signal });
+  return http.get<T>(endpoint, { signal });
 };
 export const metricId = (dataset: Dataset, metric: Metric) => `${dataset.slug}.${metric.key}`;
 export const resolveMetric = (datasets: Dataset[], id: string) => {

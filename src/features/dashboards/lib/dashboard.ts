@@ -1,5 +1,13 @@
 import type { KpiQuery } from '@/features/kpis/api/kpi-api';
-import type { Query } from '@cubejs-client/core';
+
+export interface DashboardQuery {
+  measures?: string[];
+  dimensions?: string[];
+  filters?: unknown[];
+  timeDimensions?: unknown[];
+  order?: Record<string, 'asc' | 'desc'>;
+  limit?: number;
+}
 
 export type WidgetVisual =
   'bar' | 'horizontalBar' | 'line' | 'pie' | 'radar' | 'heatmap' | 'table' | 'card';
@@ -12,7 +20,7 @@ export interface DashboardWidget {
   size: 'small' | 'medium' | 'wide';
   tableWidth?: 'half' | 'full';
   chartWidth?: 'half';
-  query: Query | null;
+  query: DashboardQuery | null;
   kpiQuery?: KpiQuery;
   showValues?: boolean;
   chartColor?: string;

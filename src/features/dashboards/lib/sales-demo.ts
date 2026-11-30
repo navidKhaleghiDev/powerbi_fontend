@@ -1,7 +1,6 @@
 import { solarKey } from '@/shared/lib/solar-calendar';
 
-import type { DashboardWidget } from '@/features/dashboards/lib/dashboard';
-import type { Query } from '@cubejs-client/core';
+import type { DashboardQuery, DashboardWidget } from '@/features/dashboards/lib/dashboard';
 
 export const demoMeasures = [
   'purchases',
@@ -80,7 +79,10 @@ export const demoDefaults: DemoFilters = {
   incomeType: '',
   paymentTerms: '',
 };
-export const queryDemo = (query: Query, filters: DemoFilters): Record<string, unknown>[] => {
+export const queryDemo = (
+  query: DashboardQuery,
+  filters: DemoFilters,
+): Record<string, unknown>[] => {
   const measure = query.measures?.[0] ?? 'income';
   const requestedDimension = query.dimensions?.[0];
   const dimension =
@@ -184,7 +186,7 @@ export const queryDemo = (query: Query, filters: DemoFilters): Record<string, un
     [measure]: value,
   }));
 };
-export const loadDemoQuery = (query: Query, filters: DemoFilters) =>
+export const loadDemoQuery = (query: DashboardQuery, filters: DemoFilters) =>
   Promise.resolve(queryDemo(query, filters));
 export const initialDemoWidgets = (): DashboardWidget[] => [
   { id: 'income', title: '', visual: 'card', size: 'small', query: { measures: ['income'] } },

@@ -1,38 +1,26 @@
-export interface ApiConfig {
-  baseURL: string;
-  timeout: number;
-  headers?: Record<string, string>;
-}
+import type { AxiosRequestConfig } from 'axios';
 
-export interface ApiResponse<T = unknown> {
-  data: T;
-  message?: string;
-  status: number;
-}
-
-export interface ApiError {
+interface ApiError {
   message: string;
   status: number;
   error?: string;
 }
 
-export interface TokenResponse {
+interface TokenResponse {
   access_token?: string;
   refresh_token?: string;
-  access?: string;
-  refresh?: string;
-  has_qrcode?: boolean;
-  message?: string;
-  temp_token?: string;
-  expires_at?: number;
-  expires_in?: number;
-  qr_code?: string;
-  info?: string;
 }
 
-export interface ResponsePagination<T> {
-  results: T[];
-  count: number;
-  next: string | null;
-  previous: string | null;
+interface HttpRequestConfig extends Omit<AxiosRequestConfig, 'signal'> {
+  signal?: AbortSignal;
+  skipAuthRefresh?: boolean;
 }
+
+declare module 'axios' {
+  interface AxiosRequestConfig {
+    skipAuthRefresh?: boolean;
+    authRetried?: boolean;
+  }
+}
+
+export type { ApiError, TokenResponse, HttpRequestConfig };

@@ -822,12 +822,6 @@ body.workspace-canvas
 .workspace-page [data-slot='button'][data-variant='default']:hover {
   background: #374151;
 }
-.workspace-page :is(.bg-action-brand-default, .bi-chat-send) {
-  background: #4b5563;
-}
-.workspace-page :is(.bg-action-brand-default, .bi-chat-send):hover {
-  background: #374151;
-}
 .workspace-page [data-slot='button'][data-variant='outline'] {
   border-color: rgb(112 130 160 / 28%);
   background: #ffffff80;
@@ -3517,40 +3511,6 @@ body.workspace-canvas
 .bi-widget-visual-table .bi-table-scroll td {
   background: rgba(255, 255, 255, 0.34);
 }
-
-/* Dashboard assistant: physical message alignment stays consistent in both locales. */
-.bi-chat-pane {
-  width: clamp(320px, 36vw, 700px);
-  flex: 0 0 clamp(320px, 36vw, 700px);
-  min-width: 0;
-  padding: 16px;
-  background: var(--color-white);
-  border-inline-start: 1px solid var(--color-gray-300);
-  overflow: hidden;
-  transition:
-    width 240ms ease,
-    flex-basis 240ms ease,
-    padding 240ms ease;
-}
-[dir='rtl'] .bi-chat-pane {
-  direction: rtl;
-  border-inline-start: 0;
-  border-left: 1px solid var(--color-gray-300);
-}
-.bi-chat-pane.is-collapsed {
-  width: 46px;
-  flex-basis: 46px;
-}
-.bi-chat-pane:not(.is-collapsed) {
-  display: flex;
-  flex-direction: column;
-}
-.bi-chat-pane:not(.is-collapsed) > .bi-pane-content,
-.bi-chat-pane:not(.is-collapsed) .bi-pane-content-inner {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-}
 .bi-pane-content {
   opacity: 1;
   transform: translateX(0);
@@ -3572,313 +3532,12 @@ body.workspace-canvas
 [dir='rtl'] .bi-collapsible-pane.is-collapsed .bi-pane-content {
   transform: translateX(-12px);
 }
-.bi-chat-pane > div,
-.bi-chat {
-  min-width: 0;
-  max-width: 100%;
-}
-.bi-chat {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding-top: 14px;
-  font-size: 13px;
-  color: var(--color-gray-900);
-}
-.bi-chat-messages {
-  flex: 1;
-  min-height: 180px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior: contain;
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  padding: 8px 4px 20px;
-  scrollbar-gutter: stable;
-}
-.bi-chat-turn {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  direction: ltr;
-}
-.bi-chat-message {
-  width: fit-content;
-  min-width: 80px;
-  max-width: 88%;
-  padding: 12px 16px;
-  border-radius: var(--workspace-radius-shell);
-  overflow-wrap: anywhere;
-  text-align: start;
-  line-height: 1.9;
-}
-.bi-chat-message.is-user {
-  align-self: flex-end;
-  border-bottom-right-radius: var(--workspace-radius-control);
-  background: var(--color-blue-100);
-}
-.bi-chat-message.is-assistant {
-  align-self: flex-start;
-  border-bottom-left-radius: var(--workspace-radius-control);
-  background: var(--color-slate-100);
-}
-.bi-chat-message strong {
-  display: block;
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--color-gray-700);
-  margin-bottom: 4px;
-}
-[dir='rtl'] .bi-chat-message strong {
-  text-align: right;
-}
-.bi-chat-message p {
-  white-space: pre-wrap;
-  margin: 0;
-}
-.bi-chat-message p + p {
-  margin-top: 8px;
-}
-.bi-chat pre {
-  max-width: 100%;
-  overflow: auto;
-  white-space: pre;
-  text-align: left;
-  unicode-bidi: isolate;
-  border-radius: var(--workspace-radius-card);
-  padding: 12px;
-  margin-block: 8px;
-  background: var(--color-white);
-  font-size: 12px;
-}
-.bi-chat-welcome {
-  margin: auto;
-  padding: 32px 16px;
-  text-align: center;
-  color: var(--color-gray-700);
-}
-.bi-chat-welcome > span {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 52px;
-  margin-bottom: 16px;
-  border-radius: var(--workspace-radius-shell);
-  background: var(--color-blue-100);
-  color: var(--color-blue-600);
-}
-.bi-chat-welcome h3 {
-  margin-bottom: 6px;
-  font-size: 17px;
-  color: var(--color-gray-900);
-}
-.bi-chat-welcome p {
-  font-size: 12px;
-}
-.bi-chat-thinking {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--color-gray-700);
-  font-size: 12px;
-}
-.bi-chat form {
-  position: relative;
-  margin-top: auto;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  border-radius: var(--workspace-radius-card);
-  border: 1px solid var(--color-gray-300);
-  background: var(--color-slate-100);
-  box-shadow: none;
-  transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease;
-}
-.bi-chat form:focus-within {
-  border-color: var(--color-zinc-600);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-zinc-600) 20%, transparent);
-}
-.workspace-canvas .workspace-page .bi-chat form textarea {
-  min-height: 52px;
-  max-height: 150px;
-  padding: 4px 6px;
-  border: 0;
-  border-radius: 0;
-  outline: none;
-  background: transparent;
-  color: inherit;
-  box-shadow: none;
-  resize: none;
-  overflow-y: auto;
-  font-size: 13px;
-  line-height: 1.8;
-}
-.workspace-canvas .workspace-page .bi-chat form textarea::placeholder {
-  color: var(--color-gray-700);
-}
-.bi-chat-actions {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  direction: ltr;
-}
-.bi-chat-secondary-actions,
-.bi-chat-composer-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.workspace-canvas .workspace-page .bi-chat form [data-slot='select-trigger'] {
-  width: 148px;
-  max-width: 148px;
-  min-height: 32px;
-  padding: 4px 24px 4px 8px;
-  border: 0;
-  background-color: transparent;
-  color: var(--color-gray-700);
-  font-size: 11px;
-  box-shadow: none;
-  text-overflow: ellipsis;
-  direction: ltr;
-}
-.bi-chat form select option {
-  color: var(--color-gray-900);
-  background: var(--color-white);
-}
-.workspace-canvas .workspace-page .bi-chat .bi-chat-send {
-  flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--color-zinc-500);
-  color: white;
-  transform: none;
-}
-.bi-chat-send svg {
-  transform: none;
-}
-.bi-chat-info summary {
-  display: flex;
-  padding: 8px;
-  cursor: pointer;
-  color: var(--color-gray-700);
-  border-radius: var(--workspace-radius-card);
-  list-style: none;
-}
-.bi-chat-info summary::-webkit-details-marker {
-  display: none;
-}
-.bi-chat-info summary:focus-visible {
-  outline: 2px solid var(--color-blue-600);
-  outline-offset: 2px;
-}
-.bi-chat-info > p {
-  position: absolute;
-  inset-inline: 8px;
-  bottom: calc(100% + 8px);
-  z-index: 2;
-  padding: 14px;
-  border: 1px solid var(--color-gray-300);
-  border-radius: var(--workspace-radius-card);
-  background: var(--color-white);
-  color: var(--color-gray-700);
-  box-shadow: 0 8px 24px #00000012;
-  font-size: 12px;
-  line-height: 1.8;
-}
-.bi-chat-keyboard-hint {
-  color: var(--color-gray-700);
-  font-size: 10px;
-  text-align: center;
-}
 @media (max-width: 800px) {
-  .bi-chat-pane,
-  [dir='rtl'] .bi-chat-pane {
-    width: 100%;
-    flex: none;
-    border-inline-start: 0;
-    border-left: 0;
-    border-top: 1px solid var(--color-gray-300);
-  }
-  .bi-chat-pane.is-collapsed {
-    width: 100%;
-    flex-basis: auto;
-  }
-  .bi-chat-pane:not(.is-collapsed) > .bi-pane-content {
-    min-height: 440px;
-  }
-  .bi-chat-message {
-    max-width: 93%;
-  }
-  .workspace-canvas .workspace-page .bi-chat form [data-slot='select-trigger'] {
-    max-width: 120px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bi-chat-pane,
-  .bi-pane-content {
-    transition: none;
-  }
-}
-
-.bi-chat-thinking {
-  align-self: flex-start;
-  direction: ltr;
-  padding: 12px 16px;
-  border-radius: var(--workspace-radius-shell) var(--workspace-radius-shell)
-    var(--workspace-radius-shell) var(--workspace-radius-control);
-  background: var(--color-slate-100);
-}
-.bi-chat-thinking > span:last-child {
-  unicode-bidi: plaintext;
-}
-.bi-chat-typing-dots {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 18px;
-}
-.bi-chat-typing-dots > span {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.45;
-  animation: bi-chat-typing 1.2s ease-in-out infinite;
-}
-.bi-chat-typing-dots > span:nth-child(2) {
-  animation-delay: 150ms;
-}
-.bi-chat-typing-dots > span:nth-child(3) {
-  animation-delay: 300ms;
-}
-@keyframes bi-chat-typing {
-  0%,
-  60%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.45;
-  }
-  30% {
-    transform: translateY(-4px);
-    opacity: 1;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bi-chat-typing-dots > span {
-    animation: none;
-    opacity: 0.7;
-  }
 }
 
 /* Governed live analytics workspace. */
@@ -4215,64 +3874,18 @@ body.workspace-canvas
   color: var(--color-slate-500);
   line-height: 1.65;
 }
-.bi-chat-pane {
-  width: clamp(330px, 28vw, 460px);
-  flex-basis: clamp(330px, 28vw, 460px);
-  padding: 14px;
-  border-inline-start-color: var(--color-slate-200);
-}
-.bi-chat {
-  gap: 12px;
-  padding-top: 8px;
-}
-.bi-chat-messages {
-  gap: 18px;
-  padding: 10px 3px 18px;
-}
-.bi-chat-message {
-  padding: 11px 14px;
-  border-radius: var(--workspace-radius-shell);
-  line-height: 1.7;
-}
-.bi-chat-message.is-user {
-  background: #f2f2f2;
-  color: #363636;
-}
-.bi-chat-message.is-assistant {
-  border: 1px solid #e8e8e8;
-  background: #f8faf9;
-}
-.bi-chat form {
-  border-color: #dedede;
-  border-radius: var(--workspace-radius-card);
-  background: #fbfdfc;
-  box-shadow: 0 4px 16px rgba(46, 46, 46, 0.05);
-}
-.bi-chat form:focus-within {
-  border-color: rgba(96, 96, 96, 0.58);
-  box-shadow: 0 0 0 3px rgba(96, 96, 96, 0.1);
-}
 .bi-empty-board {
   background-color: #f5f8f7;
   background-image: radial-gradient(#dcdcdc 0.8px, transparent 0.8px);
   background-size: 20px 20px;
 }
 @media (max-width: 1280px) {
-  .bi-chat-pane {
-    width: 330px;
-    flex-basis: 330px;
-  }
   .analytics-filter-pane {
     width: 228px;
     flex-basis: 228px;
   }
 }
 @media (max-width: 1020px) and (min-width: 801px) {
-  .bi-chat-pane:not(.is-collapsed),
-  .analytics-filter-pane:not(.is-collapsed) {
-    width: 280px;
-    flex-basis: 280px;
-  }
   .bi-widget-grid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
@@ -4288,10 +3901,6 @@ body.workspace-canvas
   }
   .bi-toolbar-actions :is(button, a) {
     flex: 0 0 auto;
-  }
-  .bi-chat-pane,
-  .analytics-filter-pane {
-    padding: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -5620,64 +5229,7 @@ body:has(.login-stage) {
     border-color: ButtonText;
   }
 }
-
-/* Assistant controls intentionally have no individual borders. */
-#dashboard-chat-input,
-#dashboard-chat-model {
-  border: 0;
-  box-shadow: none;
-  background: transparent;
-}
-#dashboard-chat-model:focus-visible {
-  outline: 2px solid var(--color-blue-600);
-  outline-offset: 2px;
-}
-.bi-chat-input-field {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  direction: ltr;
-}
-.bi-chat-input-field textarea {
-  flex: 1;
-  min-width: 0;
-}
-.bi-chat-input-field .bi-chat-send {
-  margin-bottom: 4px;
-}
-
-/* Compact, two-row assistant composer, matching the editor-style reference. */
-#dashboard-chat-input {
-  min-height: 40px;
-  max-height: 140px;
-  padding: 2px 0;
-  font-size: 13px;
-}
-#dashboard-chat-model {
-  min-height: 28px;
-  height: 28px;
-  padding-block: 2px;
-  font-size: 11px;
-}
-.bi-chat-secondary-actions {
-  flex: 1;
-  gap: 4px;
-}
-.bi-chat-secondary-actions > button {
-  width: 28px;
-  height: 28px;
-  padding: 4px;
-}
-.bi-chat-secondary-actions .bi-chat-info summary {
-  padding: 6px;
-}
-.bi-chat-secondary-actions .bi-chat-composer-controls {
-  margin-left: 4px;
-}
 @media (pointer: coarse) {
-  #dashboard-chat-input {
-    font-size: 16px;
-  }
 }
 
 /* Scrollbars */
@@ -5923,24 +5475,6 @@ body.workspace-canvas
     .app-dialog textarea
   ):focus-visible {
   border-color: #e4e4e7;
-}
-body.workspace-canvas
-  :is(
-    .workspace-page [data-slot='button'][data-variant='default'],
-    .workspace-page .bg-action-brand-default,
-    .workspace-page .bi-chat-send
-  ) {
-  border-color: #d4d4d8;
-  background: var(--night-accent);
-  color: #171719;
-}
-body.workspace-canvas
-  :is(
-    .workspace-page [data-slot='button'][data-variant='default'],
-    .workspace-page .bg-action-brand-default,
-    .workspace-page .bi-chat-send
-  ):hover {
-  background: #e4e4e7;
 }
 body.workspace-canvas
   :is(
@@ -6208,8 +5742,6 @@ body.workspace-canvas :is(.app-dialog > header, .analytics-dialog header) {
     border-color: CanvasText;
   }
 }
-
-/* Visual cards and assistant use the same dark surfaces as the workspace. */
 body.workspace-canvas
   .bi-widget-grid
   > :is(
@@ -6254,40 +5786,6 @@ body.workspace-canvas .bi-heatmap-cell {
 }
 body.workspace-canvas .bi-sample-badge {
   border-color: var(--night-border);
-  background: #38383e;
-  color: #e4e4e7;
-}
-body.workspace-canvas
-  :is(.bi-chat-pane, .bi-chat, .bi-chat pre, .bi-chat form, .bi-chat form select option) {
-  border-color: var(--night-border);
-  background: var(--night-panel);
-  color: var(--night-text);
-}
-body.workspace-canvas .bi-chat form {
-  background: var(--night-raised);
-}
-body.workspace-canvas .bi-chat-message.is-user {
-  background: #38383e;
-  color: var(--night-text);
-}
-body.workspace-canvas .bi-chat-message.is-assistant {
-  background: var(--night-raised);
-  color: var(--night-text);
-}
-body.workspace-canvas
-  :is(
-    .bi-chat-message strong,
-    .bi-chat-welcome,
-    .bi-chat-thinking,
-    .bi-chat form [data-slot='select-trigger'],
-    .workspace-page .bi-chat form textarea::placeholder
-  ) {
-  color: var(--night-muted);
-}
-body.workspace-canvas .bi-chat-welcome h3 {
-  color: var(--night-text);
-}
-body.workspace-canvas .bi-chat-welcome > span {
   background: #38383e;
   color: #e4e4e7;
 }
@@ -6720,10 +6218,6 @@ body.workspace-canvas .bi-toolbar {
   border-bottom: 1px solid #3d3d42;
 }
 
-body.workspace-canvas .bi-board-layout > :is(.analytics-filter-pane, .bi-chat-pane) {
-  border-inline-start: 1px solid #3d3d42;
-}
-
 body.workspace-canvas
   :is(
     .bi-pane-title h2,
@@ -6738,10 +6232,6 @@ body.workspace-canvas
 }
 
 @media (max-width: 800px) {
-  body.workspace-canvas .bi-board-layout > :is(.analytics-filter-pane, .bi-chat-pane) {
-    border-inline-start: 0;
-    border-top: 1px solid #3d3d42;
-  }
 }
 
 /* Center the widget editor while keeping long forms scrollable. */
@@ -8077,6 +7567,18 @@ body.workspace-canvas .bi-widget-grid .bi-widget-visual-pie .bi-widget-content >
   align-items: center;
   gap: 0.2rem;
 }
+.nb-workbook-toolbar-link {
+  display: inline-grid;
+  width: 1.8rem;
+  height: 1.8rem;
+  place-items: center;
+  border-radius: 0.25rem;
+  color: var(--nb-text);
+}
+.nb-workbook-toolbar-link:hover {
+  background: #edf1ff;
+  color: var(--nb-accent);
+}
 .nb-workbook-brand {
   color: #c1cdff;
   letter-spacing: 0.085em;
@@ -8104,6 +7606,20 @@ body.workspace-canvas .bi-widget-grid .bi-widget-visual-pie .bi-widget-content >
 }
 .nb-workbook-toolbar button:disabled {
   opacity: 0.68;
+}
+.nb-workbook-save-group {
+  margin-inline-start: auto;
+  border-inline-end: 0;
+}
+.nb-workbook-save-group button {
+  color: var(--nb-accent);
+}
+.nb-workbook-save-message {
+  max-width: 18rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
 }
 .nb-workbook-stage {
   min-block-size: 0;
@@ -8210,9 +7726,46 @@ body.workspace-canvas .bi-widget-grid .bi-widget-visual-pie .bi-widget-content >
   flex-direction: column;
   min-width: 0;
   min-height: 0;
+  height: 100%;
+  overflow: hidden;
   padding: 0.42rem;
   gap: 0.28rem;
   background: #f9fbfe;
+}
+.nb-workbook-chart-details {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.35rem 0.25rem 0.7rem;
+  border-bottom: 1px solid #dbe4f0;
+}
+.nb-workbook-chart-details label {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+  color: #52627a;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.nb-workbook-chart-details input,
+.nb-workbook-chart-details textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.35rem 0.45rem;
+  border: 1px solid #cbd7e8;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: #202d42;
+  font-size: 0.8rem;
+  font-weight: 400;
+  resize: vertical;
+}
+.nb-workbook-chart-details textarea {
+  min-height: 3.2rem;
+  max-height: 7rem;
+}
+.nb-workbook-chart-details :is(input, textarea):focus-visible {
+  outline: 2px solid #91b2e5;
+  outline-offset: 1px;
 }
 .nb-workbook-catalog h2 {
   padding: 0.22rem 0.31rem 0.1rem;
@@ -8291,6 +7844,13 @@ body.workspace-canvas .bi-widget-grid .bi-widget-visual-pie .bi-widget-content >
   font-weight: 400;
   white-space: nowrap;
 }
+.nb-workbook-catalog-tab-label {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .nb-workbook .nb-workbook-catalog-tab[aria-selected='true'] {
   background: #fff;
   color: #244cc2;
@@ -8308,6 +7868,22 @@ body.workspace-canvas .bi-widget-grid .bi-widget-visual-pie .bi-widget-content >
   gap: 0.15rem;
   overflow: hidden auto;
   scrollbar-width: thin;
+  scrollbar-color: #a8b8cf transparent;
+  scrollbar-gutter: stable;
+}
+.nb-workbook-marts::-webkit-scrollbar {
+  width: 7px;
+}
+.nb-workbook-marts::-webkit-scrollbar-track {
+  background: transparent;
+}
+.nb-workbook-marts::-webkit-scrollbar-thumb {
+  border: 2px solid #f9fbfe;
+  border-radius: 999px;
+  background: #a8b8cf;
+}
+.nb-workbook-marts::-webkit-scrollbar-thumb:hover {
+  background: #718aa9;
 }
 .nb-workbook-mart-entry {
   min-width: 0;
@@ -8317,9 +7893,9 @@ body.workspace-canvas .bi-widget-grid .bi-widget-visual-pie .bi-widget-content >
   background: #e9f0fb;
 }
 .nb-workbook-mart-columns {
-  max-height: min(45vh, 22rem);
-  overflow: auto;
-  padding-inline-start: 0.55rem;
+  max-height: none;
+  overflow: visible;
+  padding-inline-start: 0.1rem;
   scrollbar-width: thin;
   scrollbar-color: #7487a3 #eef3f9;
 }
@@ -8390,7 +7966,7 @@ body.workspace-canvas .bi-widget-grid .bi-widget-visual-pie .bi-widget-content >
 .nb-workbook-catalog-columns {
   list-style: none;
   margin: 0;
-  padding-inline-start: 1.45rem;
+  padding-inline-start: 0.25rem;
 }
 .nb-workbook-catalog-columns li {
   display: grid;
@@ -8456,6 +8032,20 @@ body.workspace-canvas .bi-widget-grid .bi-widget-visual-pie .bi-widget-content >
   gap: 0.25rem;
   font-size: 0.82rem;
   color: var(--nb-muted);
+}
+.nb-workbook-info-json {
+  width: 100%;
+  min-height: 5.5rem;
+  resize: vertical;
+  padding: 0.4rem;
+  border: 1px solid var(--nb-border);
+  border-radius: 0.35rem;
+  background: #fff;
+  color: var(--nb-text);
+  font: 0.75rem/1.5 monospace;
+}
+.nb-workbook-info-json[aria-invalid='true'] {
+  border-color: #c43838;
 }
 .nb-workbook-appearance .nb-workbook-setting-check,
 .nb-workbook-advanced-settings .nb-workbook-setting-check {
@@ -8600,7 +8190,11 @@ body.workspace-canvas .bi-widget-grid .bi-widget-visual-pie .bi-widget-content >
   position: relative;
   display: grid;
   min-width: 0;
-  max-height: min(20rem, calc(100dvh - 12rem));
+  min-height: 0;
+  max-height: min(38rem, calc(100dvh - 13rem));
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
   gap: 0.4rem;
   margin: 0;
   padding: 0.4rem;
@@ -8627,6 +8221,21 @@ body.workspace-canvas .bi-widget-grid .bi-widget-visual-pie .bi-widget-content >
 }
 .nb-workbook-settings-dialog {
   width: min(32rem, calc(100vw - 2rem));
+}
+.nb-workbook-create-dashboard-dialog {
+  width: min(52rem, calc(100vw - 2rem));
+  max-height: min(85vh, 56rem);
+  overflow-y: auto;
+}
+body.workspace-canvas .nb-workbook-create-dashboard-dialog .kpi-management-panel {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  color: #202d42;
+}
+body.workspace-canvas .nb-workbook-create-dashboard-dialog .kpi-management-panel > h3 {
+  display: none;
 }
 body.workspace-canvas:has(.nb-workbook) .app-dialog {
   --nb-text: #202d42;
@@ -8701,16 +8310,34 @@ body.workspace-canvas:has(.nb-workbook) .app-dialog button[data-variant='ghost']
   font-size: 0.75rem;
 }
 .nb-workbook-filter-pill {
-  justify-self: start;
+  justify-self: stretch;
+  width: 100%;
+  min-width: 0;
   max-width: 100%;
+  margin-inline-end: 0;
+  padding-inline-start: 0.25rem;
+  overflow: hidden;
   background: #dbe9f5;
   color: #244a65;
 }
-.nb-workbook-filter-pill > button:first-child {
+.nb-workbook .nb-workbook-filter-pill > button:first-child {
+  flex: 1 1 0;
+  width: 0;
   min-width: 0;
+  max-width: 100%;
   overflow: hidden;
   justify-content: start;
   padding-inline: 0.25rem;
+}
+.nb-workbook-filter-pill bdi {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nb-workbook-filter-pill .app-icon-tooltip {
+  flex: none;
 }
 .nb-workbook-filter-pill > button:hover {
   background: rgb(37 74 101 / 10%);
@@ -8927,8 +8554,370 @@ body.workspace-canvas [data-slot='dropdown-menu-content'].nb-workbook-aggregatio
   border-radius: 0.25rem;
 }
 .nb-workbook-dashboard {
+  display: block;
+}
+.nb-workbook-dashboard-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+.nb-workbook-dashboard-body--with-sidebar {
+  grid-template-columns: clamp(15rem, 19vw, 19rem) minmax(0, 1fr);
+}
+.nb-workbook-dashboard-body--with-sidebar .nb-workbook-dashboard {
+  padding: 0;
+  gap: 0;
+}
+.nb-workbook-dashboard-body--with-sidebar .nb-workbook-grid,
+.nb-workbook-dashboard-body--with-sidebar .nb-workbook-saved-dashboards {
+  margin: 0.75rem;
+}
+.nb-workbook-dashboard-body--with-sidebar .nb-workbook-sheet-heading {
+  min-height: 3.6rem;
+  padding: 0.4rem 0.85rem;
+  border: 0;
+  border-bottom: 1px solid #dce4f0;
+  border-radius: 0;
+  background: #fff;
+}
+.nb-workbook-dashboard-body--with-sidebar .nb-workbook-sheet-heading h2 {
+  font-size: 1rem;
+}
+.nb-workbook-dashboard-body--with-sidebar .nb-workbook-sheet-heading button,
+.nb-workbook-dashboard-body--with-sidebar .nb-workbook-sheet-heading select {
+  min-height: 1.9rem !important;
+}
+.nb-dashboard-sidebar .nb-workbook-filter-area {
+  margin-block: 0.7rem 0;
+  border: 0;
+  border-top: 1px solid #dce4f0;
+  border-radius: 0;
+  background: transparent;
+}
+.nb-dashboard-sidebar .nb-workbook-filter-summary {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.9rem 0.55rem;
+}
+.nb-dashboard-sidebar .nb-workbook-filter-summary > div {
+  display: grid;
+  gap: 0.25rem;
+}
+.nb-dashboard-sidebar .nb-workbook-filter-summary button {
+  justify-content: center;
+}
+.nb-dashboard-sidebar .nb-workbook-dashboard-filters {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.5rem;
+  background: transparent;
+}
+.nb-dashboard-sidebar .nb-workbook-dashboard-filters input,
+.nb-dashboard-sidebar .nb-workbook-dashboard-filters select {
+  width: 100%;
+}
+.nb-dashboard-sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  max-height: 100%;
+  overflow-y: auto;
+  min-width: 0;
+  height: 100%;
+  padding: 1rem 0.75rem;
+  border-inline-end: 1px solid #dce4f0;
+  background: #f7f9fd;
+}
+.nb-dashboard-sidebar-brand {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.2rem 0.6rem 1rem;
+  border-bottom: 1px solid #dce4f0;
+}
+.nb-dashboard-sidebar-brand strong {
+  color: #244f8f;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9rem;
+}
+.nb-dashboard-sidebar .nb-workbook-saved-controls {
+  display: grid;
+  gap: 0.65rem;
+  min-width: 0;
+  padding: 0.9rem 0.25rem;
+  border-bottom: 1px solid #dce4f0;
+}
+.nb-dashboard-sidebar .nb-workbook-saved-controls > div,
+.nb-dashboard-sidebar .nb-workbook-saved-controls form {
+  display: grid;
+  min-width: 0;
+  gap: 0.45rem;
+}
+.nb-dashboard-sidebar .nb-workbook-saved-controls :is(select, input, button) {
+  max-width: 100%;
+}
+.nb-dashboard-sidebar .nb-workbook-saved-controls select {
+  width: 100%;
+  min-width: 0;
+}
+.nb-dashboard-sidebar .nb-workbook-saved-controls > section {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.nb-dashboard-sidebar .nb-dashboard-chart-manager h2 {
+  margin: 0;
+  padding: 0;
+  color: #253b5c;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.nb-dashboard-sidebar .nb-dashboard-chart-manager h3 {
+  padding: 0;
+  font-size: 0.78rem;
+}
+.nb-dashboard-sidebar .nb-dashboard-chart-manager label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.76rem;
+}
+.nb-dashboard-chart-list {
+  display: grid;
+  gap: 0.3rem;
+  max-height: 16rem;
+  overflow-y: auto;
+  padding: 0.15rem !important;
+  scrollbar-width: thin;
+}
+.nb-dashboard-chart-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.35rem;
+  border: 1px solid #dce6f4;
+  border-radius: 0.45rem;
+  background: #fff;
+  color: #476da9;
+}
+.nb-dashboard-chart-list li > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #263b5b;
+  font-size: 0.78rem;
+}
+.nb-dashboard-chart-list li > button:last-child {
+  flex: none;
+  width: 1.55rem;
+  height: 1.55rem;
+  min-height: 1.55rem;
+  padding: 0;
+}
+.nb-dashboard-sidebar .nb-dashboard-chart-manager button,
+.nb-dashboard-sidebar .nb-workbook-saved-controls > div > button {
+  width: 100%;
+  justify-content: center;
+}
+.nb-dashboard-sidebar-brand span {
+  color: #62738e;
+  font-size: 0.78rem;
+}
+.nb-dashboard-sidebar section {
+  padding-block: 0.9rem 0.25rem;
+}
+.nb-dashboard-sidebar h3 {
+  margin: 0 0 0.45rem;
+  padding-inline: 0.55rem;
+  color: #52647e;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.nb-dashboard-sidebar ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.nb-dashboard-sidebar li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  min-width: 0;
+  border-radius: 0.45rem;
+}
+.nb-dashboard-sidebar li:hover {
+  background: #eaf1fc;
+}
+.nb-dashboard-sidebar li > button:first-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
+  color: #263b5b;
+}
+.nb-dashboard-sidebar li > button:last-child {
+  flex: none;
+  color: #3268ae;
+}
+.nb-dashboard-sidebar p {
+  margin: 0.3rem 0.55rem;
+  color: #8090a5;
+  font-size: 0.76rem;
+}
+.nb-dashboard-detail-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.1rem 0.35rem;
+  color: #64748b;
+  font-size: 0.78rem;
+}
+.nb-dashboard-detail-nav strong {
+  color: #244f8f;
+  letter-spacing: 0.08em;
+  direction: ltr;
+}
+.nb-dashboard-detail-nav button {
+  color: #3268ae;
+}
+.nb-dashboard-detail-nav [aria-current='page'] {
+  color: #253b5c;
+  font-weight: 700;
+}
+@media (max-width: 760px) {
+  .nb-workbook-dashboard-body--with-sidebar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nb-dashboard-sidebar {
+    position: static;
+    height: auto;
+    max-height: 13rem;
+    border-inline-end: 0;
+    border-block-end: 1px solid #dce4f0;
+  }
+  .nb-dashboard-sidebar-brand {
+    display: none;
+  }
+  .nb-dashboard-sidebar section {
+    display: inline-block;
+    vertical-align: top;
+    min-width: 11rem;
+  }
+}
+.nb-workbook-dashboard--empty {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.nb-workbook-dashboard:not(.nb-workbook-dashboard--empty) {
   grid-template-rows: auto minmax(0, 1fr);
-  align-content: stretch;
+}
+.nb-workbook-dashboard--empty .nb-dashboard-actions {
+  align-self: center;
+}
+.nb-workbook-dashboard--empty > .nb-workbook-empty {
+  min-height: 0;
+}
+.nb-dashboard-actions {
+  width: min(100%, 70rem);
+  margin-inline: auto;
+  padding-block: 1.5rem;
+}
+.nb-workbook .nb-dashboard-actions-description {
+  margin: 0 0 1.25rem;
+  color: var(--nb-muted);
+  text-align: center;
+  font-size: 0.875rem;
+}
+.nb-dashboard-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+body.workspace-canvas .nb-workbook .nb-dashboard-actions-grid > .nb-dashboard-action-card {
+  display: flex;
+  width: 100%;
+  min-height: 13.5rem;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.4rem;
+  border: 1px solid #b8c8dc;
+  border-radius: 0.9rem;
+  background: #fff;
+  color: var(--nb-text);
+  box-shadow: 0 3px 12px #202d420d;
+  text-align: start;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
+}
+.nb-dashboard-action-icon-wrap {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border: 1px solid #c7e7f7;
+  border-radius: 0.75rem;
+  background: #edf8fe;
+}
+body.workspace-canvas
+  .nb-workbook
+  .nb-dashboard-actions-grid
+  > .nb-dashboard-action-card.group:hover {
+  border-color: #1687bf;
+  background: #f8fcff;
+  box-shadow: 0 10px 24px #202d421a;
+  transform: translateY(-2px);
+}
+body.workspace-canvas
+  .nb-workbook
+  .nb-dashboard-actions-grid
+  > .nb-dashboard-action-card:focus-visible {
+  outline: 2px solid #087fbd;
+  outline-offset: 3px;
+}
+.nb-dashboard-action-icon {
+  width: 1.7rem;
+  height: 1.7rem;
+  color: #087fbd;
+}
+.nb-dashboard-action-arrow {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  color: var(--nb-muted);
+}
+.nb-dashboard-action-card:hover .nb-dashboard-action-arrow {
+  color: #087fbd;
+}
+.nb-dashboard-action-card > div > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.nb-workbook .nb-dashboard-action-card h3 {
+  margin: 0;
+  color: var(--nb-text);
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+.nb-workbook .nb-dashboard-action-card p {
+  margin: 0.5rem 0 0;
+  color: var(--nb-muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+@media (max-width: 850px) {
+  .nb-dashboard-actions-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .nb-workbook-dashboard .nb-workbook-widget {
   display: grid;
@@ -8950,8 +8939,541 @@ body.workspace-canvas [data-slot='dropdown-menu-content'].nb-workbook-aggregatio
 }
 .nb-workbook-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.85rem;
+}
+.nb-workbook-dashboard .nb-workbook-sheet-heading {
+  gap: 1rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid #dce4f0;
+  border-radius: 0.75rem;
+  background: #f8faff;
+}
+.nb-dashboard-overview {
+  display: block;
+  padding: clamp(1rem, 2.5vw, 2rem);
+  background: #f8faff;
+  min-height: 100%;
+}
+.nb-dashboard-overview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.nb-dashboard-overview-header h1 {
+  margin: 0 0 0.25rem;
+  color: #1c2c4c;
+  font-size: clamp(1.3rem, 2vw, 1.7rem);
+  font-weight: 750;
+}
+.nb-dashboard-overview-header p {
+  margin: 0;
+  color: #62738e;
+}
+body.workspace-canvas .nb-dashboard-overview-header button,
+body.workspace-canvas .nb-dashboard-overview-empty button {
+  min-height: 2.4rem !important;
+  padding: 0.45rem 0.9rem !important;
+  border: 1px solid #91b2e5 !important;
+  border-radius: 0.55rem !important;
+  background: #e8f0ff !important;
+  color: #244f8f !important;
+  font-weight: 700;
+}
+.nb-dashboard-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.5rem), 1fr));
+  gap: 1.15rem;
+}
+body.workspace-canvas .nb-dashboard-overview-card {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #d4dfed !important;
+  border-radius: 0.9rem !important;
+  background: #fff !important;
+  color: #253b5c !important;
+  box-shadow: 0 4px 18px rgb(30 54 94 / 6%);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+body.workspace-canvas .nb-dashboard-overview-card:hover,
+body.workspace-canvas .nb-dashboard-overview-card:focus-within {
+  border-color: #719ddb !important;
+  box-shadow: 0 10px 26px rgb(39 75 137 / 13%);
+  transform: translateY(-2px);
+}
+.nb-dashboard-overview-open {
+  display: block !important;
+  width: 100%;
+  min-width: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: inherit !important;
+  text-align: start;
+}
+.nb-dashboard-overview-open:focus-visible {
+  outline: 2px solid #4779d0;
+  outline-offset: -3px;
+}
+.nb-dashboard-overview-preview {
+  display: grid;
+  gap: 0.55rem;
+  height: 8.6rem;
+  padding: 0.85rem 1rem;
+  overflow: hidden;
+  border-bottom: 1px solid #dce6f4;
+  background: linear-gradient(145deg, #e8f1ff, #f4f8ff 62%, #eaf4fc);
+}
+.nb-dashboard-overview-preview-head {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: #5279bd;
+}
+.nb-dashboard-overview-preview-head > span {
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 50%;
+  background: #adc4e5;
+}
+.nb-dashboard-overview-preview-chart {
+  display: flex;
+  align-items: end;
+  justify-content: space-around;
+  gap: 0.45rem;
+  height: 4.2rem;
+  padding: 0.45rem 0.7rem 0;
+  border: 1px solid #d3e1f4;
+  border-radius: 0.5rem;
+  background: rgb(255 255 255 / 85%);
+}
+.nb-dashboard-overview-preview-chart span {
+  flex: 1;
+  max-width: 2rem;
+  height: 45%;
+  border-radius: 0.2rem 0.2rem 0 0;
+  background: #83a9e8;
+}
+.nb-dashboard-overview-preview-chart span:nth-child(2) {
+  height: 75%;
+  background: #527ed1;
+}
+.nb-dashboard-overview-preview-chart span:nth-child(3) {
+  height: 58%;
+}
+.nb-dashboard-overview-preview-chart span:nth-child(4) {
+  height: 90%;
+  background: #365fc3;
+}
+.nb-dashboard-overview-preview-chart span:nth-child(5) {
+  height: 67%;
+}
+.nb-dashboard-overview-preview:not([data-has-charts]) .nb-dashboard-overview-preview-chart span {
+  background: #ccd9ea;
+}
+.nb-dashboard-overview-preview-lines {
+  display: flex;
+  gap: 0.45rem;
+}
+.nb-dashboard-overview-preview-lines span {
+  width: 35%;
+  height: 0.28rem;
+  border-radius: 1rem;
+  background: #c7d8ef;
+}
+.nb-dashboard-overview-preview-lines span:last-child {
+  width: 20%;
+}
+.nb-dashboard-overview-card-content {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.3rem 0.7rem;
+  min-width: 0;
+  padding: 0.9rem 1rem 1rem;
+}
+.nb-dashboard-overview-icon {
+  display: grid;
+  place-items: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 0.55rem;
+  background: #eaf2ff;
+  color: #3268ae;
+}
+.nb-dashboard-overview-card strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.95rem;
+}
+.nb-dashboard-overview-description {
+  grid-column: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #62738e;
+  font-size: 0.82rem;
+}
+.nb-dashboard-overview-card-footer {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.55rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid #edf1f8;
+  color: #3268ae;
+}
+.nb-dashboard-overview-card-footer small {
+  color: #3268ae;
+  font-weight: 650;
+}
+.nb-dashboard-overview-delete {
+  position: absolute;
+  inset-block-start: 0.65rem;
+  inset-inline-end: 0.65rem;
+  z-index: 1;
+  background: rgb(255 255 255 / 92%) !important;
+  color: #8a4050 !important;
+  box-shadow: 0 1px 5px rgb(25 45 75 / 10%);
+}
+.nb-dashboard-overview-delete:hover {
+  background: #fff0f2 !important;
+  color: #b4233e !important;
+}
+body.workspace-canvas .nb-workbook-create-dashboard-dialog .nb-dashboard-create-actions {
+  justify-content: flex-end;
+}
+.nb-dashboard-overview-empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.8rem;
+  max-width: 34rem;
+  margin: 8vh auto;
+  padding: 2.5rem;
+  border: 1px dashed #b8c9e2;
+  border-radius: 1rem;
+  background: #fff;
+  text-align: center;
+  color: #62738e;
+}
+.nb-dashboard-overview-empty h2 {
+  color: #253b5c;
+}
+.nb-workbook-dashboard .nb-workbook-sheet-heading h2 {
+  color: #1c2c4c;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.nb-workbook-dashboard-heading-text {
+  display: grid;
+  gap: 0.25rem;
+  margin-inline-end: auto;
+}
+.nb-workbook-dashboard-heading-text p {
+  color: #62738e;
+  font-size: 0.78rem;
+}
+.nb-workbook-dashboard-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem;
+}
+.nb-workbook-toolbar > .nb-workbook-dashboard-toolbar {
+  margin-inline-start: auto;
+  border-inline-end: 0;
+}
+.nb-workbook-dashboard-body--with-sidebar
+  .nb-workbook-dashboard-toolbar
+  button[data-size='icon-sm'] {
+  display: inline-grid !important;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  min-height: 2rem !important;
+  padding: 0 !important;
+  border: 1px solid transparent !important;
+  border-radius: 0.4rem !important;
+  background: transparent !important;
+  color: #4e607a !important;
+}
+.nb-workbook-dashboard-body--with-sidebar
+  .nb-workbook-dashboard-toolbar
+  button[data-size='icon-sm']:hover,
+.nb-workbook-dashboard-body--with-sidebar
+  .nb-workbook-dashboard-toolbar
+  button[data-size='icon-sm']:focus-visible {
+  background: #eaf2ff !important;
+  color: #244f8f !important;
+}
+.nb-workbook-dashboard-body--with-sidebar
+  .nb-workbook-dashboard-toolbar
+  button[data-active='true'] {
+  background: #e8f0ff !important;
+  color: #244f8f !important;
+}
+.nb-workbook-dashboard-toolbar label {
+  display: grid;
+  gap: 0.25rem;
+}
+.nb-workbook-filter-area {
+  border: 1px solid #dce4f0;
+  border-radius: 0.75rem;
+  background: #fbfcff;
+  overflow: hidden;
+}
+.nb-workbook-filter-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 1rem;
+}
+.nb-workbook-filter-summary > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.nb-workbook-filter-summary strong {
+  color: #253b5c;
+  font-weight: 700;
+}
+.nb-workbook-filter-summary span {
+  color: #62738e;
+  font-size: 0.78rem;
+}
+body.workspace-canvas .nb-workbook-filter-summary button {
+  min-height: 2rem !important;
+  border: 1px solid #c9d8ec !important;
+  border-radius: 0.5rem !important;
+  background: #fff !important;
+  color: #244f8f !important;
+}
+body.workspace-canvas .nb-workbook-filter-summary button:hover {
+  background: #eaf2ff !important;
+}
+.nb-workbook-dashboard .nb-workbook-sheet-heading label,
+.nb-workbook-dashboard-filters label {
+  color: #53647c;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.nb-workbook-dashboard .nb-workbook-sheet-heading select,
+.nb-workbook-dashboard-filters select,
+.nb-workbook-dashboard-filters input {
+  min-height: 2.2rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid #cbd7e8;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #203451;
+}
+.nb-workbook-dashboard .nb-workbook-sheet-heading button,
+.nb-workbook-dashboard-filters button,
+body.workspace-canvas .nb-workbook-saved-dashboards > button {
+  min-height: 2.2rem !important;
+  padding: 0.4rem 0.75rem !important;
+  border: 1px solid #c9d8ec !important;
+  border-radius: 0.5rem !important;
+  background: #fff !important;
+  color: #244f8f !important;
+  font-weight: 650;
+}
+.nb-workbook-dashboard .nb-workbook-sheet-heading button:hover,
+.nb-workbook-dashboard-filters button:hover,
+body.workspace-canvas .nb-workbook-saved-dashboards > button:hover {
+  background: #eaf2ff !important;
+  border-color: #8ab3ed !important;
+}
+.nb-workbook-dashboard-filters {
+  padding: 0.8rem 1rem;
+  border-top: 1px solid #e5ebf4;
+  background: #fff;
+}
+.nb-workbook-card-handle {
+  cursor: grab;
+}
+.nb-workbook-card-handle:active {
+  cursor: grabbing;
+}
+.nb-workbook-drag-icon {
+  color: #94a3b8;
+  flex: none;
+}
+@media (max-width: 680px) {
+  .nb-workbook-dashboard .nb-workbook-sheet-heading {
+    align-items: stretch;
+  }
+  .nb-workbook-dashboard-toolbar {
+    width: 100%;
+  }
+  .nb-workbook-filter-summary {
+    align-items: flex-start;
+  }
+}
+.nb-workbook-dashboard--empty {
+  grid-template-rows: auto auto auto auto;
+  align-content: start;
+  gap: 1rem;
+}
+.nb-workbook-dashboard--empty .nb-dashboard-actions {
+  padding-block: 1rem;
+}
+.nb-workbook-dashboard-start {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 1rem 1.15rem;
+  border: 1px dashed #b8c9e2;
+  border-radius: 0.75rem;
+  background: #fbfcff;
+  color: #62738e;
+}
+body.workspace-canvas .nb-workbook-dashboard-start button {
+  border: 1px solid #c9d8ec !important;
+  border-radius: 0.5rem !important;
+  background: #fff !important;
+  color: #244f8f !important;
+}
+.nb-workbook-saved-dashboards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  border-color: #dce4f0;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 4px 18px rgb(30 54 94 / 5%);
+}
+.nb-workbook-saved-dashboards > :not(h2):not(button) {
+  grid-column: 1 / -1;
+}
+.nb-workbook-saved-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+.nb-workbook-chart-selection {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid #b6ccef;
+  border-radius: 0.55rem;
+  background: #edf4ff;
+  color: #244f8f;
+}
+.nb-workbook-saved-chart header {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding-bottom: 0.6rem;
+  cursor: grab;
+}
+.nb-workbook-saved-chart header h3 {
+  margin: 0 auto 0 0;
+}
+.nb-workbook-saved-chart header select {
+  width: 2.7rem;
+  margin-inline-start: 0.25rem;
+  border: 1px solid #cbd7e8;
+  border-radius: 0.3rem;
+  background: #fff;
+  color: #253b5c;
+}
+@media (max-width: 900px) {
+  .nb-workbook-saved-chart-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .nb-workbook-saved-chart {
+    grid-column: span 2 !important;
+  }
+}
+.nb-workbook-saved-chart {
+  min-width: 0;
+  min-height: 16rem;
+  padding: 1rem;
+  border: 1px solid #d5e0ee;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+.nb-workbook-saved-chart h3 {
+  margin: 0 0 0.75rem;
+  color: #253b5c;
+  font-size: 0.95rem;
+}
+.nb-workbook-saved-dashboards h2 {
+  color: #1c2c4c;
+  font-size: 1.05rem;
+}
+.nb-workbook-saved-dashboards > p {
+  color: #64748b;
+}
+.nb-workbook-grid > .nb-workbook-widget {
+  border-color: #d5e0ee;
+  border-radius: 0.75rem;
+  box-shadow: 0 3px 14px rgb(30 54 94 / 5%);
+}
+.nb-workbook-grid > .nb-workbook-widget:hover {
+  border-color: #9cbce6;
+}
+.nb-workbook-note textarea {
+  min-height: 10rem;
+  line-height: 1.7;
+}
+.nb-workbook-dashboard-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.6rem;
+  margin-block: 0.75rem;
+}
+.nb-workbook-dashboard-filters label {
+  display: grid;
+  gap: 0.25rem;
+}
+.nb-workbook-dashboard-filters input,
+.nb-workbook-dashboard-filters select,
+.nb-workbook-note input,
+.nb-workbook-note textarea {
+  border: 1px solid var(--nb-border);
+  border-radius: 0.25rem;
+  padding: 0.3rem 0.5rem;
+  background: #fff;
+  color: var(--nb-text);
+}
+.nb-workbook-note textarea {
+  width: 100%;
+  height: 100%;
+  resize: none;
+}
+.nb-workbook-widget > header select {
+  width: 2.8rem;
+  border: 1px solid var(--nb-border);
+  background: #fff;
+  color: var(--nb-text);
+}
+@media (max-width: 900px) {
+  .nb-workbook-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .nb-workbook-grid > * {
+    grid-column: span 2 !important;
+  }
 }
 .nb-workbook-widget,
 .nb-workbook-model {

@@ -2,6 +2,4 @@ import { createFileRoute } from '@tanstack/react-router';
 
 import { LocalWorkbookPage } from '@/features/dashboards/pages/LocalWorkbookPage';
 
-export const Route = createFileRoute('/$locale/dashboard')({
-  component: LocalWorkbookPage,
-});
+export const Route = createFileRoute('/$locale/dashboard')({ component: LocalWorkbookPage });

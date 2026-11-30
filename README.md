@@ -14,6 +14,17 @@ Run `pnpm run build`. Deploy the generated `dist/` directory to a static web hos
 
 No application backend, database, environment secrets, or API routes are required. Docker is an optional way to run the frontend.
 
+### Docker
+
+Build the production image and serve it on port 3001:
+
+```bash
+docker build --build-arg API_UPSTREAM=http://YOUR_BACKEND_HOST:8000/api -t netbi:local .
+docker run --rm -p 3001:8080 netbi:local
+```
+
+Open `http://localhost:3001`. The image builds the Vite app, then serves it with unprivileged Nginx and client-side route fallback. Nginx forwards browser requests under `/api/` to `API_UPSTREAM`, avoiding browser CORS checks. Use a backend address reachable from inside the container; `127.0.0.1` inside the container points to the container itself. The `.env` file is excluded from the build context; do not pass secrets as build arguments.
+
 ## Available UI
 
 Configuration: `/en/data-platform` or `/fa/data-platform`. Analytics: `/en/analytics/reports` or `/fa/analytics/reports`, with KPI and data-browser pages alongside it. The root opens the Persian configuration page. Invalid locales and unknown paths display a 404 view. Navigation preserves locale and query parameters, including legacy `?report=` links.
@@ -68,40 +79,3 @@ pnpm run dev
 During `pnpm run dev`, the Reports panel automatically loads clearly labeled fictional data: 72 orders across six months, four regions, and three categories; two sample reports; KPI bindings; and paginated dataset rows. Charts, filters, CSV export, and local draft visualization work in the browser. Approval/publication metadata and timestamps are simulated, and all backend mutations still report unavailability. Configuration remains empty.
 
 The fixtures live in `src/lib/mocks/reports.ts` and are loaded through TanStack Query only on Analytics routes. Set `VITE_REPORTS_MOCKS=false` in `.env` and restart Vite to return to empty states. Production builds exclude the fixture module and never enable it, even if the environment flag is set. Mock edits are not persisted across reloads.
-
-### Sales Mart dashboard demo (no services required)
-
-Run `pnpm dev` and open the dashboard after login. The income and expense sheets use
-local synthetic data based on the [current sales definition](docs/mart-sales-definition-current.fa.pdf).
-No Cube.js, management API, database, token, or environment variable is required.
-The widget editor and searchable field pane also use local sample fields. Income includes independent formal/informal and cash/credit classifications with reconciled totals; see [the income sheet guide](docs/dashboard-income.fa.md).
-The demo is available in development and production builds by explicit request;
-all data is labeled fictional. Widget edits last for the current session only.
-
-The sample contains 36 goods invoices, separate allocated payment events,
-supplier purchases and hypothetical income/expense recognition entries in IRR
-for January–June 2026. The as-of date and customer filter recalculate widgets.
-Settled invoices use issue dates; successful collections use payment dates.
-Unconfirmed purchases are excluded, and purchase totals are never treated as
-recognized expenses. Financial entries have no customer attribution, so those
-widgets show an unavailable state when a customer is selected. No profit is
-calculated. Recognition policy, tax, returns, foreign exchange and salesperson
-mapping remain unapproved or outside this demo. The financial entries illustrate
-presentation only and do not resolve the PDF's open accounting definitions.
-
-Visualizations and Data have collapse/expand buttons inside their own headers;
-field sections can be collapsed individually. Existing Cube tooling is retained
-for future integration but is not mounted by the dashboard.
-
-## Live dashboard data
-
-The dashboard now reads published KPIs through the Django `/api/analytics/` API.
-Set the existing `VITE_API_BASE_URL` to the Django deployment. Staff users can
-open **Datasets & mappings** to create, preview and publish mappings; published
-KPIs populate the widget editor automatically. No mock amounts are used as a
-fallback. Dashboard layouts are saved per account with **Save dashboard**.
-Period filters use Gregorian date inputs with an exclusive end date; reporting
-groups support Persian and Gregorian calendars. Historical mode requires retained
-history and an explicit cutoff. **View records** provides paginated mapped rows.
-The separate Cube client settings are not required for this dashboard.
-Backend setup and contracts: [analytics guide](../backend/docs/analytics.md).

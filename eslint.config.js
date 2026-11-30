@@ -22,6 +22,8 @@ export default defineConfig([
     'node_modules/**',
     '.husky/_/**',
     '.data/**',
+    // The Node test harness loads Vite SSR modules dynamically, outside the TS project service.
+    'tests/**',
     '**/*.tsbuildinfo',
     // Preserve the extracted shared skeleton without editing or autofixing it.
     'src/ui/components/molecules/Loading/LoadingSkeleton.tsx',

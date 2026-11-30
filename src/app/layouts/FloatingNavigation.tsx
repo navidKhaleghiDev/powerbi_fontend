@@ -1,13 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import {
-  ChartNoAxesCombined,
-  Database,
-  Globe2,
-  LayoutDashboard,
-  LogOut,
-  Workflow,
-} from 'lucide-react';
+import { ChartNoAxesCombined, Globe2, LayoutDashboard, LogOut, Workflow } from 'lucide-react';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { clearAuthTokens } from '@/features/auth/api/auth-api';
@@ -23,7 +16,6 @@ export const FloatingNavigation = () => {
   const items = [
     { to: '/$locale/dashboard', label: analytics('titleDashboard'), Icon: LayoutDashboard },
     { to: '/$locale/cdc-connections', label: t('cdcConnections'), Icon: Workflow },
-    { to: '/$locale/datasets', label: analytics('manageDatasets'), Icon: Database },
     { to: '/$locale/kpis', label: kpis('title'), Icon: ChartNoAxesCombined },
   ] as const;
 

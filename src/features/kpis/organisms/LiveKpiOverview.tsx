@@ -53,7 +53,11 @@ export const LiveKpiOverview = () => {
       {result.isPending && firstChart && <p role="status">{t('loading')}</p>}
       {result.isError && <p role="alert">{result.error.message}</p>}
       {result.data && firstChart && (
-        <KpiResultView result={result.data} title={firstChart.title} kind={firstChart.chart_type} />
+        <KpiResultView
+          result={result.data}
+          title={firstChart.title}
+          kind={firstChart.info?.chart_type ?? 'bar'}
+        />
       )}
     </section>
   );

@@ -1,11 +1,12 @@
 import { MutationCache, QueryCache, QueryClient, type QueryKey } from '@tanstack/react-query';
 
 import { toast } from '@/shared/lib/toast';
-import { getApiErrorMessage } from '@/shared/network/error';
 
 const notifyError = (error: unknown): void => {
-  if (error instanceof Error && error.name === 'AbortError') return;
-  const message = getApiErrorMessage(error);
+  if (error instanceof Error && (error.name === 'AbortError' || error.name === 'CanceledError'))
+    return;
+  if (!(error instanceof Error) || !error.message.trim()) return;
+  const message = error.message;
   toast.error(message, message);
 };
 

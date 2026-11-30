@@ -105,6 +105,7 @@ interface Props {
   dashboard?: boolean;
   chartColor?: string;
   categoryColors?: string[];
+  onSelectValue?: (value: string) => void;
 }
 
 export const WarehouseChart = ({
@@ -115,6 +116,7 @@ export const WarehouseChart = ({
   dashboard = false,
   chartColor,
   categoryColors,
+  onSelectValue,
 }: Props) => {
   const locale = useLocale();
   const t = useTranslations('studio');
@@ -143,6 +145,10 @@ export const WarehouseChart = ({
   const font = { family: fontFamily, size: dashboard ? 10 : 12 };
   const common = {
     responsive: true,
+    onClick: (_event: unknown, elements: { index: number }[]) => {
+      const index = elements[0]?.index;
+      if (index !== undefined) onSelectValue?.(labels[index]);
+    },
     maintainAspectRatio: false,
     animation: false as const,
     locale,

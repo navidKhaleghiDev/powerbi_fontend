@@ -20,7 +20,13 @@ import {
   type AnalyticsFilters,
   type Dataset,
 } from '@/features/datasets/api/analytics';
-import { queryKpi, querySavedSheetWidget } from '@/features/kpis/api/kpi-api';
+import {
+  getKpiChart,
+  queryKpi,
+  type KpiChartFilter,
+  type KpiChartFilterSelection,
+} from '@/features/kpis/api/kpi-api';
+import { ChartFilterControls } from '@/features/kpis/organisms/ChartFilterControls';
 import { KpiResultView } from '@/features/kpis/organisms/KpiResultView';
 import { AppDialog } from '@/shared/components/molecules/app-dialog';
 import { formatSolarPeriod } from '@/shared/lib/solar-calendar';
@@ -42,6 +48,10 @@ export const AnalyticsWidgetCard = ({
   filters,
   onEdit,
   onRemove,
+  onDelete,
+  chartFilters,
+  sharedSelections,
+  onSharedSelectionsChange,
   onDuplicate,
 }: {
   widget: DashboardWidget;
@@ -49,13 +59,20 @@ export const AnalyticsWidgetCard = ({
   filters: AnalyticsFilters;
   onEdit: () => void;
   onRemove: () => void;
+  onDelete: () => void;
+  chartFilters: KpiChartFilter[];
+  sharedSelections: KpiChartFilterSelection[];
+  onSharedSelectionsChange: (selections: KpiChartFilterSelection[]) => void;
   onDuplicate: () => void;
 }) => {
   const t = useTranslations('analytics');
+  const m = useTranslations('chartManagement');
   const trendGradientId = useId();
   const locale = useLocale();
   const [records, setRecords] = useState(false);
   const [recordsOpen, setRecordsOpen] = useState(false);
+  const filterIds = new Set(chartFilters.map((filter) => filter.id));
+  const selections = sharedSelections.filter((item) => filterIds.has(item.filter_id));
   const {
     attributes,
     listeners,
@@ -119,17 +136,27 @@ export const AnalyticsWidgetCard = ({
     staleTime: 60_000,
   });
   const kpi = useQuery({
-    queryKey: ['dashboard-widget', 'kpi', widget.savedWidgetId, widget.kpiQuery],
+    queryKey: ['dashboard-widget', 'kpi-draft', widget.kpiQuery],
     queryFn: ({ signal }) => {
-      if (widget.savedWidgetId !== undefined)
-        return querySavedSheetWidget(widget.savedWidgetId, signal);
       if (!widget.kpiQuery) throw new Error(t('unavailable'));
       return queryKpi(widget.kpiQuery, signal);
     },
-    enabled: !!widget.kpiQuery,
+    enabled: !!widget.kpiQuery && widget.savedWidgetId === undefined,
     retry: false,
     staleTime: 60_000,
   });
+  const detail = useQuery({
+    queryKey: ['kpi-chart', widget.savedWidgetId, selections],
+    queryFn: ({ signal }) => getKpiChart(widget.savedWidgetId ?? 0, signal, selections),
+    enabled: widget.savedWidgetId !== undefined,
+    retry: false,
+    staleTime: 60_000,
+    placeholderData: (previous) => previous,
+  });
+  const kpiResult = widget.savedWidgetId !== undefined ? detail.data?.query : kpi.data;
+  const kpiError = widget.savedWidgetId !== undefined ? detail.error : kpi.error;
+  const kpiPending = widget.savedWidgetId !== undefined ? detail.isPending : kpi.isPending;
+  const kpiFetching = widget.savedWidgetId !== undefined ? detail.isFetching : kpi.isFetching;
   const data = result.data;
   const measure = widget.query?.measures?.[0] ?? '';
   const format = (value: string | number | null | undefined, key?: string) => {
@@ -206,7 +233,7 @@ export const AnalyticsWidgetCard = ({
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  const refreshing = widget.kpiQuery ? kpi.isFetching : result.isFetching || trend.isFetching;
+  const refreshing = widget.kpiQuery ? kpiFetching : result.isFetching || trend.isFetching;
   return (
     <article
       ref={setNodeRef}
@@ -249,6 +276,15 @@ export const AnalyticsWidgetCard = ({
               <RefreshCw aria-hidden="true" />
             </span>
           )}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            aria-label={t('remove')}
+            onClick={onRemove}
+          >
+            <Trash2 aria-hidden="true" />
+          </Button>
           <ActionMenu label={t('actions')}>
             <ActionMenuItem onSelect={onEdit}>
               <Pencil aria-hidden="true" />
@@ -262,7 +298,8 @@ export const AnalyticsWidgetCard = ({
               disabled={refreshing || (!selected && !widget.kpiQuery)}
               onSelect={() => {
                 if (widget.kpiQuery) {
-                  void kpi.refetch();
+                  if (widget.savedWidgetId !== undefined) void detail.refetch();
+                  else void kpi.refetch();
                   return;
                 }
                 void result.refetch();
@@ -289,10 +326,12 @@ export const AnalyticsWidgetCard = ({
                 </ActionMenuItem>
               </>
             )}
-            <ActionMenuItem className="bi-widget-action-danger" onSelect={onRemove}>
-              <Trash2 aria-hidden="true" />
-              {t('remove')}
-            </ActionMenuItem>
+            {widget.savedWidgetId !== undefined && (
+              <ActionMenuItem className="bi-widget-action-danger" onSelect={onDelete}>
+                <Trash2 aria-hidden="true" />
+                {m('deleteChart')}
+              </ActionMenuItem>
+            )}
           </ActionMenu>
         </div>
         {widget.description && <p className="bi-widget-description">{widget.description}</p>}
@@ -304,27 +343,51 @@ export const AnalyticsWidgetCard = ({
       </header>
       <div className="bi-widget-content" aria-busy={refreshing}>
         {widget.kpiQuery ? (
-          kpi.isError ? (
+          kpiError ? (
             <div className="bi-widget-state" role="alert">
-              <p>{kpi.error.message}</p>
-              <Button onClick={() => void kpi.refetch()}>{t('retry')}</Button>
+              <p>{kpiError.message}</p>
+              <Button
+                onClick={() => {
+                  if (widget.savedWidgetId !== undefined) void detail.refetch();
+                  else void kpi.refetch();
+                }}
+              >
+                {t('retry')}
+              </Button>
             </div>
-          ) : kpi.isPending ? (
+          ) : kpiPending ? (
             <p className="bi-widget-state" role="status">
               {t('loading')}
             </p>
           ) : (
-            <KpiResultView
-              result={kpi.data}
-              title={widget.title}
-              kind={
-                widget.visual === 'card'
-                  ? 'number'
-                  : widget.visual === 'line' || widget.visual === 'pie' || widget.visual === 'table'
-                    ? widget.visual
-                    : 'bar'
-              }
-            />
+            <>
+              <ChartFilterControls
+                chartId={widget.savedWidgetId ?? 0}
+                filters={detail.data?.chart.chart_filters ?? chartFilters}
+                selections={selections}
+                onChange={(next) =>
+                  onSharedSelectionsChange([
+                    ...sharedSelections.filter((item) => !filterIds.has(item.filter_id)),
+                    ...next,
+                  ])
+                }
+              />
+              {kpiResult && (
+                <KpiResultView
+                  result={kpiResult}
+                  title={widget.title}
+                  kind={
+                    widget.visual === 'card'
+                      ? 'number'
+                      : widget.visual === 'line' ||
+                          widget.visual === 'pie' ||
+                          widget.visual === 'table'
+                        ? widget.visual
+                        : 'bar'
+                  }
+                />
+              )}
+            </>
           )
         ) : !selected ? (
           <p className="bi-widget-state">{t('unavailable')}</p>

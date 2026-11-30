@@ -1,75 +1,193 @@
-import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react';
+import { GripVertical, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'use-intl';
 
-import { beginDrag, receiveDrag, sheetType } from '@/features/dashboards/lib/workbook-drag';
+import { receiveDrag, sheetType } from '@/features/dashboards/lib/workbook-drag';
+import { confirmDestructiveAction } from '@/shared/lib/confirm-destructive-action';
 import { Button } from '@/shared/ui/atoms/button/button';
-import { Typography } from '@/shared/ui/atoms/typography/typography';
 
 import { WorkbookResult } from './WorkbookResult';
 
 import type { Workbook } from '@/features/dashboards/lib/local-workbook';
 
 interface Props {
+  title?: string;
   workbook: Workbook;
+  serverControls?: ReactNode;
+  serverCharts?: ReactNode;
   openSheet: (id: string) => void;
   addWidget: (id: string) => void;
   change: (update: (current: Workbook) => Workbook) => void;
 }
 
-export const WorkbookDashboard = ({ workbook, openSheet, addWidget, change }: Props) => {
+export const WorkbookDashboard = ({
+  title,
+  workbook,
+  serverControls,
+  serverCharts,
+  openSheet,
+  addWidget,
+  change,
+}: Props) => {
   const t = useTranslations('localWorkbook');
+  const [filterColumn, setFilterColumn] = useState('');
+  const [filterValue, setFilterValue] = useState('');
+  const [filterMode, setFilterMode] = useState<'value' | 'date'>('value');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [showFilters, setShowFilters] = useState(false);
+  const hasFilter = Boolean(
+    filterColumn && (filterMode === 'value' ? filterValue : dateFrom || dateTo),
+  );
+  const resize = (id: string, key: 'width' | 'height', value: number) =>
+    change((current) => ({
+      ...current,
+      dashboardCards: {
+        ...current.dashboardCards,
+        [id]: {
+          width: current.dashboardCards[id]?.width ?? 2,
+          height: current.dashboardCards[id]?.height ?? 1,
+          [key]: value,
+        },
+      },
+    }));
   const widgets = workbook.dashboard.flatMap((id) => {
     const item = workbook.sheets.find((candidate) => candidate.id === id);
     return item ? [item] : [];
   });
-  const moveWidget = (index: number, offset: number) =>
-    change((current) => {
-      const next = index + offset;
-      const dashboard = [...current.dashboard];
-      if (next < 0 || next >= dashboard.length) return current;
-      [dashboard[index], dashboard[next]] = [dashboard[next], dashboard[index]];
-      return { ...current, dashboard };
-    });
   return (
-    <div className="nb-workbook-body">
-      <aside className="nb-workbook-sidebar" aria-label={t('sheets')}>
-        <Typography as="h2" variant={null}>
-          {t('sheets')}
-        </Typography>
-        <p>{t('sheetHelp')}</p>
-        {workbook.sheets.map((item) => (
-          <Button
-            variant="ghost"
-            size="auto"
-            type="button"
-            key={item.id}
-            disabled={workbook.dashboard.includes(item.id)}
-            draggable={!workbook.dashboard.includes(item.id)}
-            onDragStart={(event) => beginDrag(event, sheetType, item.id)}
-            onClick={() => addWidget(item.id)}
-          >
-            <Plus size={15} aria-hidden />
-            {item.name || t('untitled')}
-          </Button>
-        ))}
+    <div className="nb-workbook-body nb-workbook-dashboard-body nb-workbook-dashboard-body--with-sidebar">
+      <aside className="nb-dashboard-sidebar" aria-label={t('dashboardContents')}>
+        <div className="nb-dashboard-sidebar-brand">
+          <strong dir="auto">{title || t('dashboard')}</strong>
+          <span>{t('dashboardContents')}</span>
+        </div>
+        {serverControls}
+        <div className="nb-workbook-filter-area">
+          <div className="nb-workbook-filter-summary">
+            <div>
+              <strong>{t('sharedFilters')}</strong>
+              <span>
+                {hasFilter
+                  ? `${filterColumn}: ${filterMode === 'value' ? filterValue : `${dateFrom || '…'} – ${dateTo || '…'}`}`
+                  : t('noSharedFilter')}
+              </span>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              aria-expanded={showFilters}
+              onClick={() => setShowFilters((value) => !value)}
+            >
+              <SlidersHorizontal size={15} aria-hidden />
+              {showFilters ? t('hideFilters') : t('editFilters')}
+            </Button>
+          </div>
+          {showFilters && (
+            <div className="nb-workbook-dashboard-filters">
+              <label>
+                {t('filterMode')}{' '}
+                <select
+                  value={filterMode}
+                  onChange={(event) => setFilterMode(event.target.value as 'value' | 'date')}
+                >
+                  <option value="value">{t('filterModeValue')}</option>
+                  <option value="date">{t('filterDateRange')}</option>
+                </select>
+              </label>
+              <label>
+                {t('filterField')}{' '}
+                <input
+                  value={filterColumn}
+                  onChange={(event) => setFilterColumn(event.target.value)}
+                  placeholder={t('filterFieldPlaceholder')}
+                />
+              </label>
+              {filterMode === 'value' ? (
+                <label>
+                  {t('filterValue')}{' '}
+                  <input
+                    value={filterValue}
+                    onChange={(event) => setFilterValue(event.target.value)}
+                  />
+                </label>
+              ) : (
+                <>
+                  <label>
+                    {t('filterStartDate')}{' '}
+                    <input
+                      type="date"
+                      value={dateFrom}
+                      onChange={(event) => setDateFrom(event.target.value)}
+                    />
+                  </label>
+                  <label>
+                    {t('filterEndDate')}{' '}
+                    <input
+                      type="date"
+                      value={dateTo}
+                      onChange={(event) => setDateTo(event.target.value)}
+                    />
+                  </label>
+                </>
+              )}
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  setFilterColumn('');
+                  setFilterValue('');
+                  setDateFrom('');
+                  setDateTo('');
+                }}
+              >
+                {t('clearFilter')}
+              </Button>
+            </div>
+          )}
+        </div>
       </aside>
       <div
-        className="nb-workbook-content nb-workbook-dashboard"
+        className={[
+          'nb-workbook-content',
+          'nb-workbook-dashboard',
+          widgets.length || workbook.dashboardNotes.length ? '' : 'nb-workbook-dashboard--empty',
+        ]
+          .filter(Boolean)
+          .join(' ')}
         {...receiveDrag(sheetType, addWidget)}
       >
-        <div className="nb-workbook-sheet-heading">
-          <Typography as="h2" variant={null}>
-            {t('dashboard')}
-          </Typography>
-        </div>
         <div className="nb-workbook-grid">
-          {widgets.map((item, index) => (
+          {widgets.map((item) => (
             <section
               className="nb-workbook-widget"
               key={item.id}
+              id={`dashboard-card-${item.id}`}
+              onDragStart={(event) => {
+                setDraggedId(item.id);
+                event.dataTransfer.setData('text/plain', item.id);
+              }}
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => {
+                event.preventDefault();
+                const from = draggedId;
+                if (!from || from === item.id) return;
+                change((current) => {
+                  const dashboard = current.dashboard.filter((id) => id !== from);
+                  dashboard.splice(dashboard.indexOf(item.id), 0, from);
+                  return { ...current, dashboard };
+                });
+                setDraggedId(null);
+              }}
+              style={{
+                gridColumn: `span ${workbook.dashboardCards[item.id]?.width ?? 2}`,
+                minHeight: `${(workbook.dashboardCards[item.id]?.height ?? 1) * 15}rem`,
+              }}
               aria-label={item.widgetTitle || item.name || t('untitled')}
             >
-              <header>
+              <header draggable className="nb-workbook-card-handle">
+                <GripVertical size={16} aria-hidden className="nb-workbook-drag-icon" />
                 <Button
                   variant="ghost"
                   size="auto"
@@ -79,26 +197,28 @@ export const WorkbookDashboard = ({ workbook, openSheet, addWidget, change }: Pr
                   {item.widgetTitle || item.name || t('untitled')}
                 </Button>
                 <div>
-                  <Button
-                    variant="ghost"
-                    size="auto"
-                    type="button"
-                    aria-label={t('moveEarlier')}
-                    disabled={index === 0}
-                    onClick={() => moveWidget(index, -1)}
+                  <select
+                    aria-label={t('cardWidth')}
+                    value={workbook.dashboardCards[item.id]?.width ?? 2}
+                    onChange={(event) => resize(item.id, 'width', Number(event.target.value))}
                   >
-                    <ArrowUp size={15} aria-hidden />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="auto"
-                    type="button"
-                    aria-label={t('moveLater')}
-                    disabled={index === widgets.length - 1}
-                    onClick={() => moveWidget(index, 1)}
+                    {[1, 2, 3, 4].map((value) => (
+                      <option key={value} value={value}>
+                        {value}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label={t('cardHeight')}
+                    value={workbook.dashboardCards[item.id]?.height ?? 1}
+                    onChange={(event) => resize(item.id, 'height', Number(event.target.value))}
                   >
-                    <ArrowDown size={15} aria-hidden />
-                  </Button>
+                    {[1, 2, 3, 4].map((value) => (
+                      <option key={value} value={value}>
+                        {value}
+                      </option>
+                    ))}
+                  </select>
                   <Button
                     variant="ghost"
                     size="auto"
@@ -106,22 +226,147 @@ export const WorkbookDashboard = ({ workbook, openSheet, addWidget, change }: Pr
                     aria-label={t('removeNamed', {
                       name: item.widgetTitle || item.name || t('untitled'),
                     })}
-                    onClick={() =>
+                    onClick={() => {
+                      if (
+                        !confirmDestructiveAction(
+                          t('removeDashboardWidgetConfirm', {
+                            name: item.widgetTitle || item.name || t('untitled'),
+                          }),
+                        )
+                      )
+                        return;
                       change((current) => ({
                         ...current,
                         dashboard: current.dashboard.filter((id) => id !== item.id),
-                      }))
-                    }
+                      }));
+                    }}
                   >
-                    <X size={15} aria-hidden />
+                    <Trash2 size={15} aria-hidden />
                   </Button>
                 </div>
               </header>
-              <WorkbookResult sheet={item} />
+              <WorkbookResult
+                sheet={item}
+                sharedFilter={
+                  filterColumn && (filterMode === 'value' ? filterValue : dateFrom || dateTo)
+                    ? {
+                        column: filterColumn,
+                        ...(filterMode === 'value'
+                          ? { value: filterValue }
+                          : { from: dateFrom, to: dateTo }),
+                      }
+                    : undefined
+                }
+                onSelectValue={(column, value) => {
+                  setFilterColumn(column);
+                  setFilterValue(value);
+                  setFilterMode('value');
+                }}
+                refreshSeconds={workbook.refreshSeconds}
+              />
+            </section>
+          ))}
+          {workbook.dashboardNotes.map((note) => (
+            <section
+              className="nb-workbook-widget nb-workbook-note"
+              key={note.id}
+              id={`dashboard-card-${note.id}`}
+              onDragStart={(event) => {
+                setDraggedId(note.id);
+                event.dataTransfer.setData('text/plain', note.id);
+              }}
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => {
+                event.preventDefault();
+                if (!draggedId || draggedId === note.id) return;
+                change((current) => {
+                  const moved = current.dashboardNotes.find(({ id }) => id === draggedId);
+                  if (!moved) return current;
+                  const notes = current.dashboardNotes.filter(({ id }) => id !== draggedId);
+                  notes.splice(
+                    notes.findIndex(({ id }) => id === note.id),
+                    0,
+                    moved,
+                  );
+                  return { ...current, dashboardNotes: notes };
+                });
+                setDraggedId(null);
+              }}
+              style={{
+                gridColumn: `span ${workbook.dashboardCards[note.id]?.width ?? 2}`,
+                minHeight: `${(workbook.dashboardCards[note.id]?.height ?? 1) * 15}rem`,
+              }}
+            >
+              <header draggable className="nb-workbook-card-handle">
+                <GripVertical size={16} aria-hidden className="nb-workbook-drag-icon" />
+                <input
+                  aria-label={t('noteTitle')}
+                  value={note.title}
+                  onChange={(event) =>
+                    change((current) => ({
+                      ...current,
+                      dashboardNotes: current.dashboardNotes.map((item) =>
+                        item.id === note.id ? { ...item, title: event.target.value } : item,
+                      ),
+                    }))
+                  }
+                />
+                <div>
+                  <select
+                    aria-label={t('cardWidth')}
+                    value={workbook.dashboardCards[note.id]?.width ?? 2}
+                    onChange={(event) => resize(note.id, 'width', Number(event.target.value))}
+                  >
+                    {[1, 2, 3, 4].map((value) => (
+                      <option key={value} value={value}>
+                        {value}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label={t('cardHeight')}
+                    value={workbook.dashboardCards[note.id]?.height ?? 1}
+                    onChange={(event) => resize(note.id, 'height', Number(event.target.value))}
+                  >
+                    {[1, 2, 3, 4].map((value) => (
+                      <option key={value} value={value}>
+                        {value}
+                      </option>
+                    ))}
+                  </select>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    aria-label={t('removeNote')}
+                    onClick={() =>
+                      change((current) => ({
+                        ...current,
+                        dashboardNotes: current.dashboardNotes.filter(
+                          (item) => item.id !== note.id,
+                        ),
+                      }))
+                    }
+                  >
+                    <Trash2 size={15} />
+                  </Button>
+                </div>
+              </header>
+              <textarea
+                aria-label={t('noteText')}
+                value={note.text}
+                onChange={(event) =>
+                  change((current) => ({
+                    ...current,
+                    dashboardNotes: current.dashboardNotes.map((item) =>
+                      item.id === note.id ? { ...item, text: event.target.value } : item,
+                    ),
+                  }))
+                }
+              />
             </section>
           ))}
         </div>
-        {!widgets.length && <div className="nb-workbook-empty">{t('dropSheets')}</div>}
+        {serverCharts}
       </div>
     </div>
   );

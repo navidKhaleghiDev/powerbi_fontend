@@ -1,4 +1,15 @@
-import { API_ENDPOINTS, apiRequest } from '@/shared/network/api';
+import {
+  API_CONNECT,
+  API_CONNECT_NAME,
+  API_CONNECT_NAME_CONFIG,
+  API_CONSUMER,
+  API_DATABASES_TABLES,
+  API_DATABASE_COLUMNS,
+  API_DATABASE_CONNECTION_TEST,
+  API_DATABASE_TYPES,
+  API_DATA_TYPES,
+} from '@/shared/network/endpoints';
+import { http } from '@/shared/network/http/http';
 
 export type DatabaseCategory = 'sql' | 'analytic' | 'nosql';
 
@@ -22,10 +33,9 @@ export interface DatabaseDataType {
 }
 
 export const getDataTypes = async (dbType: string): Promise<DatabaseDataType[]> => {
-  const response = await apiRequest(
-    `${API_ENDPOINTS.dataTypes}?${new URLSearchParams({ db_type: dbType }).toString()}`,
+  const payload = await http.get<unknown>(
+    `${API_DATA_TYPES}?${new URLSearchParams({ db_type: dbType }).toString()}`,
   );
-  const payload: unknown = await response.json();
   if (!Array.isArray(payload)) throw new Error('The data types response has an unexpected format');
   return (payload as unknown[]).filter(
     (item): item is DatabaseDataType =>
@@ -73,14 +83,6 @@ export interface SuggestedColumn {
 export interface DatabaseColumnsResponse {
   columns: SuggestedColumn[];
 }
-
-const readJson = async (response: Response): Promise<unknown> => {
-  try {
-    return await response.json();
-  } catch {
-    throw new Error('The server returned an invalid JSON response');
-  }
-};
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -170,8 +172,7 @@ export const getDatabaseTypes = async (options: {
   const params = new URLSearchParams({ page: String(options.page), ordering: options.ordering });
   if (options.category) params.set('category', options.category);
   if (options.search.trim()) params.set('search', options.search.trim());
-  const response = await apiRequest(`${API_ENDPOINTS.databaseTypes}?${params.toString()}`);
-  const payload = unwrapData(await readJson(response));
+  const payload = unwrapData(await http.get<unknown>(`${API_DATABASE_TYPES}?${params.toString()}`));
   const results = findArray(payload, ['results', 'items']);
   if (!results) throw new Error('The database types response has an unexpected format');
   const normalizedResults = results.flatMap((value, index) => {
@@ -195,23 +196,15 @@ export const getDatabaseTypes = async (options: {
 };
 
 export const testDatabaseConnection = async (credentials: DatabaseCredentials): Promise<void> => {
-  const response = await apiRequest(API_ENDPOINTS.connectionTest, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(credentials),
-  });
-  const result = unwrapData(await response.json().catch(() => undefined));
+  const responseData = await http.post<unknown>(API_DATABASE_CONNECTION_TEST, credentials);
+  const result = unwrapData(responseData);
   if (isRecord(result) && result.success === false)
     throw new Error(getMessage(result) ?? 'The database connection test failed');
 };
 
 export const getDatabaseTables = async (credentials: DatabaseCredentials) => {
-  const response = await apiRequest(API_ENDPOINTS.databaseTables, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(credentials),
-  });
-  const payload = unwrapData(await readJson(response));
+  const responseData = await http.post<unknown>(API_DATABASES_TABLES, credentials);
+  const payload = unwrapData(responseData);
   if (isRecord(payload) && payload.success === false) {
     throw new Error(getMessage(payload) ?? 'Unable to load database tables');
   }
@@ -227,12 +220,8 @@ export const getDatabaseColumns = async (
   credentials: DatabaseCredentials,
   table: string,
 ): Promise<DatabaseColumnsResponse> => {
-  const response = await apiRequest(API_ENDPOINTS.databaseColumns, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...credentials, table }),
-  });
-  const payload = unwrapData(await readJson(response));
+  const responseData = await http.post<unknown>(API_DATABASE_COLUMNS, { ...credentials, table });
+  const payload = unwrapData(responseData);
   if (isRecord(payload) && payload.success === false) {
     throw new Error(getMessage(payload) ?? 'Unable to load database columns');
   }
@@ -274,8 +263,7 @@ export interface ConsumerConfig {
 }
 
 export const getCdcConnections = async (): Promise<string[][]> => {
-  const response = await apiRequest(API_ENDPOINTS.connect, { method: 'GET' });
-  const payload = unwrapData(await readJson(response));
+  const payload = unwrapData(await http.get<unknown>(API_CONNECT));
   if (isRecord(payload) && payload.success === false) {
     throw new Error(getMessage(payload) ?? 'Unable to load CDC connections');
   }
@@ -294,8 +282,7 @@ export const getCdcConnections = async (): Promise<string[][]> => {
 };
 
 export const getConnectorConfig = async (source: string): Promise<unknown> => {
-  const response = await apiRequest(API_ENDPOINTS.connectorConfig(source), { method: 'GET' });
-  const payload = unwrapData(await readJson(response));
+  const payload = unwrapData(await http.get<unknown>(API_CONNECT_NAME_CONFIG(source)));
   if (isRecord(payload) && payload.success === false) {
     throw new Error(getMessage(payload) ?? 'Unable to load connector configuration');
   }
@@ -303,32 +290,23 @@ export const getConnectorConfig = async (source: string): Promise<unknown> => {
 };
 
 export const deleteConnector = async (name: string): Promise<void> => {
-  const response = await apiRequest(API_ENDPOINTS.connector(name), { method: 'DELETE' });
-  const result = unwrapData(await response.json().catch(() => undefined));
+  const result = unwrapData(await http.delete<unknown>(API_CONNECT_NAME(name)));
   if (isRecord(result) && result.success === false) {
     throw new Error(getMessage(result) ?? 'The connector could not be deleted');
   }
 };
 
 export const createConnector = async (connector: ConnectorConfig): Promise<void> => {
-  const response = await apiRequest(API_ENDPOINTS.connect, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(connector),
-  });
-  const result = unwrapData(await response.json().catch(() => undefined));
+  const responseData = await http.post<unknown>(API_CONNECT, connector);
+  const result = unwrapData(responseData);
   if (isRecord(result) && result.success === false) {
     throw new Error(getMessage(result) ?? 'The connector could not be created');
   }
 };
 
 export const createConsumer = async (consumer: ConsumerConfig): Promise<void> => {
-  const response = await apiRequest(API_ENDPOINTS.consumer, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(consumer),
-  });
-  const result = unwrapData(await response.json().catch(() => undefined));
+  const responseData = await http.post<unknown>(API_CONSUMER, consumer);
+  const result = unwrapData(responseData);
   if (isRecord(result) && result.success === false) {
     throw new Error(getMessage(result) ?? 'The ClickHouse consumer could not be created');
   }

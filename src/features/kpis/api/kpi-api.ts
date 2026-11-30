@@ -1,4 +1,25 @@
-import { API_ENDPOINTS, apiRequest } from '@/shared/network/api';
+import {
+  API_KPIS_AVAILABLE_TABLES,
+  API_KPIS_CHARTS,
+  API_KPIS_CHARTS_ID,
+  API_KPIS_CHARTS_ID_DELETE,
+  API_KPIS_CHARTS_ID_FILTERS_ID_VALUES,
+  API_KPIS_CHARTS_CREATE_CHART_FILTER,
+  API_KPIS_CHECK_MART_JOIN,
+  API_KPIS_CREATE_CHART,
+  API_KPIS_CREATE_DASHBOARD,
+  API_KPIS_CREATE_MART,
+  API_KPIS_DASHBOARDS,
+  API_KPIS_DASHBOARDS_ID,
+  API_KPIS_ID_DELETE_DASHBOARD,
+  API_KPIS_DASHBOARD_CHART_ATTACH,
+  API_KPIS_DASHBOARD_CHART_DETACH,
+  API_KPIS_MARTS,
+  API_KPIS_MARTS_NAME,
+  API_KPIS_MARTS_NAME_COLUMNS,
+  API_KPIS_QUERY,
+} from '@/shared/network/endpoints';
+import { http } from '@/shared/network/http/http';
 
 export type KpiAggregation = 'sum' | 'avg' | 'min' | 'max' | 'count' | 'uniqExact';
 export type KpiChartType = 'bar' | 'line' | 'pie' | 'table' | 'number';
@@ -36,7 +57,7 @@ export const checkMartJoin = async (request: {
   table_name: string;
   joins: MartJoin[];
 }): Promise<MartJoinCheckResponse> => {
-  const result = await postJson<MartJoinCheckResponse>(API_ENDPOINTS.kpiCheckMartJoin, request);
+  const result = await postJson<MartJoinCheckResponse>(API_KPIS_CHECK_MART_JOIN, request);
   if (!result.success || !Number.isInteger(result.join_count))
     throw new Error('Join validation failed');
   return result;
@@ -49,18 +70,16 @@ export interface MartCreatedResponse {
   message: string;
 }
 export const createMart = async (request: CreateMartRequest): Promise<MartCreatedResponse> => {
-  const result = await postJson<MartCreatedResponse>(API_ENDPOINTS.kpiCreateMart, request);
+  const result = await postJson<MartCreatedResponse>(API_KPIS_CREATE_MART, request);
   if (!result.success || typeof result.table_name !== 'string')
     throw new Error(result.message || 'Mart creation failed');
   return result;
 };
 export const deleteMart = async (name: string): Promise<void> => {
-  const response = await apiRequest(API_ENDPOINTS.kpiMart(name), { method: 'DELETE' });
-  if (response.status === 204) return;
-  const result = (await response.json().catch(() => null)) as {
+  const result = await http.delete<{
     success?: unknown;
     message?: unknown;
-  } | null;
+  } | void>(API_KPIS_MARTS_NAME(name));
   if (result?.success === false)
     throw new Error(typeof result.message === 'string' ? result.message : 'Mart deletion failed');
 };
@@ -91,15 +110,13 @@ export const getMartColumns = async (
   name: string,
   signal?: AbortSignal,
 ): Promise<MartTableDetails> => {
-  const result = await readJson<MartColumnsResponse>(
-    await apiRequest(API_ENDPOINTS.kpiMartColumns(name), { signal }),
-  );
+  const result = await http.get<MartColumnsResponse>(API_KPIS_MARTS_NAME_COLUMNS(name), { signal });
   if (!result.success || result.table?.name !== name || !Array.isArray(result.table.columns))
     throw new Error('The mart columns response has an unexpected format');
   return result.table;
 };
 export const listMarts = async (signal?: AbortSignal): Promise<MartListResponse> => {
-  const result = await readJson<unknown>(await apiRequest(API_ENDPOINTS.kpiMarts, { signal }));
+  const result = await http.get<unknown>(API_KPIS_MARTS, { signal });
   if (Array.isArray(result) && result.every((name) => typeof name === 'string'))
     return { marts: result, descriptions: {} };
   if (!result || typeof result !== 'object')
@@ -158,9 +175,7 @@ export const getMartStatus = async (
   name: string,
   signal?: AbortSignal,
 ): Promise<MartStatusResponse> => {
-  const result = await readJson<MartStatusResponse>(
-    await apiRequest(API_ENDPOINTS.kpiMart(name), { signal }),
-  );
+  const result = await http.get<MartStatusResponse>(API_KPIS_MARTS_NAME(name), { signal });
   if (!result.success || result.table_name !== name || typeof result.ready !== 'boolean')
     throw new Error('The mart status response has an unexpected format');
   return result;
@@ -185,22 +200,38 @@ export interface KpiQuery {
 }
 export interface KpiChartCreate extends KpiQuery {
   title: string;
-  chart_type: KpiChartType;
-  x_label?: string;
-  y_label?: string;
-  position: number;
+  description?: string | null;
+  info?: Record<string, unknown> & {
+    chart_type?: KpiChartType;
+    type?: KpiChartType;
+    x_label?: string;
+    y_label?: string;
+  };
 }
 export interface KpiChart extends KpiChartCreate {
   id: number;
-  filters: (KpiFilter & { id: number; position: number })[];
+  dashboards?: { id: number; title: string }[];
+  chart_filters?: KpiChartFilter[];
+}
+export interface KpiChartFilter {
+  id: number;
+  title: string;
+  column: string;
+  filter_type: 'date' | 'text' | 'number' | 'boolean';
+}
+export type KpiChartFilterSelection =
+  | { filter_id: number; values: (string | number | boolean | null)[] }
+  | { filter_id: number; from_date: string; to_date: string };
+export interface KpiChartFilterValues {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: (string | number | boolean | null)[];
 }
 export interface KpiDashboard {
   id: number;
   title: string;
-  description: string;
-  owner: number | null;
-  created_at: string;
-  updated_at: string;
+  description: string | null;
   charts: KpiChart[];
 }
 export interface KpiResult {
@@ -210,16 +241,8 @@ export interface KpiResult {
   message?: string;
 }
 
-const readJson = async <T>(response: Response): Promise<T> => response.json() as Promise<T>;
-const postJson = async <T>(endpoint: string, body: unknown, signal?: AbortSignal): Promise<T> =>
-  readJson<T>(
-    await apiRequest(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      signal,
-    }),
-  );
+const postJson = <T>(endpoint: string, body: unknown, signal?: AbortSignal): Promise<T> =>
+  http.post<T>(endpoint, body, { signal });
 const assertKpiResult = (result: KpiResult): KpiResult => {
   if (!result.success) throw new Error(result.message || 'KPI query failed');
   if (!Array.isArray(result.x) || !Array.isArray(result.y))
@@ -228,8 +251,9 @@ const assertKpiResult = (result: KpiResult): KpiResult => {
 };
 
 export const getKpiAvailableTables = async (signal?: AbortSignal): Promise<KpiTable[]> => {
-  const payload = await readJson<{ success: boolean; tables: KpiTable[]; message?: string }>(
-    await apiRequest(API_ENDPOINTS.kpiAvailableTables, { signal }),
+  const payload = await http.get<{ success: boolean; tables: KpiTable[]; message?: string }>(
+    API_KPIS_AVAILABLE_TABLES,
+    { signal },
   );
   if (!payload.success) throw new Error(payload.message || 'Unable to load KPI tables');
   if (
@@ -249,133 +273,114 @@ export const getKpiAvailableTables = async (signal?: AbortSignal): Promise<KpiTa
   return payload.tables;
 };
 export const queryKpi = async (query: KpiQuery, signal?: AbortSignal): Promise<KpiResult> =>
-  assertKpiResult(await postJson<KpiResult>(API_ENDPOINTS.kpiQuery, query, signal));
-export const querySavedKpiChart = async (
-  chartId: number,
-  limit?: number,
+  assertKpiResult(await postJson<KpiResult>(API_KPIS_QUERY, query, signal));
+export const getKpiChart = async (
+  id: number,
   signal?: AbortSignal,
-): Promise<KpiResult> =>
-  assertKpiResult(
-    await postJson<KpiResult>(
-      API_ENDPOINTS.kpiChartQuery,
-      {
-        chart_id: chartId,
-        ...(limit ? { limit } : {}),
-      },
-      signal,
-    ),
-  );
+  selections: KpiChartFilterSelection[] = [],
+): Promise<{ chart: KpiChart; query: KpiResult }> => {
+  const payload = await http.get<{ chart: KpiChart; query: KpiResult }>(API_KPIS_CHARTS_ID(id), {
+    signal,
+    ...(selections.length ? { params: { filters: JSON.stringify(selections) } } : {}),
+  });
+  return { chart: payload.chart, query: assertKpiResult(payload.query) };
+};
+export const getKpiChartFilterValues = (
+  chartId: number,
+  filterId: number,
+  offset = 0,
+  signal?: AbortSignal,
+): Promise<KpiChartFilterValues> =>
+  http.get<KpiChartFilterValues>(API_KPIS_CHARTS_ID_FILTERS_ID_VALUES(chartId, filterId), {
+    params: { limit: 100, offset },
+    signal,
+  });
+export const createKpiChartFilter = (input: {
+  charts: number[];
+  title: string;
+  column: string;
+}): Promise<KpiChartFilter> =>
+  http.post<KpiChartFilter>(API_KPIS_CHARTS_CREATE_CHART_FILTER, input);
+export const querySavedKpiChart = async (
+  id: number,
+  _limit?: number,
+  signal?: AbortSignal,
+): Promise<KpiResult> => (await getKpiChart(id, signal)).query;
+export const createKpiChart = (chart: KpiChartCreate): Promise<KpiChart> =>
+  postJson(API_KPIS_CREATE_CHART, chart);
+export const listKpiCharts = async (
+  signal?: AbortSignal,
+): Promise<{ id: number; title: string; description: string | null; dashboards: number[] }[]> =>
+  http.get(API_KPIS_CHARTS, { signal });
 export const createKpiDashboard = (dashboard: {
   title: string;
   description: string;
-  charts: KpiChartCreate[];
-}): Promise<KpiDashboard> => postJson(API_ENDPOINTS.kpiCreateDashboard, dashboard);
-export const listKpiDashboards = async (signal?: AbortSignal): Promise<KpiDashboard[]> =>
-  readJson<KpiDashboard[]>(await apiRequest(API_ENDPOINTS.kpiDashboards, { signal }));
-export const getKpiDashboard = async (id: number, signal?: AbortSignal): Promise<KpiDashboard> =>
-  readJson<KpiDashboard>(await apiRequest(API_ENDPOINTS.kpiDashboard(id), { signal }));
+}): Promise<KpiDashboard> => postJson(API_KPIS_CREATE_DASHBOARD, dashboard);
+export const attachKpiChart = async (dashboardId: number, chartId: number): Promise<void> => {
+  await http.post<KpiChart>(API_KPIS_DASHBOARD_CHART_ATTACH(dashboardId, chartId), undefined);
+};
+export const detachKpiChart = async (dashboardId: number, chartId: number): Promise<void> => {
+  await http.delete<void>(API_KPIS_DASHBOARD_CHART_DETACH(dashboardId, chartId));
+};
+export const deleteKpiChart = async (id: number): Promise<void> => {
+  await http.delete<void>(API_KPIS_CHARTS_ID_DELETE(id));
+};
+export const deleteKpiDashboard = (id: number): Promise<void> =>
+  http.delete<void>(API_KPIS_ID_DELETE_DASHBOARD(id));
+export const listKpiDashboards = async (
+  signal?: AbortSignal,
+): Promise<{ id: number; title: string; description: string | null; charts: number[] }[]> =>
+  http.get(API_KPIS_DASHBOARDS, { signal });
+export const getKpiDashboard = async (id: number, signal?: AbortSignal): Promise<KpiDashboard> => {
+  const dashboard = await http.get<{
+    id: number;
+    title: string;
+    description: string | null;
+    charts: { id: number; title: string; description: string | null }[];
+  }>(API_KPIS_DASHBOARDS_ID(id), { signal });
+  const charts = await Promise.all(
+    dashboard.charts.map(async (summary) => (await getKpiChart(summary.id, signal)).chart),
+  );
+  return { ...dashboard, charts };
+};
 
-/** POST /api/kpis/create-sheet/; creator and timestamps are server-owned. */
-export interface KpiSheetCreate {
-  title: string;
-  description?: string | null;
-}
-export interface KpiCreatedSheet {
+/** Dashboard tabs are backed by the dashboard resource; widgets are attached charts. */
+export type KpiSheetWidget = KpiChart;
+export interface KpiSheet {
   id: number;
   title: string;
   description: string | null;
-}
-export const createKpiSheet = async (sheet: KpiSheetCreate): Promise<KpiCreatedSheet> => {
-  const result = await postJson<KpiCreatedSheet>(API_ENDPOINTS.kpiCreateSheet, sheet);
-  if (
-    !Number.isInteger(result.id) ||
-    typeof result.title !== 'string' ||
-    (result.description !== null && typeof result.description !== 'string')
-  ) {
-    throw new Error('The sheet response has an unexpected format');
-  }
-  return result;
-};
-
-export interface KpiSheet extends KpiCreatedSheet {
   widgets?: KpiSheetWidget[];
 }
-
 export const listKpiSheets = async (signal?: AbortSignal): Promise<KpiSheet[]> => {
-  const payload = await readJson<unknown>(await apiRequest(API_ENDPOINTS.kpiSheets, { signal }));
-  if (
-    !Array.isArray(payload) ||
-    !payload.every((sheet: unknown) => {
-      if (!sheet || typeof sheet !== 'object') return false;
-      const value = sheet as Record<string, unknown>;
-      return (
-        Number.isInteger(value.id) &&
-        typeof value.title === 'string' &&
-        (value.description === null || typeof value.description === 'string') &&
-        (value.widgets === undefined ||
-          (Array.isArray(value.widgets) &&
-            value.widgets.every((widget: unknown) => {
-              if (!widget || typeof widget !== 'object') return false;
-              const item = widget as Record<string, unknown>;
-              return (
-                Number.isInteger(item.id) &&
-                typeof item.title === 'string' &&
-                typeof item.table_name === 'string' &&
-                ['sum', 'avg', 'min', 'max', 'count', 'uniqExact'].includes(
-                  String(item.aggregation),
-                ) &&
-                (item.chart_type === undefined ||
-                  (typeof item.chart_type === 'string' &&
-                    ['bar', 'line', 'pie', 'table', 'number'].includes(item.chart_type)))
-              );
-            })))
+  const dashboards = await listKpiDashboards(signal);
+  return Promise.all(
+    dashboards.map(async (dashboard) => {
+      const widgets = await Promise.all(
+        dashboard.charts.map(async (id) => (await getKpiChart(id, signal)).chart),
       );
-    })
-  )
-    throw new Error('The sheets response has an unexpected format');
-  return payload as KpiSheet[];
+      return {
+        id: dashboard.id,
+        title: dashboard.title,
+        description: dashboard.description,
+        widgets,
+      };
+    }),
+  );
 };
-
-export interface KpiSheetWidget {
-  id: number;
+export const createKpiSheet = (sheet: {
   title: string;
   description?: string | null;
-  chart_type?: KpiChartType;
-  table_name: string;
-  dimension?: string;
-  measure?: string | null;
-  aggregation: KpiAggregation;
-  join_table_name?: string | null;
-  join_type?: 'INNER' | 'LEFT' | '' | null;
-  join_left_column?: string | null;
-  join_right_column?: string | null;
-  limit?: number;
-  filters?: KpiFilter[];
-  x_label?: string;
-  y_label?: string;
-}
-
-export const querySavedSheetWidget = async (
-  id: number,
-  signal?: AbortSignal,
-): Promise<KpiResult> => {
-  const payload = await readJson<{ query: KpiResult }>(
-    await apiRequest(API_ENDPOINTS.kpiWidget(id), { signal }),
-  );
-  return assertKpiResult(payload.query);
+}): Promise<KpiSheet> =>
+  createKpiDashboard({ title: sheet.title, description: sheet.description ?? '' });
+export const createKpiSheetWidget = async (
+  dashboardId: number,
+  chart: KpiChartCreate,
+): Promise<KpiSheetWidget> => {
+  const created = await createKpiChart(chart);
+  await attachKpiChart(dashboardId, created.id);
+  return created;
 };
-
-export const createKpiSheetWidget = (
-  sheetId: number,
-  widget: KpiQuery & {
-    title: string;
-    description?: string;
-    chart_type: KpiChartType;
-    x_label?: string;
-    y_label?: string;
-  },
-): Promise<KpiSheetWidget> => postJson(API_ENDPOINTS.kpiCreateWidget(sheetId), widget);
-
-export const deleteKpiSheetWidget = async (id: number): Promise<void> => {
-  await apiRequest(API_ENDPOINTS.kpiWidgetDelete(id), { method: 'DELETE' });
-};
+export const querySavedSheetWidget = (id: number, signal?: AbortSignal): Promise<KpiResult> =>
+  querySavedKpiChart(id, undefined, signal);
+export const deleteKpiSheetWidget = detachKpiChart;

@@ -1,19 +1,18 @@
-import { appEnv } from '@/shared/config/env';
+import type { CreateAxiosDefaults } from 'axios';
 
-import type { ApiConfig } from './type';
-
-export const API_CONFIG: ApiConfig = {
-  baseURL: appEnv.apiBaseUrl,
-  timeout: 30_000,
+export const API_CONFIG = {
+  // TODO : Check this i did not get that
+  baseURL: import.meta.env.DEV ? '/api' : (import.meta.env.VITE_API_BASE_URL?.trim() ?? ''),
+  timeout: Number(import.meta.env.VITE_API_TIMEOUT_MS),
+  withCredentials: true,
+  validateStatus: () => true,
   headers: { Accept: 'application/json' },
-};
-
-export const TOKEN_STORAGE_KEYS = {
-  ACCESS_TOKEN: 'control-center.access-token',
-  REFRESH_TOKEN: 'control-center.refresh-token',
-} as const;
+} satisfies CreateAxiosDefaults;
 
 export const TOKEN_CONFIG = {
-  accessTokenKey: TOKEN_STORAGE_KEYS.ACCESS_TOKEN,
-  refreshTokenKey: TOKEN_STORAGE_KEYS.REFRESH_TOKEN,
+  accessTokenKey: 'AT',
+  refreshTokenKey: 'RF',
 } as const;
+
+export const AUTHORIZATION_HEADER = 'Authorization';
+export const BEARER_PREFIX = 'Bearer ';

@@ -49,8 +49,10 @@ export interface WorkbookFilter {
 
 export interface Sheet {
   id: string;
+  savedChartId?: number;
   name: string;
   widgetTitle: string;
+  description: string;
   table: string;
   dimension: string;
   dimensionGranularity: (typeof dimensionGranularities)[number];
@@ -60,6 +62,7 @@ export interface Sheet {
   transposed: boolean;
   chart: Chart;
   color: string;
+  infoJson: string;
   xAxisTitle: string;
   yAxisTitle: string;
   showGrid: boolean;
@@ -78,13 +81,25 @@ export interface Workbook {
   name: string;
   sheets: Sheet[];
   dashboard: string[];
+  dashboardCards: Record<string, { width: number; height: number; order?: number }>;
+  dashboardNotes: { id: string; title: string; text: string }[];
+  refreshSeconds: number;
+  dashboardDrafts: Record<string, DashboardDraft>;
   tables: string[];
+}
+
+export interface DashboardDraft {
+  dashboard: string[];
+  dashboardCards: Record<string, { width: number; height: number; order?: number }>;
+  dashboardNotes: { id: string; title: string; text: string }[];
+  refreshSeconds: number;
 }
 
 export const blankSheet = (id: string, name: string): Sheet => ({
   id,
   name,
   widgetTitle: '',
+  description: '',
   table: '',
   dimension: '',
   dimensionGranularity: 'day',
@@ -94,6 +109,7 @@ export const blankSheet = (id: string, name: string): Sheet => ({
   transposed: false,
   chart: 'bar',
   color: defaultChartColor,
+  infoJson: '{}',
   xAxisTitle: '',
   yAxisTitle: '',
   showGrid: true,
@@ -112,6 +128,10 @@ export const defaultWorkbook = (name: string, sheetName: string): Workbook => ({
   name,
   sheets: [blankSheet('worksheet-1', sheetName)],
   dashboard: [],
+  dashboardCards: {},
+  dashboardNotes: [],
+  refreshSeconds: 0,
+  dashboardDrafts: {},
   tables: [],
 });
 
@@ -122,7 +142,10 @@ export interface WorkbookHistory {
 }
 
 export type WorkbookAction =
-  { type: 'edit'; update: (current: Workbook) => Workbook } | { type: 'undo' } | { type: 'redo' };
+  | { type: 'edit'; update: (current: Workbook) => Workbook }
+  | { type: 'syncSavedChart'; sheetId: string; chartId?: number }
+  | { type: 'undo' }
+  | { type: 'redo' };
 
 export const workbookHistory = (current: Workbook): WorkbookHistory => ({
   past: [],
@@ -135,6 +158,15 @@ export const reduceWorkbook = (
   action: WorkbookAction,
 ): WorkbookHistory => {
   const { past, current, future } = history;
+  if (action.type === 'syncSavedChart') {
+    const update = (workbook: Workbook): Workbook => ({
+      ...workbook,
+      sheets: workbook.sheets.map((sheet) =>
+        sheet.id === action.sheetId ? { ...sheet, savedChartId: action.chartId } : sheet,
+      ),
+    });
+    return { past: past.map(update), current: update(current), future: future.map(update) };
+  }
   if (action.type === 'undo') {
     const previous = past.at(-1);
     return previous

@@ -19,7 +19,17 @@ import type { Plugin } from 'chart.js';
 
 const pointStyles = { circle: 'circle', square: 'rect', shape: 'triangle' } as const;
 
-export const WorkbookResult = ({ sheet }: { sheet: Sheet }) => {
+export const WorkbookResult = ({
+  sheet,
+  sharedFilter,
+  onSelectValue,
+  refreshSeconds = 0,
+}: {
+  sheet: Sheet;
+  sharedFilter?: { column: string; value?: string; from?: string; to?: string };
+  onSelectValue?: (column: string, value: string) => void;
+  refreshSeconds?: number;
+}) => {
   const t = useTranslations('localWorkbook');
   const locale = useLocale();
   const { signedIn, catalog } = useWorkbookCatalog({ enabled: Boolean(sheet.table) });
@@ -42,6 +52,14 @@ export const WorkbookResult = ({ sheet }: { sheet: Sheet }) => {
   const measure = table?.columns.find(
     ({ name, type }) => name === sheet.measure && isNumericColumn(type),
   );
+  const applicableFilter =
+    sharedFilter &&
+    table?.columns.some(
+      ({ name, type }) =>
+        name === sharedFilter.column && (sharedFilter.value !== undefined || isDateColumn(type)),
+    )
+      ? sharedFilter
+      : null;
   const missingFilterColumn = sheet.filters.some(
     (filter) => !table?.columns.some(({ name }) => name === filter.column),
   );
@@ -59,7 +77,36 @@ export const WorkbookResult = ({ sheet }: { sheet: Sheet }) => {
           ...(measure ? { measure: measure.name } : {}),
           aggregation: measure ? sheet.aggregation : 'count',
           limit: 100,
-          filters: sheet.filters,
+          filters: [
+            ...sheet.filters.filter(({ column }) => column !== applicableFilter?.column),
+            ...(applicableFilter?.value
+              ? [
+                  {
+                    column: applicableFilter.column,
+                    operator: 'eq' as const,
+                    value: applicableFilter.value,
+                  },
+                ]
+              : []),
+            ...(applicableFilter?.from
+              ? [
+                  {
+                    column: applicableFilter.column,
+                    operator: 'gte' as const,
+                    value: applicableFilter.from,
+                  },
+                ]
+              : []),
+            ...(applicableFilter?.to
+              ? [
+                  {
+                    column: applicableFilter.column,
+                    operator: 'lte' as const,
+                    value: applicableFilter.to,
+                  },
+                ]
+              : []),
+          ],
         }
       : null;
   const result = useQuery({
@@ -69,6 +116,7 @@ export const WorkbookResult = ({ sheet }: { sheet: Sheet }) => {
       return queryKpi(request, signal);
     },
     enabled: request !== null,
+    refetchInterval: refreshSeconds > 0 ? refreshSeconds * 1000 : false,
     retry: false,
     meta: { errorPresentation: 'inline' },
   });
@@ -136,7 +184,7 @@ export const WorkbookResult = ({ sheet }: { sheet: Sheet }) => {
         </thead>
         <tbody>
           {rows.map(({ label, value: rowValue }) => (
-            <tr key={label}>
+            <tr key={label} onClick={() => dimension && onSelectValue?.(dimension.name, label)}>
               <td>
                 <bdi>{label}</bdi>
               </td>
@@ -221,9 +269,23 @@ export const WorkbookResult = ({ sheet }: { sheet: Sheet }) => {
     locale,
     responsive: true,
     maintainAspectRatio: false,
+    onClick: (_event: unknown, elements: { index: number }[]) => {
+      const index = elements[0]?.index;
+      if (dimension && index !== undefined) onSelectValue?.(dimension.name, rows[index].label);
+    },
     animation: { duration: 350, easing: 'easeOutQuart' as const },
     plugins: {
-      legend: { display: false },
+      legend: {
+        display: chart === 'pie' && sheet.showLegend,
+        position: 'bottom' as const,
+        rtl: locale === 'fa',
+        labels: {
+          color: chartStyles.getPropertyValue('--nb-text').trim() || '#202d42',
+          boxWidth: 12,
+          boxHeight: 12,
+          padding: 12,
+        },
+      },
       tooltip: {
         enabled: sheet.showTooltip,
         rtl: locale === 'fa',
@@ -291,10 +353,11 @@ export const WorkbookResult = ({ sheet }: { sheet: Sheet }) => {
       {
         label: valueLabel,
         data: rows.map(({ value }) => value),
-        backgroundColor: rows.map((_, index) => {
-          const strength = Math.max(34, 82 - (index % 6) * 9);
-          return `color-mix(in srgb, ${color} ${strength}%, ${chartStyles.getPropertyValue('--chart-surface').trim()})`;
-        }),
+        backgroundColor: rows.map((_, index) =>
+          index === 0
+            ? color
+            : ['#0f8b8d', '#e79b33', '#7c62c4', '#d86774', '#50a779', '#5686c5'][(index - 1) % 6],
+        ),
         borderColor: chartStyles.getPropertyValue('--chart-surface').trim(),
         borderWidth: 2,
       },
@@ -303,17 +366,13 @@ export const WorkbookResult = ({ sheet }: { sheet: Sheet }) => {
   return (
     <div className="nb-workbook-result">
       <div className="nb-workbook-result-actions">
-        {!showData && sheet.showLegend && (
+        {!showData && sheet.showLegend && chart !== 'pie' && (
           <div id={legendId} className="nb-workbook-chart-legend">
-            {chart === 'pie' ? (
-              dimension && <bdi>{dimension.name}</bdi>
-            ) : (
-              <span
-                className="nb-workbook-chart-swatch"
-                aria-hidden="true"
-                style={{ backgroundColor: color }}
-              />
-            )}
+            <span
+              className="nb-workbook-chart-swatch"
+              aria-hidden="true"
+              style={{ backgroundColor: color }}
+            />
             <bdi>{valueLabel}</bdi>
           </div>
         )}
@@ -335,6 +394,11 @@ export const WorkbookResult = ({ sheet }: { sheet: Sheet }) => {
         dataTable
       ) : (
         <div className="nb-workbook-chart">
+          {chart === 'pie' && sheet.showLegend && (
+            <span id={legendId} className="sr-only">
+              {rows.map((row) => row.label).join(', ')}
+            </span>
+          )}
           {chart === 'pie' ? (
             <Pie
               role="img"
