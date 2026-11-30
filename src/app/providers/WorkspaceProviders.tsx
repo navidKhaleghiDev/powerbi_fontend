@@ -7,7 +7,6 @@ import { queryClient } from '@/app/query-client';
 import { hasAccessToken } from '@/features/auth/api/auth-api';
 import { ToastViewport } from '@/shared/components/organisms/ToastViewport';
 
-import { AssistantProvider } from './AssistantProvider';
 
 export const WorkspaceProviders = ({ children }: { children: ReactNode }) => {
   const navigate = useNavigate();
@@ -35,7 +34,7 @@ export const WorkspaceProviders = ({ children }: { children: ReactNode }) => {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AssistantProvider>{children}</AssistantProvider>
+      {children}
       <ToastViewport />
     </QueryClientProvider>
   );

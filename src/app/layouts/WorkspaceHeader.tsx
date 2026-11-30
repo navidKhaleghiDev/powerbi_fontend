@@ -11,14 +11,13 @@ export const WorkspaceHeader = () => {
   const locale = useLocale();
   const t = useTranslations('studio');
   const d = useTranslations('dashboard');
-  const c = useTranslations('cube');
   const queryClient = useQueryClient();
   const dashboard = useLocation().pathname.replace(/\/$/, '').endsWith('/dashboard');
   return (
     <header className="workspace-header">
       <div className="workspace-header-copy">
         <Typography as="h1" variant="h4">
-          {dashboard ? d('title') : c('tabs.model')}
+          {dashboard ? d('title') : t('workspaceTitle')}
         </Typography>
         <Typography variant="body3Medium">
           {dashboard ? d('description') : t('design.sectionHelp.overview')}

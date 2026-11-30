@@ -14,9 +14,7 @@ import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useLocale, useTranslations } from 'use-intl';
 
-import { useAssistantPage } from '@/features/assistant/lib/context';
 import {
-  loadSampleAnalytics,
   readSampleDashboard,
   sampleAnalyticsMetadata,
   saveSampleDashboard,
@@ -28,7 +26,6 @@ import {
 } from '@/features/dashboards/lib/widget-form-schema';
 import { WidgetEditorActions } from '@/features/dashboards/molecules/WidgetEditorActions';
 import { AnalyticsWidgetCard } from '@/features/dashboards/organisms/AnalyticsWidgetCard';
-import { DashboardChat } from '@/features/dashboards/organisms/DashboardChat';
 import { KpiWidgetEditor } from '@/features/dashboards/organisms/KpiWidgetEditor';
 import {
   defaultAnalyticsFilters,
@@ -36,7 +33,6 @@ import {
   resolveMetric,
   type AnalyticsFilters,
   type AnalyticsMetadata,
-  type AnalyticsResult,
 } from '@/features/datasets/api/analytics';
 import {
   createKpiSheet,
@@ -201,68 +197,6 @@ const LiveDashboard = ({
       setSavedContent(JSON.stringify(widgetDrafts));
     },
   });
-  const firstWidget = widgets[0];
-  const firstMetric = resolveMetric(metadata.datasets, firstWidget?.query?.measures?.[0] ?? '');
-  const context = useQuery<AnalyticsResult>({
-    queryKey: [
-      'dashboard-widget',
-      'live',
-      firstMetric?.dataset.slug,
-      firstMetric?.dataset.revision,
-      firstMetric?.metric.key,
-      firstWidget?.query?.dimensions ?? [],
-      appliedFilters,
-    ],
-    queryFn: ({ signal }) => {
-      if (!firstMetric || !firstWidget) throw new Error(t('unavailable'));
-      return loadSampleAnalytics(
-        firstMetric.dataset,
-        firstMetric.metric,
-        firstWidget.query?.dimensions ?? [],
-        appliedFilters,
-        signal,
-      );
-    },
-    enabled: false,
-    retry: false,
-  });
-  useAssistantPage({
-    page: 'dashboard',
-    source: 'synthetic',
-    sheet: { id: active, name: sheets.find((sheet) => sheet.id === active)?.name ?? '' },
-    selectedWidgetId: firstWidget?.id ?? null,
-    selectedData: {
-      widgetId: firstWidget?.id ?? null,
-      status: context.isError ? 'error' : context.data ? 'available' : 'unavailable',
-      fetchedAt: context.data?.meta.queried_at ?? null,
-      fetching: context.isFetching,
-      rows: (context.data?.rows ?? [])
-        .slice(0, 8)
-        .map((row) =>
-          Object.fromEntries(
-            Object.entries(row).filter(
-              (entry): entry is [string, string | number] =>
-                typeof entry[1] === 'string' || typeof entry[1] === 'number',
-            ),
-          ),
-        ),
-      truncated: (context.data?.rows.length ?? 0) > 8 || !!context.data?.meta.truncated,
-    },
-    filters: {
-      from: appliedFilters.from,
-      toExclusive: appliedFilters.to,
-      calendar: appliedFilters.calendar,
-      mode: appliedFilters.mode,
-      knownAt: appliedFilters.knownAt,
-    },
-    widgets: widgets.slice(0, 15).map((widget) => ({
-      id: widget.id,
-      title: widget.title,
-      visual: widget.visual,
-      measures: widget.query?.measures ?? [],
-      dimensions: widget.query?.dimensions ?? [],
-    })),
-  });
   const dirty = JSON.stringify(widgetDrafts) !== savedContent;
   const newWidget = () =>
     editWidget({ id: createId(), title: '', visual: 'card', size: 'small', query: null });
@@ -426,7 +360,6 @@ const LiveDashboard = ({
             <small>{t(dirty ? 'unsavedLocalWidgets' : 'localWidgets')}</small>
           </footer>
         </div>
-        <DashboardChat />
       </div>
       <AppDialog
         open={sheetDialogOpen}

@@ -1,6 +1,6 @@
 # Networking layer
 
-The frontend uses three distinct outbound integrations. The application backend uses the shared Axios HTTP client. The assistant calls OpenRouter through its feature API adapter. Cube queries use the Cube SDK through the data-platform API adapter. There are no WebSocket requests in the current application; a socket endpoint and connection contract would be needed before adding a socket client.
+The frontend uses the shared Axios HTTP client for application backend requests. There are no WebSocket requests in the current application; a socket endpoint and connection contract would be needed before adding a socket client.
 
 | Layer                                                                           | Responsibility                                                 |
 | ------------------------------------------------------------------------------- | -------------------------------------------------------------- |
@@ -10,8 +10,6 @@ The frontend uses three distinct outbound integrations. The application backend 
 | `shared/network/http/legacy-response.ts`                                        | Fetch `Response` compatibility for existing callers            |
 | `shared/network/utils/error-body.ts`, `shared/network/utils/normalize-error.ts` | Backend message extraction and error normalization             |
 | `shared/network/utils/save-blob.ts`                                             | Browser file download utilities                                |
-| `features/assistant/api/openrouter.ts`                                          | OpenRouter request and response handling                       |
-| `features/data-platform/api/cube.ts`                                            | Cube SDK client and result handling                            |
 
 The shared `http` instance in `src/shared/network/http/api.ts` constructs its own Axios transport and registers a response interceptor in `src/shared/network/http/http.ts`. Its `get`, `post`, `put`, `patch`, and `delete` methods return parsed response data. `getResponse` returns the full Axios response when a caller needs headers, status, text, or an ArrayBuffer. `request` and `requestRaw` retain the older Fetch `Response` contract used by existing authentication and API services.
 

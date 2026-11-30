@@ -19,11 +19,11 @@ No application backend, database, environment secrets, or API routes are require
 Build the production image and serve it on port 3001:
 
 ```bash
-docker build -t netbi:local .
+docker build --build-arg API_UPSTREAM=http://YOUR_BACKEND_HOST:8000/api -t netbi:local .
 docker run --rm -p 3001:8080 netbi:local
 ```
 
-Open `http://localhost:3001`. The image builds the Vite app, then serves it with unprivileged Nginx and client-side route fallback. To configure the API URL, pass `--build-arg VITE_API_BASE_URL=https://api.example.com` when building. The `.env` file is excluded from the build context; do not pass secrets as build arguments.
+Open `http://localhost:3001`. The image builds the Vite app, then serves it with unprivileged Nginx and client-side route fallback. Nginx forwards browser requests under `/api/` to `API_UPSTREAM`, avoiding browser CORS checks. Use a backend address reachable from inside the container; `127.0.0.1` inside the container points to the container itself. The `.env` file is excluded from the build context; do not pass secrets as build arguments.
 
 ## Available UI
 

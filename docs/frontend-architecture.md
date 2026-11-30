@@ -12,8 +12,6 @@ This is a React/Vite SPA. TanStack Router owns URL routing; TanStack Query owns 
 | `src/features/dashboards`    | Dashboard components, sheet and widget types, and explicitly synthetic sample data. Its styles are collected in the single `src/global.css` entry point. |
 | `src/features/datasets`      | Analytics metadata and dataset management requests and UI.                                                                                               |
 | `src/features/data-flows`    | CDC connection and consumer contracts, API calls, and screens. Read `lib/rule.md` before changing this behavior.                                         |
-| `src/features/data-platform` | Cube client and data platform UI.                                                                                                                        |
-| `src/features/assistant`     | Assistant context, prompt logic, and tests.                                                                                                              |
 | `src/shared`                 | Business-independent UI, chart primitive, hooks, configuration, formatting, and the authenticated HTTP client.                                           |
 
 Routes should import feature pages and shared network guards, but contain little UI logic. A feature may use `shared`; `shared` must not import from a feature. Keep API contracts and business rules beside the owning feature. Cross-feature imports are appropriate only where one capability explicitly consumes another, such as dashboards using dataset metadata types.
