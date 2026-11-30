@@ -1,10 +1,8 @@
-import { useQuery } from '@tanstack/react-query';
-import { ArrowDown, ArrowUp, GripVertical, Plus, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { GripVertical, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'use-intl';
 
 import { receiveDrag, sheetType } from '@/features/dashboards/lib/workbook-drag';
-import { getKpiDashboard } from '@/features/kpis/api/kpi-api';
 import { confirmDestructiveAction } from '@/shared/lib/confirm-destructive-action';
 import { Button } from '@/shared/ui/atoms/button/button';
 
@@ -13,7 +11,6 @@ import { WorkbookResult } from './WorkbookResult';
 import type { Workbook } from '@/features/dashboards/lib/local-workbook';
 
 interface Props {
-  dashboardId: number;
   title?: string;
   workbook: Workbook;
   serverControls?: ReactNode;
@@ -24,7 +21,6 @@ interface Props {
 }
 
 export const WorkbookDashboard = ({
-  dashboardId,
   title,
   workbook,
   serverControls,
@@ -34,10 +30,6 @@ export const WorkbookDashboard = ({
   change,
 }: Props) => {
   const t = useTranslations('localWorkbook');
-  const connected = useQuery({
-    queryKey: ['kpi-dashboard', dashboardId],
-    queryFn: ({ signal }) => getKpiDashboard(dashboardId, signal),
-  });
   const [filterColumn, setFilterColumn] = useState('');
   const [filterValue, setFilterValue] = useState('');
   const [filterMode, setFilterMode] = useState<'value' | 'date'>('value');
@@ -64,14 +56,6 @@ export const WorkbookDashboard = ({
     const item = workbook.sheets.find((candidate) => candidate.id === id);
     return item ? [item] : [];
   });
-  const moveWidget = (index: number, offset: number) =>
-    change((current) => {
-      const next = index + offset;
-      const dashboard = [...current.dashboard];
-      if (next < 0 || next >= dashboard.length) return current;
-      [dashboard[index], dashboard[next]] = [dashboard[next], dashboard[index]];
-      return { ...current, dashboard };
-    });
   return (
     <div className="nb-workbook-body nb-workbook-dashboard-body nb-workbook-dashboard-body--with-sidebar">
       <aside className="nb-dashboard-sidebar" aria-label={t('dashboardContents')}>
@@ -80,89 +64,6 @@ export const WorkbookDashboard = ({
           <span>{t('dashboardContents')}</span>
         </div>
         {serverControls}
-        <section>
-          <h3>{t('availableSheets')}</h3>
-          <ul>
-            {workbook.sheets.map((item) => (
-              <li key={item.id}>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="auto"
-                  onClick={() => openSheet(item.id)}
-                >
-                  {item.name || t('untitled')}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon-xs"
-                  disabled={workbook.dashboard.includes(item.id)}
-                  aria-label={t('addSheetNamed', { name: item.name || t('untitled') })}
-                  onClick={() => addWidget(item.id)}
-                >
-                  <Plus size={14} aria-hidden />
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section>
-          <h3>{t('dashboardWidgets')}</h3>
-          <ul>
-            {widgets.map((item) => (
-              <li key={item.id}>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="auto"
-                  onClick={() =>
-                    document
-                      .getElementById(`dashboard-card-${item.id}`)
-                      ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-                  }
-                >
-                  {item.widgetTitle || item.name || t('untitled')}
-                </Button>
-              </li>
-            ))}
-            {connected.data?.charts.map((item) => (
-              <li key={`chart-${item.id}`}>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="auto"
-                  onClick={() =>
-                    document
-                      .getElementById(`dashboard-chart-${item.id}`)
-                      ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-                  }
-                >
-                  {item.title}
-                </Button>
-              </li>
-            ))}
-            {workbook.dashboardNotes.map((note) => (
-              <li key={note.id}>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="auto"
-                  onClick={() =>
-                    document
-                      .getElementById(`dashboard-card-${note.id}`)
-                      ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-                  }
-                >
-                  {note.title || t('newNote')}
-                </Button>
-              </li>
-            ))}
-          </ul>
-          {!widgets.length && !connected.data?.charts.length && !workbook.dashboardNotes.length && (
-            <p>{t('noDashboardWidgets')}</p>
-          )}
-        </section>
         <div className="nb-workbook-filter-area">
           <div className="nb-workbook-filter-summary">
             <div>
@@ -258,7 +159,7 @@ export const WorkbookDashboard = ({
         {...receiveDrag(sheetType, addWidget)}
       >
         <div className="nb-workbook-grid">
-          {widgets.map((item, index) => (
+          {widgets.map((item) => (
             <section
               className="nb-workbook-widget"
               key={item.id}
@@ -318,26 +219,6 @@ export const WorkbookDashboard = ({
                       </option>
                     ))}
                   </select>
-                  <Button
-                    variant="ghost"
-                    size="auto"
-                    type="button"
-                    aria-label={t('moveEarlier')}
-                    disabled={index === 0}
-                    onClick={() => moveWidget(index, -1)}
-                  >
-                    <ArrowUp size={15} aria-hidden />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="auto"
-                    type="button"
-                    aria-label={t('moveLater')}
-                    disabled={index === widgets.length - 1}
-                    onClick={() => moveWidget(index, 1)}
-                  >
-                    <ArrowDown size={15} aria-hidden />
-                  </Button>
                   <Button
                     variant="ghost"
                     size="auto"

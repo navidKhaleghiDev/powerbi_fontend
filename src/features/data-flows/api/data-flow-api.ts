@@ -290,8 +290,7 @@ export const getConnectorConfig = async (source: string): Promise<unknown> => {
 };
 
 export const deleteConnector = async (name: string): Promise<void> => {
-  const response = await http.request(API_CONNECT_NAME(name), { method: 'DELETE' });
-  const result = unwrapData(await response.json().catch(() => undefined));
+  const result = unwrapData(await http.delete<unknown>(API_CONNECT_NAME(name)));
   if (isRecord(result) && result.success === false) {
     throw new Error(getMessage(result) ?? 'The connector could not be deleted');
   }

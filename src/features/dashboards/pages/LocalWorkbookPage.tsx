@@ -129,6 +129,7 @@ export const LocalWorkbookPage = () => {
   const queryClient = useQueryClient();
   const [chartSaveMessage, setChartSaveMessage] = useState('');
   const canSaveChart = Boolean(
+    (sheet?.widgetTitle || sheet?.name)?.trim() &&
     sheet?.table &&
     (sheet.dimension || sheet.measure) &&
     (sheet.aggregation === 'count' || sheet.measure) &&
@@ -147,6 +148,7 @@ export const LocalWorkbookPage = () => {
               : 'bar';
       return createKpiChart({
         title: (sheet.widgetTitle || sheet.name).trim(),
+        description: sheet.description.trim(),
         table_name: sheet.table,
         dimension: sheet.dimension,
         ...(sheet.dimension ? { dimension_granularity: sheet.dimensionGranularity } : {}),
@@ -615,6 +617,32 @@ export const LocalWorkbookPage = () => {
                 );
               })}
               <div className="nb-workbook-sheet-settings">
+                <div className="nb-workbook-chart-details">
+                  <label>
+                    {t('chartName')}
+                    <Input
+                      value={sheet.widgetTitle || sheet.name}
+                      maxLength={100}
+                      dir="auto"
+                      onChange={(event) =>
+                        editSheet(sheet.id, {
+                          name: event.target.value,
+                          widgetTitle: event.target.value,
+                        })
+                      }
+                    />
+                  </label>
+                  <label>
+                    {t('chartDescription')}
+                    <textarea
+                      value={sheet.description}
+                      maxLength={500}
+                      rows={2}
+                      dir="auto"
+                      onChange={(event) => editSheet(sheet.id, { description: event.target.value })}
+                    />
+                  </label>
+                </div>
                 <fieldset className="nb-workbook-appearance nb-workbook-chart-config">
                   <legend>{t('chartAppearance')}</legend>
                   <label>
@@ -906,31 +934,22 @@ export const LocalWorkbookPage = () => {
         {savedDashboard && (
           <WorkbookDashboard
             key={savedDashboard.id}
-            dashboardId={savedDashboard.id}
             title={savedDashboard.title}
             workbook={activeDashboardWorkbook}
             serverControls={
               <SavedDashboardPanel
                 mode="controls"
-                workbook={workbook}
                 selectedId={savedDashboard.id}
                 layout={activeDashboardWorkbook}
                 change={(update) => changeDashboard(savedDashboard.id, update)}
-                onChartSaved={(sheetId, chartId) =>
-                  dispatch({ type: 'syncSavedChart', sheetId, chartId })
-                }
               />
             }
             serverCharts={
               <SavedDashboardPanel
                 mode="charts"
-                workbook={workbook}
                 selectedId={savedDashboard.id}
                 layout={activeDashboardWorkbook}
                 change={(update) => changeDashboard(savedDashboard.id, update)}
-                onChartSaved={(sheetId, chartId) =>
-                  dispatch({ type: 'syncSavedChart', sheetId, chartId })
-                }
               />
             }
             openSheet={setView}

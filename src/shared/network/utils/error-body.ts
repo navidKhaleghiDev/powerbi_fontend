@@ -24,20 +24,3 @@ export const messageFromErrorBody = (body: unknown, depth = 0): string | null =>
   });
   return fields.length ? fields.join(' · ') : null;
 };
-
-export const readError = async (response: Response): Promise<string> => {
-  try {
-    const message = messageFromErrorBody(await response.clone().json());
-    if (message) return message;
-  } catch {
-    // Continue with plain text responses when the server does not return JSON.
-  }
-  const text = (
-    await response
-      .clone()
-      .text()
-      .catch(() => '')
-  ).trim();
-  if (text && !/^<!doctype html|^<html\b/i.test(text)) return text.slice(0, 500);
-  return `Request failed (${response.status})`;
-};

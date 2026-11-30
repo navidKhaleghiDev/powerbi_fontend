@@ -13,3 +13,6 @@ export const TOKEN_CONFIG = {
   accessTokenKey: 'AT',
   refreshTokenKey: 'RF',
 } as const;
+
+export const AUTHORIZATION_HEADER = 'Authorization';
+export const BEARER_PREFIX = 'Bearer ';

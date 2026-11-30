@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { BarChart3, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 
@@ -34,9 +35,7 @@ export const DashboardChartManager = ({
     queryKey: ['kpi-tables'],
     queryFn: ({ signal }) => getKpiAvailableTables(signal),
   });
-  const [chartToAdd, setChartToAdd] = useState('');
   const attached = new Set(charts.map((chart) => chart.id));
-  const available = (catalog.data ?? []).filter((chart) => !attached.has(chart.id));
   const selectedCharts = charts.filter((chart) => selected.includes(chart.id));
   const commonColumns = selectedCharts.length
     ? ((tables.data ?? [])
@@ -51,7 +50,6 @@ export const DashboardChartManager = ({
     onSuccess: () => {
       onChanged('attach');
       void client.invalidateQueries({ queryKey: ['kpi-charts'] });
-      setChartToAdd('');
     },
   });
   const createFilter = useMutation({
@@ -67,28 +65,27 @@ export const DashboardChartManager = ({
   return (
     <section className="nb-dashboard-chart-manager space-y-4 rounded-xl border p-4">
       <h2 className="font-semibold">{t('manageCharts')}</h2>
+      {catalog.isPending && <p role="status">{t('loading')}</p>}
       {catalog.isError && <p role="alert">{catalog.error.message}</p>}
-      <div className="flex flex-wrap items-center gap-2">
-        <select
-          aria-label={t('availableCharts')}
-          value={chartToAdd}
-          onChange={(event) => setChartToAdd(event.target.value)}
-        >
-          <option value="">{t('chooseChart')}</option>
-          {available.map((chart) => (
-            <option key={chart.id} value={chart.id}>
-              {chart.title}
-            </option>
-          ))}
-        </select>
-        <Button
-          type="button"
-          disabled={!chartToAdd || attach.isPending}
-          onClick={() => attach.mutate(Number(chartToAdd))}
-        >
-          {t('attach')}
-        </Button>
-      </div>
+      {catalog.data?.length === 0 && <p>{t('noChartsAvailable')}</p>}
+      <ul className="nb-dashboard-chart-list" aria-label={t('availableCharts')}>
+        {catalog.data?.map((chart) => (
+          <li key={chart.id}>
+            <BarChart3 size={16} aria-hidden />
+            <span title={chart.title}>{chart.title}</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              aria-label={`${t('attach')}: ${chart.title}`}
+              disabled={attached.has(chart.id) || attach.isPending}
+              onClick={() => attach.mutate(chart.id)}
+            >
+              <Plus size={14} aria-hidden />
+            </Button>
+          </li>
+        ))}
+      </ul>
       {attach.isError && <p role="alert">{attach.error.message}</p>}
       <form
         className="space-y-2"

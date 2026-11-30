@@ -1,5 +1,9 @@
 {
   "localWorkbook": {
+    "chartName": "Chart name",
+    "chartDescription": "Description",
+    "deleteDashboardNamed": "Delete dashboard {name}",
+    "confirmDeleteDashboardNamed": "Permanently delete dashboard “{name}”? Its charts will remain available.",
     "deleteSavedChart": "Delete saved chart",
     "noSavedChart": "Save this chart before deleting it.",
     "confirmDeleteSavedChart": "Permanently delete this chart from the server and all dashboards?",
@@ -1450,6 +1454,7 @@
     "createAnotherChart": "Create another chart"
   },
   "chartManagement": {
+    "noChartsAvailable": "No saved charts yet. Save a chart from a Sheet to add it here.",
     "manageCharts": "Charts and filters",
     "openDashboard": "Open saved dashboard",
     "localChart": "Local worksheet chart",

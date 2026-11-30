@@ -1,4 +1,10 @@
-import { create, type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from 'axios';
+import {
+  create,
+  type AxiosInstance,
+  type AxiosRequestConfig,
+  type AxiosResponse,
+  type InternalAxiosRequestConfig,
+} from 'axios';
 
 import {
   clearAuthTokens,
@@ -7,10 +13,9 @@ import {
   saveAccessToken,
 } from '@/features/auth/api/auth-session';
 
-import { API_CONFIG } from '../config';
-import { API_LOGIN, API_TOKEN_REFRESH } from '../endpoints';
-import { requestRawResponse } from './legacy-response';
-import { readError, messageFromErrorBody } from '../utils/error-body';
+import { API_CONFIG, AUTHORIZATION_HEADER, BEARER_PREFIX } from '../config';
+import { API_TOKEN_REFRESH } from '../endpoints';
+import { messageFromErrorBody } from '../utils/error-body';
 import { ApiRequestError, normalizeError } from '../utils/normalize-error';
 
 import type { HttpRequestConfig } from '../type';
@@ -24,50 +29,48 @@ export class Http {
       ...API_CONFIG,
       ...config,
     });
-
-    this.api.interceptors.request.use((request) => {
-      if (request.url !== API_LOGIN && request.url !== API_TOKEN_REFRESH) {
-        const access = this.readAccessToken();
-        if (access && !request.headers.has('Authorization'))
-          request.headers.set('Authorization', `Bearer ${access}`);
-      }
-      return request;
-    });
-
+    this.api.interceptors.request.use((request) => this.applyAccessToken(request));
     this.api.interceptors.response.use(
       async (response) => {
         if (
           response.status === 401 &&
           !response.config.authRetried &&
-          !response.config.skipAuthRefresh &&
-          response.config.url !== API_LOGIN &&
-          response.config.url !== API_TOKEN_REFRESH
+          !response.config.skipAuthRefresh
         ) {
-          const authorization = response.config.headers.get('Authorization');
+          const authorization = response.config.headers.get(AUTHORIZATION_HEADER);
           const access =
-            typeof authorization === 'string' && authorization.startsWith('Bearer ')
-              ? authorization.slice(7)
+            typeof authorization === 'string' && authorization.startsWith(BEARER_PREFIX)
+              ? authorization.slice(BEARER_PREFIX.length)
               : null;
           const refreshed =
             access && this.readAccessToken() !== access
               ? this.readAccessToken()
               : await this.refreshOnce();
           if (refreshed) {
-            response.config.headers.set('Authorization', `Bearer ${refreshed}`);
+            response.config.headers.set(AUTHORIZATION_HEADER, `${BEARER_PREFIX}${refreshed}`);
             return this.api.request({ ...response.config, authRetried: true });
           }
         }
         if (response.status === 401 && response.config.authRetried) {
           const access = this.readAccessToken();
-          if (access && response.config.headers.get('Authorization') === `Bearer ${access}`)
+          if (
+            access &&
+            response.config.headers.get(AUTHORIZATION_HEADER) === `${BEARER_PREFIX}${access}`
+          )
             this.removeAuthTokens();
         }
-        if (response.config.rawResponse || (response.status >= 200 && response.status < 300))
-          return response;
+        if (response.status >= 200 && response.status < 300) return response;
         throw await this.responseError(response);
       },
       async (error: unknown) => Promise.reject(await normalizeError(error)),
     );
+  }
+
+  private applyAccessToken(request: InternalAxiosRequestConfig): InternalAxiosRequestConfig {
+    const access = this.readAccessToken();
+    if (access && !request.headers.has(AUTHORIZATION_HEADER))
+      request.headers.set(AUTHORIZATION_HEADER, `${BEARER_PREFIX}${access}`);
+    return request;
   }
 
   /** Concurrent 401s on this client share one refresh request. */
@@ -85,18 +88,15 @@ export class Http {
       return null;
     }
 
-    const response = await this.requestRaw(API_TOKEN_REFRESH, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refresh }),
-    });
-    if (getRefreshToken() !== refresh) return getAccessToken();
-    if (!response.ok) {
-      if (response.status === 401) clearAuthTokens();
-      throw new ApiRequestError(await readError(response), { status: response.status });
+    let result: unknown;
+    try {
+      result = await this.post<unknown>(API_TOKEN_REFRESH, { refresh }, { skipAuthRefresh: true });
+    } catch (error) {
+      if (getRefreshToken() !== refresh) return getAccessToken();
+      if (error instanceof ApiRequestError && error.status === 401) clearAuthTokens();
+      throw error;
     }
-
-    const result: unknown = await response.json();
+    if (getRefreshToken() !== refresh) return getAccessToken();
     if (
       !result ||
       typeof result !== 'object' ||
@@ -183,18 +183,6 @@ export class Http {
     return response.data;
   }
 
-  public async request(
-    endpoint: string,
-    init: RequestInit & { skipAuthRefresh?: boolean; axiosConfig?: HttpRequestConfig } = {},
-  ): Promise<Response> {
-    const response = await this.requestRaw(endpoint, init, {
-      ...init.axiosConfig,
-      skipAuthRefresh: init.skipAuthRefresh ?? init.axiosConfig?.skipAuthRefresh,
-    });
-    if (!response.ok) throw new Error(await readError(response));
-    return response;
-  }
-
   public async get<T>(endpoint: string, options: HttpRequestConfig = {}): Promise<T> {
     return this.responseData<T>(endpoint, { ...options, method: 'GET' });
   }
@@ -228,7 +216,7 @@ export class Http {
   }
 
   private async responseData<T>(endpoint: string, config: HttpRequestConfig): Promise<T> {
-    // JSON decoding is method-specific: raw, text, and binary callers retain their response types.
+    // JSON decoding is method-specific: text and binary callers retain their response types.
     const response = await this.axiosResponse<T>(endpoint, {
       ...config,
       responseType: config.responseType ?? 'json',
@@ -238,25 +226,7 @@ export class Http {
       return undefined as T;
     return response.data;
   }
-
-  public requestRaw(
-    endpoint: string,
-    init: RequestInit = {},
-    options: HttpRequestConfig = {},
-  ): Promise<Response> {
-    return requestRawResponse(this.api, endpoint, init, options);
-  }
 }
 
 /** Shared application HTTP facade. Feature API modules use this instance. */
 export const http = new Http();
-
-/** Compatibility wrapper for callers that still use the Fetch Response API. */
-const createApiRequest =
-  (client: Pick<Http, 'request'>) =>
-  (endpoint: string, init: RequestInit = {}): Promise<Response> =>
-    client.request(endpoint, init);
-
-export const apiRequest = createApiRequest(http);
-
-export { readError } from '../utils/error-body';

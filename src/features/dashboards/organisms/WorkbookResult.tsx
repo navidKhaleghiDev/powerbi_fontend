@@ -275,7 +275,17 @@ export const WorkbookResult = ({
     },
     animation: { duration: 350, easing: 'easeOutQuart' as const },
     plugins: {
-      legend: { display: false },
+      legend: {
+        display: chart === 'pie' && sheet.showLegend,
+        position: 'bottom' as const,
+        rtl: locale === 'fa',
+        labels: {
+          color: chartStyles.getPropertyValue('--nb-text').trim() || '#202d42',
+          boxWidth: 12,
+          boxHeight: 12,
+          padding: 12,
+        },
+      },
       tooltip: {
         enabled: sheet.showTooltip,
         rtl: locale === 'fa',
@@ -343,10 +353,11 @@ export const WorkbookResult = ({
       {
         label: valueLabel,
         data: rows.map(({ value }) => value),
-        backgroundColor: rows.map((_, index) => {
-          const strength = Math.max(34, 82 - (index % 6) * 9);
-          return `color-mix(in srgb, ${color} ${strength}%, ${chartStyles.getPropertyValue('--chart-surface').trim()})`;
-        }),
+        backgroundColor: rows.map((_, index) =>
+          index === 0
+            ? color
+            : ['#0f8b8d', '#e79b33', '#7c62c4', '#d86774', '#50a779', '#5686c5'][(index - 1) % 6],
+        ),
         borderColor: chartStyles.getPropertyValue('--chart-surface').trim(),
         borderWidth: 2,
       },
@@ -355,17 +366,13 @@ export const WorkbookResult = ({
   return (
     <div className="nb-workbook-result">
       <div className="nb-workbook-result-actions">
-        {!showData && sheet.showLegend && (
+        {!showData && sheet.showLegend && chart !== 'pie' && (
           <div id={legendId} className="nb-workbook-chart-legend">
-            {chart === 'pie' ? (
-              dimension && <bdi>{dimension.name}</bdi>
-            ) : (
-              <span
-                className="nb-workbook-chart-swatch"
-                aria-hidden="true"
-                style={{ backgroundColor: color }}
-              />
-            )}
+            <span
+              className="nb-workbook-chart-swatch"
+              aria-hidden="true"
+              style={{ backgroundColor: color }}
+            />
             <bdi>{valueLabel}</bdi>
           </div>
         )}
@@ -387,6 +394,11 @@ export const WorkbookResult = ({
         dataTable
       ) : (
         <div className="nb-workbook-chart">
+          {chart === 'pie' && sheet.showLegend && (
+            <span id={legendId} className="sr-only">
+              {rows.map((row) => row.label).join(', ')}
+            </span>
+          )}
           {chart === 'pie' ? (
             <Pie
               role="img"

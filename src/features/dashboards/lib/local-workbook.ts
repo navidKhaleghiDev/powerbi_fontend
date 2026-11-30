@@ -52,6 +52,7 @@ export interface Sheet {
   savedChartId?: number;
   name: string;
   widgetTitle: string;
+  description: string;
   table: string;
   dimension: string;
   dimensionGranularity: (typeof dimensionGranularities)[number];
@@ -98,6 +99,7 @@ export const blankSheet = (id: string, name: string): Sheet => ({
   id,
   name,
   widgetTitle: '',
+  description: '',
   table: '',
   dimension: '',
   dimensionGranularity: 'day',

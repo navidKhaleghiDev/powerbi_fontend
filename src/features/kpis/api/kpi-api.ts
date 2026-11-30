@@ -76,12 +76,10 @@ export const createMart = async (request: CreateMartRequest): Promise<MartCreate
   return result;
 };
 export const deleteMart = async (name: string): Promise<void> => {
-  const response = await http.request(API_KPIS_MARTS_NAME(name), { method: 'DELETE' });
-  if (response.status === 204) return;
-  const result = (await response.json().catch(() => null)) as {
+  const result = await http.delete<{
     success?: unknown;
     message?: unknown;
-  } | null;
+  } | void>(API_KPIS_MARTS_NAME(name));
   if (result?.success === false)
     throw new Error(typeof result.message === 'string' ? result.message : 'Mart deletion failed');
 };

@@ -1,6 +1,6 @@
 import { saveTokens } from '@/features/auth/api/auth-session';
 import { API_LOGIN } from '@/shared/network/endpoints';
-import { http, readError } from '@/shared/network/http/http';
+import { http } from '@/shared/network/http/http';
 
 export { clearAuthTokens, getAccessToken, hasAccessToken } from './auth-session';
 
@@ -10,14 +10,9 @@ export interface LoginCredentials {
 }
 
 export const login = async (credentials: LoginCredentials): Promise<void> => {
-  const response = await http.requestRaw(API_LOGIN, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(credentials),
+  const tokens: unknown = await http.post<unknown>(API_LOGIN, credentials, {
+    skipAuthRefresh: true,
   });
-  if (!response.ok) throw new Error(await readError(response));
-
-  const tokens: unknown = await response.json();
   if (
     !tokens ||
     typeof tokens !== 'object' ||

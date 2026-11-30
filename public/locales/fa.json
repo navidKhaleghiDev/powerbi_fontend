@@ -1,5 +1,9 @@
 {
   "localWorkbook": {
+    "chartName": "نام نمودار",
+    "chartDescription": "توضیحات",
+    "deleteDashboardNamed": "حذف داشبورد {name}",
+    "confirmDeleteDashboardNamed": "داشبورد «{name}» برای همیشه حذف شود؟ نمودارهای آن باقی می‌مانند.",
     "deleteSavedChart": "حذف نمودار ذخیره‌شده",
     "noSavedChart": "برای حذف، ابتدا نمودار را ذخیره کنید.",
     "confirmDeleteSavedChart": "این نمودار برای همیشه از سرور و همهٔ داشبوردها حذف شود؟",
@@ -1450,6 +1454,7 @@
     "createAnotherChart": "ساخت نمودار دیگر"
   },
   "chartManagement": {
+    "noChartsAvailable": "هنوز نموداری ذخیره نشده است. نموداری را از یک برگه ذخیره کنید.",
     "manageCharts": "نمودارها و فیلترها",
     "openDashboard": "باز کردن داشبورد ذخیره‌شده",
     "localChart": "نمودار برگهٔ محلی",

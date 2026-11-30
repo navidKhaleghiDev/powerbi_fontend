@@ -1,17 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { GripVertical } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 
-import {
-  attachKpiChart,
-  createKpiChart,
-  getKpiChart,
-  getKpiDashboard,
-  type KpiChartType,
-  type KpiChart,
-} from '@/features/kpis/api/kpi-api';
-import { parseChartInfo } from '@/features/kpis/lib/chart-draft';
+import { getKpiChart, getKpiDashboard, type KpiChart } from '@/features/kpis/api/kpi-api';
 import { DashboardChartManager } from '@/features/kpis/organisms/DashboardChartManager';
 import { KpiResultView } from '@/features/kpis/organisms/KpiResultView';
 import { Button } from '@/shared/ui/atoms/button/button';
@@ -102,25 +94,19 @@ const SavedChartCard = ({
 };
 
 export const SavedDashboardPanel = ({
-  workbook,
   layout,
   change,
   selectedId,
-  onChartSaved,
   mode = 'charts',
 }: {
-  workbook: Workbook;
   layout: Workbook;
   change: (update: (current: Workbook) => Workbook) => void;
   selectedId: number | null;
-  onChartSaved: (sheetId: string, chartId: number) => void;
   mode?: 'controls' | 'charts';
 }) => {
   const t = useTranslations('kpis');
-  const m = useTranslations('chartManagement');
   const local = useTranslations('localWorkbook');
   const client = useQueryClient();
-  const [selectedSheetId, setSelectedSheetId] = useState('');
   const [draggedChartId, setDraggedChartId] = useState<number | null>(null);
   const [sharedSelection, setSharedSelection] = useState<{ column: string; value: string } | null>(
     null,
@@ -130,55 +116,6 @@ export const SavedDashboardPanel = ({
     queryKey: ['kpi-dashboard', dashboardId],
     queryFn: ({ signal }) => getKpiDashboard(dashboardId ?? 0, signal),
     enabled: dashboardId !== null,
-  });
-  const eligibleSheets = workbook.sheets.filter(
-    (sheet) =>
-      sheet.table &&
-      (sheet.dimension || sheet.measure) &&
-      (sheet.aggregation === 'count' || sheet.measure) &&
-      parseChartInfo(sheet.infoJson),
-  );
-  const saveSheet = useMutation({
-    mutationFn: async () => {
-      const sheet = eligibleSheets.find((item) => item.id === selectedSheetId);
-      if (!sheet || dashboardId === null) throw new Error(m('chooseChart'));
-      if (sheet.savedChartId) {
-        await attachKpiChart(dashboardId, sheet.savedChartId);
-        return;
-      }
-      const chartType: KpiChartType =
-        sheet.chart === 'line' || sheet.chart === 'area'
-          ? 'line'
-          : sheet.chart === 'pie'
-            ? 'pie'
-            : sheet.chart === 'table'
-              ? 'table'
-              : 'bar';
-      const created = await createKpiChart({
-        title: (sheet.widgetTitle || sheet.name).trim(),
-        table_name: sheet.table,
-        dimension: sheet.dimension,
-        ...(sheet.dimension ? { dimension_granularity: sheet.dimensionGranularity } : {}),
-        ...(sheet.measure ? { measure: sheet.measure } : {}),
-        aggregation: sheet.aggregation,
-        filters: sheet.filters,
-        limit: 100,
-        info: {
-          ...parseChartInfo(sheet.infoJson),
-          chart_type: chartType,
-          x_label: sheet.xAxisTitle,
-          y_label: sheet.yAxisTitle,
-        },
-      });
-      onChartSaved(sheet.id, created.id);
-      await attachKpiChart(dashboardId, created.id);
-    },
-    onSuccess: () => {
-      setSelectedSheetId('');
-      void client.invalidateQueries({ queryKey: ['kpi-charts'] });
-      void client.invalidateQueries({ queryKey: ['kpi-dashboard', dashboardId] });
-      void client.invalidateQueries({ queryKey: ['kpi-sheets'] });
-    },
   });
   if (mode === 'charts' && !dashboard.data?.charts.length) return null;
   return (
@@ -199,28 +136,6 @@ export const SavedDashboardPanel = ({
             <>
               {mode === 'controls' && (
                 <>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <select
-                      aria-label={m('localChart')}
-                      value={selectedSheetId}
-                      onChange={(event) => setSelectedSheetId(event.target.value)}
-                    >
-                      <option value="">{m('chooseLocalChart')}</option>
-                      {eligibleSheets.map((sheet) => (
-                        <option key={sheet.id} value={sheet.id}>
-                          {sheet.widgetTitle || sheet.name}
-                        </option>
-                      ))}
-                    </select>
-                    <Button
-                      type="button"
-                      disabled={!selectedSheetId || saveSheet.isPending}
-                      onClick={() => saveSheet.mutate()}
-                    >
-                      {m('saveLocalChart')}
-                    </Button>
-                  </div>
-                  {saveSheet.isError && <p role="alert">{saveSheet.error.message}</p>}
                   <DashboardChartManager
                     dashboardId={dashboardId}
                     charts={dashboard.data.charts}

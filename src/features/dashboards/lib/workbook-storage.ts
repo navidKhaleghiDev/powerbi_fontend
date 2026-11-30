@@ -34,6 +34,7 @@ const filterScalar = z.union([z.string(), z.number(), z.boolean()]);
 const sheetSchema = sheetIdentity.extend({
   savedChartId: z.number().int().positive().optional(),
   widgetTitle: z.string().default(''),
+  description: z.string().default(''),
   table: z.string(),
   dimension: z.string(),
   dimensionGranularity: z.enum(dimensionGranularities).default('day'),

@@ -93,7 +93,7 @@ export const CreateKpiDashboardForm = ({ onCreated }: { onCreated: (id: number) 
           onRemove={() => setCharts((items) => items.filter((item) => item.id !== chart.id))}
         />
       ))}
-      <div className="flex flex-wrap gap-3">
+      <div className="nb-dashboard-create-actions flex flex-wrap gap-3">
         <Button
           type="button"
           variant="outline"

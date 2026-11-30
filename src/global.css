@@ -7732,6 +7732,41 @@ body.workspace-canvas .bi-widget-grid .bi-widget-visual-pie .bi-widget-content >
   gap: 0.28rem;
   background: #f9fbfe;
 }
+.nb-workbook-chart-details {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.35rem 0.25rem 0.7rem;
+  border-bottom: 1px solid #dbe4f0;
+}
+.nb-workbook-chart-details label {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+  color: #52627a;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.nb-workbook-chart-details input,
+.nb-workbook-chart-details textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.35rem 0.45rem;
+  border: 1px solid #cbd7e8;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: #202d42;
+  font-size: 0.8rem;
+  font-weight: 400;
+  resize: vertical;
+}
+.nb-workbook-chart-details textarea {
+  min-height: 3.2rem;
+  max-height: 7rem;
+}
+.nb-workbook-chart-details :is(input, textarea):focus-visible {
+  outline: 2px solid #91b2e5;
+  outline-offset: 1px;
+}
 .nb-workbook-catalog h2 {
   padding: 0.22rem 0.31rem 0.1rem;
   font-size: 0.85rem;
@@ -8646,6 +8681,41 @@ body.workspace-canvas [data-slot='dropdown-menu-content'].nb-workbook-aggregatio
   overflow-wrap: anywhere;
   font-size: 0.76rem;
 }
+.nb-dashboard-chart-list {
+  display: grid;
+  gap: 0.3rem;
+  max-height: 16rem;
+  overflow-y: auto;
+  padding: 0.15rem !important;
+  scrollbar-width: thin;
+}
+.nb-dashboard-chart-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.35rem;
+  border: 1px solid #dce6f4;
+  border-radius: 0.45rem;
+  background: #fff;
+  color: #476da9;
+}
+.nb-dashboard-chart-list li > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #263b5b;
+  font-size: 0.78rem;
+}
+.nb-dashboard-chart-list li > button:last-child {
+  flex: none;
+  width: 1.55rem;
+  height: 1.55rem;
+  min-height: 1.55rem;
+  padding: 0;
+}
 .nb-dashboard-sidebar .nb-dashboard-chart-manager button,
 .nb-dashboard-sidebar .nb-workbook-saved-controls > div > button {
   width: 100%;
@@ -8914,47 +8984,174 @@ body.workspace-canvas .nb-dashboard-overview-empty button {
 }
 .nb-dashboard-overview-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.5rem), 1fr));
+  gap: 1.15rem;
 }
 body.workspace-canvas .nb-dashboard-overview-card {
-  display: grid !important;
-  align-content: start;
-  justify-items: start;
-  gap: 0.65rem;
-  min-height: 11rem !important;
-  padding: 1rem !important;
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
   border: 1px solid #d4dfed !important;
-  border-radius: 0.8rem !important;
+  border-radius: 0.9rem !important;
   background: #fff !important;
   color: #253b5c !important;
-  text-align: start;
-  box-shadow: 0 3px 14px rgb(30 54 94 / 5%);
+  box-shadow: 0 4px 18px rgb(30 54 94 / 6%);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
 }
 body.workspace-canvas .nb-dashboard-overview-card:hover,
-body.workspace-canvas .nb-dashboard-overview-card:focus-visible {
+body.workspace-canvas .nb-dashboard-overview-card:focus-within {
   border-color: #719ddb !important;
-  box-shadow: 0 8px 22px rgb(39 75 137 / 12%);
+  box-shadow: 0 10px 26px rgb(39 75 137 / 13%);
+  transform: translateY(-2px);
+}
+.nb-dashboard-overview-open {
+  display: block !important;
+  width: 100%;
+  min-width: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: inherit !important;
+  text-align: start;
+}
+.nb-dashboard-overview-open:focus-visible {
+  outline: 2px solid #4779d0;
+  outline-offset: -3px;
+}
+.nb-dashboard-overview-preview {
+  display: grid;
+  gap: 0.55rem;
+  height: 8.6rem;
+  padding: 0.85rem 1rem;
+  overflow: hidden;
+  border-bottom: 1px solid #dce6f4;
+  background: linear-gradient(145deg, #e8f1ff, #f4f8ff 62%, #eaf4fc);
+}
+.nb-dashboard-overview-preview-head {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: #5279bd;
+}
+.nb-dashboard-overview-preview-head > span {
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 50%;
+  background: #adc4e5;
+}
+.nb-dashboard-overview-preview-chart {
+  display: flex;
+  align-items: end;
+  justify-content: space-around;
+  gap: 0.45rem;
+  height: 4.2rem;
+  padding: 0.45rem 0.7rem 0;
+  border: 1px solid #d3e1f4;
+  border-radius: 0.5rem;
+  background: rgb(255 255 255 / 85%);
+}
+.nb-dashboard-overview-preview-chart span {
+  flex: 1;
+  max-width: 2rem;
+  height: 45%;
+  border-radius: 0.2rem 0.2rem 0 0;
+  background: #83a9e8;
+}
+.nb-dashboard-overview-preview-chart span:nth-child(2) {
+  height: 75%;
+  background: #527ed1;
+}
+.nb-dashboard-overview-preview-chart span:nth-child(3) {
+  height: 58%;
+}
+.nb-dashboard-overview-preview-chart span:nth-child(4) {
+  height: 90%;
+  background: #365fc3;
+}
+.nb-dashboard-overview-preview-chart span:nth-child(5) {
+  height: 67%;
+}
+.nb-dashboard-overview-preview:not([data-has-charts]) .nb-dashboard-overview-preview-chart span {
+  background: #ccd9ea;
+}
+.nb-dashboard-overview-preview-lines {
+  display: flex;
+  gap: 0.45rem;
+}
+.nb-dashboard-overview-preview-lines span {
+  width: 35%;
+  height: 0.28rem;
+  border-radius: 1rem;
+  background: #c7d8ef;
+}
+.nb-dashboard-overview-preview-lines span:last-child {
+  width: 20%;
+}
+.nb-dashboard-overview-card-content {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.3rem 0.7rem;
+  min-width: 0;
+  padding: 0.9rem 1rem 1rem;
 }
 .nb-dashboard-overview-icon {
   display: grid;
   place-items: center;
-  width: 2.3rem;
-  height: 2.3rem;
+  width: 2.15rem;
+  height: 2.15rem;
   border-radius: 0.55rem;
   background: #eaf2ff;
   color: #3268ae;
 }
 .nb-dashboard-overview-card strong {
-  font-size: 1rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.95rem;
 }
-.nb-dashboard-overview-card span:not(.nb-dashboard-overview-icon) {
+.nb-dashboard-overview-description {
+  grid-column: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: #62738e;
   font-size: 0.82rem;
 }
-.nb-dashboard-overview-card small {
+.nb-dashboard-overview-card-footer {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.55rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid #edf1f8;
+  color: #3268ae;
+}
+.nb-dashboard-overview-card-footer small {
   color: #3268ae;
   font-weight: 650;
+}
+.nb-dashboard-overview-delete {
+  position: absolute;
+  inset-block-start: 0.65rem;
+  inset-inline-end: 0.65rem;
+  z-index: 1;
+  background: rgb(255 255 255 / 92%) !important;
+  color: #8a4050 !important;
+  box-shadow: 0 1px 5px rgb(25 45 75 / 10%);
+}
+.nb-dashboard-overview-delete:hover {
+  background: #fff0f2 !important;
+  color: #b4233e !important;
+}
+body.workspace-canvas .nb-workbook-create-dashboard-dialog .nb-dashboard-create-actions {
+  justify-content: flex-end;
 }
 .nb-dashboard-overview-empty {
   display: grid;
@@ -8991,6 +9188,10 @@ body.workspace-canvas .nb-dashboard-overview-card:focus-visible {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.2rem;
+}
+.nb-workbook-toolbar > .nb-workbook-dashboard-toolbar {
+  margin-inline-start: auto;
+  border-inline-end: 0;
 }
 .nb-workbook-dashboard-body--with-sidebar
   .nb-workbook-dashboard-toolbar

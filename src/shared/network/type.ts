@@ -19,7 +19,6 @@ interface HttpRequestConfig extends Omit<AxiosRequestConfig, 'signal'> {
 declare module 'axios' {
   interface AxiosRequestConfig {
     skipAuthRefresh?: boolean;
-    rawResponse?: boolean;
     authRetried?: boolean;
   }
 }
