@@ -1,4 +1,5 @@
-import { API_ANALYTICS, http } from '@/shared/network/http/api';
+import { API_ANALYTICS } from '@/shared/network/endpoints';
+import { http } from '@/shared/network/http/http';
 
 export interface Metric {
   key: string;

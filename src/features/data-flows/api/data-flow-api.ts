@@ -8,8 +8,8 @@ import {
   API_DATABASE_CONNECTION_TEST,
   API_DATABASE_TYPES,
   API_DATA_TYPES,
-  http,
-} from '@/shared/network/http/api';
+} from '@/shared/network/endpoints';
+import { http } from '@/shared/network/http/http';
 
 export type DatabaseCategory = 'sql' | 'analytic' | 'nosql';
 

@@ -1,30 +1,31 @@
-import axios, { type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from 'axios';
+import { create, type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from 'axios';
 
-import { clearAuthTokens, getAccessToken } from '@/features/auth/api/auth-session';
+import {
+  clearAuthTokens,
+  getAccessToken,
+  getRefreshToken,
+  saveAccessToken,
+} from '@/features/auth/api/auth-session';
 
 import { API_CONFIG } from '../config';
 import { API_LOGIN, API_TOKEN_REFRESH } from '../endpoints';
 import { requestRawResponse } from './legacy-response';
-import { TokenRefresh } from './refresh';
 import { readError, messageFromErrorBody } from '../utils/error-body';
 import { ApiRequestError, normalizeError } from '../utils/normalize-error';
 
 import type { HttpRequestConfig } from '../type';
 
 export class Http {
-  private readonly axiosInstance: AxiosInstance;
-  private readonly refresh = new TokenRefresh((endpoint, init) => this.requestRaw(endpoint, init));
+  private readonly api: AxiosInstance;
+  private refreshInProgress: Promise<string | null> | null = null;
 
   constructor(config: AxiosRequestConfig = {}) {
-    this.axiosInstance = axios.create({
-      baseURL: API_CONFIG.baseURL,
-      timeout: API_CONFIG.timeout,
-      headers: API_CONFIG.headers,
-      validateStatus: () => true,
+    this.api = create({
+      ...API_CONFIG,
       ...config,
     });
 
-    this.axiosInstance.interceptors.request.use((request) => {
+    this.api.interceptors.request.use((request) => {
       if (request.url !== API_LOGIN && request.url !== API_TOKEN_REFRESH) {
         const access = this.readAccessToken();
         if (access && !request.headers.has('Authorization'))
@@ -33,7 +34,7 @@ export class Http {
       return request;
     });
 
-    this.axiosInstance.interceptors.response.use(
+    this.api.interceptors.response.use(
       async (response) => {
         if (
           response.status === 401 &&
@@ -50,10 +51,10 @@ export class Http {
           const refreshed =
             access && this.readAccessToken() !== access
               ? this.readAccessToken()
-              : await this.refresh.once();
+              : await this.refreshOnce();
           if (refreshed) {
             response.config.headers.set('Authorization', `Bearer ${refreshed}`);
-            return this.axiosInstance.request({ ...response.config, authRetried: true });
+            return this.api.request({ ...response.config, authRetried: true });
           }
         }
         if (response.status === 401 && response.config.authRetried) {
@@ -67,6 +68,46 @@ export class Http {
       },
       async (error: unknown) => Promise.reject(await normalizeError(error)),
     );
+  }
+
+  /** Concurrent 401s on this client share one refresh request. */
+  private refreshOnce(): Promise<string | null> {
+    this.refreshInProgress ??= this.refreshAccessToken().finally(() => {
+      this.refreshInProgress = null;
+    });
+    return this.refreshInProgress;
+  }
+
+  private async refreshAccessToken(): Promise<string | null> {
+    const refresh = getRefreshToken();
+    if (!refresh) {
+      if (getAccessToken()) clearAuthTokens();
+      return null;
+    }
+
+    const response = await this.requestRaw(API_TOKEN_REFRESH, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh }),
+    });
+    if (getRefreshToken() !== refresh) return getAccessToken();
+    if (!response.ok) {
+      if (response.status === 401) clearAuthTokens();
+      throw new ApiRequestError(await readError(response), { status: response.status });
+    }
+
+    const result: unknown = await response.json();
+    if (
+      !result ||
+      typeof result !== 'object' ||
+      !('access' in result) ||
+      typeof result.access !== 'string'
+    ) {
+      clearAuthTokens();
+      throw new Error('The token refresh response did not contain a valid access token');
+    }
+    saveAccessToken(result.access);
+    return result.access;
   }
 
   private async responseError(response: AxiosResponse): Promise<ApiRequestError> {
@@ -105,7 +146,7 @@ export class Http {
     endpoint: string,
     config: HttpRequestConfig,
   ): Promise<AxiosResponse<T>> {
-    return this.axiosInstance.request<T>({ ...config, url: endpoint });
+    return this.api.request<T>({ ...config, url: endpoint });
   }
 
   /** Full response for status, headers, text, ArrayBuffer, and other Axios response types. */
@@ -203,7 +244,7 @@ export class Http {
     init: RequestInit = {},
     options: HttpRequestConfig = {},
   ): Promise<Response> {
-    return requestRawResponse(this.axiosInstance, endpoint, init, options);
+    return requestRawResponse(this.api, endpoint, init, options);
   }
 }
 

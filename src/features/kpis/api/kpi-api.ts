@@ -15,8 +15,8 @@ import {
   API_KPIS_MARTS_NAME,
   API_KPIS_MARTS_NAME_COLUMNS,
   API_KPIS_QUERY,
-  http,
-} from '@/shared/network/http/api';
+} from '@/shared/network/endpoints';
+import { http } from '@/shared/network/http/http';
 
 export type KpiAggregation = 'sum' | 'avg' | 'min' | 'max' | 'count' | 'uniqExact';
 export type KpiChartType = 'bar' | 'line' | 'pie' | 'table' | 'number';
