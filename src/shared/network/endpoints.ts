@@ -33,11 +33,15 @@ export const API_KPIS_CHARTS = '/kpis/charts/';
 export const API_KPIS_CREATE_CHART = '/kpis/create-chart/';
 export const API_KPIS_CHARTS_ID = (id: number): string => `${API_KPIS_CHARTS}${id}/`;
 export const API_KPIS_CHARTS_ID_DELETE = (id: number): string => `${API_KPIS_CHARTS_ID(id)}delete/`;
+export const API_KPIS_CHARTS_ID_FILTERS_ID_VALUES = (chartId: number, filterId: number): string =>
+  `${API_KPIS_CHARTS_ID(chartId)}filters/${filterId}/values/`;
+export const API_KPIS_CHARTS_CREATE_CHART_FILTER = `${API_KPIS_CHARTS}create-chart-filter/`;
 
 //Dashboard
 export const API_KPIS_CREATE_DASHBOARD = '/kpis/create-dashboard/';
 export const API_KPIS_DASHBOARDS = '/kpis/dashboards/';
 export const API_KPIS_DASHBOARDS_ID = (id: number): string => `${API_KPIS_DASHBOARDS}${id}/`;
+export const API_KPIS_ID_DELETE_DASHBOARD = (id: number): string => `/kpis/${id}/delete-dashboard/`;
 export const API_KPIS_DASHBOARD_CHART_ATTACH = (dashboardId: number, chartId: number): string =>
   `/kpis/${dashboardId}/charts/${chartId}/attach/`;
 export const API_KPIS_DASHBOARD_CHART_DETACH = (dashboardId: number, chartId: number): string =>
@@ -45,3 +49,8 @@ export const API_KPIS_DASHBOARD_CHART_DETACH = (dashboardId: number, chartId: nu
 
 //Analytic
 export const API_ANALYTICS = '/analytics/';
+
+//Users
+export const API_USERS = '/users/';
+export const API_USERS_ID = (id: number): string => `${API_USERS}${id}/`;
+export const API_USERS_USER_INFO = `${API_USERS}user-info/`;
