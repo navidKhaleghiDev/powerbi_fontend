@@ -1,0 +1,5 @@
+# Pipeline lives in devops/ci-cd: develop → bi-dev (automatic), main → bi-prod (manual deploy).
+include:
+  - project: devops/ci-cd
+    ref: main
+    file: Bi/frontend-cicd.yml
