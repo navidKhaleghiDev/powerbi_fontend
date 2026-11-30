@@ -52,5 +52,5 @@ export const API_ANALYTICS = '/analytics/';
 
 //Users
 export const API_USERS = '/users/';
+export const API_USERS_PROFILE = `${API_USERS}profile/`;
 export const API_USERS_ID = (id: number): string => `${API_USERS}${id}/`;
-export const API_USERS_USER_INFO = `${API_USERS}user-info/`;

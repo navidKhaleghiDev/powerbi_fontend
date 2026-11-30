@@ -1,12 +1,18 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
+import { useLocation, useNavigate } from '@tanstack/react-router';
 import { useEffect, type ReactNode } from 'react';
 import { useLocale } from 'use-intl';
 
 import { queryClient } from '@/app/query-client';
 import { hasAccessToken } from '@/features/auth/api/auth-api';
+import { useUserProfile } from '@/features/auth/lib/use-user-profile';
 import { ToastViewport } from '@/shared/components/organisms/ToastViewport';
 
+const ProfileLoader = ({ children }: { children: ReactNode }) => {
+  const pathname = useLocation().pathname;
+  useUserProfile(!pathname.replace(/\/$/, '').endsWith('/login'));
+  return children;
+};
 
 export const WorkspaceProviders = ({ children }: { children: ReactNode }) => {
   const navigate = useNavigate();
@@ -34,7 +40,7 @@ export const WorkspaceProviders = ({ children }: { children: ReactNode }) => {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {children}
+      <ProfileLoader>{children}</ProfileLoader>
       <ToastViewport />
     </QueryClientProvider>
   );
