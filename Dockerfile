@@ -9,9 +9,10 @@ FROM ${NODE_IMAGE} AS build
 WORKDIR /app
 
 # corepack fetches pnpm, and pnpm fetches packages, from this registry.
+# pnpm 11+ ignores npm_config_*; it reads pnpm_config_* (or .npmrc).
 ARG NPM_REGISTRY=https://nexus.npd-co.com/repository/npm
 ENV COREPACK_NPM_REGISTRY=${NPM_REGISTRY} \
-    npm_config_registry=${NPM_REGISTRY}/
+    pnpm_config_registry=${NPM_REGISTRY}/
 
 RUN corepack enable
 
