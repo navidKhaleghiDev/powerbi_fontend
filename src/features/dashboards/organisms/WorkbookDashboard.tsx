@@ -1,4 +1,4 @@
-import { GripVertical, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { GripVertical, Trash2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'use-intl';
 
@@ -30,16 +30,7 @@ export const WorkbookDashboard = ({
   change,
 }: Props) => {
   const t = useTranslations('localWorkbook');
-  const [filterColumn, setFilterColumn] = useState('');
-  const [filterValue, setFilterValue] = useState('');
-  const [filterMode, setFilterMode] = useState<'value' | 'date'>('value');
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
   const [draggedId, setDraggedId] = useState<string | null>(null);
-  const [showFilters, setShowFilters] = useState(false);
-  const hasFilter = Boolean(
-    filterColumn && (filterMode === 'value' ? filterValue : dateFrom || dateTo),
-  );
   const resize = (id: string, key: 'width' | 'height', value: number) =>
     change((current) => ({
       ...current,
@@ -64,89 +55,6 @@ export const WorkbookDashboard = ({
           <span>{t('dashboardContents')}</span>
         </div>
         {serverControls}
-        <div className="nb-workbook-filter-area">
-          <div className="nb-workbook-filter-summary">
-            <div>
-              <strong>{t('sharedFilters')}</strong>
-              <span>
-                {hasFilter
-                  ? `${filterColumn}: ${filterMode === 'value' ? filterValue : `${dateFrom || '…'} – ${dateTo || '…'}`}`
-                  : t('noSharedFilter')}
-              </span>
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              aria-expanded={showFilters}
-              onClick={() => setShowFilters((value) => !value)}
-            >
-              <SlidersHorizontal size={15} aria-hidden />
-              {showFilters ? t('hideFilters') : t('editFilters')}
-            </Button>
-          </div>
-          {showFilters && (
-            <div className="nb-workbook-dashboard-filters">
-              <label>
-                {t('filterMode')}{' '}
-                <select
-                  value={filterMode}
-                  onChange={(event) => setFilterMode(event.target.value as 'value' | 'date')}
-                >
-                  <option value="value">{t('filterModeValue')}</option>
-                  <option value="date">{t('filterDateRange')}</option>
-                </select>
-              </label>
-              <label>
-                {t('filterField')}{' '}
-                <input
-                  value={filterColumn}
-                  onChange={(event) => setFilterColumn(event.target.value)}
-                  placeholder={t('filterFieldPlaceholder')}
-                />
-              </label>
-              {filterMode === 'value' ? (
-                <label>
-                  {t('filterValue')}{' '}
-                  <input
-                    value={filterValue}
-                    onChange={(event) => setFilterValue(event.target.value)}
-                  />
-                </label>
-              ) : (
-                <>
-                  <label>
-                    {t('filterStartDate')}{' '}
-                    <input
-                      type="date"
-                      value={dateFrom}
-                      onChange={(event) => setDateFrom(event.target.value)}
-                    />
-                  </label>
-                  <label>
-                    {t('filterEndDate')}{' '}
-                    <input
-                      type="date"
-                      value={dateTo}
-                      onChange={(event) => setDateTo(event.target.value)}
-                    />
-                  </label>
-                </>
-              )}
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => {
-                  setFilterColumn('');
-                  setFilterValue('');
-                  setDateFrom('');
-                  setDateTo('');
-                }}
-              >
-                {t('clearFilter')}
-              </Button>
-            </div>
-          )}
-        </div>
       </aside>
       <div
         className={[
@@ -245,25 +153,7 @@ export const WorkbookDashboard = ({
                   </Button>
                 </div>
               </header>
-              <WorkbookResult
-                sheet={item}
-                sharedFilter={
-                  filterColumn && (filterMode === 'value' ? filterValue : dateFrom || dateTo)
-                    ? {
-                        column: filterColumn,
-                        ...(filterMode === 'value'
-                          ? { value: filterValue }
-                          : { from: dateFrom, to: dateTo }),
-                      }
-                    : undefined
-                }
-                onSelectValue={(column, value) => {
-                  setFilterColumn(column);
-                  setFilterValue(value);
-                  setFilterMode('value');
-                }}
-                refreshSeconds={workbook.refreshSeconds}
-              />
+              <WorkbookResult sheet={item} refreshSeconds={workbook.refreshSeconds} />
             </section>
           ))}
           {workbook.dashboardNotes.map((note) => (

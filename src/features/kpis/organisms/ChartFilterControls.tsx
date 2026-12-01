@@ -9,121 +9,143 @@ import {
 } from '@/features/kpis/api/kpi-api';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Input } from '@/shared/ui/atoms/input/input';
+import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
 
-const FilterControl = ({
-  chartId,
-  filter,
-  selection,
-  onChange,
-}: {
+interface FilterProps {
   chartId: number;
   filter: KpiChartFilter;
   selection?: KpiChartFilterSelection;
   onChange: (selection: KpiChartFilterSelection | null) => void;
-}) => {
+}
+
+const DateFilter = ({ filter, selection, onChange }: FilterProps) => {
   const t = useTranslations('chartManagement');
-  const [offset, setOffset] = useState(0);
-  const [draft, setDraft] = useState({ from: '', to: '', base: '' });
   const selectedFrom = selection && 'from_date' in selection ? selection.from_date : '';
   const selectedTo = selection && 'to_date' in selection ? selection.to_date : '';
+  const [draft, setDraft] = useState({ from: '', to: '', base: '' });
   const selectionKey = `${selectedFrom}|${selectedTo}`;
-  const fromDate = draft.base === selectionKey ? draft.from : selectedFrom;
-  const toDate = draft.base === selectionKey ? draft.to : selectedTo;
+  const from = draft.base === selectionKey ? draft.from : selectedFrom;
+  const to = draft.base === selectionKey ? draft.to : selectedTo;
+  const update = (start: string, end: string) =>
+    onChange(
+      start && end && start <= end
+        ? { filter_id: filter.id, from_date: start, to_date: end }
+        : null,
+    );
+  return (
+    <div className="grid grid-cols-2 gap-1">
+      <Input
+        type="date"
+        aria-label={`${filter.title} ${t('fromDate')}`}
+        value={from}
+        onChange={(e) => {
+          setDraft({ from: e.target.value, to, base: selectionKey });
+          update(e.target.value, to);
+        }}
+      />
+      <Input
+        type="date"
+        aria-label={`${filter.title} ${t('toDate')}`}
+        value={to}
+        min={from || undefined}
+        onChange={(e) => {
+          setDraft({ from, to: e.target.value, base: selectionKey });
+          update(from, e.target.value);
+        }}
+      />
+    </div>
+  );
+};
+
+const ValueFilter = ({ chartId, filter, selection, onChange }: FilterProps) => {
+  const t = useTranslations('chartManagement');
+  const [offset, setOffset] = useState(0);
   const values = useQuery({
     queryKey: ['kpi-chart-filter-values', chartId, filter.id, offset],
     queryFn: ({ signal }) => getKpiChartFilterValues(chartId, filter.id, offset, signal),
-    enabled: filter.filter_type !== 'date',
   });
-  const selected = selection && 'values' in selection ? selection.values : [];
-  const updateDateRange = (from: string, to: string) => {
-    if (from && to && from <= to) onChange({ filter_id: filter.id, from_date: from, to_date: to });
-    else onChange(null);
-  };
+  const chosen = selection && 'value' in selection ? selection.value[0] : undefined;
+  const selectedValue =
+    chosen === null ? '__null__' : chosen === undefined ? '' : `${typeof chosen}:${chosen}`;
+  const getKey = (value: string | number | boolean | null) =>
+    value === null ? '__null__' : `${typeof value}:${value}`;
+  const item = (key: string) => values.data?.results.find((value) => getKey(value) === key);
   return (
-    <fieldset className="space-y-2 rounded-lg border p-3">
-      <legend className="font-medium">{filter.title}</legend>
-      {filter.filter_type === 'date' ? (
-        <div className="flex flex-wrap gap-2">
-          <Input
-            type="date"
-            aria-label={`${filter.title} ${t('fromDate')}`}
-            value={fromDate}
-            onChange={(event) => {
-              setDraft({ from: event.target.value, to: toDate, base: selectionKey });
-              updateDateRange(event.target.value, toDate);
-            }}
-          />
-          <Input
-            type="date"
-            aria-label={`${filter.title} ${t('toDate')}`}
-            value={toDate}
-            min={fromDate || undefined}
-            onChange={(event) => {
-              setDraft({ from: fromDate, to: event.target.value, base: selectionKey });
-              updateDateRange(fromDate, event.target.value);
-            }}
-          />
+    <div className="grid gap-2">
+      {values.isPending && <p role="status">{t('loading')}</p>}
+      {values.isError && <p role="alert">{values.error.message}</p>}
+      <SelectField
+        className="h-8 text-xs"
+        aria-label={filter.title}
+        value={selectedValue}
+        onValueChange={(key) => {
+          const value = item(key);
+          onChange(value === undefined ? null : { filter_id: filter.id, value: [value] });
+        }}
+        disabled={values.isPending || !values.data?.results.length}
+      >
+        <SelectOption value="">{t('chooseFilterValue')}</SelectOption>
+        {values.data?.results.map((value) => {
+          const key = getKey(value);
+          return (
+            <SelectOption key={key} value={key}>
+              {value === null ? t('emptyValue') : String(value)}
+            </SelectOption>
+          );
+        })}
+      </SelectField>
+      {values.data && values.data.count > 100 && (
+        <div className="flex gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={!offset}
+            onClick={() => setOffset(Math.max(0, offset - 100))}
+          >
+            {t('previous')}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={!values.data.next}
+            onClick={() => setOffset(offset + 100)}
+          >
+            {t('next')}
+          </Button>
         </div>
-      ) : (
-        <>
-          {values.isPending && <p role="status">{t('loading')}</p>}
-          {values.isError && <p role="alert">{values.error.message}</p>}
-          <div className="flex max-h-40 flex-wrap gap-3 overflow-auto">
-            {values.data?.results.map((value) => {
-              const key = JSON.stringify(value);
-              const checked = selected.some((item) => JSON.stringify(item) === key);
-              return (
-                <label key={key} className="flex items-center gap-1 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => {
-                      const next = checked
-                        ? selected.filter((item) => JSON.stringify(item) !== key)
-                        : [...selected, value];
-                      onChange(next.length ? { filter_id: filter.id, values: next } : null);
-                    }}
-                  />
-                  {value === null ? t('emptyValue') : String(value)}
-                </label>
-              );
-            })}
-          </div>
-          {values.data && values.data.count > 100 && (
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={!offset}
-                onClick={() => setOffset(Math.max(0, offset - 100))}
-              >
-                {t('previous')}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={!values.data.next}
-                onClick={() => setOffset(offset + 100)}
-              >
-                {t('next')}
-              </Button>
-            </div>
-          )}
-        </>
       )}
-      {(selection || fromDate || toDate) && (
+    </div>
+  );
+};
+
+const BooleanFilter = (props: FilterProps) => <ValueFilter {...props} />;
+const TextFilter = (props: FilterProps) => <ValueFilter {...props} />;
+const NumberFilter = (props: FilterProps) => <ValueFilter {...props} />;
+
+const FilterControl = (props: FilterProps) => {
+  const t = useTranslations('chartManagement');
+  const { filter, selection, onChange } = props;
+  const Component = {
+    date: DateFilter,
+    text: TextFilter,
+    number: NumberFilter,
+    boolean: BooleanFilter,
+  }[filter.filter_type];
+  return (
+    <div className="nb-chart-filter-control">
+      <Component {...props} />
+      {selection && (
         <Button
+          className="nb-chart-filter-clear"
           type="button"
           variant="outline"
-          onClick={() => {
-            setDraft({ from: '', to: '', base: '' });
-            onChange(null);
-          }}
+          aria-label={`${t('clear')}: ${filter.title}`}
+          onClick={() => onChange(null)}
         >
           {t('clear')}
         </Button>
       )}
-    </fieldset>
+    </div>
   );
 };
 
@@ -137,9 +159,8 @@ export const ChartFilterControls = ({
   filters: KpiChartFilter[];
   selections: KpiChartFilterSelection[];
   onChange: (selections: KpiChartFilterSelection[]) => void;
-}) => {
-  if (!filters.length) return null;
-  return (
+}) =>
+  filters.length ? (
     <div className="grid gap-2">
       {filters.map((filter) => (
         <FilterControl
@@ -156,5 +177,4 @@ export const ChartFilterControls = ({
         />
       ))}
     </div>
-  );
-};
+  ) : null;

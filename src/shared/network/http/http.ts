@@ -187,6 +187,11 @@ export class Http {
     return this.responseData<T>(endpoint, { ...options, method: 'GET' });
   }
 
+  public async request<T>(config: HttpRequestConfig & { url: string; method: string }): Promise<T> {
+    const { url, ...options } = config;
+    return this.responseData<T>(url, options);
+  }
+
   public async post<T>(
     endpoint: string,
     data: unknown,

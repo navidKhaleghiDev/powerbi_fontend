@@ -1,11 +1,23 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { GripVertical } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { GripVertical, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 
-import { getKpiChart, getKpiDashboard, type KpiChart } from '@/features/kpis/api/kpi-api';
-import { DashboardChartManager } from '@/features/kpis/organisms/DashboardChartManager';
+import {
+  detachKpiChart,
+  getKpiChart,
+  getKpiDashboard,
+  attachKpiChart,
+  type KpiChart,
+  type KpiChartFilterSelection,
+} from '@/features/kpis/api/kpi-api';
+import { ChartFilterControls } from '@/features/kpis/organisms/ChartFilterControls';
+import {
+  dashboardChartDragType,
+  DashboardChartManager,
+} from '@/features/kpis/organisms/DashboardChartManager';
 import { KpiResultView } from '@/features/kpis/organisms/KpiResultView';
+import { confirmDestructiveAction } from '@/shared/lib/confirm-destructive-action';
 import { Button } from '@/shared/ui/atoms/button/button';
 
 import type { Workbook } from '@/features/dashboards/lib/local-workbook';
@@ -17,6 +29,8 @@ const SavedChartCard = ({
   onResize,
   onDragStart,
   onDrop,
+  onDetach,
+  detaching,
   sharedSelection,
   onSelectValue,
 }: {
@@ -26,20 +40,24 @@ const SavedChartCard = ({
   onResize: (field: 'width' | 'height', value: number) => void;
   onDragStart: () => void;
   onDrop: () => void;
+  onDetach: () => void;
+  detaching: boolean;
   sharedSelection: { column: string; value: string } | null;
   onSelectValue: (column: string, value: string) => void;
 }) => {
   const t = useTranslations('kpis');
+  const management = useTranslations('chartManagement');
   const matchingFilter = chart.chart_filters?.find(
     ({ column }) => column === sharedSelection?.column,
   );
   const selections =
     matchingFilter && sharedSelection
-      ? [{ filter_id: matchingFilter.id, values: [sharedSelection.value] }]
+      ? [{ filter_id: matchingFilter.id, value: [sharedSelection.value] }]
       : [];
+  const [filterSelections, setFilterSelections] = useState<KpiChartFilterSelection[]>([]);
   const result = useQuery({
-    queryKey: ['kpi-chart', chart.id, selections],
-    queryFn: ({ signal }) => getKpiChart(chart.id, signal, selections),
+    queryKey: ['kpi-chart', chart.id, [...selections, ...filterSelections]],
+    queryFn: ({ signal }) => getKpiChart(chart.id, signal, [...selections, ...filterSelections]),
     refetchInterval: refreshSeconds > 0 ? refreshSeconds * 1000 : false,
   });
   return (
@@ -62,7 +80,7 @@ const SavedChartCard = ({
       >
         <GripVertical size={16} aria-hidden />
         <h3>{chart.title}</h3>
-        <div>
+        <div className="nb-saved-chart-actions">
           {(['width', 'height'] as const).map((field) => (
             <select
               key={field}
@@ -77,10 +95,28 @@ const SavedChartCard = ({
               ))}
             </select>
           ))}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`${management('detach')}: ${chart.title}`}
+            disabled={detaching}
+            onClick={onDetach}
+          >
+            <Trash2 size={16} aria-hidden />
+          </Button>
         </div>
       </header>
       {result.isPending && <p role="status">{t('loading')}</p>}
       {result.isError && <p role="alert">{result.error.message}</p>}
+      {chart.chart_filters?.length ? (
+        <ChartFilterControls
+          chartId={chart.id}
+          filters={chart.chart_filters}
+          selections={filterSelections}
+          onChange={setFilterSelections}
+        />
+      ) : null}
       {result.data && (
         <KpiResultView
           result={result.data.query}
@@ -112,14 +148,44 @@ export const SavedDashboardPanel = ({
     null,
   );
   const dashboardId = selectedId;
+  const [actionError, setActionError] = useState('');
+  const attach = useMutation({
+    mutationFn: (chartId: number) => attachKpiChart(dashboardId ?? 0, chartId),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ['kpi-dashboard', dashboardId] });
+      void client.invalidateQueries({ queryKey: ['kpi-sheets'] });
+    },
+  });
+  const detach = useMutation({
+    mutationFn: (chartId: number) => detachKpiChart(dashboardId ?? 0, chartId),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ['kpi-dashboard', dashboardId] });
+      void client.invalidateQueries({ queryKey: ['kpi-sheets'] });
+    },
+  });
   const dashboard = useQuery({
     queryKey: ['kpi-dashboard', dashboardId],
     queryFn: ({ signal }) => getKpiDashboard(dashboardId ?? 0, signal),
     enabled: dashboardId !== null,
   });
-  if (mode === 'charts' && !dashboard.data?.charts.length) return null;
   return (
     <section
+      onDragOver={(event) => {
+        if (mode === 'charts' && event.dataTransfer.types.includes(dashboardChartDragType))
+          event.preventDefault();
+      }}
+      onDrop={(event) => {
+        if (mode !== 'charts' || dashboardId === null) return;
+        const value = event.dataTransfer.getData(dashboardChartDragType);
+        if (!value) return;
+        event.preventDefault();
+        const chartId = Number(value);
+        if (
+          Number.isInteger(chartId) &&
+          !dashboard.data?.charts.some((chart) => chart.id === chartId)
+        )
+          attach.mutate(chartId);
+      }}
       className={
         mode === 'controls'
           ? 'nb-workbook-saved-controls'
@@ -149,6 +215,14 @@ export const SavedDashboardPanel = ({
               )}
               {mode === 'charts' && (
                 <div className="nb-workbook-saved-chart-grid">
+                  {!dashboard.data.charts.length && (
+                    <p className="nb-dashboard-drop-hint">{t('dropChartHere')}</p>
+                  )}
+                  {(actionError || attach.isError || detach.isError) && (
+                    <p role="alert">
+                      {actionError || attach.error?.message || detach.error?.message}
+                    </p>
+                  )}
                   {sharedSelection && (
                     <div className="nb-workbook-chart-selection">
                       <span>
@@ -182,6 +256,15 @@ export const SavedDashboardPanel = ({
                           layout.dashboardCards[`server-${chart.id}`] ?? { width: 2, height: 1 }
                         }
                         onDragStart={() => setDraggedChartId(chart.id)}
+                        detaching={detach.isPending}
+                        onDetach={() => {
+                          if (dashboardId === null || !confirmDestructiveAction(t('confirmRemove')))
+                            return;
+                          setActionError('');
+                          detach.mutate(chart.id, {
+                            onError: (error) => setActionError(error.message),
+                          });
+                        }}
                         onDrop={() => {
                           if (draggedChartId === null || draggedChartId === chart.id) return;
                           change((current) => {

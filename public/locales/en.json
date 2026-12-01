@@ -16,9 +16,6 @@
     "filterDateRange": "Date range",
     "filterStartDate": "Start date",
     "filterEndDate": "End date",
-    "filterDateRange": "Date range",
-    "filterStartDate": "Start date",
-    "filterEndDate": "End date",
     "filterRangeError": "Choose a valid start and end date.",
     "filterSameTable": "Choose a field from the worksheet’s table.",
     "widgetTitle": "Widget title",
@@ -41,7 +38,6 @@
     "filterApply": "Apply",
     "filterCancel": "Cancel",
     "filterEdit": "Edit filter: {condition}",
-    "filterSameTable": "Choose a field from the worksheet’s table.",
     "filterColumnUnavailable": "A filter column is unavailable.",
     "filterLimit": "This worksheet already has 50 filters.",
     "filterOperations": {
@@ -1480,7 +1476,10 @@
     "next": "Next",
     "clear": "Clear",
     "loading": "Loading…",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "mart": "Mart",
+    "chooseMart": "Choose a mart",
+    "chooseFilterValue": "Choose a value"
   },
   "kpis": {
     "customInfoJson": "Additional widget info (JSON)",
@@ -1563,6 +1562,7 @@
       "number": "Number"
     },
     "viewAll": "View all live dashboards",
-    "signInForLive": "Sign in to view live KPIs."
+    "signInForLive": "Sign in to view live KPIs.",
+    "dropChartHere": "Drag a chart here to add it to this dashboard"
   }
 }
