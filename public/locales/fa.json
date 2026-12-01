@@ -16,9 +16,6 @@
     "filterDateRange": "بازهٔ تاریخ",
     "filterStartDate": "تاریخ شروع",
     "filterEndDate": "تاریخ پایان",
-    "filterDateRange": "بازهٔ تاریخ",
-    "filterStartDate": "تاریخ شروع",
-    "filterEndDate": "تاریخ پایان",
     "filterRangeError": "تاریخ شروع و پایان معتبری انتخاب کنید.",
     "filterSameTable": "فیلدی از جدول همین برگه انتخاب کنید.",
     "widgetTitle": "عنوان ویجت",
@@ -41,7 +38,6 @@
     "filterApply": "اعمال",
     "filterCancel": "لغو",
     "filterEdit": "ویرایش فیلتر: {condition}",
-    "filterSameTable": "فیلدی از جدول همین برگه انتخاب کنید.",
     "filterColumnUnavailable": "ستون فیلتر در دسترس نیست.",
     "filterLimit": "این برگه به سقف ۵۰ فیلتر رسیده است.",
     "filterOperations": {
@@ -1480,7 +1476,10 @@
     "next": "بعدی",
     "clear": "پاک کردن",
     "loading": "در حال بارگذاری…",
-    "cancel": "انصراف"
+    "cancel": "انصراف",
+    "mart": "مارت",
+    "chooseMart": "انتخاب مارت",
+    "chooseFilterValue": "انتخاب مقدار"
   },
   "kpis": {
     "customInfoJson": "اطلاعات تکمیلی ویجت (JSON)",
@@ -1563,6 +1562,7 @@
       "number": "عدد"
     },
     "viewAll": "نمایش همه داشبوردهای زنده",
-    "signInForLive": "برای دیدن شاخص‌های زنده وارد شوید."
+    "signInForLive": "برای دیدن شاخص‌های زنده وارد شوید.",
+    "dropChartHere": "برای افزودن به داشبورد، نمودار را اینجا بکشید"
   }
 }

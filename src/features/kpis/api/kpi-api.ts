@@ -220,7 +220,7 @@ export interface KpiChartFilter {
   filter_type: 'date' | 'text' | 'number' | 'boolean';
 }
 export type KpiChartFilterSelection =
-  | { filter_id: number; values: (string | number | boolean | null)[] }
+  | { filter_id: number; value: (string | number | boolean | null)[] }
   | { filter_id: number; from_date: string; to_date: string };
 export interface KpiChartFilterValues {
   count: number;

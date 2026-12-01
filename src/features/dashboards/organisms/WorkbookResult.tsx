@@ -21,13 +21,9 @@ const pointStyles = { circle: 'circle', square: 'rect', shape: 'triangle' } as c
 
 export const WorkbookResult = ({
   sheet,
-  sharedFilter,
-  onSelectValue,
   refreshSeconds = 0,
 }: {
   sheet: Sheet;
-  sharedFilter?: { column: string; value?: string; from?: string; to?: string };
-  onSelectValue?: (column: string, value: string) => void;
   refreshSeconds?: number;
 }) => {
   const t = useTranslations('localWorkbook');
@@ -52,14 +48,6 @@ export const WorkbookResult = ({
   const measure = table?.columns.find(
     ({ name, type }) => name === sheet.measure && isNumericColumn(type),
   );
-  const applicableFilter =
-    sharedFilter &&
-    table?.columns.some(
-      ({ name, type }) =>
-        name === sharedFilter.column && (sharedFilter.value !== undefined || isDateColumn(type)),
-    )
-      ? sharedFilter
-      : null;
   const missingFilterColumn = sheet.filters.some(
     (filter) => !table?.columns.some(({ name }) => name === filter.column),
   );
@@ -77,36 +65,7 @@ export const WorkbookResult = ({
           ...(measure ? { measure: measure.name } : {}),
           aggregation: measure ? sheet.aggregation : 'count',
           limit: 100,
-          filters: [
-            ...sheet.filters.filter(({ column }) => column !== applicableFilter?.column),
-            ...(applicableFilter?.value
-              ? [
-                  {
-                    column: applicableFilter.column,
-                    operator: 'eq' as const,
-                    value: applicableFilter.value,
-                  },
-                ]
-              : []),
-            ...(applicableFilter?.from
-              ? [
-                  {
-                    column: applicableFilter.column,
-                    operator: 'gte' as const,
-                    value: applicableFilter.from,
-                  },
-                ]
-              : []),
-            ...(applicableFilter?.to
-              ? [
-                  {
-                    column: applicableFilter.column,
-                    operator: 'lte' as const,
-                    value: applicableFilter.to,
-                  },
-                ]
-              : []),
-          ],
+          filters: sheet.filters,
         }
       : null;
   const result = useQuery({
@@ -184,7 +143,7 @@ export const WorkbookResult = ({
         </thead>
         <tbody>
           {rows.map(({ label, value: rowValue }) => (
-            <tr key={label} onClick={() => dimension && onSelectValue?.(dimension.name, label)}>
+            <tr key={label}>
               <td>
                 <bdi>{label}</bdi>
               </td>
@@ -269,10 +228,6 @@ export const WorkbookResult = ({
     locale,
     responsive: true,
     maintainAspectRatio: false,
-    onClick: (_event: unknown, elements: { index: number }[]) => {
-      const index = elements[0]?.index;
-      if (dimension && index !== undefined) onSelectValue?.(dimension.name, rows[index].label);
-    },
     animation: { duration: 350, easing: 'easeOutQuart' as const },
     plugins: {
       legend: {

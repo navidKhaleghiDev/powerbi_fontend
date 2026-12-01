@@ -10732,3 +10732,141 @@ body
   background: var(--app-accent-hover) !important;
   color: #fff !important;
 }
+.nb-dashboard-chart-list li[draggable='true'] {
+  cursor: grab;
+}
+.nb-dashboard-chart-list li:hover {
+  border-color: #9ab9eb;
+  background: #f3f7ff;
+}
+.nb-dashboard-chart-list li:active {
+  cursor: grabbing;
+}
+.nb-chart-filter-dialog {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 1.2rem;
+  min-width: min(28rem, 80vw);
+}
+.nb-chart-filter-dialog fieldset {
+  display: grid;
+  gap: 0.4rem;
+  max-height: 12rem;
+  overflow: auto;
+  border: 1px solid #dce6f4;
+  border-radius: 0.5rem;
+  padding: 0.7rem;
+}
+.nb-chart-filter-dialog label {
+  display: grid;
+  gap: 0.35rem;
+}
+.nb-chart-filter-dialog fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.nb-chart-filter-dialog select {
+  width: 100%;
+  border: 1px solid #cbd7e8;
+  border-radius: 0.4rem;
+  padding: 0.55rem;
+  background: #fff;
+}
+.nb-saved-chart-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.nb-saved-chart-actions button {
+  color: #64748b;
+}
+.nb-saved-chart-actions button:hover {
+  color: #b42332;
+}
+.nb-dashboard-drop-hint {
+  grid-column: 1 / -1;
+  min-height: 10rem;
+  display: grid;
+  place-items: center;
+  border: 1px dashed #9ab9eb;
+  border-radius: 0.65rem;
+  color: #52647e;
+  background: #f7faff;
+  text-align: center;
+  padding: 1rem;
+}
+/* Keep saved chart controls in the dashboard's light palette, including dark theme mode. */
+.nb-dashboard-sidebar .nb-dashboard-chart-manager .nb-dashboard-filter-create {
+  color: #2457a6 !important;
+  border-color: #b7ccef !important;
+  background: #fff !important;
+}
+.nb-dashboard-sidebar .nb-dashboard-chart-manager .nb-dashboard-filter-create:hover {
+  color: #17488f !important;
+  background: #edf4ff !important;
+}
+.nb-dashboard-sidebar .nb-dashboard-chart-list li.nb-dashboard-chart-item {
+  background: #fff !important;
+  color: #476da9 !important;
+  border-color: #dce6f4 !important;
+}
+.nb-dashboard-sidebar .nb-dashboard-chart-list li.nb-dashboard-chart-item > span {
+  color: #263b5b !important;
+}
+.nb-dashboard-sidebar .nb-dashboard-chart-list li.nb-dashboard-chart-item > button {
+  color: #2457a6 !important;
+  background: #f3f7ff !important;
+}
+.nb-chart-filter-control {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.3rem;
+  min-width: 0;
+}
+.nb-chart-filter-control > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.nb-chart-filter-control .nb-chart-filter-clear {
+  flex: none;
+  min-height: 2rem;
+  height: 2rem;
+  padding-inline: 0.5rem;
+  font-size: 0.72rem;
+}
+.nb-chart-filter-control [data-slot='select-trigger'] {
+  min-height: 2rem;
+}
+.nb-workbook-dashboard .nb-chart-filter-control .nb-chart-filter-clear {
+  color: #2457a6 !important;
+  border-color: #b7ccef !important;
+  background: #fff !important;
+}
+.nb-workbook-dashboard .nb-chart-filter-control .nb-chart-filter-clear:hover {
+  color: #17488f !important;
+  background: #edf4ff !important;
+}
+.nb-workbook-chart-details {
+  gap: 0.4rem;
+  padding: 0.4rem;
+  border: 1px solid var(--nb-border);
+  border-radius: 0.3rem;
+  background: #f6f8fb;
+}
+.nb-workbook-chart-details label {
+  gap: 0.25rem;
+  color: var(--nb-muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.nb-workbook-chart-details :is(input, textarea) {
+  min-height: 1.85rem;
+  padding: 0.35rem 0.45rem;
+  border-color: var(--nb-border);
+  border-radius: 0.35rem;
+  font-size: 0.8rem;
+}
+.nb-workbook-chart-details textarea {
+  min-height: 3.2rem;
+}
