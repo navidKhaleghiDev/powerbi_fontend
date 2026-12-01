@@ -20,6 +20,8 @@ import { ApiRequestError, normalizeError } from '../utils/normalize-error';
 
 import type { HttpRequestConfig } from '../type';
 
+// Technical depth : what is the use cas of this in hole our application
+
 export class Http {
   private readonly api: AxiosInstance;
   private refreshInProgress: Promise<string | null> | null = null;

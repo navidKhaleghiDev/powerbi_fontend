@@ -2,6 +2,8 @@ import { AxiosError, isCancel } from 'axios';
 
 import { messageFromErrorBody } from './error-body';
 
+// Technical Depth : what is the use case of this in our application
+
 export class ApiRequestError extends Error {
   readonly status?: number;
   readonly code?: string;
