@@ -1,16 +1,8 @@
-import { useController, type Control, type FieldValues, type Path } from 'react-hook-form';
+import { useController, type FieldValues } from 'react-hook-form';
 
 import { Checkbox } from '@/shared/ui/atoms/checkbox/checkbox';
 
-import type { ComponentProps } from 'react';
-
-type ControlledCheckboxProps<T extends FieldValues> = Omit<
-  ComponentProps<typeof Checkbox>,
-  'checked' | 'defaultChecked' | 'onCheckedChange' | 'name' | 'value'
-> & {
-  control: Control<T>;
-  name: Path<T>;
-};
+import type { ControlledCheckboxProps } from './type';
 
 export function ControlledCheckbox<T extends FieldValues>({
   control,

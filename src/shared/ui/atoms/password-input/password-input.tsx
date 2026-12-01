@@ -1,13 +1,10 @@
 import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 
-import { Button } from '@/shared/ui/atoms/button/button';
-import { Input, type InputProps } from '@/shared/ui/atoms/input/input';
+import { IconButton } from '@/shared/ui/atoms/button/icon-button';
+import { Input } from '@/shared/ui/atoms/input/input';
 
-export type PasswordInputProps = Omit<InputProps, 'type' | 'endAdornment'> & {
-  showPasswordLabel: string;
-  hidePasswordLabel: string;
-};
+import type { PasswordInputProps } from './type';
 
 function PasswordInput({
   showPasswordLabel,
@@ -23,7 +20,7 @@ function PasswordInput({
       type={visible ? 'text' : 'password'}
       disabled={disabled}
       endAdornment={
-        <Button
+        <IconButton
           type="button"
           variant="ghost"
           size="icon-sm"
@@ -33,7 +30,7 @@ function PasswordInput({
           aria-pressed={visible}
         >
           {visible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
-        </Button>
+        </IconButton>
       }
     />
   );

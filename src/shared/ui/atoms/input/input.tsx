@@ -2,12 +2,9 @@ import * as React from 'react';
 
 import { cn } from '@/shared/lib/utils';
 
-export type InputProps = React.ComponentProps<'input'> & {
-  label?: React.ReactNode;
-  error?: React.ReactNode;
-  reserveErrorSpace?: boolean;
-  endAdornment?: React.ReactNode;
-};
+import { inputVariants } from './style';
+
+import type { InputProps } from './type';
 
 function Input({
   className,
@@ -33,12 +30,7 @@ function Input({
       aria-describedby={
         error ? [ariaDescribedBy, errorId].filter(Boolean).join(' ') : ariaDescribedBy
       }
-      className={cn(
-        'h-9 w-full min-w-0 rounded-md border border-slate-300 bg-transparent px-3 py-1 text-base shadow-xs outline-none transition-[color,box-shadow] selection:bg-zinc-700 selection:text-white file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-slate-900 placeholder:text-slate-500 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-slate-300/30',
-        'focus-visible:border-zinc-400 focus-visible:ring-[3px] focus-visible:ring-zinc-400/50',
-        'aria-invalid:border-red-700 aria-invalid:ring-red-700/20 dark:aria-invalid:ring-red-700/40',
-        className,
-      )}
+      className={cn(inputVariants(), className)}
       {...props}
     />
   );

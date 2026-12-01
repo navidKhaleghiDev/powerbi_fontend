@@ -36,8 +36,10 @@ import { Button, buttonVariants } from '@/shared/ui/atoms/button/button';
 import { Checkbox } from '@/shared/ui/atoms/checkbox/checkbox';
 import { Input } from '@/shared/ui/atoms/input/input';
 import { ControlledSelect } from '@/shared/ui/atoms/select/controlled-select';
-import { SelectField, SelectOption, type SelectFieldProps } from '@/shared/ui/atoms/select/select';
+import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
 import { Typography } from '@/shared/ui/atoms/typography/typography';
+
+import type { SelectFieldProps } from '@/shared/ui/atoms/select/type';
 
 type Field = { id: string; name: string; column: string; type: 'date' | 'number' | 'string' };
 export const AnalyticsDatasets = ({

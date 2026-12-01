@@ -1,14 +1,8 @@
-import { useController, type Control, type FieldValues, type Path } from 'react-hook-form';
+import { useController, type FieldValues } from 'react-hook-form';
 
-import { Input, type InputProps } from '@/shared/ui/atoms/input/input';
+import { Input } from '@/shared/ui/atoms/input/input';
 
-type ControlledInputProps<T extends FieldValues> = Omit<
-  InputProps,
-  'defaultValue' | 'onChange' | 'name' | 'value'
-> & {
-  control: Control<T>;
-  name: Path<T>;
-};
+import type { ControlledInputProps } from './type';
 
 export function ControlledInput<T extends FieldValues>({
   control,
