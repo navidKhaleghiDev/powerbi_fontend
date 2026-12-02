@@ -1,5 +1,7 @@
 const MAX_ERROR_DEPTH = 100;
 
+// Technical depth : what is the use case of this in our application in the network layer
+
 export const messageFromErrorBody = (body: unknown, depth = 0): string | null => {
   if (depth > MAX_ERROR_DEPTH) return null;
   if (typeof body === 'string') return body.trim() || null;
@@ -18,6 +20,7 @@ export const messageFromErrorBody = (body: unknown, depth = 0): string | null =>
       if (message) return message;
     }
   }
+
   const fields = Object.entries(record).flatMap(([field, value]) => {
     const message = messageFromErrorBody(value, depth + 1);
     return message ? [`${field}: ${message}`] : [];

@@ -78,6 +78,11 @@ export interface SuggestedColumn {
   column_name: string;
   data_type: string;
   consumer_type: string | null;
+  is_primary?: boolean;
+  constraint_key?: string;
+  related_table?: string;
+  related_column?: string;
+  relation_type?: 'foreign_key';
 }
 
 export interface DatabaseColumnsResponse {
@@ -141,10 +146,18 @@ const normalizeSuggestedColumn = (value: unknown): SuggestedColumn | null => {
   if (typeof name !== 'string' || !name.trim()) return null;
   const dataType = value.data_type ?? value.postgres_type ?? value.type;
   const consumerType = value.consumer_type ?? value.suggested_consumer_type;
+  const constraintKey = typeof value.constraint_key === 'string' ? value.constraint_key.trim() : '';
+  const relatedTable = typeof value.related_table === 'string' ? value.related_table.trim() : '';
+  const relatedColumn = typeof value.related_column === 'string' ? value.related_column.trim() : '';
   return {
     column_name: name,
     data_type: typeof dataType === 'string' ? dataType : '',
     consumer_type: typeof consumerType === 'string' ? consumerType : null,
+    ...(typeof value.is_primary === 'boolean' ? { is_primary: value.is_primary } : {}),
+    ...(constraintKey ? { constraint_key: constraintKey } : {}),
+    ...(relatedTable ? { related_table: relatedTable } : {}),
+    ...(relatedColumn ? { related_column: relatedColumn } : {}),
+    ...(value.relation_type === 'foreign_key' ? { relation_type: 'foreign_key' as const } : {}),
   };
 };
 
@@ -247,6 +260,10 @@ export interface ConsumerColumnMapping {
   source: string;
   target: string;
   type: string;
+  constraint_key?: string;
+  related_table?: string;
+  related_column?: string;
+  relation_type?: 'foreign_key';
 }
 
 export interface ConsumerTableConfig {

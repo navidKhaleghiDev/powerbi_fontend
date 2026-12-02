@@ -2,6 +2,7 @@
   "localWorkbook": {
     "chartName": "Chart name",
     "chartDescription": "Description",
+    "chartInformation": "Chart information",
     "deleteDashboardNamed": "Delete dashboard {name}",
     "confirmDeleteDashboardNamed": "Permanently delete dashboard “{name}”? Its charts will remain available.",
     "deleteSavedChart": "Delete saved chart",
@@ -1277,6 +1278,9 @@
       "columnTypePlaceholder": "Int32",
       "addColumn": "Add column mapping",
       "removeColumn": "Remove column mapping",
+      "relationHint": "Foreign key → {table}.{column}",
+      "relationMappingRequired": "Map {table}.{column} in this consumer to preserve its foreign-key relationship.",
+      "relationMetadataIncomplete": "A source column has incomplete foreign-key metadata. Refresh its columns before creating the consumer.",
       "orderBy": "Order by columns",
       "addTable": "Add another table",
       "removeTable": "Remove table",

@@ -11,6 +11,7 @@ export const API_DATABASE_COLUMNS = '/database/columns/';
 export const API_KPIS_AVAILABLE_TABLES = '/kpis/available-tables/';
 export const API_CONNECT = '/connect/';
 export const API_CONSUMER = '/consumer/';
+export const API_CONSUMER_RELATION_BETWEEN_TABLES = `${API_CONSUMER}relation_between_tables/`;
 export const API_CONNECT_NAME = (name: string): string =>
   `${API_CONNECT}${encodeURIComponent(name)}/`;
 export const API_CONNECT_NAME_CONFIG = (source: string): string =>
@@ -19,6 +20,15 @@ export const API_CONNECT_NAME_CONFIG = (source: string): string =>
 //Marts
 export const API_KPIS_CREATE_MART = '/kpis/create-mart/';
 export const API_KPIS_CHECK_MART_JOIN = '/kpis/check-mart-join/';
+export const API_KPIS_SEMANTIC_MODELS_PREVIEW = '/kpis/semantic-models/preview/';
+export const API_KPIS_SEMANTIC_MODELS = '/kpis/semantic-models/';
+export const API_KPIS_SEMANTIC_MODELS_LIST = `${API_KPIS_SEMANTIC_MODELS}list/`;
+export const API_KPIS_SEMANTIC_MODELS_ID_PREVIEW_FORMAT = (
+  id: number,
+  format: 'yaml' | 'json',
+): string => `${API_KPIS_SEMANTIC_MODELS}${encodeURIComponent(id)}/preview/?format=${format}`;
+export const API_KPIS_SEMANTIC_MODELS_PREVIEW_FORMAT = (format: 'yaml' | 'json'): string =>
+  `${API_KPIS_SEMANTIC_MODELS_PREVIEW}?format=${format}`;
 export const API_KPIS_MARTS = '/kpis/marts/';
 export const API_KPIS_MARTS_NAME = (name: string): string =>
   `${API_KPIS_MARTS}${encodeURIComponent(name)}/`;

@@ -17,6 +17,10 @@ export const createConsumerTablesSchema = (validationMessage: string) =>
               source: z.string().min(1, validationMessage),
               target: z.string().trim().min(1, validationMessage),
               type: z.string().trim().min(1, validationMessage),
+              constraint_key: z.string().optional(),
+              related_table: z.string().optional(),
+              related_column: z.string().optional(),
+              relation_type: z.literal('foreign_key').optional(),
             }),
           )
           .min(1, validationMessage),

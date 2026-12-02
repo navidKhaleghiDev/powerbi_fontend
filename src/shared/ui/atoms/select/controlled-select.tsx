@@ -1,15 +1,8 @@
-import { useController, type Control, type FieldValues, type Path } from 'react-hook-form';
+import { useController, type FieldValues } from 'react-hook-form';
 
-import { SelectField, type SelectFieldProps } from '@/shared/ui/atoms/select/select';
+import { SelectField } from '@/shared/ui/atoms/select/select';
 
-type ControlledSelectProps<T extends FieldValues> = Omit<
-  SelectFieldProps,
-  'value' | 'name' | 'onValueChange'
-> & {
-  control: Control<T>;
-  name: Path<T>;
-  onValueChange?: (value: string) => void;
-};
+import type { ControlledSelectProps } from './type';
 
 export function ControlledSelect<T extends FieldValues>({
   control,

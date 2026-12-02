@@ -4,6 +4,7 @@ import { useTranslations } from 'use-intl';
 
 import {
   getKpiChartFilterValues,
+  type KpiChart,
   type KpiChartFilter,
   type KpiChartFilterSelection,
 } from '@/features/kpis/api/kpi-api';
@@ -178,3 +179,43 @@ export const ChartFilterControls = ({
       ))}
     </div>
   ) : null;
+
+export const DashboardFilterControls = ({
+  charts,
+  selections,
+  onChange,
+}: {
+  charts: KpiChart[];
+  selections: KpiChartFilterSelection[];
+  onChange: (selections: KpiChartFilterSelection[]) => void;
+}) => {
+  const filters = new Map<number, { chartId: number; filter: KpiChartFilter }>();
+  for (const chart of charts) {
+    for (const filter of chart.chart_filters ?? []) {
+      if (!filters.has(filter.id)) filters.set(filter.id, { chartId: chart.id, filter });
+    }
+  }
+
+  if (!filters.size) return null;
+
+  return (
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {Array.from(filters.values(), ({ chartId, filter }) => (
+        <div key={filter.id} className="grid content-start gap-1">
+          <span className="text-xs font-medium">{filter.title}</span>
+          <FilterControl
+            chartId={chartId}
+            filter={filter}
+            selection={selections.find((item) => item.filter_id === filter.id)}
+            onChange={(selection) =>
+              onChange([
+                ...selections.filter((item) => item.filter_id !== filter.id),
+                ...(selection ? [selection] : []),
+              ])
+            }
+          />
+        </div>
+      ))}
+    </div>
+  );
+};

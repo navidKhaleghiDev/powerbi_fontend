@@ -2,6 +2,7 @@
   "localWorkbook": {
     "chartName": "نام نمودار",
     "chartDescription": "توضیحات",
+    "chartInformation": "اطلاعات نمودار",
     "deleteDashboardNamed": "حذف داشبورد {name}",
     "confirmDeleteDashboardNamed": "داشبورد «{name}» برای همیشه حذف شود؟ نمودارهای آن باقی می‌مانند.",
     "deleteSavedChart": "حذف نمودار ذخیره‌شده",
@@ -1277,6 +1278,9 @@
       "columnTypePlaceholder": "Int32",
       "addColumn": "افزودن نگاشت ستون",
       "removeColumn": "حذف نگاشت ستون",
+      "relationHint": "کلید خارجی ← {table}.{column}",
+      "relationMappingRequired": "برای حفظ ارتباط کلید خارجی، ستون {table}.{column} را در همین مصرف‌کننده نگاشت کنید.",
+      "relationMetadataIncomplete": "اطلاعات کلید خارجی یکی از ستون‌های مبدأ ناقص است. پیش از ایجاد مصرف‌کننده ستون‌ها را دوباره بارگذاری کنید.",
       "orderBy": "مرتب‌سازی بر اساس ستون‌ها",
       "addTable": "افزودن جدول دیگر",
       "removeTable": "حذف جدول",

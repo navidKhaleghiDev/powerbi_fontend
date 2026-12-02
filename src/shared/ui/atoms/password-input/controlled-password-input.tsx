@@ -1,18 +1,8 @@
-import { useController, type Control, type FieldValues, type Path } from 'react-hook-form';
+import { useController, type FieldValues } from 'react-hook-form';
 
-import {
-  PasswordInput,
-  type PasswordInputProps,
-} from '@/shared/ui/atoms/password-input/password-input';
+import { PasswordInput } from '@/shared/ui/atoms/password-input/password-input';
 
-type ControlledPasswordInputProps<T extends FieldValues> = Omit<
-  PasswordInputProps,
-  'defaultValue' | 'onChange' | 'name' | 'value'
-> & {
-  control: Control<T>;
-  name: Path<T>;
-  onValueChange?: () => void;
-};
+import type { ControlledPasswordInputProps } from './type';
 
 export function ControlledPasswordInput<T extends FieldValues>({
   control,

@@ -8,6 +8,7 @@ import {
   Circle,
   Clock3,
   Database,
+  GitBranch,
   LayoutDashboard,
   LogOut,
   Play,
@@ -56,6 +57,7 @@ import { WorkbookAxisShelf } from '@/features/dashboards/organisms/WorkbookAxisS
 import { WorkbookDashboard } from '@/features/dashboards/organisms/WorkbookDashboard';
 import { WorkbookFilterShelf } from '@/features/dashboards/organisms/WorkbookFilterShelf';
 import { WorkbookResult } from '@/features/dashboards/organisms/WorkbookResult';
+import { WorkbookSemanticLayer } from '@/features/dashboards/organisms/WorkbookSemanticLayer';
 import { WorkbookSource } from '@/features/dashboards/organisms/WorkbookSource';
 import { WorkbookTableCatalog } from '@/features/dashboards/organisms/WorkbookTableCatalog';
 import {
@@ -190,7 +192,10 @@ export const LocalWorkbookPage = () => {
   const dimension = signedIn
     ? findTable(sheet?.table ?? '')?.columns.find(({ name }) => name === sheet?.dimension)
     : undefined;
-  const view = selectedView === 'source' || sheet || savedDashboard ? selectedView : 'dashboard';
+  const view =
+    selectedView === 'source' || selectedView === 'semantic' || sheet || savedDashboard
+      ? selectedView
+      : 'dashboard';
   const navigateHistory = (type: 'undo' | 'redo') => {
     setFilterTarget(undefined);
     dispatch({ type });
@@ -400,6 +405,18 @@ export const LocalWorkbookPage = () => {
                 <Database size={16} aria-hidden />
               </Button>
             </IconTooltip>
+            <IconTooltip label={locale === 'fa' ? 'لایه معنایی' : 'Semantic Layer'}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label={locale === 'fa' ? 'لایه معنایی' : 'Semantic Layer'}
+                aria-pressed={view === 'semantic'}
+                onClick={() => setView('semantic')}
+              >
+                <GitBranch size={16} aria-hidden />
+              </Button>
+            </IconTooltip>
             <IconTooltip label={home('createDataFlow')}>
               <Link
                 className="nb-workbook-toolbar-link"
@@ -586,7 +603,8 @@ export const LocalWorkbookPage = () => {
       </header>
       <div className="nb-workbook-stage">
         {view === 'source' && <WorkbookSource />}
-        {view !== 'source' && sheet && (
+        {view === 'semantic' && <WorkbookSemanticLayer />}
+        {view !== 'source' && view !== 'semantic' && sheet && (
           <div className="nb-workbook-body nb-workbook-sheet">
             <WorkbookTableCatalog onColumnPick={assignColumn} />
             <div className="nb-workbook-content">
@@ -617,7 +635,8 @@ export const LocalWorkbookPage = () => {
                 );
               })}
               <div className="nb-workbook-sheet-settings">
-                <div className="nb-workbook-chart-details">
+                <fieldset className="nb-workbook-chart-details">
+                  <legend>{t('chartInformation')}</legend>
                   <label>
                     {t('chartName')}
                     <Input
@@ -642,7 +661,7 @@ export const LocalWorkbookPage = () => {
                       onChange={(event) => editSheet(sheet.id, { description: event.target.value })}
                     />
                   </label>
-                </div>
+                </fieldset>
                 <fieldset className="nb-workbook-appearance nb-workbook-chart-config">
                   <legend>{t('chartAppearance')}</legend>
                   <label>
@@ -972,7 +991,17 @@ export const LocalWorkbookPage = () => {
             onClick={() => setView('source')}
           >
             <Database size={16} aria-hidden />
-            {t('source')}
+            {locale === 'fa' ? 'مارت‌ها' : 'Marts'}
+          </Button>
+          <Button
+            variant="ghost"
+            size="auto"
+            type="button"
+            aria-pressed={view === 'semantic'}
+            onClick={() => setView('semantic')}
+          >
+            <Workflow size={16} aria-hidden />
+            {locale === 'fa' ? 'لایه معنایی' : 'Semantic Layer'}
           </Button>
           {workbook.sheets.map((item) => (
             <div className="nb-workbook-sheet-tab" data-active={view === item.id} key={item.id}>

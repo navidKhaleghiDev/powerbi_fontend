@@ -1,16 +1,8 @@
-import { useController, type Control, type FieldValues, type Path } from 'react-hook-form';
+import { useController, type FieldValues } from 'react-hook-form';
 
 import { Textarea } from '@/shared/ui/atoms/textarea/textarea';
 
-import type * as React from 'react';
-
-type ControlledTextareaProps<T extends FieldValues> = Omit<
-  React.ComponentProps<'textarea'>,
-  'defaultValue' | 'onChange' | 'name' | 'value'
-> & {
-  control: Control<T>;
-  name: Path<T>;
-};
+import type { ControlledTextareaProps } from './type';
 
 export function ControlledTextarea<T extends FieldValues>({
   control,

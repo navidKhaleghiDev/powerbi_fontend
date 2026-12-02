@@ -1,6 +1,8 @@
 import { Activity } from 'lucide-react';
-import { Suspense, lazy, useId } from 'react';
-import { useTranslations } from 'use-intl';
+import { Suspense, lazy, useId, useState, type ComponentProps } from 'react';
+import { useLocale, useTranslations } from 'use-intl';
+
+import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
 import type { KpiChartType, KpiResult } from '@/features/kpis/api/kpi-api';
 
@@ -124,5 +126,37 @@ export const KpiResultView = ({
         </tbody>
       </table>
     </div>
+  );
+};
+
+export const DashboardChartPreview = (props: ComponentProps<typeof KpiResultView>) => {
+  const locale = useLocale();
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <div
+        role="button"
+        tabIndex={0}
+        aria-label={`${locale === 'fa' ? 'باز کردن نمودار' : 'Open chart'}: ${props.title}`}
+        aria-haspopup="dialog"
+        className="w-full cursor-zoom-in rounded focus-visible:outline-2 focus-visible:outline-offset-2"
+        onClick={() => setOpen(true)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            setOpen(true);
+          }
+        }}
+      >
+        <KpiResultView result={props.result} title={props.title} kind={props.kind} />
+      </div>
+      <Dialog open={open} onClose={() => setOpen(false)} className="w-4xl">
+        <DialogTitle className="mb-4 pe-10 text-lg font-semibold">{props.title}</DialogTitle>
+        <div className="[&_.workspace-chart-canvas]:h-[clamp(16rem,55dvh,36rem)]">
+          {open && <KpiResultView {...props} />}
+        </div>
+      </Dialog>
+    </>
   );
 };
