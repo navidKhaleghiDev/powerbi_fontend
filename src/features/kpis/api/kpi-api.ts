@@ -234,6 +234,14 @@ export interface KpiDashboard {
   description: string | null;
   charts: KpiChart[];
 }
+type KpiDashboardChart = Partial<KpiChart> &
+  Pick<KpiChart, 'id' | 'title'> & { chart_filter?: KpiChartFilter[] };
+
+const hasChartQuery = (chart: KpiDashboardChart): chart is KpiDashboardChart & KpiChart =>
+  typeof chart.table_name === 'string' &&
+  typeof chart.dimension === 'string' &&
+  typeof chart.aggregation === 'string';
+
 export interface KpiResult {
   success: boolean;
   x: unknown[];
@@ -332,14 +340,18 @@ export const listKpiDashboards = async (
 ): Promise<{ id: number; title: string; description: string | null; charts: number[] }[]> =>
   http.get(API_KPIS_DASHBOARDS, { signal });
 export const getKpiDashboard = async (id: number, signal?: AbortSignal): Promise<KpiDashboard> => {
-  const dashboard = await http.get<{
-    id: number;
-    title: string;
-    description: string | null;
-    charts: { id: number; title: string; description: string | null }[];
-  }>(API_KPIS_DASHBOARDS_ID(id), { signal });
+  const dashboard = await http.get<Omit<KpiDashboard, 'charts'> & { charts: KpiDashboardChart[] }>(
+    API_KPIS_DASHBOARDS_ID(id),
+    { signal },
+  );
   const charts = await Promise.all(
-    dashboard.charts.map(async (summary) => (await getKpiChart(summary.id, signal)).chart),
+    dashboard.charts.map(async (summary) => {
+      const filters = summary.chart_filters ?? summary.chart_filter;
+      if (filters && hasChartQuery(summary)) return { ...summary, chart_filters: filters };
+
+      const { chart } = await getKpiChart(summary.id, signal);
+      return filters ? { ...chart, chart_filters: filters } : chart;
+    }),
   );
   return { ...dashboard, charts };
 };

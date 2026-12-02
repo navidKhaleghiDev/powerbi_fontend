@@ -13,9 +13,9 @@ import {
   type KpiChart,
   type KpiChartFilterSelection,
 } from '@/features/kpis/api/kpi-api';
-import { ChartFilterControls } from '@/features/kpis/organisms/ChartFilterControls';
+import { DashboardFilterControls } from '@/features/kpis/organisms/ChartFilterControls';
 import { DashboardChartManager } from '@/features/kpis/organisms/DashboardChartManager';
-import { KpiResultView } from '@/features/kpis/organisms/KpiResultView';
+import { DashboardChartPreview } from '@/features/kpis/organisms/KpiResultView';
 import { confirmDestructiveAction } from '@/shared/lib/confirm-destructive-action';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Typography } from '@/shared/ui/atoms/typography/typography';
@@ -25,13 +25,11 @@ const SavedChart = ({
   dashboardId,
   onChanged,
   selections,
-  onSelectionsChange,
 }: {
   chart: KpiChart;
   dashboardId: number;
   onChanged: () => void;
   selections: KpiChartFilterSelection[];
-  onSelectionsChange: (selections: KpiChartFilterSelection[]) => void;
 }) => {
   const t = useTranslations('kpis');
   const m = useTranslations('chartManagement');
@@ -82,24 +80,11 @@ const SavedChart = ({
       {detach.isError && <p role="alert">{detach.error.message}</p>}
       {remove.isError && <p role="alert">{remove.error.message}</p>}
       {result.data && (
-        <>
-          <ChartFilterControls
-            chartId={chart.id}
-            filters={result.data.chart.chart_filters ?? []}
-            selections={chartSelections}
-            onChange={(next) =>
-              onSelectionsChange([
-                ...selections.filter((item) => !filterIds.has(item.filter_id)),
-                ...next,
-              ])
-            }
-          />
-          <KpiResultView
-            result={result.data.query}
-            title={chart.title}
-            kind={chart.info?.chart_type ?? chart.info?.type ?? 'bar'}
-          />
-        </>
+        <DashboardChartPreview
+          result={result.data.query}
+          title={chart.title}
+          kind={chart.info?.chart_type ?? chart.info?.type ?? 'bar'}
+        />
       )}
     </section>
   );
@@ -170,6 +155,11 @@ export const KpiDashboardPage = () => {
             charts={dashboard.data.charts}
             onChanged={refresh}
           />
+          <DashboardFilterControls
+            charts={dashboard.data.charts}
+            selections={selections}
+            onChange={setSelections}
+          />
           <div className="grid gap-4 md:grid-cols-2">
             {dashboard.data.charts.map((chart) => (
               <SavedChart
@@ -178,7 +168,6 @@ export const KpiDashboardPage = () => {
                 dashboardId={id}
                 onChanged={refresh}
                 selections={selections}
-                onSelectionsChange={setSelections}
               />
             ))}
           </div>

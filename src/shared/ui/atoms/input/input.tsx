@@ -56,7 +56,7 @@ function Input({
           id={errorId}
           role={error ? 'alert' : undefined}
           aria-hidden={error ? undefined : true}
-          className="min-h-[1lh] w-full min-w-0 text-start [overflow-wrap:anywhere] text-red-400"
+          className="min-h-lh w-full min-w-0 text-start wrap-anywhere text-red-400"
         >
           {error}
         </p>
