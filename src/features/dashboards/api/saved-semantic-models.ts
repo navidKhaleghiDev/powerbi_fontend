@@ -47,14 +47,13 @@ export const semanticCatalogTable = (id: number, tables: KpiTable[]): KpiTable =
 
 export const querySemanticModel = async (
   id: number,
-  query: Pick<Sheet, 'dimension' | 'measure' | 'aggregation' | 'filters' | 'dimensionGranularity'>,
+  query: Pick<Sheet, 'dimension' | 'measure' | 'aggregation' | 'filters'>,
   signal?: AbortSignal,
 ): Promise<KpiResult> => {
   const result = await http.post<KpiResult>(
     API_KPIS_SEMANTIC_MODELS_ID_QUERY(id),
     {
       dimension: query.dimension,
-      ...(query.dimension ? { dimension_granularity: query.dimensionGranularity } : {}),
       ...(query.measure ? { measure: query.measure } : {}),
       aggregation: query.measure ? query.aggregation : 'count',
       filters: query.filters,
