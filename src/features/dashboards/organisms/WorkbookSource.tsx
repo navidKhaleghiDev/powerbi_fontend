@@ -15,12 +15,13 @@ import {
   Type,
   X,
 } from 'lucide-react';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale } from 'use-intl';
 
 import { useWorkbookCatalog } from '@/features/dashboards/lib/use-workbook-catalog';
 import { tableType } from '@/features/dashboards/lib/workbook-drag';
 import { LocalColumnCombobox } from '@/features/dashboards/molecules/LocalColumnCombobox';
+import { MartFlowCanvas } from '@/features/dashboards/molecules/MartFlowCanvas';
 import {
   checkMartJoin,
   createMart,
@@ -41,9 +42,6 @@ type JoinDraft = Omit<MartJoin, 'left' | 'right' | 'type'> & {
   sourceTable: string;
   pairs: { id: string; leftColumn: string; rightColumn: string }[];
 };
-type LinkPath = { d: string; x: number; y: number };
-type DragPreview = { table: string; sourceTable: string; path: string };
-type SourceNodePosition = { left: number; top: number };
 const identifier = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const sourceTable = (table: KpiTable) =>
   table.name.endsWith('_current') && /ReplacingMergeTree/i.test(table.engine);
@@ -63,42 +61,6 @@ const defaultColumns = (table: KpiTable, used: Set<string> = new Set()): MartCol
     used.add(alias);
     return { column: name, alias };
   });
-};
-const layoutSourceNodes = (base: string, joins: JoinDraft[]) => {
-  const children = new Map<string, string[]>();
-  joins.forEach((join, index) => {
-    const parent = join.sourceTable || (index ? joins[index - 1].table : base);
-    children.set(parent, [...(children.get(parent) ?? []), join.table]);
-  });
-  const positions = new Map<string, { depth: number; order: number }>();
-  let leafCount = 0;
-  let maxDepth = 0;
-  const place = (name: string, depth: number): number => {
-    maxDepth = Math.max(maxDepth, depth);
-    const targets = children.get(name) ?? [];
-    if (!targets.length) {
-      const order = leafCount++;
-      positions.set(name, { depth, order });
-      return order;
-    }
-    const childOrders = targets.map((target) => place(target, depth + 1));
-    const order = childOrders.reduce((sum, value) => sum + value, 0) / childOrders.length;
-    positions.set(name, { depth, order });
-    return order;
-  };
-  if (base) place(base, 0);
-  const step = maxDepth ? Math.min(22, 72 / maxDepth) : 0;
-  const result = new Map<string, SourceNodePosition>();
-  // The configuration panel overlays the lower part of the canvas. Keep the
-  // whole relationship tree inside the exposed diagram area above it.
-  const visibleCanvasHeight = 55;
-  positions.forEach(({ depth, order }, name) => {
-    result.set(name, {
-      left: 6 + depth * step,
-      top: ((order + 0.5) / Math.max(leafCount, 1)) * visibleCanvasHeight,
-    });
-  });
-  return result;
 };
 const fieldTypeIcon = (value: string) => {
   const type = value.replace(/^Nullable\(/, '').toLowerCase();
@@ -132,11 +94,7 @@ export const WorkbookSource = () => {
   const [martToDelete, setMartToDelete] = useState('');
   const [editingName, setEditingName] = useState(false);
   const [editingAlias, setEditingAlias] = useState('');
-  const canvasRef = useRef<HTMLDivElement>(null);
   const catalogErrorRef = useRef<unknown>(null);
-  const [linkPaths, setLinkPaths] = useState<LinkPath[]>([]);
-  const [draggedTable, setDraggedTable] = useState('');
-  const [dragPreview, setDragPreview] = useState<DragPreview | null>(null);
   const mutation = useMutation({ mutationFn: createMart });
   const deleteMutation = useMutation({ mutationFn: deleteMart });
   const checkMutation = useMutation({ mutationFn: checkMartJoin });
@@ -187,56 +145,9 @@ export const WorkbookSource = () => {
   const selectedJoinIndex = joins.findIndex((join) => join.table === selectedConnection);
   const selectedJoin = joins[selectedJoinIndex];
   const selectedJoinSource = selectedJoin?.sourceTable ?? base;
-  const nodePositions = layoutSourceNodes(base, joins);
   const visibleTables = tables.filter((table) =>
     table.name.toLowerCase().includes(query.toLowerCase()),
   );
-  useLayoutEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const measure = () => {
-      const canvasRect = canvas.getBoundingClientRect();
-      const nodes = Array.from(canvas.querySelectorAll<HTMLDivElement>('.nb-source-node'));
-      const path = joins.map((join, index) => {
-        const sourceName = join.sourceTable || (index ? joins[index - 1].table : base);
-        const from = nodes.find((node) => node.dataset.table === sourceName);
-        const to = nodes.find((node) => node.dataset.table === join.table);
-        if (!from || !to) return { d: '', x: 0, y: 0 };
-        const a = from.getBoundingClientRect();
-        const b = to.getBoundingClientRect();
-        const forward = a.left <= b.left;
-        const x1 = (forward ? a.right : a.left) - canvasRect.left + canvas.scrollLeft;
-        const x2 = (forward ? b.left : b.right) - canvasRect.left + canvas.scrollLeft;
-        const y1 = a.top + a.height / 2 - canvasRect.top + canvas.scrollTop;
-        const y2 = b.top + b.height / 2 - canvasRect.top + canvas.scrollTop;
-        const bend = Math.max(24, Math.abs(x2 - x1) / 2);
-        const direction = forward ? 1 : -1;
-        const controlX1 = x1 + bend * direction;
-        const controlX2 = x2 - bend * direction;
-        const x = (x1 + 3 * controlX1 + 3 * controlX2 + x2) / 8;
-        const y = (y1 + 3 * y1 + 3 * y2 + y2) / 8;
-        return {
-          d: `M ${x1} ${y1} C ${controlX1} ${y1}, ${controlX2} ${y2}, ${x2} ${y2}`,
-          x,
-          y,
-        };
-      });
-      setLinkPaths(path);
-    };
-    measure();
-    const frame = requestAnimationFrame(measure);
-    const observer = new ResizeObserver(measure);
-    observer.observe(canvas);
-    canvas.querySelectorAll('.nb-source-node').forEach((node) => {
-      observer.observe(node);
-    });
-    canvas.addEventListener('scroll', measure);
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-      canvas.removeEventListener('scroll', measure);
-    };
-  }, [base, joins, selectedConnection]);
   const add = (name: string, requestedSource?: string) => {
     const table = tables.find((item) => item.name === name);
     if (!table) return;
@@ -270,42 +181,6 @@ export const WorkbookSource = () => {
     }
     setSelected(name);
     setSelectedConnection('');
-  };
-  const previewNearestConnection = (event: DragEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    const canvas = canvasRef.current;
-    if (!canvas || !draggedTable || !base) return;
-    const rect = canvas.getBoundingClientRect();
-    const targetX = event.clientX - rect.left + canvas.scrollLeft;
-    const targetY = event.clientY - rect.top + canvas.scrollTop;
-    const candidates = Array.from(
-      canvas.querySelectorAll<HTMLDivElement>('.nb-source-node'),
-    ).filter((node) => node.dataset.table !== draggedTable);
-    const nearest = candidates
-      .map((node) => {
-        const bounds = node.getBoundingClientRect();
-        return {
-          node,
-          distance: Math.hypot(
-            bounds.left + bounds.width / 2 - event.clientX,
-            bounds.top + bounds.height / 2 - event.clientY,
-          ),
-        };
-      })
-      .sort((first, second) => first.distance - second.distance)[0]?.node;
-    const sourceTable = nearest?.dataset.table;
-    if (!nearest || !sourceTable) return;
-    const bounds = nearest.getBoundingClientRect();
-    const sourceX =
-      (event.clientX >= bounds.left + bounds.width / 2 ? bounds.right : bounds.left) -
-      rect.left +
-      canvas.scrollLeft;
-    const sourceY = bounds.top + bounds.height / 2 - rect.top + canvas.scrollTop;
-    const forward = targetX >= sourceX;
-    const bend = Math.max(28, Math.abs(targetX - sourceX) * 0.45);
-    const direction = forward ? 1 : -1;
-    const path = `M ${sourceX} ${sourceY} C ${sourceX + bend * direction} ${sourceY}, ${targetX - bend * direction} ${targetY}, ${targetX} ${targetY}`;
-    setDragPreview({ table: draggedTable, sourceTable, path });
   };
   const remove = (name: string) => {
     mutation.reset();
@@ -567,11 +442,6 @@ export const WorkbookSource = () => {
               onDragStart={(event) => {
                 event.dataTransfer.setData(tableType, table.name);
                 event.dataTransfer.setData('text/plain', table.name);
-                setDraggedTable(table.name);
-              }}
-              onDragEnd={() => {
-                setDraggedTable('');
-                setDragPreview(null);
               }}
               onClick={() => add(table.name)}
               title={table.name}
@@ -581,12 +451,13 @@ export const WorkbookSource = () => {
             </button>
           ))}
         </div>
-      </aside>
-      <main className="nb-source-main">
         <section
-          className="nb-source-marts"
+          className="nb-source-marts nb-source-marts-sidebar"
           aria-label={fa ? 'مارت‌های ساخته‌شده' : 'Created marts'}
         >
+          <strong className="nb-source-marts-sidebar-heading">
+            {fa ? 'مارت‌های ساخته‌شده' : 'Created marts'}
+          </strong>
           <Button
             className="nb-source-mart-add"
             type="button"
@@ -683,6 +554,8 @@ export const WorkbookSource = () => {
             </div>
           )}
         </section>
+      </aside>
+      <main className="nb-source-main">
         <div className="nb-source-topbar nb-mart-topbar">
           <h1>
             <Database size={17} />
@@ -742,126 +615,36 @@ export const WorkbookSource = () => {
           </Button>
         </div>
         <div className="nb-source-workspace">
-          <div
-            ref={canvasRef}
-            className="nb-source-canvas"
-            onDragEnter={(event) => event.preventDefault()}
-            onDragOver={previewNearestConnection}
-            onDrop={(event) => {
-              event.preventDefault();
-              event.stopPropagation();
-              const name =
-                event.dataTransfer.getData(tableType) || event.dataTransfer.getData('text/plain');
-              if (name)
-                add(name, dragPreview?.table === name ? dragPreview.sourceTable : undefined);
-              setDraggedTable('');
-              setDragPreview(null);
-            }}
-          >
-            {!base && (
-              <p className="nb-source-drop-hint">
-                {fa ? 'جدول پایه را از فهرست به اینجا بکشید.' : 'Drag a base table here.'}
-              </p>
-            )}
-            <svg
-              className="nb-source-links"
-              width="100%"
-              height="100%"
-              aria-label={fa ? 'ارتباط‌های جدول‌ها' : 'Table relationships'}
-            >
-              {dragPreview && <path className="nb-source-link-preview" d={dragPreview.path} />}
-              {joins.map((join, index) => (
-                <path
-                  key={join.table}
-                  d={linkPaths[index]?.d ?? ''}
-                  data-invalid={
-                    !joinValidity[index] ||
-                    join.pairs.length > 1 ||
-                    joinCheck(index)?.success === false
-                  }
-                />
-              ))}
-            </svg>
-            {joins.map((join, index) => {
-              const link = linkPaths[index];
-              if (!link?.d) return null;
-              const invalid =
+          <MartFlowCanvas
+            base={base}
+            joins={joins}
+            selected={selected}
+            names={tableNames}
+            invalid={joins.map(
+              (join, index) =>
                 !joinValidity[index] ||
                 join.pairs.length > 1 ||
-                joinCheck(index)?.success === false;
-              const description = invalid
+                joinCheck(index)?.success === false,
+            )}
+            descriptions={joins.map((join, index) =>
+              !joinValidity[index] || join.pairs.length > 1 || joinCheck(index)?.success === false
                 ? joinCheck(index)?.error ||
-                  (join.pairs.length > 1
-                    ? fa
-                      ? 'خطا: سرویس مارت فقط یک جفت ستون را برای هر ارتباط می‌پذیرد'
-                      : 'Error: mart API accepts one column pair per relationship'
-                    : fa
-                      ? 'خطا: ستون‌های ارتباط را تنظیم کنید'
-                      : 'Error: configure the relationship columns')
+                  (fa ? 'ستون‌های ارتباط را تنظیم کنید' : 'Configure relationship columns')
                 : fa
                   ? 'تنظیم ارتباط'
-                  : 'Configure relationship';
-              return (
-                <button
-                  key={join.table}
-                  type="button"
-                  className="nb-source-link-button"
-                  data-invalid={invalid}
-                  style={{
-                    left: link.x - 12,
-                    top: link.y - 12,
-                    width: 24,
-                    height: 24,
-                  }}
-                  title={description}
-                  aria-label={`${description} ${join.table}`}
-                  onClick={() => {
-                    setSelected(join.table);
-                    setSelectedConnection(join.table);
-                  }}
-                >
-                  {invalid && <span aria-hidden="true">!</span>}
-                  <span role="tooltip" className="nb-source-link-tooltip">
-                    {description}
-                  </span>
-                </button>
-              );
-            })}
-            {[base, ...joins.map((join) => join.table)].filter(Boolean).map((name) => (
-              <div
-                key={name}
-                className="nb-source-node"
-                data-table={name}
-                data-selected={selected === name}
-                style={{
-                  left: `${nodePositions.get(name)?.left ?? 6}%`,
-                  top: `${nodePositions.get(name)?.top ?? 50}%`,
-                  transform: 'translateY(-50%)',
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelected(name);
-                    setSelectedConnection('');
-                  }}
-                  title={name}
-                >
-                  <bdi>{tableNames[name]?.trim() || name}</bdi>
-                </button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  aria-label={`${fa ? 'حذف' : 'Remove'} ${name}`}
-                  title={fa ? 'حذف جدول از بوم' : 'Remove table from canvas'}
-                  onClick={() => remove(name)}
-                >
-                  <X size={12} />
-                </Button>
-              </div>
-            ))}
-          </div>
+                  : 'Configure relationship',
+            )}
+            onAdd={add}
+            onSelectTable={(name) => {
+              setSelected(name);
+              setSelectedConnection('');
+            }}
+            onSelectJoin={(name) => {
+              setSelected(name);
+              setSelectedConnection(name);
+            }}
+            onRemove={remove}
+          />
           {selectedTable && (
             <section
               className="nb-source-details nb-mart-details"

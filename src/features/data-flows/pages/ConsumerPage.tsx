@@ -202,6 +202,20 @@ const newTable = (sourceTable = ''): EditableTable => ({
 });
 
 const clickHouseType = (column: SuggestedColumn): string => column.consumer_type ?? '';
+const columnRelationship = (
+  column: SuggestedColumn | undefined,
+): Pick<
+  ConsumerColumnMapping,
+  'constraint_key' | 'related_table' | 'related_column' | 'relation_type'
+> =>
+  column?.relation_type === 'foreign_key'
+    ? {
+        constraint_key: column.constraint_key,
+        related_table: column.related_table,
+        related_column: column.related_column,
+        relation_type: 'foreign_key',
+      }
+    : {};
 
 const ConsumerTableEditor = ({
   table,
@@ -325,10 +339,19 @@ const ConsumerTableEditor = ({
                   const selected = availableColumns.find(
                     (item) => item.column_name === selectedValue,
                   );
-                  updateColumn(index, {
-                    source: selectedValue,
-                    target: selectedValue,
-                    type: selected ? clickHouseType(selected) : column.type,
+                  onChange({
+                    ...table,
+                    columns: table.columns.map((item, position) =>
+                      position === index
+                        ? {
+                            id: item.id,
+                            source: selectedValue,
+                            target: selectedValue,
+                            type: selected ? clickHouseType(selected) : item.type,
+                            ...columnRelationship(selected),
+                          }
+                        : item,
+                    ),
                   });
                 }}
               >
@@ -372,6 +395,16 @@ const ConsumerTableEditor = ({
               >
                 <X aria-hidden="true" />
               </Button>
+              {column.relation_type === 'foreign_key' &&
+                column.related_table &&
+                column.related_column && (
+                  <small className="consumer-relation-hint" title={column.constraint_key}>
+                    {t('relationHint', {
+                      table: column.related_table,
+                      column: column.related_column,
+                    })}
+                  </small>
+                )}
             </div>
           ))}
           <datalist id={typeListId}>
@@ -446,13 +479,51 @@ export const CreateConsumerPage = () => {
       setError(t('validationError'));
       return;
     }
+    for (const table of parsedTables.data) {
+      for (const column of table.columns) {
+        if (column.relation_type !== 'foreign_key') continue;
+        if (!column.constraint_key || !column.related_table || !column.related_column) {
+          setError(t('relationMetadataIncomplete'));
+          return;
+        }
+        const related = parsedTables.data.find(
+          (item) => item.source_table === column.related_table,
+        );
+        if (!related?.columns.some((item) => item.source === column.related_column)) {
+          setError(
+            t('relationMappingRequired', {
+              table: column.related_table ?? '',
+              column: column.related_column ?? '',
+            }),
+          );
+          return;
+        }
+      }
+    }
     const payload: ConsumerConfig = {
       db_type: 'clickhouse',
       'topic.prefix': topicPrefix,
       tables: parsedTables.data.map(({ source_table, target_table, columns, order_by }) => ({
         source_table,
         target_table: target_table.trim(),
-        columns: columns.map(({ source, target, type }) => ({ source, target, type })),
+        columns: columns.map(
+          ({
+            source,
+            target,
+            type,
+            constraint_key,
+            related_table,
+            related_column,
+            relation_type,
+          }) => ({
+            source,
+            target,
+            type,
+            ...(relation_type === 'foreign_key' && constraint_key && related_table && related_column
+              ? { constraint_key, related_table, related_column, relation_type }
+              : {}),
+          }),
+        ),
         order_by,
       })),
     };
