@@ -23,6 +23,10 @@ export const API_KPIS_CHECK_MART_JOIN = '/kpis/check-mart-join/';
 export const API_KPIS_SEMANTIC_MODELS_PREVIEW = '/kpis/semantic-models/preview/';
 export const API_KPIS_SEMANTIC_MODELS = '/kpis/semantic-models/';
 export const API_KPIS_SEMANTIC_MODELS_LIST = `${API_KPIS_SEMANTIC_MODELS}list/`;
+export const API_KPIS_SEMANTIC_MODELS_ID_AVAILABLE_TABLES = (id: number): string =>
+  `${API_KPIS_SEMANTIC_MODELS}${encodeURIComponent(id)}/available-tables/`;
+export const API_KPIS_SEMANTIC_MODELS_ID_QUERY = (id: number): string =>
+  `${API_KPIS_SEMANTIC_MODELS}${encodeURIComponent(id)}/query/`;
 export const API_KPIS_SEMANTIC_MODELS_ID_PREVIEW_FORMAT = (
   id: number,
   format: 'yaml' | 'json',

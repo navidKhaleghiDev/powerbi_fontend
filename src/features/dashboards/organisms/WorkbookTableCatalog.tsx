@@ -16,6 +16,10 @@ import { useId, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
 import {
+  getSemanticModelTables,
+  listSemanticModels,
+} from '@/features/dashboards/api/saved-semantic-models';
+import {
   columnRole,
   isNumericColumn,
   type AxisShelf,
@@ -128,66 +132,29 @@ const CatalogColumns = ({
   </ul>
 );
 
-const CatalogTable = ({
-  table,
-  open,
-  onToggle,
-  onColumnPick,
-}: {
-  table: KpiTable;
-  open: boolean;
-  onToggle: () => void;
-  onColumnPick?: ColumnPick;
-}) => {
-  const columnListId = useId();
-  return (
-    <li className="nb-workbook-catalog-table">
-      <Button
-        variant="ghost"
-        size="auto"
-        id={`${columnListId}-table`}
-        type="button"
-        className="nb-workbook-catalog-row"
-        aria-expanded={open}
-        aria-controls={columnListId}
-        title={table.name}
-        onClick={onToggle}
-      >
-        <ChevronDown size={13} className="nb-workbook-catalog-chevron" aria-hidden />
-        <Table2 size={14} aria-hidden />
-        <bdi className="nb-workbook-catalog-name" dir="auto">
-          {table.name}
-        </bdi>
-      </Button>
-      <div
-        id={columnListId}
-        hidden={!open}
-        className={table.columns.length ? 'nb-workbook-catalog-expanded' : undefined}
-        role={table.columns.length ? 'region' : undefined}
-        aria-labelledby={table.columns.length ? `${columnListId}-table` : undefined}
-      >
-        {table.columns.length ? (
-          <CatalogColumns
-            tableName={table.name}
-            columns={table.columns}
-            onColumnPick={onColumnPick}
-          />
-        ) : null}
-      </div>
-    </li>
-  );
-};
-
 export const WorkbookTableCatalog = ({ onColumnPick }: { onColumnPick?: ColumnPick }) => {
   const t = useTranslations('localWorkbook');
   const locale = useLocale();
-  const [activeTab, setActiveTab] = useState<'marts' | 'tables'>('marts');
-  const { signedIn, catalog } = useWorkbookCatalog({ enabled: activeTab === 'tables' });
+  const [activeTab, setActiveTab] = useState<'marts' | 'semantic'>('marts');
+  const { signedIn } = useWorkbookCatalog({ enabled: false });
   const queryClient = useQueryClient();
   const marts = useQuery({
     queryKey: ['workbook-marts'],
     queryFn: ({ signal }) => listMarts(signal),
     enabled: signedIn,
+    retry: false,
+  });
+  const models = useQuery({
+    queryKey: ['semantic-models'],
+    queryFn: ({ signal }) => listSemanticModels(signal),
+    enabled: signedIn,
+    retry: false,
+  });
+  const [openedModel, setOpenedModel] = useState<number | null>(null);
+  const modelTables = useQuery({
+    queryKey: ['semantic-model-tables', openedModel],
+    queryFn: ({ signal }) => getSemanticModelTables(openedModel ?? 0, signal),
+    enabled: signedIn && openedModel !== null,
     retry: false,
   });
   const [openedMart, setOpenedMart] = useState('');
@@ -198,10 +165,9 @@ export const WorkbookTableCatalog = ({ onColumnPick }: { onColumnPick?: ColumnPi
     retry: false,
   });
   const [search, setSearch] = useState('');
-  const [expanded, setExpanded] = useState<ReadonlyMap<string, boolean>>(new Map());
   const searchInput = useRef<HTMLInputElement>(null);
   const searchId = useId();
-  const searchLabel = t(activeTab === 'tables' ? 'catalogSearchTables' : 'catalogSearch');
+  const searchLabel = t('catalogSearch');
   const term = search.trim().toLowerCase();
   const matches = (name: string) => name.toLowerCase().includes(term);
   const martSearchResults = useQueries({
@@ -224,15 +190,6 @@ export const WorkbookTableCatalog = ({ onColumnPick }: { onColumnPick?: ColumnPi
       ? [{ name, details, columns, openForSearch: Boolean(term && columns.length) }]
       : [];
   });
-  const visibleTables = (catalog.data ?? [])
-    .map((table) => {
-      const tableMatches = !term || matches(table.name);
-      const columns = tableMatches
-        ? table.columns
-        : table.columns.filter(({ name }) => matches(name));
-      return { ...table, columns, openForSearch: Boolean(term && !tableMatches && columns.length) };
-    })
-    .filter((table) => !term || matches(table.name) || table.columns.length > 0);
   const updateSearch = (value: string) => {
     setSearch(value);
   };
@@ -262,15 +219,15 @@ export const WorkbookTableCatalog = ({ onColumnPick }: { onColumnPick?: ColumnPi
               variant="ghost"
               size="auto"
               role="tab"
-              aria-selected={activeTab === 'tables'}
+              aria-selected={activeTab === 'semantic'}
               className="nb-workbook-catalog-tab"
-              onClick={() => setActiveTab('tables')}
+              onClick={() => setActiveTab('semantic')}
             >
               <span
                 className="nb-workbook-catalog-tab-label"
-                title={locale === 'fa' ? 'جدول‌های پیش‌فرض' : 'Default tables'}
+                title={locale === 'fa' ? 'لایه‌های معنایی' : 'Semantic layers'}
               >
-                {locale === 'fa' ? 'جدول‌های پیش‌فرض' : 'Default tables'}
+                {locale === 'fa' ? 'لایه‌های معنایی' : 'Semantic layers'}
               </span>
             </Button>
           </div>
@@ -394,40 +351,91 @@ export const WorkbookTableCatalog = ({ onColumnPick }: { onColumnPick?: ColumnPi
                 ))}
               </section>
             )
-          ) : catalog.isPending && !catalog.data ? (
-            <p aria-live="polite">
-              {locale === 'fa' ? 'در حال بارگذاری جدول‌ها…' : 'Loading tables…'}
-            </p>
-          ) : catalog.isError && !catalog.data ? (
-            <div>
-              <p>{locale === 'fa' ? 'بارگذاری جدول‌ها انجام نشد.' : 'Could not load tables.'}</p>
+          ) : models.isPending ? (
+            <p role="status">{t('catalogLoading')}</p>
+          ) : models.isError ? (
+            <p role="alert">
+              {locale === 'fa'
+                ? 'بارگذاری لایه‌های معنایی انجام نشد.'
+                : 'Could not load semantic layers.'}{' '}
               <Button
                 variant="ghost"
                 size="auto"
                 type="button"
-                onClick={() => void catalog.refetch()}
+                onClick={() => void models.refetch()}
               >
                 {t('catalogRetry')}
               </Button>
-            </div>
-          ) : visibleTables.length ? (
-            <ul className="nb-workbook-catalog-list">
-              {visibleTables.map((table) => (
-                <CatalogTable
-                  key={table.name}
-                  table={table}
-                  open={expanded.get(table.name) === true || table.openForSearch}
-                  onColumnPick={onColumnPick}
-                  onToggle={() =>
-                    setExpanded((current) =>
-                      new Map(current).set(table.name, !current.get(table.name)),
-                    )
-                  }
-                />
-              ))}
-            </ul>
+            </p>
           ) : (
-            <p role="status">{term ? t('catalogNoResults') : t('catalogEmpty')}</p>
+            <section
+              className="nb-workbook-marts"
+              aria-label={locale === 'fa' ? 'لایه‌های معنایی' : 'Semantic layers'}
+            >
+              {models.data
+                ?.filter((model) => !term || matches(model.title) || model.id === openedModel)
+                .map((model) => (
+                  <div className="nb-workbook-mart-entry" key={model.id}>
+                    <Button
+                      variant="ghost"
+                      size="auto"
+                      type="button"
+                      className="nb-workbook-catalog-row nb-workbook-mart-tab"
+                      aria-expanded={openedModel === model.id}
+                      onClick={() => setOpenedModel(openedModel === model.id ? null : model.id)}
+                    >
+                      <ChevronDown size={13} className="nb-workbook-catalog-chevron" aria-hidden />
+                      <Table2 size={14} aria-hidden />
+                      <bdi>{model.title}</bdi>
+                    </Button>
+                    {openedModel === model.id && (
+                      <div className="nb-workbook-mart-columns">
+                        {modelTables.isPending ? (
+                          <p role="status">{t('catalogLoading')}</p>
+                        ) : modelTables.isError ? (
+                          <p role="alert">
+                            {modelTables.error.message}{' '}
+                            <Button
+                              variant="ghost"
+                              size="auto"
+                              type="button"
+                              onClick={() => void modelTables.refetch()}
+                            >
+                              {t('catalogRetry')}
+                            </Button>
+                          </p>
+                        ) : (
+                          modelTables.data?.map((table, index) => {
+                            const alias = index === 0 ? 'source' : `t${index}`;
+                            const columns = table.columns
+                              .filter(
+                                (column) =>
+                                  !term ||
+                                  matches(model.title) ||
+                                  matches(table.name) ||
+                                  matches(column.name),
+                              )
+                              .map((column) => ({ ...column, name: `${alias}.${column.name}` }));
+                            return (
+                              <div key={table.name}>
+                                <strong>
+                                  <bdi>{table.name}</bdi>
+                                </strong>
+                                <CatalogColumns
+                                  tableName={`semantic:${model.id}`}
+                                  columns={columns}
+                                  onColumnPick={onColumnPick}
+                                />
+                              </div>
+                            );
+                          })
+                        )}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              {!models.data?.length && <p role="status">{t('catalogEmpty')}</p>}
+            </section>
           )}
         </>
       )}

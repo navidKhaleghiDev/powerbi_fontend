@@ -32,6 +32,10 @@ import { useLocale, useTranslations } from 'use-intl';
 
 import { clearAuthTokens } from '@/features/auth/api/auth-api';
 import {
+  getSemanticModelTables,
+  semanticCatalogTable,
+} from '@/features/dashboards/api/saved-semantic-models';
+import {
   blankSheet,
   chartTypes,
   dimensionGranularities,
@@ -128,6 +132,13 @@ export const LocalWorkbookPage = () => {
   const sheet = workbook.sheets.find(({ id }) => id === selectedView);
   const closingSheet = workbook.sheets.find(({ id }) => id === sheetToClose);
   const { signedIn, catalog } = useWorkbookCatalog({ enabled: Boolean(sheet?.table) });
+  const semanticId = sheet?.table.startsWith('semantic:') ? Number(sheet.table.slice(9)) : null;
+  const semanticTables = useQuery({
+    queryKey: ['semantic-model-tables', semanticId],
+    queryFn: ({ signal }) => getSemanticModelTables(semanticId ?? 0, signal),
+    enabled: signedIn && semanticId !== null,
+    retry: false,
+  });
   const queryClient = useQueryClient();
   const [chartSaveMessage, setChartSaveMessage] = useState('');
   const canSaveChart = Boolean(
@@ -135,7 +146,8 @@ export const LocalWorkbookPage = () => {
     sheet?.table &&
     (sheet.dimension || sheet.measure) &&
     (sheet.aggregation === 'count' || sheet.measure) &&
-    parseChartInfo(sheet.infoJson),
+    parseChartInfo(sheet.infoJson) &&
+    !sheet.table.startsWith('semantic:'),
   );
   const saveChart = useMutation({
     mutationFn: async (sheet: Sheet) => {
@@ -187,7 +199,19 @@ export const LocalWorkbookPage = () => {
     onError: (error) => setChartSaveMessage(error.message),
   });
   const findTable = (name: string) =>
-    catalog.data?.find(({ name: tableName }) => tableName === name) ??
+    (name.startsWith('semantic:')
+      ? (() => {
+          const id = Number(name.slice(9));
+          const tables =
+            id === semanticId
+              ? semanticTables.data
+              : queryClient.getQueryData<Awaited<ReturnType<typeof getSemanticModelTables>>>([
+                  'semantic-model-tables',
+                  id,
+                ]);
+          return tables ? semanticCatalogTable(id, tables) : undefined;
+        })()
+      : catalog.data?.find(({ name: tableName }) => tableName === name)) ??
     queryClient.getQueryData<MartTableDetails>(['workbook-mart-columns', name]);
   const dimension = signedIn
     ? findTable(sheet?.table ?? '')?.columns.find(({ name }) => name === sheet?.dimension)
@@ -253,7 +277,10 @@ export const LocalWorkbookPage = () => {
       return;
     }
     setFilterTarget(undefined);
-    updateSheetTable(sheet.id, (active) => placeAxisField(active, table.name, column, shelf));
+    updateSheetTable(sheet.id, (active) => ({
+      ...placeAxisField(active, table.name, column, shelf),
+      semanticModelId: table.name.startsWith('semantic:') ? Number(table.name.slice(9)) : undefined,
+    }));
   };
   const activeFilter = filterTarget?.sheetId === sheet?.id ? filterTarget : undefined;
   const targetField = activeFilter?.field;
@@ -292,7 +319,12 @@ export const LocalWorkbookPage = () => {
       ];
       if (filters.length > workbookFilterLimit) return active;
       if (JSON.stringify(active.filters) === JSON.stringify(filters)) return active;
-      return { ...active, table, filters };
+      return {
+        ...active,
+        table,
+        filters,
+        semanticModelId: table.startsWith('semantic:') ? Number(table.slice(9)) : undefined,
+      };
     });
     setFilterTarget(undefined);
   };

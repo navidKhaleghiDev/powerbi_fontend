@@ -14,7 +14,15 @@ import { useLocale } from 'use-intl';
 
 import type { PreviewFormat } from '@/features/dashboards/api/semantic-preview';
 
-export const SemanticCodeView = ({ value, format }: { value: string; format: PreviewFormat }) => {
+export const SemanticCodeView = ({
+  value,
+  format,
+  emptyMessage,
+}: {
+  value: string;
+  format: PreviewFormat;
+  emptyMessage?: string;
+}) => {
   const host = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
   const fa = useLocale() === 'fa';
@@ -47,6 +55,7 @@ export const SemanticCodeView = ({ value, format }: { value: string; format: Pre
         <span>{format.toUpperCase()}</span>
         <button
           type="button"
+          disabled={!value}
           aria-label={copied ? (fa ? 'کپی شد' : 'Copied') : fa ? 'کپی' : 'Copy'}
           title={copied ? (fa ? 'کپی شد' : 'Copied') : fa ? 'کپی' : 'Copy'}
           onClick={() => {
@@ -60,6 +69,11 @@ export const SemanticCodeView = ({ value, format }: { value: string; format: Pre
         </button>
       </div>
       <div ref={host} className="nb-semantic-code" dir="ltr" />
+      {!value && emptyMessage && (
+        <p className="nb-semantic-code-placeholder" role="status">
+          {emptyMessage}
+        </p>
+      )}
     </div>
   );
 };
