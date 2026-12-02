@@ -31,20 +31,32 @@ export const DashboardOverview = ({ onOpen }: { onOpen: (id: number) => void }) 
             <h1>{workbook('workspace')}</h1>
             <p>{t('overviewDescription')}</p>
           </div>
-          <Button type="button" variant="outline" onClick={() => setCreating(true)}>
-            <Plus size={16} aria-hidden />
-            {t('createDashboard')}
-          </Button>
+          {Boolean(dashboards.data?.length) && (
+            <Button type="button" variant="outline" onClick={() => setCreating(true)}>
+              <Plus size={16} aria-hidden />
+              {t('createDashboard')}
+            </Button>
+          )}
         </header>
         {dashboards.isPending && <p role="status">{t('loading')}</p>}
-        {dashboards.isError && <p role="alert">{dashboards.error.message}</p>}
+        {dashboards.isError && (
+          <div className="nb-dashboard-overview-error" role="alert">
+            <p>{dashboards.error.message}</p>
+            <Button type="button" variant="outline" onClick={() => void dashboards.refetch()}>
+              {workbook('catalogRetry')}
+            </Button>
+          </div>
+        )}
         {remove.isError && <p role="alert">{remove.error.message}</p>}
-        {dashboards.data?.length === 0 && (
+        {!dashboards.isError && dashboards.data?.length === 0 && (
           <div className="nb-dashboard-overview-empty">
-            <LayoutDashboard size={28} aria-hidden />
+            <span className="nb-dashboard-overview-empty-icon" aria-hidden>
+              <LayoutDashboard size={28} />
+            </span>
             <h2>{t('noDashboards')}</h2>
             <p>{t('createFirstDashboard')}</p>
             <Button type="button" onClick={() => setCreating(true)}>
+              <Plus size={16} aria-hidden />
               {t('createDashboard')}
             </Button>
           </div>

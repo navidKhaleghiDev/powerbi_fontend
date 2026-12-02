@@ -54,6 +54,7 @@ export interface Sheet {
   widgetTitle: string;
   description: string;
   table: string;
+  semanticModelId?: number;
   dimension: string;
   dimensionGranularity: (typeof dimensionGranularities)[number];
   measure: string;

@@ -217,6 +217,25 @@ const columnRelationship = (
       }
     : {};
 
+const targetTableNames = (sources: string[]): Map<string, string> => {
+  const used = new Set<string>();
+  return new Map(
+    sources.map((source) => {
+      const raw =
+        source
+          .split('.')
+          .at(-1)
+          ?.replace(/[^A-Za-z0-9_]/g, '_') || 'table';
+      const base = /^[A-Za-z_]/.test(raw) ? raw : `table_${raw}`;
+      let target = base.slice(0, 90);
+      let suffix = 2;
+      while (used.has(target)) target = `${base.slice(0, 86)}_${suffix++}`;
+      used.add(target);
+      return [source, target];
+    }),
+  );
+};
+
 const ConsumerTableEditor = ({
   table,
   tableNames,
@@ -471,6 +490,39 @@ export const CreateConsumerPage = () => {
   });
   const connectorDetails = useMemo(() => getConnectorDetails(configQuery.data), [configQuery.data]);
   const createMutation = useMutation({ mutationFn: createConsumer });
+  const [bulkProgress, setBulkProgress] = useState(0);
+  const bulkMapping = useMutation({
+    mutationFn: async (credentials: DatabaseCredentials): Promise<EditableTable[]> => {
+      const sources = connectorDetails.tableNames;
+      const targets = targetTableNames(sources);
+      const mapped: EditableTable[] = [];
+      setBulkProgress(0);
+      for (const source of sources) {
+        const { columns } = await getDatabaseColumns(credentials, source);
+        const id = columns.find((column) => column.column_name === 'id');
+        if (!id || !clickHouseType(id) || /^Nullable\(/i.test(clickHouseType(id)))
+          throw new Error(t('bulkIdRequired', { table: source }));
+        const missingType = columns.find((column) => !clickHouseType(column));
+        if (missingType)
+          throw new Error(t('bulkTypeMissing', { table: source, column: missingType.column_name }));
+        mapped.push({
+          id: createId(),
+          source_table: source,
+          target_table: targets.get(source) ?? source,
+          columns: columns.map((column) => ({
+            id: createId(),
+            source: column.column_name,
+            target: column.column_name,
+            type: clickHouseType(column),
+            ...columnRelationship(column),
+          })),
+          order_by: ['id'],
+        });
+        setBulkProgress(mapped.length);
+      }
+      return mapped;
+    },
+  });
 
   const submit = async ({ topicPrefix }: ConsumerFormValues) => {
     setError('');
@@ -622,6 +674,34 @@ export const CreateConsumerPage = () => {
               <Button
                 type="button"
                 variant="outline"
+                disabled={bulkMapping.isPending}
+                onClick={() => {
+                  setError('');
+                  if (!credentials) {
+                    requestCredentials();
+                    return;
+                  }
+                  void bulkMapping
+                    .mutateAsync(credentials)
+                    .then(setTables)
+                    .catch((cause: unknown) =>
+                      setError(cause instanceof Error ? cause.message : t('bulkError')),
+                    );
+                }}
+              >
+                {bulkMapping.isPending && (
+                  <LoaderCircle className="animate-spin" aria-hidden="true" />
+                )}
+                {bulkMapping.isPending
+                  ? t('mappingAllProgress', {
+                      done: bulkProgress,
+                      total: connectorDetails.tableNames.length,
+                    })
+                  : t('mapAllTables', { count: connectorDetails.tableNames.length })}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
                 onClick={() => {
                   setTables((current) => [...current, newTable(connectorDetails.tableNames[0])]);
                   if (!credentials) requestCredentials();
@@ -636,7 +716,10 @@ export const CreateConsumerPage = () => {
                 </p>
               )}
               <div className="consumer-form-actions">
-                <Button type="submit" disabled={createMutation.isPending || !tables.length}>
+                <Button
+                  type="submit"
+                  disabled={createMutation.isPending || bulkMapping.isPending || !tables.length}
+                >
                   {createMutation.isPending && (
                     <LoaderCircle className="animate-spin" aria-hidden="true" />
                   )}

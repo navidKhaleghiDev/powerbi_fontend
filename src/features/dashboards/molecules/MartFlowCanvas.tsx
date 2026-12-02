@@ -203,6 +203,24 @@ const MartFlowInner = ({
     <div
       className="nb-source-canvas nb-mart-flow"
       aria-label={fa ? 'بوم مدل داده' : 'Data model canvas'}
+      onDragOver={(event) => {
+        event.preventDefault();
+      }}
+      onDrop={(event) => {
+        event.preventDefault();
+        const name =
+          event.dataTransfer.getData(tableType) || event.dataTransfer.getData('text/plain');
+        if (!name) return;
+        const point = screenToFlowPosition({ x: event.clientX, y: event.clientY });
+        const nearest = nodes
+          .filter((node) => node.id !== name)
+          .map((node) => ({
+            id: node.id,
+            distance: Math.hypot(node.position.x + 105 - point.x, node.position.y + 18 - point.y),
+          }))
+          .sort((a, b) => a.distance - b.distance)[0];
+        onAdd(name, nearest?.id);
+      }}
     >
       <ReactFlow<MartNode, MartEdge>
         className="light"
@@ -216,22 +234,6 @@ const MartFlowInner = ({
         fitViewOptions={{ padding: 0.2, maxZoom: 1.15 }}
         minZoom={0.25}
         maxZoom={2}
-        onDragOver={(event) => event.preventDefault()}
-        onDrop={(event) => {
-          event.preventDefault();
-          const name =
-            event.dataTransfer.getData(tableType) || event.dataTransfer.getData('text/plain');
-          if (!name) return;
-          const point = screenToFlowPosition({ x: event.clientX, y: event.clientY });
-          const nearest = nodes
-            .filter((node) => node.id !== name)
-            .map((node) => ({
-              id: node.id,
-              distance: Math.hypot(node.position.x + 105 - point.x, node.position.y + 18 - point.y),
-            }))
-            .sort((a, b) => a.distance - b.distance)[0];
-          onAdd(name, nearest?.id);
-        }}
       >
         <Background color="#d9e3f0" gap={20} size={1} />
         <Controls showInteractive={false} />

@@ -19,6 +19,24 @@ export const savedSemanticRelations = (preview: unknown): SemanticRelation[] => 
       : preview;
   const root = record(parsed);
   const definition = record(root?.definition) ?? root;
+  if (Array.isArray(definition?.relationships)) {
+    return definition.relationships.flatMap((value) => {
+      const relation = record(value);
+      const from = string(relation?.from);
+      const to = string(relation?.to);
+      return from && to
+        ? [
+            {
+              from,
+              to,
+              fromColumn: string(relation?.from_column),
+              toColumn: string(relation?.to_column),
+              type: string(relation?.relation_type),
+            },
+          ]
+        : [];
+    });
+  }
   const suggestions = Array.isArray(definition?.suggestions)
     ? definition.suggestions
     : definition?.source

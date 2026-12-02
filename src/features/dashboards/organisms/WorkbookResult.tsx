@@ -6,6 +6,11 @@ import { Bar, Line, Pie } from 'react-chartjs-2';
 import { useLocale, useTranslations } from 'use-intl';
 
 import {
+  getSemanticModelTables,
+  querySemanticModel,
+  semanticCatalogTable,
+} from '@/features/dashboards/api/saved-semantic-models';
+import {
   isDateColumn,
   isNumericColumn,
   type Sheet,
@@ -29,6 +34,13 @@ export const WorkbookResult = ({
   const t = useTranslations('localWorkbook');
   const locale = useLocale();
   const { signedIn, catalog } = useWorkbookCatalog({ enabled: Boolean(sheet.table) });
+  const semanticId = sheet.table.startsWith('semantic:') ? Number(sheet.table.slice(9)) : null;
+  const semanticTables = useQuery({
+    queryKey: ['semantic-model-tables', semanticId],
+    queryFn: ({ signal }) => getSemanticModelTables(semanticId ?? 0, signal),
+    enabled: signedIn && semanticId !== null,
+    retry: false,
+  });
   const [showData, setShowData] = useState(false);
   const legendId = useId();
   const martTable = useQuery({
@@ -37,12 +49,15 @@ export const WorkbookResult = ({
     enabled:
       signedIn &&
       Boolean(sheet.table) &&
+      semanticId === null &&
       Boolean(catalog.data) &&
       !catalog.data?.some(({ name }) => name === sheet.table),
     retry: false,
   });
   const table = signedIn
-    ? (catalog.data?.find(({ name }) => name === sheet.table) ?? martTable.data)
+    ? semanticId !== null && semanticTables.data
+      ? semanticCatalogTable(semanticId, semanticTables.data)
+      : (catalog.data?.find(({ name }) => name === sheet.table) ?? martTable.data)
     : undefined;
   const dimension = table?.columns.find(({ name }) => name === sheet.dimension);
   const measure = table?.columns.find(
@@ -72,7 +87,9 @@ export const WorkbookResult = ({
     queryKey: ['workbook-result', request],
     queryFn: ({ signal }) => {
       if (!request) throw new Error('Missing worksheet query');
-      return queryKpi(request, signal);
+      return semanticId !== null
+        ? querySemanticModel(semanticId, sheet, signal)
+        : queryKpi(request, signal);
     },
     enabled: request !== null,
     refetchInterval: refreshSeconds > 0 ? refreshSeconds * 1000 : false,

@@ -1,9 +1,10 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Braces, Check, Code2, GitBranch, Layers3, Search, Table2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useLocale } from 'use-intl';
 
 import {
+  createSemanticModel,
   getSavedSemanticModelPreview,
   listSemanticModels,
 } from '@/features/dashboards/api/saved-semantic-models';
@@ -62,6 +63,9 @@ export const WorkbookSemanticLayer = () => {
   const fa = useLocale() === 'fa';
   const { signedIn, catalog } = useWorkbookCatalog();
   const [query, setQuery] = useState('');
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const queryClient = useQueryClient();
   const [selected, setSelected] = useState<string[]>([]);
   const [response, setResponse] = useState<unknown>(null);
   const [activeTab, setActiveTab] = useState<'relationships' | PreviewFormat>('relationships');
@@ -90,6 +94,54 @@ export const WorkbookSemanticLayer = () => {
     meta: { errorPresentation: 'inline' },
   });
   const discovery = useMutation({ mutationFn: discoverTableRelations });
+  const creation = useMutation({
+    mutationFn: async ({
+      name,
+      details,
+      tableNames,
+      discovered,
+    }: {
+      name: string;
+      details: string;
+      tableNames: string[];
+      discovered: SemanticRelation[];
+    }) => {
+      const preview = await previewSemanticModel(tableNames, 'json');
+      const suggestions =
+        preview && typeof preview === 'object' && 'suggestions' in preview
+          ? (preview as { suggestions?: unknown }).suggestions
+          : undefined;
+      const plans = Array.isArray(suggestions)
+        ? suggestions.filter(
+            (item): item is Record<string, unknown> =>
+              Boolean(item) && typeof item === 'object' && !Array.isArray(item),
+          )
+        : [];
+      const plan = [...plans].sort(
+        (a, b) =>
+          (Array.isArray(b.joins) ? b.joins.length : 0) -
+          (Array.isArray(a.joins) ? a.joins.length : 0),
+      )[0];
+      if (!plan || !plan.source || !Array.isArray(plan.joins))
+        throw new Error(
+          fa ? 'برنامهٔ ارتباط معتبر دریافت نشد.' : 'No valid join plan was returned.',
+        );
+      return createSemanticModel({
+        title: name,
+        description: details,
+        definition: {
+          ...plan,
+          relationships: discovered.map(({ from, to, fromColumn, toColumn, type }) => ({
+            from,
+            to,
+            from_column: fromColumn,
+            to_column: toColumn,
+            relation_type: type,
+          })),
+        },
+      });
+    },
+  });
   const previewMutation = useMutation({
     mutationFn: ({ tables, output }: { tables: string[]; output: PreviewFormat }) =>
       previewSemanticModel(tables, output),
@@ -114,6 +166,23 @@ export const WorkbookSemanticLayer = () => {
     void discovery
       .mutateAsync(selected)
       .then(setResponse)
+      .catch(() => undefined);
+  };
+  const create = () => {
+    if (!title.trim() || !relations.length || creation.isPending) return;
+    void creation
+      .mutateAsync({
+        name: title.trim(),
+        details: description.trim(),
+        tableNames: selected,
+        discovered: relations,
+      })
+      .then((model) => {
+        void queryClient.invalidateQueries({ queryKey: ['semantic-models'] });
+        selectModel(model.id);
+        setTitle('');
+        setDescription('');
+      })
       .catch(() => undefined);
   };
   const loadPreview = (output: PreviewFormat) => {
@@ -156,6 +225,38 @@ export const WorkbookSemanticLayer = () => {
     clearResults();
     setActiveTab('relationships');
   };
+  const emptyTitle =
+    selectedModel !== null
+      ? savedJson.isLoading
+        ? fa
+          ? 'در حال بارگذاری مدل…'
+          : 'Loading model…'
+        : fa
+          ? 'ارتباطی در این مدل ثبت نشده است'
+          : 'No relationships in this model'
+      : sidebarView === 'saved'
+        ? fa
+          ? 'لایهٔ معنایی را انتخاب کنید'
+          : 'Choose a semantic layer'
+        : response !== null
+          ? fa
+            ? 'ارتباطی پیدا نشد'
+            : 'No relationships found'
+          : fa
+            ? 'ارتباط‌های جدول‌ها را کشف کنید'
+            : 'Discover table relationships';
+  const emptyHint =
+    selectedModel !== null || sidebarView === 'saved'
+      ? fa
+        ? 'یک لایهٔ معنایی از فهرست کناری انتخاب کنید.'
+        : 'Select a semantic layer from the sidebar.'
+      : response !== null
+        ? fa
+          ? 'جدول‌های دیگری انتخاب کنید و دوباره جست‌وجو کنید.'
+          : 'Select different tables and try again.'
+        : fa
+          ? 'حداقل دو جدول از فهرست کناری انتخاب کنید، سپس «یافتن ارتباط‌ها» را بزنید.'
+          : 'Select at least two tables in the sidebar, then find their relationships.';
   return (
     <div
       className={fa ? 'nb-source nb-source-rtl nb-semantic' : 'nb-source nb-semantic'}
@@ -271,6 +372,45 @@ export const WorkbookSemanticLayer = () => {
                     ? `یافتن ارتباط‌ها (${selected.length})`
                     : `Find relationships (${selected.length})`}
               </button>
+              {response !== null && relations.length > 0 && (
+                <>
+                  <Input
+                    value={title}
+                    onChange={(event) => setTitle(event.currentTarget.value)}
+                    placeholder={fa ? 'نام لایهٔ معنایی' : 'Semantic layer name'}
+                    aria-label={fa ? 'نام لایهٔ معنایی' : 'Semantic layer name'}
+                  />
+                  <Input
+                    value={description}
+                    onChange={(event) => setDescription(event.currentTarget.value)}
+                    placeholder={fa ? 'توضیحات لایهٔ معنایی' : 'Semantic layer description'}
+                    aria-label={fa ? 'توضیحات لایهٔ معنایی' : 'Semantic layer description'}
+                  />
+                  <button
+                    type="button"
+                    className="nb-source-discovery-run"
+                    disabled={!title.trim() || creation.isPending}
+                    onClick={create}
+                  >
+                    {creation.isPending
+                      ? fa
+                        ? 'در حال ذخیره…'
+                        : 'Creating…'
+                      : fa
+                        ? 'ایجاد لایهٔ معنایی'
+                        : 'Create semantic layer'}
+                  </button>
+                </>
+              )}
+              {creation.isError && (
+                <p role="alert" className="nb-source-discovery-error">
+                  {creation.error instanceof Error
+                    ? creation.error.message
+                    : fa
+                      ? 'ایجاد لایهٔ معنایی انجام نشد.'
+                      : 'Could not create semantic layer.'}
+                </p>
+              )}
             </div>
           </>
         ) : (
@@ -354,7 +494,14 @@ export const WorkbookSemanticLayer = () => {
           </button>
         </div>
         {activeTab === 'relationships' && (
-          <div className="nb-semantic-tab-content" role="tabpanel">
+          <div
+            className={
+              relations.length
+                ? 'nb-semantic-tab-content'
+                : 'nb-semantic-tab-content nb-semantic-empty-panel'
+            }
+            role="tabpanel"
+          >
             {selectedModel === null && discovery.isError && (
               <p role="alert" className="nb-source-discovery-error">
                 {discovery.error instanceof Error
@@ -379,26 +526,12 @@ export const WorkbookSemanticLayer = () => {
                 tables={tables}
               />
             ) : (
-              <div className="nb-source-discovery-empty">
-                {selectedModel !== null
-                  ? savedJson.isLoading
-                    ? fa
-                      ? 'در حال بارگذاری مدل…'
-                      : 'Loading model…'
-                    : fa
-                      ? 'ارتباطی در این مدل ثبت نشده است.'
-                      : 'No relationships in this model.'
-                  : sidebarView === 'saved'
-                    ? fa
-                      ? 'یک لایهٔ معنایی انتخاب کنید.'
-                      : 'Select a semantic layer.'
-                    : response !== null
-                      ? fa
-                        ? 'ارتباطی پیدا نشد.'
-                        : 'No relationships found.'
-                      : fa
-                        ? 'حداقل دو جدول انتخاب کنید.'
-                        : 'Select at least two tables.'}
+              <div className="nb-source-discovery-empty nb-semantic-empty-state" role="status">
+                <span className="nb-semantic-empty-icon" aria-hidden>
+                  <GitBranch size={24} />
+                </span>
+                <strong>{emptyTitle}</strong>
+                <p>{emptyHint}</p>
               </div>
             )}
           </div>
@@ -432,11 +565,11 @@ export const WorkbookSemanticLayer = () => {
                   </button>
                 </p>
               )}
-            {preview !== undefined ? (
-              <SemanticCodeView value={previewText} format={activeTab} />
-            ) : (
-              <p className="nb-semantic-preview-empty">
-                {selectedModel !== null
+            <SemanticCodeView
+              value={previewText}
+              format={activeTab}
+              emptyMessage={
+                selectedModel !== null
                   ? fa
                     ? 'در حال بارگذاری مدل…'
                     : 'Loading model…'
@@ -446,9 +579,9 @@ export const WorkbookSemanticLayer = () => {
                       : 'Generating preview…'
                     : fa
                       ? 'حداقل یک جدول انتخاب کنید تا پیش‌نمایش نمایش داده شود.'
-                      : 'Select at least one table to generate a preview.'}
-              </p>
-            )}
+                      : 'Select at least one table to generate a preview.'
+              }
+            />
           </section>
         )}
       </main>

@@ -36,6 +36,7 @@ const sheetSchema = sheetIdentity.extend({
   widgetTitle: z.string().default(''),
   description: z.string().default(''),
   table: z.string(),
+  semanticModelId: z.number().int().positive().optional(),
   dimension: z.string(),
   dimensionGranularity: z.enum(dimensionGranularities).default('day'),
   measure: z.string(),
