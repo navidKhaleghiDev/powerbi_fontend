@@ -7893,6 +7893,7 @@ body.workspace-canvas .bi-widget-grid .bi-widget-visual-pie .bi-widget-content >
   background: #718aa9;
 }
 .nb-workbook-mart-entry {
+  flex: none;
   min-width: 0;
 }
 .nb-workbook .nb-workbook-mart-tab[aria-expanded='true'] {
@@ -10162,6 +10163,26 @@ body.workspace-canvas .nb-workbook .nb-semantic .nb-semantic-tabs button[aria-se
   display: flex;
   flex-direction: column;
 }
+.nb-semantic-discovery-loading {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0.8rem;
+  min-height: 0;
+  color: #245cba;
+  font-weight: 600;
+  text-align: center;
+}
+.nb-semantic-discovery-loading svg {
+  animation: nb-semantic-loading-spin 0.9s linear infinite;
+}
+@keyframes nb-semantic-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 .nb-semantic .nb-semantic-empty-state {
   display: grid;
   justify-items: center;
@@ -11325,7 +11346,7 @@ body.workspace-canvas .nb-workbook .nb-source .nb-mart-topbar > button:not(:disa
   position: absolute;
   z-index: 3;
   inset-block-start: 0.3rem;
-  inset-inline-start: 0.35rem;
+  right: 0.35rem;
   display: grid;
   place-items: center;
   width: 1.55rem;
@@ -11889,6 +11910,7 @@ body.workspace-canvas
   flex: none;
   gap: 1rem;
   margin-bottom: 0.65rem;
+  padding-right: 2.2rem;
 }
 .nb-mart-fields-top label {
   display: flex;

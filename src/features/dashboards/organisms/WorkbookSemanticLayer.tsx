@@ -1,5 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Braces, Check, Code2, GitBranch, Layers3, Search, Table2 } from 'lucide-react';
+import {
+  Braces,
+  Check,
+  Code2,
+  GitBranch,
+  Layers3,
+  LoaderCircle,
+  Search,
+  Table2,
+} from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useLocale } from 'use-intl';
 
@@ -501,6 +510,7 @@ export const WorkbookSemanticLayer = () => {
                 : 'nb-semantic-tab-content nb-semantic-empty-panel'
             }
             role="tabpanel"
+            aria-busy={discovery.isPending || (selectedModel !== null && savedJson.isLoading)}
           >
             {selectedModel === null && discovery.isError && (
               <p role="alert" className="nb-source-discovery-error">
@@ -519,7 +529,20 @@ export const WorkbookSemanticLayer = () => {
                 </button>
               </p>
             )}
-            {relations.length ? (
+            {discovery.isPending || (selectedModel !== null && savedJson.isLoading) ? (
+              <div className="nb-semantic-discovery-loading" role="status">
+                <LoaderCircle size={30} aria-hidden />
+                <span>
+                  {selectedModel !== null
+                    ? fa
+                      ? 'در حال بارگذاری مدل…'
+                      : 'Loading model…'
+                    : fa
+                      ? 'در حال یافتن ارتباط‌ها…'
+                      : 'Finding relationships…'}
+                </span>
+              </div>
+            ) : relations.length ? (
               <SemanticRelationshipGraph
                 key={selectedModel ?? 'new'}
                 relations={relations}

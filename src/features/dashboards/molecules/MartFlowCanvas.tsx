@@ -212,6 +212,13 @@ const MartFlowInner = ({
           event.dataTransfer.getData(tableType) || event.dataTransfer.getData('text/plain');
         if (!name) return;
         const point = screenToFlowPosition({ x: event.clientX, y: event.clientY });
+        if (name !== base && !joins.some((join) => join.table === name)) {
+          setMoved((current) => ({
+            ...Object.fromEntries(nodes.map((node) => [node.id, node.position])),
+            ...current,
+            [name]: point,
+          }));
+        }
         const nearest = nodes
           .filter((node) => node.id !== name)
           .map((node) => ({
@@ -230,6 +237,7 @@ const MartFlowInner = ({
         edgeTypes={edgeTypes}
         onNodesChange={onNodesChange}
         nodesConnectable={false}
+        panOnDrag={false}
         fitView
         fitViewOptions={{ padding: 0.2, maxZoom: 1.15 }}
         minZoom={0.25}
