@@ -13,6 +13,7 @@
     "workspace": "فضای کار",
     "saveChartToServer": "ذخیره نمودار در سرور",
     "chartSaveIncomplete": "برای ذخیره نمودار، جدول و فیلدها را انتخاب کنید.",
+    "semanticChartSaveUnsupported": "API نمودار امکان ذخیره فیلدهای مدل معنایی از چند جدول را ندارد.",
     "chartSaved": "نمودار ذخیره شد.",
     "filterDateRange": "بازهٔ تاریخ",
     "filterStartDate": "تاریخ شروع",

@@ -146,8 +146,7 @@ export const LocalWorkbookPage = () => {
     sheet?.table &&
     (sheet.dimension || sheet.measure) &&
     (sheet.aggregation === 'count' || sheet.measure) &&
-    parseChartInfo(sheet.infoJson) &&
-    !sheet.table.startsWith('semantic:'),
+    parseChartInfo(sheet.infoJson),
   );
   const saveChart = useMutation({
     mutationFn: async (sheet: Sheet) => {
@@ -184,7 +183,12 @@ export const LocalWorkbookPage = () => {
       void queryClient.invalidateQueries({ queryKey: ['kpi-charts'] });
       void queryClient.invalidateQueries({ queryKey: ['kpi-sheets'] });
     },
-    onError: (error) => setChartSaveMessage(error.message),
+    onError: (error) =>
+      setChartSaveMessage(
+        sheet?.table.startsWith('semantic:')
+          ? `${t('semanticChartSaveUnsupported')} ${error.message}`
+          : error.message,
+      ),
   });
   const removeChart = useMutation({
     mutationFn: async ({ chartId }: { sheetId: string; chartId: number }) =>

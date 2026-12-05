@@ -13,6 +13,7 @@
     "workspace": "Workspace",
     "saveChartToServer": "Save chart to server",
     "chartSaveIncomplete": "Choose a table and fields before saving the chart.",
+    "semanticChartSaveUnsupported": "The chart API cannot save semantic model fields across tables.",
     "chartSaved": "Chart saved.",
     "filterDateRange": "Date range",
     "filterStartDate": "Start date",
