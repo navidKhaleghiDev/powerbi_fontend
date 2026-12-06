@@ -18,6 +18,7 @@ import { useLocale, useTranslations } from 'use-intl';
 import {
   getSemanticModelTables,
   listSemanticModels,
+  semanticFieldName,
 } from '@/features/dashboards/api/saved-semantic-models';
 import {
   columnRole,
@@ -195,7 +196,10 @@ export const WorkbookTableCatalog = ({ onColumnPick }: { onColumnPick?: ColumnPi
   };
 
   return (
-    <aside className="nb-workbook-sidebar nb-workbook-catalog" aria-label={t('tables')}>
+    <aside
+      className={`nb-workbook-sidebar nb-workbook-catalog${activeTab === 'semantic' ? 'nb-workbook-catalog-semantic' : ''}`}
+      aria-label={t('tables')}
+    >
       {!signedIn ? (
         <Link className="nb-workbook-catalog-link" to="/$locale/login" params={{ locale }}>
           {t('catalogSignIn')}
@@ -369,7 +373,7 @@ export const WorkbookTableCatalog = ({ onColumnPick }: { onColumnPick?: ColumnPi
             </p>
           ) : (
             <section
-              className="nb-workbook-marts"
+              className="nb-workbook-marts nb-workbook-semantic-models"
               aria-label={locale === 'fa' ? 'لایه‌های معنایی' : 'Semantic layers'}
             >
               {models.data
@@ -406,7 +410,6 @@ export const WorkbookTableCatalog = ({ onColumnPick }: { onColumnPick?: ColumnPi
                           </p>
                         ) : (
                           modelTables.data?.map((table, index) => {
-                            const alias = index === 0 ? 'source' : `t${index}`;
                             const columns = table.columns
                               .filter(
                                 (column) =>
@@ -415,11 +418,16 @@ export const WorkbookTableCatalog = ({ onColumnPick }: { onColumnPick?: ColumnPi
                                   matches(table.name) ||
                                   matches(column.name),
                               )
-                              .map((column) => ({ ...column, name: `${alias}.${column.name}` }));
+                              .map((column) => ({
+                                ...column,
+                                name: semanticFieldName(column.name, index),
+                              }));
                             return (
-                              <div key={table.name}>
-                                <strong>
+                              <div className="nb-workbook-semantic-table" key={table.name}>
+                                <strong className="nb-workbook-semantic-table-heading">
+                                  <Table2 size={13} aria-hidden />
                                   <bdi>{table.name}</bdi>
+                                  <span>{columns.length}</span>
                                 </strong>
                                 <CatalogColumns
                                   tableName={`semantic:${model.id}`}

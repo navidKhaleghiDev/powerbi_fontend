@@ -4,7 +4,11 @@ const MAX_ERROR_DEPTH = 100;
 
 export const messageFromErrorBody = (body: unknown, depth = 0): string | null => {
   if (depth > MAX_ERROR_DEPTH) return null;
-  if (typeof body === 'string') return body.trim() || null;
+  if (typeof body === 'string') {
+    const message = body.trim();
+    if (/^<(?:!doctype\s+html|html\b)/i.test(message)) return null;
+    return message || null;
+  }
   if (Array.isArray(body)) {
     const messages = body
       .map((item) => messageFromErrorBody(item, depth + 1))

@@ -44,6 +44,7 @@ import {
   type KpiSheet,
 } from '@/features/kpis/api/kpi-api';
 import { DashboardChartManager } from '@/features/kpis/organisms/DashboardChartManager';
+import { EmptyStateIllustration } from '@/shared/components/atoms/EmptyStateIllustration';
 import { AppDialog } from '@/shared/components/molecules/app-dialog';
 import { IconTooltip } from '@/shared/components/molecules/icon-tooltip';
 import { confirmDestructiveAction } from '@/shared/lib/confirm-destructive-action';
@@ -304,6 +305,7 @@ const LiveDashboard = ({
           )}
           {!sheets.length ? (
             <div className="bi-empty-board">
+              <EmptyStateIllustration />
               <Typography as="h2" variant={null}>
                 {t('noSheets')}
               </Typography>
@@ -312,6 +314,7 @@ const LiveDashboard = ({
             </div>
           ) : !metadata.datasets.length ? (
             <div className="bi-empty-board">
+              <EmptyStateIllustration />
               <Typography as="h2" variant={null}>
                 {t('noDatasets')}
               </Typography>
@@ -324,6 +327,7 @@ const LiveDashboard = ({
             </div>
           ) : !widgets.length ? (
             <div className="bi-empty-board">
+              <EmptyStateIllustration />
               <Typography as="h2" variant={null}>
                 {t('noWidgets')}
               </Typography>

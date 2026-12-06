@@ -1,54 +1,118 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
+import { BarChart3, Plus } from 'lucide-react';
+import { useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
-import { listKpiDashboards } from '@/features/kpis/api/kpi-api';
-import { Typography } from '@/shared/ui/atoms/typography/typography';
+import { getKpiChart, listKpiCharts, type KpiChart } from '@/features/kpis/api/kpi-api';
+import { EmptyStateIllustration } from '@/shared/components/atoms/EmptyStateIllustration';
+
+type ChartSummary = Awaited<ReturnType<typeof listKpiCharts>>[number];
+
+const IndicatorCard = ({ chart }: { chart: ChartSummary }) => {
+  const listing = useTranslations('kpiListing');
+  const t = useTranslations('kpis');
+  const [open, setOpen] = useState(false);
+  const detail = useQuery({
+    queryKey: ['kpi-chart', chart.id],
+    queryFn: ({ signal }) => getKpiChart(chart.id, signal),
+    enabled: open,
+    meta: { errorPresentation: 'inline' },
+  });
+  const fullChart: KpiChart | undefined = detail.data?.chart;
+
+  return (
+    <article className="kpi-list-card">
+      <div className="kpi-list-card-main">
+        <span className="kpi-list-card-icon">
+          <BarChart3 size={24} aria-hidden />
+        </span>
+        <div className="kpi-list-card-copy">
+          <span>{chart.description || listing('noDescription')}</span>
+          <strong>{chart.title}</strong>
+        </div>
+        <details
+          className="kpi-list-card-details"
+          onToggle={(event) => setOpen(event.currentTarget.open)}
+        >
+          <summary>{listing('details')}</summary>
+          {detail.isPending && <p role="status">{t('loading')}</p>}
+          {detail.isError && <p role="alert">{listing('unavailable')}</p>}
+          {fullChart && (
+            <dl>
+              <div>
+                <dt>{listing('source')}</dt>
+                <dd>{fullChart.table_name}</dd>
+              </div>
+              <div>
+                <dt>{listing('dimension')}</dt>
+                <dd>{fullChart.dimension}</dd>
+              </div>
+              <div>
+                <dt>{listing('aggregation')}</dt>
+                <dd>{fullChart.aggregation}</dd>
+              </div>
+            </dl>
+          )}
+        </details>
+      </div>
+    </article>
+  );
+};
 
 export const KpiDashboardsPage = () => {
-  const t = useTranslations('kpis');
-  const m = useTranslations('chartManagement');
   const locale = useLocale();
-  const dashboards = useQuery({
-    queryKey: ['kpi-dashboards'],
-    queryFn: ({ signal }) => listKpiDashboards(signal),
+  const t = useTranslations('kpis');
+  const listing = useTranslations('kpiListing');
+  const categories = useTranslations('dashboardListing');
+  const charts = useQuery({
+    queryKey: ['kpi-charts'],
+    queryFn: ({ signal }) => listKpiCharts(signal),
+    meta: { errorPresentation: 'inline' },
   });
+
   return (
-    <section className="kpi-management-page mx-auto max-w-6xl space-y-6 p-6">
-      <header className="space-y-2">
-        <Typography as="h1" variant={null} className="text-2xl font-semibold">
-          {t('title')}
-        </Typography>
-        <p>{t('description')}</p>
-      </header>
-      <section className="kpi-management-panel space-y-3">
-        <Typography as="h2" variant={null} className="text-xl font-semibold">
-          {t('savedDashboards')}
-        </Typography>
-        <Link
-          to="/$locale/dashboard"
-          params={{ locale }}
-          className="inline-flex rounded-lg border px-3 py-2 text-sm font-medium hover:bg-slate-50"
-        >
-          {m('openDashboard')}
+    <section className="kpi-list-page">
+      <nav className="nb-dashboard-list-tabs" aria-label={categories('categories')}>
+        <Link to="/$locale/dashboards" params={{ locale }}>
+          {categories('dashboards')}
         </Link>
-        {dashboards.isPending && <p role="status">{t('loading')}</p>}
-        {dashboards.isError && <p role="alert">{dashboards.error.message}</p>}
-        {dashboards.data?.length === 0 && <p>{t('noDashboards')}</p>}
-        <div className="grid gap-3 md:grid-cols-2">
-          {dashboards.data?.map((dashboard) => (
-            <Link
-              key={dashboard.id}
-              to="/$locale/kpis/$dashboardId"
-              params={{ locale, dashboardId: String(dashboard.id) }}
-              className="kpi-dashboard-link rounded-xl border border-slate-200 bg-white p-4 hover:border-slate-400"
-            >
-              <strong>{dashboard.title}</strong>
-              <p className="text-sm text-slate-600">{dashboard.description}</p>
-            </Link>
-          ))}
+        <Link to="/$locale/sheets" params={{ locale }}>
+          {categories('sheets')}
+        </Link>
+        <span aria-current="page">{categories('indicators')}</span>
+      </nav>
+      <header className="kpi-list-header">
+        <Link className="kpi-list-create" to="/$locale/kpis/charts/new" params={{ locale }}>
+          <Plus size={18} aria-hidden />
+          {listing('addIndicator')}
+        </Link>
+        <div>
+          <h1>{listing('title')}</h1>
+          <p>{listing('description')}</p>
         </div>
-      </section>
+      </header>
+      {charts.isPending && <p role="status">{t('loading')}</p>}
+      {charts.isError && (
+        <div className="nb-dashboard-overview-error" role="alert">
+          <p>{listing('unavailable')}</p>
+          <button type="button" onClick={() => void charts.refetch()}>
+            {listing('retry')}
+          </button>
+        </div>
+      )}
+      {charts.data?.length === 0 && (
+        <div className="kpi-list-empty">
+          <EmptyStateIllustration />
+          <h2>{listing('emptyTitle')}</h2>
+          <p>{listing('emptyHelp')}</p>
+        </div>
+      )}
+      <div className="kpi-list-grid">
+        {charts.data?.map((chart) => (
+          <IndicatorCard key={chart.id} chart={chart} />
+        ))}
+      </div>
     </section>
   );
 };

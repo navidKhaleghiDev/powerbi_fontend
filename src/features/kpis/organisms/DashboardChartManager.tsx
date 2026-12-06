@@ -13,6 +13,7 @@ import {
 } from '@/features/kpis/api/kpi-api';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Input } from '@/shared/ui/atoms/input/input';
+import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
 export const dashboardChartDragType = 'netbi/dashboard-chart';
@@ -21,12 +22,15 @@ export const DashboardChartManager = ({
   dashboardId,
   charts,
   onChanged,
+  onCreateSheet,
 }: {
   dashboardId: number;
   charts: KpiChart[];
   onChanged: (action: 'attach' | 'filter') => void;
+  onCreateSheet?: () => void;
 }) => {
   const t = useTranslations('chartManagement');
+  const overview = useTranslations('overviewHome');
   const client = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selected, setSelected] = useState<number[]>([]);
@@ -70,45 +74,61 @@ export const DashboardChartManager = ({
   const availableColumns = columns.data?.columns.map(({ name }) => name) ?? [];
   return (
     <section className="nb-dashboard-chart-manager space-y-4 rounded-xl border p-4">
-      <h2 className="font-semibold">{t('manageCharts')}</h2>
-      {catalog.isPending && <p role="status">{t('loading')}</p>}
-      {catalog.isError && <p role="alert">{catalog.error.message}</p>}
-      {catalog.data?.length === 0 && <p>{t('noChartsAvailable')}</p>}
-      <ul className="nb-dashboard-chart-list" aria-label={t('availableCharts')}>
-        {catalog.data?.map((chart) => (
-          <li
-            className="nb-dashboard-chart-item"
-            key={chart.id}
-            draggable={!attached.has(chart.id)}
-            onDragStart={(event) => {
-              event.dataTransfer.setData(dashboardChartDragType, String(chart.id));
-            }}
+      <div className="nb-dashboard-manager-section">
+        <h2 className="font-semibold">{overview('sheets')}</h2>
+        {onCreateSheet && (
+          <Button
+            className="nb-dashboard-create-sheet"
+            type="button"
+            variant="outline"
+            onClick={onCreateSheet}
           >
-            <GripVertical size={14} aria-hidden />
-            <BarChart3 size={16} aria-hidden />
-            <span title={chart.title}>{chart.title}</span>
-            <Button
-              type="button"
-              variant="outline"
-              size="icon-sm"
-              aria-label={`${t('attach')}: ${chart.title}`}
-              disabled={attached.has(chart.id) || attach.isPending}
-              onClick={() => attach.mutate(chart.id)}
+            <Plus size={16} aria-hidden />
+            {overview('createSheet')}
+          </Button>
+        )}
+        {catalog.isPending && <p role="status">{t('loading')}</p>}
+        {catalog.isError && <p role="alert">{catalog.error.message}</p>}
+        {catalog.data?.length === 0 && <p>{t('noChartsAvailable')}</p>}
+        <ul className="nb-dashboard-chart-list" aria-label={t('availableCharts')}>
+          {catalog.data?.map((chart) => (
+            <li
+              className="nb-dashboard-chart-item"
+              key={chart.id}
+              draggable={!attached.has(chart.id)}
+              onDragStart={(event) => {
+                event.dataTransfer.setData(dashboardChartDragType, String(chart.id));
+              }}
             >
-              <Plus size={14} aria-hidden />
-            </Button>
-          </li>
-        ))}
-      </ul>
-      {attach.isError && <p role="alert">{attach.error.message}</p>}
-      <Button
-        className="nb-dashboard-filter-create"
-        type="button"
-        variant="outline"
-        onClick={() => setDialogOpen(true)}
-      >
-        {t('createFilter')}
-      </Button>
+              <GripVertical size={14} aria-hidden />
+              <BarChart3 size={16} aria-hidden />
+              <span title={chart.title}>{chart.title}</span>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon-sm"
+                aria-label={`${t('attach')}: ${chart.title}`}
+                disabled={attached.has(chart.id) || attach.isPending}
+                onClick={() => attach.mutate(chart.id)}
+              >
+                <Plus size={14} aria-hidden />
+              </Button>
+            </li>
+          ))}
+        </ul>
+        {attach.isError && <p role="alert">{attach.error.message}</p>}
+      </div>
+      <div className="nb-dashboard-manager-section nb-dashboard-manager-filters">
+        <h2 className="font-semibold">{t('createFilter')}</h2>
+        <Button
+          className="nb-dashboard-filter-create"
+          type="button"
+          variant="outline"
+          onClick={() => setDialogOpen(true)}
+        >
+          {t('createFilter')}
+        </Button>
+      </div>
       <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)}>
         <DialogTitle>{t('createFilter')}</DialogTitle>
         <form
@@ -146,35 +166,37 @@ export const DashboardChartManager = ({
           />
           <label>
             {t('mart')}
-            <select
+            <SelectField
+              aria-label={t('mart')}
               value={mart}
-              onChange={(event) => {
-                setMart(event.target.value);
+              onValueChange={(value) => {
+                setMart(value);
                 setColumn('');
               }}
             >
-              <option value="">{t('chooseMart')}</option>
+              <SelectOption value="">{t('chooseMart')}</SelectOption>
               {marts.data?.marts.map((name) => (
-                <option key={name} value={name}>
+                <SelectOption key={name} value={name}>
                   {name}
-                </option>
+                </SelectOption>
               ))}
-            </select>
+            </SelectField>
           </label>
           <label>
             {t('filterColumn')}
-            <select
+            <SelectField
+              aria-label={t('filterColumn')}
               value={column}
               disabled={!mart || columns.isPending}
-              onChange={(event) => setColumn(event.target.value)}
+              onValueChange={setColumn}
             >
-              <option value="">{t('filterColumn')}</option>
+              <SelectOption value="">{t('filterColumn')}</SelectOption>
               {availableColumns.map((name) => (
-                <option key={name} value={name}>
+                <SelectOption key={name} value={name}>
                   {name}
-                </option>
+                </SelectOption>
               ))}
-            </select>
+            </SelectField>
           </label>
           {marts.isError && <p role="alert">{marts.error.message}</p>}
           {columns.isError && <p role="alert">{columns.error.message}</p>}

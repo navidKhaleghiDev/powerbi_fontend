@@ -1,36 +1,25 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { useNavigate } from '@tanstack/react-router';
 import {
+  ArrowLeft,
   BarChart3,
   ChartArea,
   ChartLine,
   ChartPie,
   Circle,
-  Clock3,
-  Database,
-  GitBranch,
-  LayoutDashboard,
-  LogOut,
   Play,
-  Plus,
-  Redo2,
   RefreshCw,
   Save,
-  Workflow,
   Settings2,
   Shapes,
   Square,
-  StickyNote,
   Table2,
   Trash2,
-  Undo2,
-  X,
   type LucideIcon,
 } from 'lucide-react';
 import { useEffect, useReducer, useRef, useState, type KeyboardEvent } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
-import { clearAuthTokens } from '@/features/auth/api/auth-api';
 import {
   getSemanticModelTables,
   semanticCatalogTable,
@@ -48,15 +37,17 @@ import {
   reduceWorkbook,
   workbookHistory,
   workbookFilterLimit,
+  workbookFilterOperators,
   type Sheet,
   type Workbook,
   type WorkbookFilter,
 } from '@/features/dashboards/lib/local-workbook';
 import { useWorkbookCatalog } from '@/features/dashboards/lib/use-workbook-catalog';
-import { beginDrag, sheetType, type CatalogField } from '@/features/dashboards/lib/workbook-drag';
 import { readWorkbook, saveWorkbook } from '@/features/dashboards/lib/workbook-storage';
+import { DashboardListView } from '@/features/dashboards/organisms/DashboardListView';
 import { DashboardOverview } from '@/features/dashboards/organisms/DashboardOverview';
 import { SavedDashboardPanel } from '@/features/dashboards/organisms/SavedDashboardPanel';
+import { SheetsListView } from '@/features/dashboards/organisms/SheetsListView';
 import { WorkbookAxisShelf } from '@/features/dashboards/organisms/WorkbookAxisShelf';
 import { WorkbookDashboard } from '@/features/dashboards/organisms/WorkbookDashboard';
 import { WorkbookFilterShelf } from '@/features/dashboards/organisms/WorkbookFilterShelf';
@@ -67,19 +58,21 @@ import { WorkbookTableCatalog } from '@/features/dashboards/organisms/WorkbookTa
 import {
   createKpiChart,
   deleteKpiChart,
+  getKpiChart,
   listKpiDashboards,
   type KpiChartType,
   type MartTableDetails,
 } from '@/features/kpis/api/kpi-api';
 import { parseChartInfo } from '@/features/kpis/lib/chart-draft';
 import { IconTooltip } from '@/shared/components/molecules/icon-tooltip';
-import { confirmDestructiveAction } from '@/shared/lib/confirm-destructive-action';
 import { createId } from '@/shared/lib/create-id';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Checkbox } from '@/shared/ui/atoms/checkbox/checkbox';
 import { Input } from '@/shared/ui/atoms/input/input';
 import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
+
+import type { CatalogField } from '@/features/dashboards/lib/workbook-drag';
 
 const chartIcons: Record<Chart, LucideIcon> = {
   automatic: Play,
@@ -93,12 +86,11 @@ const chartIcons: Record<Chart, LucideIcon> = {
   pie: ChartPie,
 };
 
-export const LocalWorkbookPage = () => {
+export const LocalWorkbookPage = ({ initialView = 'dashboard' }: { initialView?: string }) => {
   const t = useTranslations('localWorkbook');
-  const home = useTranslations('dashboardHome');
-  const kpis = useTranslations('kpis');
   const locale = useLocale();
   const navigate = useNavigate();
+  const home = useTranslations('dashboardHome');
   const [history, dispatch] = useReducer(reduceWorkbook, null, () => {
     const defaults = defaultWorkbook(t('workbook'), t('sheetNumber', { number: 1 }));
     const saved = readWorkbook();
@@ -108,7 +100,7 @@ export const LocalWorkbookPage = () => {
   });
   const workbook = history.current;
   const persistedWorkbook = useRef(workbook);
-  const [selectedView, setView] = useState('dashboard');
+  const [selectedView, setView] = useState(initialView);
   const dashboards = useQuery({
     queryKey: ['kpi-dashboards'],
     queryFn: ({ signal }) => listKpiDashboards(signal),
@@ -122,15 +114,12 @@ export const LocalWorkbookPage = () => {
     ? { ...workbook, ...draft }
     : { ...workbook, dashboard: [], dashboardCards: {}, dashboardNotes: [], refreshSeconds: 0 };
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [sheetToClose, setSheetToClose] = useState<string | null>(null);
-  const [logoutOpen, setLogoutOpen] = useState(false);
   const [filterTarget, setFilterTarget] = useState<{
     sheetId: string;
     field: CatalogField;
     condition?: WorkbookFilter;
   }>();
   const sheet = workbook.sheets.find(({ id }) => id === selectedView);
-  const closingSheet = workbook.sheets.find(({ id }) => id === sheetToClose);
   const { signedIn, catalog } = useWorkbookCatalog({ enabled: Boolean(sheet?.table) });
   const semanticId = sheet?.table.startsWith('semantic:') ? Number(sheet.table.slice(9)) : null;
   const semanticTables = useQuery({
@@ -141,6 +130,9 @@ export const LocalWorkbookPage = () => {
   });
   const queryClient = useQueryClient();
   const [chartSaveMessage, setChartSaveMessage] = useState('');
+  const [dashboardSaveMessage, setDashboardSaveMessage] = useState('');
+  const [chartOpenError, setChartOpenError] = useState('');
+  const [confirmChartDelete, setConfirmChartDelete] = useState(false);
   const canSaveChart = Boolean(
     (sheet?.widgetTitle || sheet?.name)?.trim() &&
     sheet?.table &&
@@ -164,7 +156,9 @@ export const LocalWorkbookPage = () => {
         description: sheet.description.trim(),
         table_name: sheet.table,
         dimension: sheet.dimension,
-        ...(sheet.dimension ? { dimension_granularity: sheet.dimensionGranularity } : {}),
+        ...(sheet.dimension && dimension && isDateColumn(dimension.type)
+          ? { dimension_granularity: sheet.dimensionGranularity }
+          : {}),
         ...(sheet.measure ? { measure: sheet.measure } : {}),
         aggregation: sheet.aggregation,
         filters: sheet.filters,
@@ -221,7 +215,12 @@ export const LocalWorkbookPage = () => {
     ? findTable(sheet?.table ?? '')?.columns.find(({ name }) => name === sheet?.dimension)
     : undefined;
   const view =
-    selectedView === 'source' || selectedView === 'semantic' || sheet || savedDashboard
+    selectedView === 'source' ||
+    selectedView === 'semantic' ||
+    selectedView === 'dashboard-list' ||
+    selectedView === 'sheets-list' ||
+    sheet ||
+    savedDashboard
       ? selectedView
       : 'dashboard';
   const navigateHistory = (type: 'undo' | 'redo') => {
@@ -229,6 +228,47 @@ export const LocalWorkbookPage = () => {
     dispatch({ type });
   };
   const change = (update: (current: Workbook) => Workbook) => dispatch({ type: 'edit', update });
+  const openSavedChart = async (id: number) => {
+    setChartOpenError('');
+    try {
+      const { chart } = await queryClient.fetchQuery({
+        queryKey: ['kpi-chart', id],
+        queryFn: ({ signal }) => getKpiChart(id, signal),
+      });
+      const existing = workbook.sheets.find((item) => item.savedChartId === id);
+      if (existing) {
+        setChartSaveMessage('');
+        setView(existing.id);
+        return;
+      }
+      const sheetId = createId();
+      const chartKind = chart.info?.chart_type ?? chart.info?.type;
+      const mapped: Sheet = {
+        ...blankSheet(sheetId, chart.title),
+        savedChartId: id,
+        widgetTitle: chart.title,
+        description: chart.description ?? '',
+        table: chart.table_name ?? '',
+        dimension: chart.dimension ?? '',
+        dimensionGranularity: chart.dimension_granularity ?? 'exact',
+        measure: chart.measure ?? '',
+        aggregation: chart.aggregation,
+        filters: (chart.filters ?? []).filter((filter): filter is WorkbookFilter =>
+          workbookFilterOperators.some((operator) => operator === filter.operator),
+        ),
+        chart:
+          chartKind === 'line' || chartKind === 'pie' || chartKind === 'table' ? chartKind : 'bar',
+        infoJson: JSON.stringify(chart.info ?? {}),
+        xAxisTitle: chart.info?.x_label ?? '',
+        yAxisTitle: chart.info?.y_label ?? '',
+      };
+      change((current) => ({ ...current, sheets: [...current.sheets, mapped] }));
+      setChartSaveMessage('');
+      setView(sheetId);
+    } catch (error) {
+      setChartOpenError(error instanceof Error ? error.message : t('catalogRetry'));
+    }
+  };
   const changeDashboard = (id: number, update: (current: Workbook) => Workbook) =>
     change((current) => {
       const key = String(id);
@@ -359,25 +399,6 @@ export const LocalWorkbookPage = () => {
     });
     setView(id);
   };
-  const closeSheet = (id: string) => {
-    const index = workbook.sheets.findIndex((item) => item.id === id);
-    if (index < 0) return;
-    if (selectedView === id) {
-      setView(workbook.sheets[index + 1]?.id ?? workbook.sheets[index - 1]?.id ?? 'dashboard');
-    }
-    if (filterTarget?.sheetId === id) setFilterTarget(undefined);
-    change((current) => ({
-      ...current,
-      sheets: current.sheets.filter((item) => item.id !== id),
-      dashboard: current.dashboard.filter((sheetId) => sheetId !== id),
-      dashboardDrafts: Object.fromEntries(
-        Object.entries(current.dashboardDrafts).map(([key, value]) => [
-          key,
-          { ...value, dashboard: value.dashboard.filter((sheetId) => sheetId !== id) },
-        ]),
-      ),
-    }));
-  };
   const handleShortcuts = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
     if (event.code === 'KeyS') {
@@ -396,235 +417,32 @@ export const LocalWorkbookPage = () => {
     }
   };
   return (
-    <div className="nb-workbook" onKeyDown={handleShortcuts}>
-      <header className="nb-workbook-chrome">
-        <div className="nb-workbook-header">
-          <strong className="nb-workbook-brand" dir="ltr">
-            NETBI
-          </strong>
-          <IconTooltip label={t('logout')}>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              className="nb-workbook-logout"
-              aria-label={t('logout')}
-              onClick={() => setLogoutOpen(true)}
-            >
-              <LogOut size={17} aria-hidden />
-            </Button>
-          </IconTooltip>
-        </div>
-        <div className="nb-workbook-toolbar" role="group" aria-label={t('toolbar')}>
-          <div className="nb-workbook-tool-group nb-workbook-nav-group">
-            <IconTooltip label={t('workspace')}>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-label={t('workspace')}
-                aria-pressed={view === 'dashboard'}
-                onClick={() => setView('dashboard')}
-              >
-                <LayoutDashboard size={16} aria-hidden />
-              </Button>
-            </IconTooltip>
-            <IconTooltip label={t('model')}>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-label={t('model')}
-                aria-pressed={view === 'source'}
-                onClick={() => setView('source')}
-              >
-                <Database size={16} aria-hidden />
-              </Button>
-            </IconTooltip>
-            <IconTooltip label={locale === 'fa' ? 'لایه معنایی' : 'Semantic Layer'}>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-label={locale === 'fa' ? 'لایه معنایی' : 'Semantic Layer'}
-                aria-pressed={view === 'semantic'}
-                onClick={() => setView('semantic')}
-              >
-                <GitBranch size={16} aria-hidden />
-              </Button>
-            </IconTooltip>
-            <IconTooltip label={home('createDataFlow')}>
-              <Link
-                className="nb-workbook-toolbar-link"
-                to="/$locale/data-flows/new"
-                params={{ locale }}
-                aria-label={home('createDataFlow')}
-              >
-                <Workflow size={16} aria-hidden />
-              </Link>
-            </IconTooltip>
-            <IconTooltip label={home('createChart')}>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-label={home('createChart')}
-                onClick={addSheet}
-              >
-                <BarChart3 size={16} aria-hidden />
-              </Button>
-            </IconTooltip>
-            <IconTooltip label={kpis('savedDashboards')}>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-label={kpis('savedDashboards')}
-                onClick={() => setView('dashboard')}
-              >
-                <LayoutDashboard size={16} aria-hidden />
-              </Button>
-            </IconTooltip>
-          </div>
-          <div className="nb-workbook-tool-group">
-            <IconTooltip label={t('undo')}>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-keyshortcuts="Control+Z Meta+Z"
-                disabled={!history.past.length}
-                onClick={() => navigateHistory('undo')}
-              >
-                <Undo2 size={15} aria-hidden />
-              </Button>
-            </IconTooltip>
-            <IconTooltip label={t('redo')}>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y"
-                disabled={!history.future.length}
-                onClick={() => navigateHistory('redo')}
-              >
-                <Redo2 size={15} aria-hidden />
-              </Button>
-            </IconTooltip>
-          </div>
-          {savedDashboard && (
-            <div
-              className="nb-workbook-tool-group nb-workbook-dashboard-toolbar"
-              role="group"
-              aria-label={t('dashboardActions')}
-            >
-              <IconTooltip label={t('addNote')}>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={() =>
-                    changeDashboard(savedDashboard.id, (current) => ({
-                      ...current,
-                      dashboardNotes: [
-                        ...current.dashboardNotes,
-                        { id: createId(), title: t('newNote'), text: '' },
-                      ],
-                    }))
-                  }
-                >
-                  <StickyNote size={16} aria-hidden />
-                </Button>
-              </IconTooltip>
-              <IconTooltip label={t('refreshDashboard')}>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={() => {
-                    void queryClient.invalidateQueries({ queryKey: ['workbook-result'] });
-                    void queryClient.invalidateQueries({ queryKey: ['kpi-chart'] });
-                  }}
-                >
-                  <RefreshCw size={16} aria-hidden />
-                </Button>
-              </IconTooltip>
-              <IconTooltip
-                label={`${t('autoRefresh')}: ${activeDashboardWorkbook.refreshSeconds ? `${activeDashboardWorkbook.refreshSeconds}s` : t('refreshOff')}`}
-              >
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  data-active={activeDashboardWorkbook.refreshSeconds > 0 || undefined}
-                  onClick={() =>
-                    changeDashboard(savedDashboard.id, (current) => {
-                      const intervals = [0, 30, 60, 300];
-                      return {
-                        ...current,
-                        refreshSeconds:
-                          intervals[
-                            (intervals.indexOf(current.refreshSeconds) + 1) % intervals.length
-                          ],
-                      };
-                    })
-                  }
-                >
-                  <Clock3 size={16} aria-hidden />
-                </Button>
-              </IconTooltip>
-            </div>
-          )}
+    <div
+      className={
+        sheet || savedDashboardId !== null || view === 'semantic' || view === 'source'
+          ? 'nb-workbook nb-workbook-detail-view'
+          : 'nb-workbook'
+      }
+      onKeyDown={handleShortcuts}
+    >
+      {(sheet || savedDashboardId !== null || view === 'semantic' || view === 'source') && (
+        <div className="nb-workbook-backbar">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => {
+              if (view === 'semantic' || view === 'source') {
+                void navigate({ to: '/$locale/datasets', params: { locale } });
+              } else {
+                setView(initialView);
+              }
+            }}
+          >
+            <ArrowLeft size={18} aria-hidden />
+            {locale === 'fa' ? 'بازگشت' : 'Back'}
+          </Button>
           {sheet && (
-            <div className="nb-workbook-tool-group nb-workbook-save-group">
-              <IconTooltip
-                label={
-                  sheet.savedChartId
-                    ? t('chartAlreadySaved')
-                    : canSaveChart
-                      ? t('saveChartToServer')
-                      : t('chartSaveIncomplete')
-                }
-              >
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={t('saveChartToServer')}
-                  disabled={
-                    !canSaveChart ||
-                    Boolean(sheet.savedChartId) ||
-                    saveChart.isPending ||
-                    removeChart.isPending
-                  }
-                  onClick={() => {
-                    setChartSaveMessage('');
-                    saveChart.mutate(sheet);
-                  }}
-                >
-                  <Save size={16} aria-hidden />
-                </Button>
-              </IconTooltip>
-              <IconTooltip label={sheet.savedChartId ? t('deleteSavedChart') : t('noSavedChart')}>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={t('deleteSavedChart')}
-                  disabled={!sheet.savedChartId || saveChart.isPending || removeChart.isPending}
-                  onClick={() => {
-                    if (
-                      !sheet.savedChartId ||
-                      !confirmDestructiveAction(t('confirmDeleteSavedChart'))
-                    )
-                      return;
-                    setChartSaveMessage('');
-                    removeChart.mutate({ sheetId: sheet.id, chartId: sheet.savedChartId });
-                  }}
-                >
-                  <Trash2 size={16} aria-hidden />
-                </Button>
-              </IconTooltip>
+            <div className="nb-workbook-backbar-actions">
               {chartSaveMessage && (
                 <span
                   role={saveChart.isError || removeChart.isError ? 'alert' : 'status'}
@@ -633,10 +451,120 @@ export const LocalWorkbookPage = () => {
                   {chartSaveMessage}
                 </span>
               )}
+              <Button
+                type="button"
+                variant="outline"
+                className="nb-sheet-delete-action"
+                disabled={!sheet.savedChartId || saveChart.isPending || removeChart.isPending}
+                title={sheet.savedChartId ? t('deleteSavedChart') : t('noSavedChart')}
+                onClick={() => setConfirmChartDelete(true)}
+              >
+                <Trash2 size={16} aria-hidden />
+                {t('deleteSavedChart')}
+              </Button>
+              <Button
+                type="button"
+                className="nb-sheet-save-action"
+                disabled={
+                  !canSaveChart ||
+                  Boolean(sheet.savedChartId) ||
+                  saveChart.isPending ||
+                  removeChart.isPending
+                }
+                title={
+                  sheet.savedChartId
+                    ? t('chartAlreadySaved')
+                    : canSaveChart
+                      ? t('saveChartToServer')
+                      : t('chartSaveIncomplete')
+                }
+                onClick={() => {
+                  setChartSaveMessage('');
+                  saveChart.mutate(sheet);
+                }}
+              >
+                <Save size={16} aria-hidden />
+                {t('saveChartToServer')}
+              </Button>
+            </div>
+          )}
+          {savedDashboard && (
+            <div className="nb-workbook-backbar-actions">
+              {dashboardSaveMessage && (
+                <span role="status" className="nb-workbook-save-message">
+                  {dashboardSaveMessage}
+                </span>
+              )}
+              <Button
+                type="button"
+                variant="outline"
+                className="nb-dashboard-refresh-action"
+                onClick={() => {
+                  void queryClient.invalidateQueries({ queryKey: ['workbook-result'] });
+                  void queryClient.invalidateQueries({ queryKey: ['kpi-chart'] });
+                  void queryClient.invalidateQueries({ queryKey: ['kpi-dashboards'] });
+                }}
+              >
+                <RefreshCw size={16} aria-hidden />
+                {t('refreshDashboard')}
+              </Button>
+              <Button
+                type="button"
+                className="nb-sheet-save-action"
+                onClick={() => {
+                  try {
+                    saveWorkbook(workbook);
+                    persistedWorkbook.current = workbook;
+                    setDashboardSaveMessage(
+                      locale === 'fa'
+                        ? 'چیدمان در این مرورگر ذخیره شد.'
+                        : 'Layout saved in this browser.',
+                    );
+                  } catch {
+                    setDashboardSaveMessage(
+                      locale === 'fa'
+                        ? 'ذخیره چیدمان در مرورگر انجام نشد.'
+                        : 'Could not save the layout in this browser.',
+                    );
+                  }
+                }}
+              >
+                <Save size={16} aria-hidden />
+                {locale === 'fa' ? 'ذخیره چیدمان' : 'Save layout'}
+              </Button>
             </div>
           )}
         </div>
-      </header>
+      )}
+      <Dialog
+        open={confirmChartDelete && Boolean(sheet?.savedChartId)}
+        onClose={() => setConfirmChartDelete(false)}
+      >
+        <header>
+          <DialogTitle>{t('deleteSavedChart')}</DialogTitle>
+        </header>
+        <p>{t('confirmDeleteSavedChart')}</p>
+        <footer className="app-confirm-actions">
+          <Button type="button" variant="outline" onClick={() => setConfirmChartDelete(false)}>
+            {locale === 'fa' ? 'انصراف' : 'Cancel'}
+          </Button>
+          <Button
+            type="button"
+            disabled={removeChart.isPending}
+            onClick={() => {
+              if (!sheet?.savedChartId) return;
+              setChartSaveMessage('');
+              removeChart.mutate(
+                { sheetId: sheet.id, chartId: sheet.savedChartId },
+                { onSuccess: () => setConfirmChartDelete(false) },
+              );
+            }}
+          >
+            {locale === 'fa' ? 'حذف' : 'Delete'}
+          </Button>
+        </footer>
+        {removeChart.isError && <p role="alert">{removeChart.error.message}</p>}
+      </Dialog>
       <div className="nb-workbook-stage">
         {view === 'source' && <WorkbookSource />}
         {view === 'semantic' && <WorkbookSemanticLayer />}
@@ -984,7 +912,22 @@ export const LocalWorkbookPage = () => {
           </div>
         )}
         {view === 'dashboard' && (
-          <DashboardOverview onOpen={(id) => setView(`saved-dashboard:${id}`)} />
+          <DashboardOverview
+            onOpen={(id) => setView(`saved-dashboard:${id}`)}
+            onOpenChart={(id) => void openSavedChart(id)}
+            chartOpenError={chartOpenError}
+            onCreateSheet={addSheet}
+          />
+        )}
+        {view === 'dashboard-list' && (
+          <DashboardListView onOpen={(id) => setView(`saved-dashboard:${id}`)} />
+        )}
+        {view === 'sheets-list' && (
+          <SheetsListView
+            onOpen={(id) => void openSavedChart(id)}
+            onCreate={addSheet}
+            openError={chartOpenError}
+          />
         )}
         {savedDashboard && (
           <WorkbookDashboard
@@ -992,12 +935,15 @@ export const LocalWorkbookPage = () => {
             title={savedDashboard.title}
             workbook={activeDashboardWorkbook}
             serverControls={
-              <SavedDashboardPanel
-                mode="controls"
-                selectedId={savedDashboard.id}
-                layout={activeDashboardWorkbook}
-                change={(update) => changeDashboard(savedDashboard.id, update)}
-              />
+              <>
+                <SavedDashboardPanel
+                  mode="controls"
+                  onCreateSheet={addSheet}
+                  selectedId={savedDashboard.id}
+                  layout={activeDashboardWorkbook}
+                  change={(update) => changeDashboard(savedDashboard.id, update)}
+                />
+              </>
             }
             serverCharts={
               <SavedDashboardPanel
@@ -1018,125 +964,6 @@ export const LocalWorkbookPage = () => {
             change={(update) => changeDashboard(savedDashboard.id, update)}
           />
         )}
-        <nav className="nb-workbook-tabs" aria-label={t('workbook')}>
-          <Button
-            variant="ghost"
-            size="auto"
-            type="button"
-            aria-pressed={view === 'source'}
-            onClick={() => setView('source')}
-          >
-            <Database size={16} aria-hidden />
-            {locale === 'fa' ? 'مارت‌ها' : 'Marts'}
-          </Button>
-          <Button
-            variant="ghost"
-            size="auto"
-            type="button"
-            aria-pressed={view === 'semantic'}
-            onClick={() => setView('semantic')}
-          >
-            <Workflow size={16} aria-hidden />
-            {locale === 'fa' ? 'لایه معنایی' : 'Semantic Layer'}
-          </Button>
-          {workbook.sheets.map((item) => (
-            <div className="nb-workbook-sheet-tab" data-active={view === item.id} key={item.id}>
-              <Button
-                variant="ghost"
-                size="auto"
-                type="button"
-                aria-pressed={view === item.id}
-                draggable
-                onDragStart={(event) => beginDrag(event, sheetType, item.id)}
-                onClick={() => setView(item.id)}
-              >
-                <BarChart3 size={16} aria-hidden />
-                {item.name || t('untitled')}
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                type="button"
-                className="nb-workbook-sheet-close"
-                aria-label={t('closeSheet', { name: item.name || t('untitled') })}
-                title={t('closeSheet', { name: item.name || t('untitled') })}
-                onClick={() => setSheetToClose(item.id)}
-              >
-                <X size={13} aria-hidden />
-              </Button>
-            </div>
-          ))}
-          <Button
-            variant="ghost"
-            size="auto"
-            type="button"
-            aria-pressed={view === 'dashboard'}
-            onClick={() => setView('dashboard')}
-          >
-            <LayoutDashboard size={16} aria-hidden />
-            {t('workspace')}
-          </Button>
-          {dashboards.data?.map((item) => (
-            <Button
-              key={item.id}
-              variant="ghost"
-              size="auto"
-              type="button"
-              aria-pressed={view === `saved-dashboard:${item.id}`}
-              onClick={() => setView(`saved-dashboard:${item.id}`)}
-            >
-              <LayoutDashboard size={16} aria-hidden />
-              {item.title}
-            </Button>
-          ))}
-          <Button variant="ghost" size="auto" type="button" onClick={addSheet}>
-            <Plus size={16} aria-hidden />
-            {t('newSheet')}
-          </Button>
-        </nav>
-        <Dialog open={Boolean(closingSheet)} onClose={() => setSheetToClose(null)}>
-          <header>
-            <DialogTitle>{t('closeSheetTitle')}</DialogTitle>
-          </header>
-          <p>{t('closeSheetWarning', { name: closingSheet?.name || t('untitled') })}</p>
-          <footer>
-            <Button type="button" variant="outline" onClick={() => setSheetToClose(null)}>
-              {t('cancelCloseSheet')}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                if (sheetToClose) closeSheet(sheetToClose);
-                setSheetToClose(null);
-              }}
-            >
-              {t('confirmCloseSheet')}
-            </Button>
-          </footer>
-        </Dialog>
-        <Dialog open={logoutOpen} onClose={() => setLogoutOpen(false)}>
-          <header>
-            <DialogTitle>{t('logoutTitle')}</DialogTitle>
-          </header>
-          <p>{t('logoutWarning')}</p>
-          <footer>
-            <Button type="button" variant="outline" onClick={() => setLogoutOpen(false)}>
-              {t('cancelLogout')}
-            </Button>
-            <Button
-              type="button"
-              onClick={() => {
-                setLogoutOpen(false);
-                clearAuthTokens();
-                queryClient.clear();
-                void navigate({ to: '/$locale/login', params: { locale }, replace: true });
-              }}
-            >
-              {t('confirmLogout')}
-            </Button>
-          </footer>
-        </Dialog>
       </div>
     </div>
   );

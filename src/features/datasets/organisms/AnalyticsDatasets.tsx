@@ -30,6 +30,7 @@ import {
   createDatasetFormSchema,
   type DatasetFormValues,
 } from '@/features/datasets/lib/dataset-form-schema';
+import { EmptyStateIllustration } from '@/shared/components/atoms/EmptyStateIllustration';
 import { IconTooltip } from '@/shared/components/molecules/icon-tooltip';
 import { createId } from '@/shared/lib/create-id';
 import { Button, buttonVariants } from '@/shared/ui/atoms/button/button';
@@ -504,7 +505,7 @@ export const AnalyticsDatasets = ({
             </table>
             {!datasets.isLoading && !datasets.data?.length && (
               <div className="analytics-dataset-empty">
-                <Database aria-hidden="true" />
+                <EmptyStateIllustration />
                 <strong>{t('noDatasets')}</strong>
                 <p>{t('noDatasetsAdmin')}</p>
               </div>

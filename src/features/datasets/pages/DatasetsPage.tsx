@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, Navigate, useParams } from '@tanstack/react-router';
-import { LayoutDashboard } from 'lucide-react';
+import { Database, LayoutDashboard } from 'lucide-react';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { analyticsRequest, type AnalyticsMetadata } from '@/features/datasets/api/analytics';
@@ -16,20 +16,23 @@ const DatasetWorkspace = ({
   datasetId?: number;
 }) => {
   const t = useTranslations('analytics');
+  const sidebar = useTranslations('sidebar');
   const locale = useLocale();
   const metadata = useQuery({
     queryKey: ['analytics-metadata'],
     queryFn: ({ signal }) =>
       analyticsRequest<AnalyticsMetadata>('metadata/', undefined, undefined, signal),
     retry: false,
+    meta: { errorPresentation: 'inline' },
   });
 
   if (metadata.data && !metadata.data.can_manage)
     return <Navigate to="/$locale/dashboard" params={{ locale }} replace />;
 
   return (
-    <section className="analytics-management dataset-workspace">
-      <header className="flex justify-end">
+    <section className="analytics-management dataset-workspace workspace-route-content">
+      <header className="workspace-route-header flex items-center justify-between">
+        <h1>{sidebar('datasets')}</h1>
         <IconTooltip label={t('titleDashboard')}>
           <Link
             to="/$locale/dashboard"
@@ -41,8 +44,12 @@ const DatasetWorkspace = ({
         </IconTooltip>
       </header>
       {metadata.isError ? (
-        <div role="alert">
-          <p>{metadata.error.message}</p>
+        <div className="workspace-route-empty" role="alert">
+          <span className="workspace-route-empty-icon">
+            <Database size={22} aria-hidden="true" />
+          </span>
+          <h2>{sidebar('datasets')}</h2>
+          <p>{t('datasetsUnavailable')}</p>
           <Button onClick={() => void metadata.refetch()}>{t('retry')}</Button>
         </div>
       ) : metadata.data ? (

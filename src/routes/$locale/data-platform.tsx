@@ -1,5 +1,7 @@
-import { createFileRoute, redirect } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
+
+import { LocalWorkbookPage } from '@/features/dashboards/pages/LocalWorkbookPage';
 
 export const Route = createFileRoute('/$locale/data-platform')({
-  beforeLoad: ({ params }) => redirect({ to: '/$locale/dashboard', params, replace: true }),
+  component: () => <LocalWorkbookPage initialView="source" />,
 });

@@ -132,11 +132,13 @@ export const SavedDashboardPanel = ({
   change,
   selectedId,
   mode = 'charts',
+  onCreateSheet,
 }: {
   layout: Workbook;
   change: (update: (current: Workbook) => Workbook) => void;
   selectedId: number | null;
   mode?: 'controls' | 'charts';
+  onCreateSheet?: () => void;
 }) => {
   const t = useTranslations('kpis');
   const local = useTranslations('localWorkbook');
@@ -202,6 +204,7 @@ export const SavedDashboardPanel = ({
               {mode === 'controls' && (
                 <>
                   <DashboardChartManager
+                    onCreateSheet={onCreateSheet}
                     dashboardId={dashboardId}
                     charts={dashboard.data.charts}
                     onChanged={() => {

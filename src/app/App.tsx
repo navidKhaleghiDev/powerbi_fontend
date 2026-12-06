@@ -3,8 +3,8 @@ import { useEffect } from 'react';
 import { IntlProvider } from 'use-intl';
 
 import { WorkspaceShell } from '@/app/layouts/app-layout';
-import { PageTransition } from '@/app/layouts/PageTransition';
 import { WorkspaceProviders } from '@/app/providers/WorkspaceProviders';
+import { EmptyStateIllustration } from '@/shared/components/atoms/EmptyStateIllustration';
 import { Typography } from '@/shared/ui/atoms/typography/typography';
 
 import en from '../../public/locales/en.json';
@@ -15,7 +15,14 @@ export const LocaleWorkspace = () => {
   const { pathname } = useLocation();
   const routePath = pathname.replace(/\/$/, '');
   const login = routePath.endsWith('/login');
-  const workbook = routePath === `/${locale}/dashboard`;
+  const workbook = [
+    `/${locale}/dashboard`,
+    `/${locale}/dashboards`,
+    `/${locale}/sheets`,
+    `/${locale}/datasets`,
+    `/${locale}/semantic-layer`,
+    `/${locale}/data-platform`,
+  ].includes(routePath);
   const messages = locale === 'en' ? en : fa;
 
   useEffect(() => {
@@ -28,7 +35,6 @@ export const LocaleWorkspace = () => {
   return (
     <IntlProvider locale={locale} messages={messages} timeZone="Asia/Tehran">
       <WorkspaceProviders>
-        <PageTransition />
         <a
           href="#workspace-content"
           className="sr-only rounded-xl bg-white px-4 py-3 text-blue-700 shadow-lg focus:not-sr-only focus:fixed focus:inset-s-4 focus:top-4 focus:z-50"
@@ -37,12 +43,8 @@ export const LocaleWorkspace = () => {
         </a>
         {login ? (
           <Outlet />
-        ) : workbook ? (
-          <main id="workspace-content" className="netbi-editor-main" tabIndex={-1}>
-            <Outlet />
-          </main>
         ) : (
-          <WorkspaceShell>
+          <WorkspaceShell editor={workbook}>
             <Outlet />
           </WorkspaceShell>
         )}
@@ -52,7 +54,8 @@ export const LocaleWorkspace = () => {
 };
 
 export const NotFound = () => (
-  <main className="p-8">
+  <main className="app-not-found p-8">
+    <EmptyStateIllustration />
     <Typography as="h1" variant={null}>
       404
     </Typography>

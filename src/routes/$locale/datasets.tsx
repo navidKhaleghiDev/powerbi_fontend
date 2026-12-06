@@ -1,5 +1,7 @@
-import { createFileRoute, redirect } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
+
+import { DatasetsLandingPage } from '@/features/datasets/pages/DatasetsLandingPage';
 
 export const Route = createFileRoute('/$locale/datasets')({
-  beforeLoad: ({ params }) => redirect({ to: '/$locale/dashboard', params, replace: true }),
+  component: DatasetsLandingPage,
 });

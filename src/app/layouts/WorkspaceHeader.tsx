@@ -1,42 +1,113 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Link, useLocation } from '@tanstack/react-router';
-import { LogOut } from 'lucide-react';
+import { useNavigate } from '@tanstack/react-router';
+import { Bell, ChevronDown, Languages, LayoutGrid, LogOut, Moon } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { clearAuthTokens } from '@/features/auth/api/auth-api';
-import { toast } from '@/shared/lib/toast';
-import { Typography } from '@/shared/ui/atoms/typography/typography';
+import { useUserProfile } from '@/features/auth/lib/use-user-profile';
+import { useOutsideClick } from '@/shared/hooks/useOutsideClick';
+import { Button } from '@/shared/ui/atoms/button/button';
+import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
 export const WorkspaceHeader = () => {
+  const t = useTranslations('workspaceHeader');
+  const studio = useTranslations('studio');
   const locale = useLocale();
-  const t = useTranslations('studio');
-  const d = useTranslations('dashboard');
   const queryClient = useQueryClient();
-  const dashboard = useLocation().pathname.replace(/\/$/, '').endsWith('/dashboard');
+  const navigate = useNavigate();
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
+  useOutsideClick(profileRef, () => setProfileOpen(false), profileOpen);
+  const [logoutOpen, setLogoutOpen] = useState(false);
+  const profile = useUserProfile();
+  const name =
+    [profile.data?.first_name, profile.data?.last_name].filter(Boolean).join(' ').trim() ||
+    profile.data?.username ||
+    t('account');
+  const initials = name.trim().slice(0, 1).toUpperCase();
+
   return (
-    <header className="workspace-header">
-      <div className="workspace-header-copy">
-        <Typography as="h1" variant="h4">
-          {dashboard ? d('title') : t('workspaceTitle')}
-        </Typography>
-        <Typography variant="body3Medium">
-          {dashboard ? d('description') : t('design.sectionHelp.overview')}
-        </Typography>
+    <header className="workspace-product-header" aria-label={t('header')}>
+      <div className="workspace-product-header-tools">
+        <div ref={profileRef} className="workspace-product-profile-wrapper">
+          <button
+            type="button"
+            className="workspace-product-profile"
+            aria-expanded={profileOpen}
+            onClick={() => setProfileOpen((open) => !open)}
+          >
+            <ChevronDown size={16} aria-hidden="true" />
+            <div className="workspace-product-profile-copy">
+              <strong dir="auto">{name}</strong>
+              <span dir="auto">{profile.data?.email || t('account')}</span>
+            </div>
+            <span className="workspace-product-avatar" aria-hidden="true">
+              {initials}
+            </span>
+          </button>
+          {profileOpen && (
+            <div className="workspace-product-profile-menu">
+              <button
+                type="button"
+                onClick={() => {
+                  setProfileOpen(false);
+                  setLogoutOpen(true);
+                }}
+              >
+                <LogOut size={17} aria-hidden /> {studio('logout')}
+              </button>
+            </div>
+          )}
+        </div>
+        <span className="workspace-product-divider" aria-hidden="true" />
+        <span className="workspace-product-tool" role="img" aria-label={t('notifications')}>
+          <Bell size={18} aria-hidden="true" />
+        </span>
+        <span className="workspace-product-tool" role="img" aria-label={t('appearance')}>
+          <Moon size={18} aria-hidden="true" />
+        </span>
+        <span className="workspace-product-tool" role="img" aria-label={t('language')}>
+          <Languages size={18} aria-hidden="true" />
+        </span>
       </div>
-      <Link
-        to="/$locale/login"
-        params={{ locale }}
-        replace
-        onClick={() => {
-          clearAuthTokens();
-          queryClient.clear();
-          toast.success();
-        }}
-        className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm hover:bg-slate-50"
+      <div className="workspace-product-identity">
+        <span>{t('productArea')}</span>
+        <span className="workspace-product-divider" aria-hidden="true" />
+        <strong>NETBI</strong>
+        <span className="workspace-product-mark" aria-hidden="true">
+          <LayoutGrid size={21} strokeWidth={2} />
+        </span>
+      </div>
+      <Dialog
+        open={logoutOpen}
+        onClose={() => setLogoutOpen(false)}
+        className="workspace-logout-dialog"
       >
-        <LogOut size={16} aria-hidden="true" />
-        {t('logout')}
-      </Link>
+        <header>
+          <DialogTitle>{studio('logout')}</DialogTitle>
+        </header>
+        <p>
+          {locale === 'fa'
+            ? 'آیا می‌خواهید از حساب کاربری خود خارج شوید؟'
+            : 'Are you sure you want to log out?'}
+        </p>
+        <footer className="app-confirm-actions">
+          <Button type="button" variant="outline" onClick={() => setLogoutOpen(false)}>
+            {locale === 'fa' ? 'انصراف' : 'Cancel'}
+          </Button>
+          <Button
+            type="button"
+            onClick={() => {
+              clearAuthTokens();
+              queryClient.clear();
+              void navigate({ to: '/$locale/login', params: { locale }, replace: true });
+            }}
+          >
+            {studio('logout')}
+          </Button>
+        </footer>
+      </Dialog>
     </header>
   );
 };

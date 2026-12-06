@@ -12,16 +12,20 @@ import { Check, Copy } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useLocale } from 'use-intl';
 
+import { EmptyStateIllustration } from '@/shared/components/atoms/EmptyStateIllustration';
+
 import type { PreviewFormat } from '@/features/dashboards/api/semantic-preview';
 
 export const SemanticCodeView = ({
   value,
   format,
   emptyMessage,
+  showEmptyIllustration = false,
 }: {
   value: string;
   format: PreviewFormat;
   emptyMessage?: string;
+  showEmptyIllustration?: boolean;
 }) => {
   const host = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
@@ -70,9 +74,10 @@ export const SemanticCodeView = ({
       </div>
       <div ref={host} className="nb-semantic-code" dir="ltr" />
       {!value && emptyMessage && (
-        <p className="nb-semantic-code-placeholder" role="status">
-          {emptyMessage}
-        </p>
+        <div className="nb-semantic-code-placeholder" role="status">
+          {showEmptyIllustration && <EmptyStateIllustration />}
+          <p>{emptyMessage}</p>
+        </div>
       )}
     </div>
   );

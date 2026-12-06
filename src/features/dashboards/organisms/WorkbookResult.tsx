@@ -9,6 +9,7 @@ import {
   getSemanticModelTables,
   querySemanticModel,
   semanticCatalogTable,
+  semanticFieldName,
 } from '@/features/dashboards/api/saved-semantic-models';
 import {
   isDateColumn,
@@ -59,12 +60,14 @@ export const WorkbookResult = ({
       ? semanticCatalogTable(semanticId, semanticTables.data)
       : (catalog.data?.find(({ name }) => name === sheet.table) ?? martTable.data)
     : undefined;
-  const dimension = table?.columns.find(({ name }) => name === sheet.dimension);
+  const normalizeField = (name: string) =>
+    semanticId !== null && name ? semanticFieldName(name, 0) : name;
+  const dimension = table?.columns.find(({ name }) => name === normalizeField(sheet.dimension));
   const measure = table?.columns.find(
-    ({ name, type }) => name === sheet.measure && isNumericColumn(type),
+    ({ name, type }) => name === normalizeField(sheet.measure) && isNumericColumn(type),
   );
   const missingFilterColumn = sheet.filters.some(
-    (filter) => !table?.columns.some(({ name }) => name === filter.column),
+    (filter) => !table?.columns.some(({ name }) => name === normalizeField(filter.column)),
   );
   const dateDimension = Boolean(dimension && isDateColumn(dimension.type));
   const request: KpiQuery | null =
@@ -88,7 +91,14 @@ export const WorkbookResult = ({
     queryFn: ({ signal }) => {
       if (!request) throw new Error('Missing worksheet query');
       return semanticId !== null
-        ? querySemanticModel(semanticId, sheet, signal)
+        ? querySemanticModel(
+            semanticId,
+            {
+              ...sheet,
+              dimensionGranularity: dateDimension ? sheet.dimensionGranularity : undefined,
+            },
+            signal,
+          )
         : queryKpi(request, signal);
     },
     enabled: request !== null,

@@ -272,6 +272,22 @@
     "frontendOnlyNotice": "Connected data services and saved changes are not available. CSV previews stay in your browser.",
     "reportsMockNotice": "Development mock data · All orders, reports, approvals, and timestamps are fictional. No live services are connected. Save and publish actions require a backend."
   },
+  "workspaceHeader": {
+    "header": "Product header",
+    "account": "Account",
+    "productArea": "Analytics workspace",
+    "notifications": "Notifications",
+    "appearance": "Appearance",
+    "language": "Language"
+  },
+  "datasetsLanding": {
+    "title": "Datasets",
+    "description": "Choose how you want to prepare your data.",
+    "semanticTitle": "Semantic layer",
+    "semanticDescription": "Define relationships and build semantic models.",
+    "martsTitle": "Marts",
+    "martsDescription": "Build and manage data marts."
+  },
   "notifications": {
     "successTitle": "Success",
     "errorTitle": "Something went wrong",
@@ -356,6 +372,15 @@
     "completeDescription": "The server accepted {name} for {table}.",
     "startAnother": "Create another flow",
     "secureCredentials": "Source credentials are held in page memory for this setup and sent only to the configured API server."
+  },
+  "sidebar": {
+    "indicators": "KPIs",
+    "dashboards": "Reports",
+    "home": "Home",
+    "datasets": "Datasets",
+    "dataHub": "Data hub",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar"
   },
   "studio": {
     "workspaceTitle": "Data workspace",
@@ -1323,6 +1348,7 @@
     "saveDashboard": "Save dashboard",
     "saving": "Saving…",
     "manageDatasets": "Datasets & mappings",
+    "datasetsUnavailable": "Datasets are unavailable right now. Try again when the data service is connected.",
     "reload": "Reload saved dashboard",
     "from": "Business period: from",
     "toExclusive": "To (exclusive)",
@@ -1490,6 +1516,47 @@
     "mart": "Mart",
     "chooseMart": "Choose a mart",
     "chooseFilterValue": "Choose a value"
+  },
+  "kpiListing": {
+    "title": "Indicators",
+    "description": "View the key indicators and their details.",
+    "addIndicator": "Add indicator",
+    "unavailable": "Indicators are unavailable right now.",
+    "retry": "Try again",
+    "emptyTitle": "No indicators yet",
+    "emptyHelp": "Create an indicator to get started.",
+    "noDescription": "No description",
+    "details": "Details",
+    "source": "Source",
+    "dimension": "Dimension",
+    "aggregation": "Calculation"
+  },
+  "dashboardListing": {
+    "categories": "Browse workspace content",
+    "dashboards": "Dashboards",
+    "sheets": "Sheets",
+    "indicators": "Indicators",
+    "addDashboard": "Add dashboard",
+    "description": "See related charts and indicators in one view.",
+    "sheetsDescription": "Open and edit the chart sheets in this workspace.",
+    "chartsUnavailable": "Charts are unavailable right now.",
+    "unavailable": "Dashboards are unavailable right now.",
+    "retry": "Try again"
+  },
+  "overviewHome": {
+    "welcome": "Welcome!",
+    "welcomeNamed": "Welcome, {name}!",
+    "create": "Create",
+    "dashboards": "Dashboards",
+    "sheets": "Sheets",
+    "indicators": "Indicators",
+    "itemCount": "{count} items",
+    "viewDashboards": "View all dashboards",
+    "viewIndicators": "View all indicators",
+    "createSheet": "Create a sheet",
+    "openSheet": "Open sheet",
+    "noSheets": "No sheets yet.",
+    "noIndicators": "No indicators yet."
   },
   "kpis": {
     "customInfoJson": "Additional widget info (JSON)",

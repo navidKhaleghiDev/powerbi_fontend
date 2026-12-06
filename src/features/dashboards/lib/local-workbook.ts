@@ -19,7 +19,7 @@ export const workbookAggregations = [
   'count',
   'uniqExact',
 ] as const satisfies readonly KpiAggregation[];
-export const dimensionGranularities = ['day', 'exact'] as const;
+export const dimensionGranularities = ['exact', 'day'] as const;
 export const defaultChartColor = '#3656c6';
 export type Chart = (typeof chartTypes)[number];
 
@@ -103,7 +103,7 @@ export const blankSheet = (id: string, name: string): Sheet => ({
   description: '',
   table: '',
   dimension: '',
-  dimensionGranularity: 'day',
+  dimensionGranularity: 'exact',
   measure: '',
   aggregation: 'sum',
   filters: [],

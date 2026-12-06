@@ -272,6 +272,22 @@
     "frontendOnlyNotice": "سرویس‌های دادهٔ متصل و ذخیرهٔ تغییرات در دسترس نیستند. پیش‌نمایش CSV در مرورگر شما انجام می‌شود.",
     "reportsMockNotice": "دادهٔ نمایشی توسعه · همهٔ سفارش‌ها، گزارش‌ها، تأییدها و زمان‌ها فرضی هستند. سرویس واقعی متصل نیست. ذخیره و انتشار به بک‌اند نیاز دارند."
   },
+  "workspaceHeader": {
+    "header": "نوار محصول",
+    "account": "حساب کاربری",
+    "productArea": "دفتر تحلیل",
+    "notifications": "اعلان‌ها",
+    "appearance": "ظاهر",
+    "language": "زبان"
+  },
+  "datasetsLanding": {
+    "title": "مجموعه‌داده‌ها",
+    "description": "برای آماده‌سازی داده‌های خود یک بخش را انتخاب کنید.",
+    "semanticTitle": "لایه معنایی",
+    "semanticDescription": "ارتباط جدول‌ها را تعریف و مدل‌های معنایی را ایجاد کنید.",
+    "martsTitle": "مارت‌ها",
+    "martsDescription": "مارت‌های داده را ایجاد و مدیریت کنید."
+  },
   "notifications": {
     "successTitle": "موفقیت",
     "errorTitle": "مشکلی پیش آمد",
@@ -356,6 +372,15 @@
     "completeDescription": "سرور درخواست {name} برای {table} را پذیرفت.",
     "startAnother": "ایجاد جریان دیگر",
     "secureCredentials": "اطلاعات ورود مبدأ برای این راه‌اندازی در حافظهٔ صفحه نگهداری و فقط به سرور API تنظیم‌شده ارسال می‌شوند."
+  },
+  "sidebar": {
+    "indicators": "شاخص‌ها",
+    "dashboards": "گزارش‌ها",
+    "home": "نمای کلی",
+    "datasets": "مجموعه‌داده‌ها",
+    "dataHub": "هاب داده",
+    "collapse": "بستن نوار کناری",
+    "expand": "باز کردن نوار کناری"
   },
   "studio": {
     "workspaceTitle": "فضای کاری داده",
@@ -1323,6 +1348,7 @@
     "saveDashboard": "ذخیره داشبورد",
     "saving": "در حال ذخیره…",
     "manageDatasets": "مجموعه‌داده‌ها و نگاشت‌ها",
+    "datasetsUnavailable": "مجموعه‌داده‌ها اکنون در دسترس نیستند. پس از اتصال سرویس داده دوباره تلاش کنید.",
     "reload": "بارگذاری داشبورد ذخیره‌شده",
     "from": "بازهٔ کسب‌وکار: از",
     "toExclusive": "تا (بدون احتساب این روز)",
@@ -1490,6 +1516,47 @@
     "mart": "مارت",
     "chooseMart": "انتخاب مارت",
     "chooseFilterValue": "انتخاب مقدار"
+  },
+  "kpiListing": {
+    "title": "شاخص‌ها",
+    "description": "مقدار و جزئیات شاخص‌های کلیدی را ببینید.",
+    "addIndicator": "افزودن شاخص",
+    "unavailable": "شاخص‌ها اکنون در دسترس نیستند.",
+    "retry": "تلاش دوباره",
+    "emptyTitle": "هنوز شاخصی وجود ندارد",
+    "emptyHelp": "برای شروع، یک شاخص بسازید.",
+    "noDescription": "بدون توضیح",
+    "details": "جزئیات",
+    "source": "منبع",
+    "dimension": "بُعد",
+    "aggregation": "محاسبه"
+  },
+  "dashboardListing": {
+    "categories": "مرور محتوای فضای کار",
+    "dashboards": "داشبوردها",
+    "sheets": "برگه‌ها",
+    "indicators": "شاخص‌ها",
+    "addDashboard": "افزودن داشبورد",
+    "description": "نمودارها و شاخص‌های مرتبط را در یک نما ببینید.",
+    "sheetsDescription": "برگه‌های نمودار این فضای کار را باز و ویرایش کنید.",
+    "chartsUnavailable": "نمودارها اکنون در دسترس نیستند.",
+    "unavailable": "داشبوردها اکنون در دسترس نیستند.",
+    "retry": "تلاش دوباره"
+  },
+  "overviewHome": {
+    "welcome": "خوش آمدید!",
+    "welcomeNamed": "{name}، خوش آمدید!",
+    "create": "ایجاد",
+    "dashboards": "داشبوردها",
+    "sheets": "برگه‌ها",
+    "indicators": "شاخص‌ها",
+    "itemCount": "{count} مورد",
+    "viewDashboards": "مشاهدهٔ همهٔ داشبوردها",
+    "viewIndicators": "مشاهدهٔ همهٔ شاخص‌ها",
+    "createSheet": "ایجاد برگه",
+    "openSheet": "باز کردن برگه",
+    "noSheets": "هنوز برگه‌ای وجود ندارد.",
+    "noIndicators": "هنوز شاخصی وجود ندارد."
   },
   "kpis": {
     "customInfoJson": "اطلاعات تکمیلی ویجت (JSON)",

@@ -29,6 +29,7 @@ import {
   SemanticRelationshipGraph,
   type SemanticRelation,
 } from '@/features/dashboards/molecules/SemanticRelationshipGraph';
+import { EmptyStateIllustration } from '@/shared/components/atoms/EmptyStateIllustration';
 import { Input } from '@/shared/ui/atoms/input/input';
 
 const name = (value: unknown) => (typeof value === 'string' ? value : '');
@@ -550,9 +551,7 @@ export const WorkbookSemanticLayer = () => {
               />
             ) : (
               <div className="nb-source-discovery-empty nb-semantic-empty-state" role="status">
-                <span className="nb-semantic-empty-icon" aria-hidden>
-                  <GitBranch size={24} />
-                </span>
+                <EmptyStateIllustration />
                 <strong>{emptyTitle}</strong>
                 <p>{emptyHint}</p>
               </div>
@@ -591,6 +590,12 @@ export const WorkbookSemanticLayer = () => {
             <SemanticCodeView
               value={previewText}
               format={activeTab}
+              showEmptyIllustration={
+                selectedModel === null &&
+                !previewMutation.isPending &&
+                !previewMutation.isError &&
+                selected.length === 0
+              }
               emptyMessage={
                 selectedModel !== null
                   ? fa

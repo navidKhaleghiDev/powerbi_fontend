@@ -38,7 +38,7 @@ const sheetSchema = sheetIdentity.extend({
   table: z.string(),
   semanticModelId: z.number().int().positive().optional(),
   dimension: z.string(),
-  dimensionGranularity: z.enum(dimensionGranularities).default('day'),
+  dimensionGranularity: z.enum(dimensionGranularities).default('exact'),
   measure: z.string(),
   aggregation: z.enum(workbookAggregations).default('sum'),
   filters: z

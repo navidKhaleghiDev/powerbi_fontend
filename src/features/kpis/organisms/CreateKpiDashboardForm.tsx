@@ -1,31 +1,25 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 
-import {
-  attachKpiChart,
-  createKpiChart,
-  createKpiDashboard,
-  getKpiAvailableTables,
-} from '@/features/kpis/api/kpi-api';
-import {
-  isValidChart,
-  newChart,
-  toKpiChart,
-  type ChartDraft,
-} from '@/features/kpis/lib/chart-draft';
+import { createKpiDashboard } from '@/features/kpis/api/kpi-api';
 import {
   createDashboardFormSchema,
   type DashboardFormValues,
 } from '@/features/kpis/lib/dashboard-form-schema';
-import { KpiChartEditor } from '@/features/kpis/organisms/KpiChartEditor';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Input } from '@/shared/ui/atoms/input/input';
 
-export const CreateKpiDashboardForm = ({ onCreated }: { onCreated: (id: number) => void }) => {
+export const CreateKpiDashboardForm = ({
+  onCreated,
+  onCancel,
+}: {
+  onCreated: (id: number) => void;
+  onCancel: () => void;
+}) => {
   const t = useTranslations('kpis');
+  const analytics = useTranslations('analytics');
   const client = useQueryClient();
   const {
     register,
@@ -37,21 +31,12 @@ export const CreateKpiDashboardForm = ({ onCreated }: { onCreated: (id: number) 
     defaultValues: { title: '', description: '' },
   });
   const title = useWatch({ control, name: 'title' });
-  const [charts, setCharts] = useState<ChartDraft[]>([]);
-  const tables = useQuery({
-    queryKey: ['kpi-tables'],
-    queryFn: ({ signal }) => getKpiAvailableTables(signal),
-  });
   const create = useMutation({
     mutationFn: async (values: DashboardFormValues) => {
       const dashboard = await createKpiDashboard({
         title: values.title,
         description: values.description,
       });
-      for (const [position, draft] of charts.entries()) {
-        const chart = await createKpiChart(toKpiChart(draft, position));
-        await attachKpiChart(dashboard.id, chart.id);
-      }
       return dashboard;
     },
     onSuccess: (dashboard) => {
@@ -66,7 +51,7 @@ export const CreateKpiDashboardForm = ({ onCreated }: { onCreated: (id: number) 
       className="kpi-management-panel space-y-4"
       noValidate
       onSubmit={handleSubmit((values) => {
-        if (charts.every(isValidChart)) create.mutate(values);
+        create.mutate(values);
       })}
     >
       <h3 className="text-xl font-semibold">{t('createDashboard')}</h3>
@@ -79,30 +64,21 @@ export const CreateKpiDashboardForm = ({ onCreated }: { onCreated: (id: number) 
         {t('dashboardDescription')}
         <Input {...register('description')} />
       </label>
-      {tables.isPending && <p role="status">{t('loadingTables')}</p>}
-      {tables.isError && <p role="alert">{tables.error.message}</p>}
-      {tables.data?.length === 0 && <p>{t('noTables')}</p>}
-      {charts.map((chart) => (
-        <KpiChartEditor
-          key={chart.id}
-          chart={chart}
-          tables={tables.data ?? []}
-          onChange={(updated) =>
-            setCharts((items) => items.map((item) => (item.id === updated.id ? updated : item)))
-          }
-          onRemove={() => setCharts((items) => items.filter((item) => item.id !== chart.id))}
-        />
-      ))}
       <div className="nb-dashboard-create-actions flex flex-wrap gap-3">
         <Button
           type="button"
           variant="outline"
-          disabled={!tables.data?.length}
-          onClick={() => setCharts((items) => [...items, newChart()])}
+          className="nb-dashboard-create-cancel"
+          onClick={onCancel}
+          disabled={create.isPending}
         >
-          {t('addChart')}
+          {analytics('cancel')}
         </Button>
-        <Button disabled={create.isPending || !title.trim() || !charts.every(isValidChart)}>
+        <Button
+          type="submit"
+          className="nb-dashboard-create-submit"
+          disabled={create.isPending || !title.trim()}
+        >
           {t('saveDashboard')}
         </Button>
       </div>

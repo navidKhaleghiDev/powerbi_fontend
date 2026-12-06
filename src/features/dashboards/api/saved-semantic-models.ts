@@ -34,29 +34,43 @@ export const getSemanticModelTables = async (
   return result.tables;
 };
 
+export const semanticFieldName = (columnName: string, index: number): string => {
+  const parts = columnName.split('.');
+  if (parts.length >= 3 && /^(source|t\d+)$/.test(parts[0] ?? '')) return parts.slice(1).join('.');
+  return parts.length > 1 ? columnName : `${index === 0 ? 'source' : `t${index}`}.${columnName}`;
+};
+
 export const semanticCatalogTable = (id: number, tables: KpiTable[]): KpiTable => ({
   name: `semantic:${id}`,
   engine: '',
   columns: tables.flatMap((table, index) =>
     table.columns.map((column) => ({
       ...column,
-      name: `${index === 0 ? 'source' : `t${index}`}.${column.name}`,
+      name: semanticFieldName(column.name, index),
     })),
   ),
 });
 
 export const querySemanticModel = async (
   id: number,
-  query: Pick<Sheet, 'dimension' | 'measure' | 'aggregation' | 'filters'>,
+  query: Pick<Sheet, 'dimension' | 'measure' | 'aggregation' | 'filters'> & {
+    dimensionGranularity?: Sheet['dimensionGranularity'];
+  },
   signal?: AbortSignal,
 ): Promise<KpiResult> => {
   const result = await http.post<KpiResult>(
     API_KPIS_SEMANTIC_MODELS_ID_QUERY(id),
     {
-      dimension: query.dimension,
-      ...(query.measure ? { measure: query.measure } : {}),
+      dimension: query.dimension ? semanticFieldName(query.dimension, 0) : '',
+      ...(query.dimension && query.dimensionGranularity
+        ? { dimension_granularity: query.dimensionGranularity }
+        : {}),
+      ...(query.measure ? { measure: semanticFieldName(query.measure, 0) } : {}),
       aggregation: query.measure ? query.aggregation : 'count',
-      filters: query.filters,
+      filters: query.filters.map((filter) => ({
+        ...filter,
+        column: semanticFieldName(filter.column, 0),
+      })),
       limit: 100,
     },
     { signal },

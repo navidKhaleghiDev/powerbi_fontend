@@ -2,6 +2,8 @@ import { Check, ChevronDown, Search } from 'lucide-react';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import { useOutsideClick } from '@/shared/hooks/useOutsideClick';
+
 type Props = {
   value: string;
   options: string[];
@@ -23,6 +25,15 @@ export const LocalColumnCombobox = ({
   const [query, setQuery] = useState('');
   const controlRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  useOutsideClick(
+    controlRef,
+    () => {
+      setOpen(false);
+      setQuery('');
+    },
+    open,
+    listRef,
+  );
   const [popup, setPopup] = useState<{
     top: number;
     left: number;

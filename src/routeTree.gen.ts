@@ -14,10 +14,13 @@ import { Route as LocaleRouteRouteImport } from './routes/$locale/route'
 import { Route as LocaleIndexRouteImport } from './routes/$locale/index'
 import { Route as LocaleCdcConnectionsRouteRouteImport } from './routes/$locale/cdc-connections/route'
 import { Route as LocaleDashboardRouteImport } from './routes/$locale/dashboard'
+import { Route as LocaleDashboardsRouteImport } from './routes/$locale/dashboards'
 import { Route as LocaleDataPlatformRouteImport } from './routes/$locale/data-platform'
 import { Route as LocaleDatasetsRouteImport } from './routes/$locale/datasets'
 import { Route as LocaleKpisRouteRouteImport } from './routes/$locale/kpis/route'
 import { Route as LocaleLoginRouteImport } from './routes/$locale/login'
+import { Route as LocaleSemanticLayerRouteImport } from './routes/$locale/semantic-layer'
+import { Route as LocaleSheetsRouteImport } from './routes/$locale/sheets'
 import { Route as LocaleCdcConnectionsIndexRouteImport } from './routes/$locale/cdc-connections/index'
 import { Route as LocaleCdcConnectionsNewRouteImport } from './routes/$locale/cdc-connections/new'
 import { Route as LocaleDataFlowsIndexRouteImport } from './routes/$locale/data-flows/index'
@@ -56,6 +59,11 @@ const LocaleDashboardRoute = LocaleDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => LocaleRouteRoute,
 } as any)
+const LocaleDashboardsRoute = LocaleDashboardsRouteImport.update({
+  id: '/dashboards',
+  path: '/dashboards',
+  getParentRoute: () => LocaleRouteRoute,
+} as any)
 const LocaleDataPlatformRoute = LocaleDataPlatformRouteImport.update({
   id: '/data-platform',
   path: '/data-platform',
@@ -74,6 +82,16 @@ const LocaleKpisRouteRoute = LocaleKpisRouteRouteImport.update({
 const LocaleLoginRoute = LocaleLoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => LocaleRouteRoute,
+} as any)
+const LocaleSemanticLayerRoute = LocaleSemanticLayerRouteImport.update({
+  id: '/semantic-layer',
+  path: '/semantic-layer',
+  getParentRoute: () => LocaleRouteRoute,
+} as any)
+const LocaleSheetsRoute = LocaleSheetsRouteImport.update({
+  id: '/sheets',
+  path: '/sheets',
   getParentRoute: () => LocaleRouteRoute,
 } as any)
 const LocaleCdcConnectionsIndexRoute =
@@ -142,9 +160,12 @@ export interface FileRoutesByFullPath {
   '/$locale/cdc-connections': typeof LocaleCdcConnectionsRouteRouteWithChildren
   '/$locale/kpis': typeof LocaleKpisRouteRouteWithChildren
   '/$locale/dashboard': typeof LocaleDashboardRoute
+  '/$locale/dashboards': typeof LocaleDashboardsRoute
   '/$locale/data-platform': typeof LocaleDataPlatformRoute
   '/$locale/datasets': typeof LocaleDatasetsRouteWithChildren
   '/$locale/login': typeof LocaleLoginRoute
+  '/$locale/semantic-layer': typeof LocaleSemanticLayerRoute
+  '/$locale/sheets': typeof LocaleSheetsRoute
   '/$locale/': typeof LocaleIndexRoute
   '/$locale/cdc-connections/new': typeof LocaleCdcConnectionsNewRoute
   '/$locale/data-flows/new': typeof LocaleDataFlowsNewRoute
@@ -161,9 +182,12 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$locale/dashboard': typeof LocaleDashboardRoute
+  '/$locale/dashboards': typeof LocaleDashboardsRoute
   '/$locale/data-platform': typeof LocaleDataPlatformRoute
   '/$locale/datasets': typeof LocaleDatasetsRouteWithChildren
   '/$locale/login': typeof LocaleLoginRoute
+  '/$locale/semantic-layer': typeof LocaleSemanticLayerRoute
+  '/$locale/sheets': typeof LocaleSheetsRoute
   '/$locale': typeof LocaleIndexRoute
   '/$locale/cdc-connections/new': typeof LocaleCdcConnectionsNewRoute
   '/$locale/data-flows/new': typeof LocaleDataFlowsNewRoute
@@ -184,9 +208,12 @@ export interface FileRoutesById {
   '/$locale/cdc-connections': typeof LocaleCdcConnectionsRouteRouteWithChildren
   '/$locale/kpis': typeof LocaleKpisRouteRouteWithChildren
   '/$locale/dashboard': typeof LocaleDashboardRoute
+  '/$locale/dashboards': typeof LocaleDashboardsRoute
   '/$locale/data-platform': typeof LocaleDataPlatformRoute
   '/$locale/datasets': typeof LocaleDatasetsRouteWithChildren
   '/$locale/login': typeof LocaleLoginRoute
+  '/$locale/semantic-layer': typeof LocaleSemanticLayerRoute
+  '/$locale/sheets': typeof LocaleSheetsRoute
   '/$locale/': typeof LocaleIndexRoute
   '/$locale/cdc-connections/new': typeof LocaleCdcConnectionsNewRoute
   '/$locale/data-flows/new': typeof LocaleDataFlowsNewRoute
@@ -208,9 +235,12 @@ export interface FileRouteTypes {
     | '/$locale/cdc-connections'
     | '/$locale/kpis'
     | '/$locale/dashboard'
+    | '/$locale/dashboards'
     | '/$locale/data-platform'
     | '/$locale/datasets'
     | '/$locale/login'
+    | '/$locale/semantic-layer'
+    | '/$locale/sheets'
     | '/$locale/'
     | '/$locale/cdc-connections/new'
     | '/$locale/data-flows/new'
@@ -227,9 +257,12 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/$locale/dashboard'
+    | '/$locale/dashboards'
     | '/$locale/data-platform'
     | '/$locale/datasets'
     | '/$locale/login'
+    | '/$locale/semantic-layer'
+    | '/$locale/sheets'
     | '/$locale'
     | '/$locale/cdc-connections/new'
     | '/$locale/data-flows/new'
@@ -249,9 +282,12 @@ export interface FileRouteTypes {
     | '/$locale/cdc-connections'
     | '/$locale/kpis'
     | '/$locale/dashboard'
+    | '/$locale/dashboards'
     | '/$locale/data-platform'
     | '/$locale/datasets'
     | '/$locale/login'
+    | '/$locale/semantic-layer'
+    | '/$locale/sheets'
     | '/$locale/'
     | '/$locale/cdc-connections/new'
     | '/$locale/data-flows/new'
@@ -308,6 +344,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleDashboardRouteImport
       parentRoute: typeof LocaleRouteRoute
     }
+    '/$locale/dashboards': {
+      id: '/$locale/dashboards'
+      path: '/dashboards'
+      fullPath: '/$locale/dashboards'
+      preLoaderRoute: typeof LocaleDashboardsRouteImport
+      parentRoute: typeof LocaleRouteRoute
+    }
     '/$locale/data-platform': {
       id: '/$locale/data-platform'
       path: '/data-platform'
@@ -334,6 +377,20 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/$locale/login'
       preLoaderRoute: typeof LocaleLoginRouteImport
+      parentRoute: typeof LocaleRouteRoute
+    }
+    '/$locale/semantic-layer': {
+      id: '/$locale/semantic-layer'
+      path: '/semantic-layer'
+      fullPath: '/$locale/semantic-layer'
+      preLoaderRoute: typeof LocaleSemanticLayerRouteImport
+      parentRoute: typeof LocaleRouteRoute
+    }
+    '/$locale/sheets': {
+      id: '/$locale/sheets'
+      path: '/sheets'
+      fullPath: '/$locale/sheets'
+      preLoaderRoute: typeof LocaleSheetsRouteImport
       parentRoute: typeof LocaleRouteRoute
     }
     '/$locale/cdc-connections/': {
@@ -471,9 +528,12 @@ interface LocaleRouteRouteChildren {
   LocaleCdcConnectionsRouteRoute: typeof LocaleCdcConnectionsRouteRouteWithChildren
   LocaleKpisRouteRoute: typeof LocaleKpisRouteRouteWithChildren
   LocaleDashboardRoute: typeof LocaleDashboardRoute
+  LocaleDashboardsRoute: typeof LocaleDashboardsRoute
   LocaleDataPlatformRoute: typeof LocaleDataPlatformRoute
   LocaleDatasetsRoute: typeof LocaleDatasetsRouteWithChildren
   LocaleLoginRoute: typeof LocaleLoginRoute
+  LocaleSemanticLayerRoute: typeof LocaleSemanticLayerRoute
+  LocaleSheetsRoute: typeof LocaleSheetsRoute
   LocaleIndexRoute: typeof LocaleIndexRoute
   LocaleDataFlowsNewRoute: typeof LocaleDataFlowsNewRoute
   LocaleDataFlowsIndexRoute: typeof LocaleDataFlowsIndexRoute
@@ -483,9 +543,12 @@ const LocaleRouteRouteChildren: LocaleRouteRouteChildren = {
   LocaleCdcConnectionsRouteRoute: LocaleCdcConnectionsRouteRouteWithChildren,
   LocaleKpisRouteRoute: LocaleKpisRouteRouteWithChildren,
   LocaleDashboardRoute: LocaleDashboardRoute,
+  LocaleDashboardsRoute: LocaleDashboardsRoute,
   LocaleDataPlatformRoute: LocaleDataPlatformRoute,
   LocaleDatasetsRoute: LocaleDatasetsRouteWithChildren,
   LocaleLoginRoute: LocaleLoginRoute,
+  LocaleSemanticLayerRoute: LocaleSemanticLayerRoute,
+  LocaleSheetsRoute: LocaleSheetsRoute,
   LocaleIndexRoute: LocaleIndexRoute,
   LocaleDataFlowsNewRoute: LocaleDataFlowsNewRoute,
   LocaleDataFlowsIndexRoute: LocaleDataFlowsIndexRoute,
