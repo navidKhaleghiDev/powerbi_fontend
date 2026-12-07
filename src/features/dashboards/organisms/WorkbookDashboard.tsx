@@ -2,11 +2,10 @@ import { GripVertical, Trash2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'use-intl';
 
+import { WorkbookResult } from '@/features/charts/organisms/WorkbookResult';
 import { receiveDrag, sheetType } from '@/features/dashboards/lib/workbook-drag';
 import { confirmDestructiveAction } from '@/shared/lib/confirm-destructive-action';
 import { Button } from '@/shared/ui/atoms/button/button';
-
-import { WorkbookResult } from './WorkbookResult';
 
 import type { Workbook } from '@/features/dashboards/lib/local-workbook';
 

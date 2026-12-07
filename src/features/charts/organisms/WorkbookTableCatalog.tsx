@@ -136,7 +136,7 @@ const CatalogColumns = ({
 export const WorkbookTableCatalog = ({ onColumnPick }: { onColumnPick?: ColumnPick }) => {
   const t = useTranslations('localWorkbook');
   const locale = useLocale();
-  const [activeTab, setActiveTab] = useState<'marts' | 'semantic'>('marts');
+  const [activeTab, setActiveTab] = useState<'marts' | 'semantic'>('semantic');
   const { signedIn } = useWorkbookCatalog({ enabled: false });
   const queryClient = useQueryClient();
   const marts = useQuery({
@@ -151,7 +151,9 @@ export const WorkbookTableCatalog = ({ onColumnPick }: { onColumnPick?: ColumnPi
     enabled: signedIn,
     retry: false,
   });
-  const [openedModel, setOpenedModel] = useState<number | null>(null);
+  const [modelSelection, setOpenedModel] = useState<number | null | undefined>(undefined);
+  const openedModel =
+    modelSelection === undefined ? (models.data?.[0]?.id ?? null) : modelSelection;
   const modelTables = useQuery({
     queryKey: ['semantic-model-tables', openedModel],
     queryFn: ({ signal }) => getSemanticModelTables(openedModel ?? 0, signal),
@@ -197,7 +199,13 @@ export const WorkbookTableCatalog = ({ onColumnPick }: { onColumnPick?: ColumnPi
 
   return (
     <aside
-      className={`nb-workbook-sidebar nb-workbook-catalog${activeTab === 'semantic' ? 'nb-workbook-catalog-semantic' : ''}`}
+      className={[
+        'nb-workbook-sidebar',
+        'nb-workbook-catalog',
+        activeTab === 'semantic' && 'nb-workbook-catalog-semantic',
+      ]
+        .filter(Boolean)
+        .join(' ')}
       aria-label={t('tables')}
     >
       {!signedIn ? (
@@ -424,11 +432,13 @@ export const WorkbookTableCatalog = ({ onColumnPick }: { onColumnPick?: ColumnPi
                               }));
                             return (
                               <div className="nb-workbook-semantic-table" key={table.name}>
-                                <strong className="nb-workbook-semantic-table-heading">
-                                  <Table2 size={13} aria-hidden />
-                                  <bdi>{table.name}</bdi>
-                                  <span>{columns.length}</span>
-                                </strong>
+                                {!term && (
+                                  <strong className="nb-workbook-semantic-table-heading">
+                                    <Table2 size={13} aria-hidden />
+                                    <bdi>{table.name}</bdi>
+                                    <span>{columns.length}</span>
+                                  </strong>
+                                )}
                                 <CatalogColumns
                                   tableName={`semantic:${model.id}`}
                                   columns={columns}

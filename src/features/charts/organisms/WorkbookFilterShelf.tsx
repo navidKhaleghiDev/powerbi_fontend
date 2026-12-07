@@ -1,4 +1,4 @@
-import { Settings2, X } from 'lucide-react';
+import { Filter, Settings2, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 
@@ -223,7 +223,9 @@ export const WorkbookFilterShelf = ({
   });
 
   return (
-    <fieldset
+    <div
+      role="group"
+      aria-label={t('filtersShelf')}
       className="nb-workbook-appearance nb-workbook-filters"
       data-drag-over={dragOver || undefined}
       onDragOver={(event) => {
@@ -242,7 +244,10 @@ export const WorkbookFilterShelf = ({
         drop.onDrop(event);
       }}
     >
-      <legend>{t('filtersShelf')}</legend>
+      <span className="nb-workbook-axis-label">
+        <Filter size={14} aria-hidden />
+        {t('filtersShelf')}
+      </span>
       {!filters.length && !editor && (
         <p className="nb-workbook-filter-hint">
           {t('filterDropHint')}
@@ -331,6 +336,6 @@ export const WorkbookFilterShelf = ({
           )}
         </Dialog>
       )}
-    </fieldset>
+    </div>
   );
 };

@@ -1,0 +1,360 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useNavigate, useParams } from '@tanstack/react-router';
+import { useEffect, useReducer, useRef, useState, type KeyboardEvent } from 'react';
+import { useLocale, useTranslations } from 'use-intl';
+
+import { isSheetReadyToSave } from '@/features/charts/lib/chart-design';
+import { toChartSheet, toKpiChartCreate } from '@/features/charts/lib/chart-mapping';
+import { ChartEditorPage } from '@/features/charts/pages/ChartEditorPage';
+import {
+  createSemanticChart,
+  getSemanticModelTables,
+  semanticCatalogTable,
+} from '@/features/dashboards/api/saved-semantic-models';
+import {
+  blankSheet,
+  defaultWorkbook,
+  placeAxisField,
+  reduceWorkbook,
+  workbookHistory,
+  workbookFilterLimit,
+  type AxisShelf,
+  type Sheet,
+  type WorkbookFilter,
+} from '@/features/dashboards/lib/local-workbook';
+import { useWorkbookCatalog } from '@/features/dashboards/lib/use-workbook-catalog';
+import { readWorkbook, saveWorkbook } from '@/features/dashboards/lib/workbook-storage';
+import {
+  createKpiChart,
+  deleteKpiChart,
+  getKpiChart,
+  type MartTableDetails,
+} from '@/features/kpis/api/kpi-api';
+import { createId } from '@/shared/lib/create-id';
+
+import type { CatalogField } from '@/features/dashboards/lib/workbook-drag';
+
+const nextSheetName = (sheets: Sheet[], format: (number: number) => string) => {
+  let number = 1;
+  while (sheets.some(({ name }) => name === format(number))) number++;
+  return format(number);
+};
+
+export const ChartSheetPage = ({ chartId }: { chartId?: number }) => {
+  const t = useTranslations('localWorkbook');
+  const locale = useLocale();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [history, dispatch] = useReducer(reduceWorkbook, null, () =>
+    workbookHistory(readWorkbook() ?? defaultWorkbook(t('sheetNumber', { number: 1 }))),
+  );
+  const workbook = history.current;
+  const [draftSheetId] = useState(createId);
+  const [saveMessage, setSaveMessage] = useState('');
+  const [filterTarget, setFilterTarget] = useState<{
+    field: CatalogField;
+    condition?: WorkbookFilter;
+  }>();
+  const persistedWorkbook = useRef(workbook);
+  const savedChart = useQuery({
+    queryKey: ['kpi-chart', chartId],
+    queryFn: ({ signal }) => getKpiChart(chartId ?? 0, signal),
+    enabled: chartId !== undefined,
+    retry: false,
+  });
+  const openError = savedChart.isError
+    ? savedChart.error instanceof Error
+      ? savedChart.error.message
+      : t('catalogRetry')
+    : '';
+  const activeSheetId = chartId
+    ? workbook.sheets.find(({ savedChartId }) => savedChartId === chartId)?.id
+    : draftSheetId;
+  const sheet = activeSheetId ? workbook.sheets.find(({ id }) => id === activeSheetId) : undefined;
+  const { signedIn, catalog } = useWorkbookCatalog({ enabled: Boolean(sheet?.table) });
+  const semanticId = sheet?.table.startsWith('semantic:') ? Number(sheet.table.slice(9)) : null;
+  const semanticTables = useQuery({
+    queryKey: ['semantic-model-tables', semanticId],
+    queryFn: ({ signal }) => getSemanticModelTables(semanticId ?? 0, signal),
+    enabled: signedIn && semanticId !== null,
+    retry: false,
+  });
+  const findTable = (name: string) =>
+    (name.startsWith('semantic:')
+      ? (() => {
+          const id = Number(name.slice(9));
+          const tables =
+            id === semanticId
+              ? semanticTables.data
+              : queryClient.getQueryData<Awaited<ReturnType<typeof getSemanticModelTables>>>([
+                  'semantic-model-tables',
+                  id,
+                ]);
+          return tables ? semanticCatalogTable(id, tables) : undefined;
+        })()
+      : catalog.data?.find(({ name: tableName }) => tableName === name)) ??
+    queryClient.getQueryData<MartTableDetails>(['workbook-mart-columns', name]);
+  const dimension = signedIn
+    ? findTable(sheet?.table ?? '')?.columns.find(({ name }) => name === sheet?.dimension)
+    : undefined;
+  const canSave = isSheetReadyToSave(sheet);
+  const saveChart = useMutation({
+    mutationFn: (savedSheet: Sheet) => {
+      if (!canSave) throw new Error(t('chartSaveIncomplete'));
+      const chart = toKpiChartCreate(savedSheet, dimension?.type);
+      const id = /^semantic:(\d+)$/.exec(savedSheet.table)?.[1];
+      return id ? createSemanticChart(Number(id), chart) : createKpiChart(chart);
+    },
+    onSuccess: (created, savedSheet) => {
+      dispatch({ type: 'syncSavedChart', sheetId: savedSheet.id, chartId: created.id });
+      setSaveMessage(t('chartSaved'));
+      void navigate({
+        to: '/$locale/reports/sheet/$sheetId',
+        params: { locale, sheetId: String(created.id) },
+        replace: true,
+      });
+      void queryClient.invalidateQueries({ queryKey: ['kpi-charts'] });
+      void queryClient.invalidateQueries({ queryKey: ['kpi-sheets'] });
+    },
+    onError: (error) => setSaveMessage(error.message),
+  });
+  const removeChart = useMutation({
+    mutationFn: (savedChartId: number) => deleteKpiChart(savedChartId),
+    onSuccess: (_, savedChartId) => {
+      if (sheet) dispatch({ type: 'syncSavedChart', sheetId: sheet.id });
+      setSaveMessage(t('chartDeleted'));
+      void queryClient.invalidateQueries({ queryKey: ['kpi-charts'] });
+      void queryClient.invalidateQueries({ queryKey: ['kpi-sheets'] });
+      void queryClient.invalidateQueries({ queryKey: ['kpi-dashboards'] });
+      void queryClient.removeQueries({ queryKey: ['kpi-chart', savedChartId] });
+    },
+    onError: (error) => setSaveMessage(error.message),
+  });
+
+  useEffect(() => {
+    if (chartId) return;
+    dispatch({
+      type: 'edit',
+      update: (current) =>
+        current.sheets.some(({ id }) => id === draftSheetId)
+          ? current
+          : {
+              ...current,
+              sheets: [
+                ...current.sheets,
+                blankSheet(
+                  draftSheetId,
+                  nextSheetName(current.sheets, (number) => t('sheetNumber', { number })),
+                ),
+              ],
+            },
+    });
+  }, [chartId, draftSheetId, t]);
+
+  useEffect(() => {
+    if (!chartId || !savedChart.data) return;
+    const existing = workbook.sheets.find((item) => item.savedChartId === chartId);
+    const mapped = existing ?? toChartSheet(savedChart.data.chart, createId());
+    if (!existing) {
+      dispatch({
+        type: 'edit',
+        update: (current) => ({ ...current, sheets: [...current.sheets, mapped] }),
+      });
+    }
+  }, [chartId, savedChart.data, workbook.sheets]);
+
+  useEffect(() => {
+    if (persistedWorkbook.current === workbook) return;
+    try {
+      saveWorkbook(workbook);
+      persistedWorkbook.current = workbook;
+    } catch {
+      // Keep the current sheet usable when browser storage is unavailable.
+    }
+  }, [workbook]);
+
+  const editSheet = (patch: Partial<Sheet>) => {
+    if (!sheet) return;
+    dispatch({
+      type: 'edit',
+      update: (current) => ({
+        ...current,
+        sheets: current.sheets.map((item) => (item.id === sheet.id ? { ...item, ...patch } : item)),
+      }),
+    });
+  };
+  const updateSheet = (update: (current: Sheet) => Sheet) => {
+    if (!sheet) return;
+    dispatch({
+      type: 'edit',
+      update: (current) => {
+        const active = current.sheets.find(({ id }) => id === sheet.id);
+        if (!active) return current;
+        const updated = update(active);
+        if (updated === active) return current;
+        return {
+          ...current,
+          tables: current.tables.includes(updated.table)
+            ? current.tables
+            : [...current.tables, updated.table],
+          sheets: current.sheets.map((item) => (item.id === sheet.id ? updated : item)),
+        };
+      },
+    });
+  };
+  const assignColumn = (field: CatalogField, shelf: AxisShelf | 'filters') => {
+    if (!sheet || !signedIn) return;
+    const table = findTable(field.table);
+    const column = table?.columns.find(({ name }) => name === field.column);
+    if (!table || !column) return;
+    if (shelf === 'filters') {
+      setFilterTarget({ field });
+      return;
+    }
+    setFilterTarget(undefined);
+    updateSheet((active) => ({
+      ...placeAxisField(active, table.name, column, shelf),
+      semanticModelId: table.name.startsWith('semantic:') ? Number(table.name.slice(9)) : undefined,
+    }));
+  };
+  const targetColumn =
+    signedIn && filterTarget
+      ? findTable(filterTarget.field.table)?.columns.find(
+          ({ name }) => name === filterTarget.field.column,
+        )
+      : undefined;
+  const filterEditor =
+    sheet && filterTarget
+      ? {
+          field: filterTarget.field,
+          type: targetColumn?.type ?? '',
+          condition: filterTarget.condition,
+          error: !targetColumn
+            ? t('filterColumnUnavailable')
+            : sheet.table && sheet.table !== filterTarget.field.table
+              ? t('filterSameTable')
+              : sheet.filters.length >= workbookFilterLimit && !filterTarget.condition
+                ? t('filterLimit')
+                : undefined,
+        }
+      : undefined;
+  const applyFilters = (incoming: WorkbookFilter[]) => {
+    if (!sheet || !filterEditor || filterEditor.error) return;
+    const { table } = filterEditor.field;
+    const condition = filterEditor.condition;
+    updateSheet((active) => {
+      if (active.table && active.table !== table) return active;
+      if (condition && !active.filters.includes(condition)) return active;
+      const replacedColumns = new Set(incoming.map(({ column }) => column));
+      const filters = [
+        ...active.filters.filter((item) => !replacedColumns.has(item.column)),
+        ...incoming,
+      ];
+      if (filters.length > workbookFilterLimit) return active;
+      if (JSON.stringify(active.filters) === JSON.stringify(filters)) return active;
+      return {
+        ...active,
+        table,
+        filters,
+        semanticModelId: table.startsWith('semantic:') ? Number(table.slice(9)) : undefined,
+      };
+    });
+    setFilterTarget(undefined);
+  };
+  const handleShortcuts = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+    if (event.code === 'KeyS') {
+      event.preventDefault();
+      try {
+        saveWorkbook(workbook);
+        persistedWorkbook.current = workbook;
+      } catch {
+        setSaveMessage(
+          locale === 'fa'
+            ? 'ذخیره برگه در مرورگر انجام نشد.'
+            : 'Could not save the sheet in this browser.',
+        );
+      }
+      return;
+    }
+    if (
+      event.target instanceof HTMLElement &&
+      event.target.closest('input, textarea, select, [contenteditable="true"]')
+    )
+      return;
+    if (event.code === 'KeyZ' || event.code === 'KeyY') {
+      event.preventDefault();
+      dispatch({ type: event.shiftKey || event.code === 'KeyY' ? 'redo' : 'undo' });
+      setFilterTarget(undefined);
+    }
+  };
+
+  return (
+    <div className="nb-workbook nb-workbook-detail-view" onKeyDown={handleShortcuts}>
+      {openError ? (
+        <p role="alert" className="p-6">
+          {openError}
+        </p>
+      ) : sheet ? (
+        <ChartEditorPage
+          sheet={sheet}
+          dimensionType={dimension?.type}
+          filterEditor={filterEditor}
+          canSave={canSave}
+          saving={saveChart.isPending}
+          deleting={removeChart.isPending}
+          saveMessage={saveMessage}
+          saveMessageIsError={saveChart.isError || removeChart.isError}
+          deleteError={removeChart.isError ? removeChart.error.message : undefined}
+          onBack={() => void navigate({ to: '/$locale/reports', params: { locale } })}
+          onSave={() => {
+            setSaveMessage('');
+            saveChart.mutate(sheet);
+          }}
+          onDelete={(onSuccess) => {
+            if (!sheet.savedChartId) return;
+            setSaveMessage('');
+            removeChart.mutate(sheet.savedChartId, { onSuccess });
+          }}
+          onAssignColumn={assignColumn}
+          onAggregationChange={(field, aggregation) =>
+            updateSheet((active) =>
+              field === 'measure'
+                ? { ...active, aggregation }
+                : { ...active, aggregation: 'count', measure: '' },
+            )
+          }
+          onClearAxis={(field) =>
+            editSheet({
+              [field]: '',
+              ...(field === 'measure' ? { aggregation: 'count' } : {}),
+            })
+          }
+          onEdit={editSheet}
+          onConfigureFilter={(condition) =>
+            setFilterTarget({
+              field: { table: sheet.table, column: condition.column },
+              condition,
+            })
+          }
+          onApplyFilter={(condition) => applyFilters([condition])}
+          onApplyFilterRange={applyFilters}
+          onCancelFilter={() => setFilterTarget(undefined)}
+          onRemoveFilter={(condition) => {
+            setFilterTarget(undefined);
+            editSheet({ filters: sheet.filters.filter((item) => item !== condition) });
+          }}
+        />
+      ) : (
+        <p role="status" className="p-6">
+          {t('loading')}
+        </p>
+      )}
+    </div>
+  );
+};
+
+export const ChartSheetDetailPage = () => {
+  const { sheetId } = useParams({ from: '/$locale/reports/sheet/$sheetId' });
+  return <ChartSheetPage key={sheetId} chartId={Number(sheetId)} />;
+};

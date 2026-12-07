@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { LocalWorkbookPage } from '@/features/dashboards/pages/LocalWorkbookPage';
+import { ChartSheetPage } from '@/features/charts/pages/ChartSheetPage';
 
 export const Route = createFileRoute('/$locale/reports/sheet/')({
-  component: () => <LocalWorkbookPage initialView="new-sheet" />,
+  component: ChartSheetPage,
 });

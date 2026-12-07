@@ -70,7 +70,6 @@ const sheetSchema = sheetIdentity.extend({
   barRadius: z.number().int().min(0).max(20).default(4),
 });
 const layoutSchema = z.object({
-  name: z.string(),
   dashboard: z.array(z.string()),
   dashboardCards: z
     .record(
@@ -120,7 +119,6 @@ export const parseWorkbook = (stored: string): Workbook | null => {
       ? current.data
       : old?.success
         ? {
-            name: old.data.name,
             dashboard: old.data.dashboard,
             dashboardCards: old.data.dashboardCards,
             dashboardNotes: old.data.dashboardNotes,

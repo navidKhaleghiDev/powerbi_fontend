@@ -1,6 +1,7 @@
 import {
   API_KPIS_SEMANTIC_MODELS_ID_AVAILABLE_TABLES,
   API_KPIS_SEMANTIC_MODELS_ID_QUERY,
+  API_KPIS_SEMANTIC_MODELS_ID_CREATE_CHART,
   API_KPIS_SEMANTIC_MODELS_ID_PREVIEW_FORMAT,
   API_KPIS_SEMANTIC_MODELS,
   API_KPIS_SEMANTIC_MODELS_LIST,
@@ -8,7 +9,7 @@ import {
 import { http } from '@/shared/network/http/http';
 
 import type { Sheet } from '@/features/dashboards/lib/local-workbook';
-import type { KpiResult, KpiTable } from '@/features/kpis/api/kpi-api';
+import type { KpiChart, KpiChartCreate, KpiResult, KpiTable } from '@/features/kpis/api/kpi-api';
 
 export type SavedSemanticModel = { id: number; title: string; description?: string };
 
@@ -96,3 +97,8 @@ export const getSavedSemanticModelPreview = (
         headers: { Accept: 'application/json' },
         responseType: 'json',
       });
+
+export const createSemanticChart = (id: number, chart: KpiChartCreate): Promise<KpiChart> => {
+  const { table_name: _tableName, ...query } = chart;
+  return http.post<KpiChart>(API_KPIS_SEMANTIC_MODELS_ID_CREATE_CHART(id), query);
+};

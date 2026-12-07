@@ -9,7 +9,7 @@ export const WorkspaceSidebar = () => {
   const { pathname } = useLocation();
   const { locale } = useParams({ from: '/$locale' });
   const routePath = pathname.replace(/^\/(?:en|fa)(?=\/|$)/, '') || '/';
-  const [collapsed, setCollapsed] = useState(true);
+  const [collapsed, setCollapsed] = useState(false);
 
   useEffect(() => {
     document.documentElement.dataset.sidebarCollapsed = String(collapsed);

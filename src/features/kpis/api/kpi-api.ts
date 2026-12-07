@@ -210,6 +210,7 @@ export interface KpiChartCreate extends KpiQuery {
 }
 export interface KpiChart extends KpiChartCreate {
   id: number;
+  semantic_model?: number | null;
   dashboards?: { id: number; title: string }[];
   chart_filters?: KpiChartFilter[];
 }

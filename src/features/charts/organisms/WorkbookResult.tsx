@@ -1,9 +1,12 @@
 import { Chart } from '@highcharts/react';
+import 'highcharts/es-modules/masters/highcharts-more.src.js';
+import 'highcharts/es-modules/masters/modules/heatmap.src.js';
 import { useQuery } from '@tanstack/react-query';
 import { ChartNoAxesCombined, Table2 } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
+import { accessibleCategoryColors, resolveChartType } from '@/features/charts/lib/chart-design';
 import {
   getSemanticModelTables,
   querySemanticModel,
@@ -17,6 +20,7 @@ import {
 } from '@/features/dashboards/lib/local-workbook';
 import { useWorkbookCatalog } from '@/features/dashboards/lib/use-workbook-catalog';
 import { getMartColumns, queryKpi, type KpiQuery } from '@/features/kpis/api/kpi-api';
+import { EmptyStateIllustration } from '@/shared/components/atoms/EmptyStateIllustration';
 import { formatExactValue } from '@/shared/lib/format-exact-value';
 import { Button } from '@/shared/ui/atoms/button/button';
 
@@ -67,19 +71,23 @@ export const WorkbookResult = ({
     (filter) => !table?.columns.some(({ name }) => name === normalizeField(filter.column)),
   );
   const dateDimension = Boolean(dimension && isDateColumn(dimension.type));
+  const chart = resolveChartType(sheet.chart, sheet.dimension, dimension?.type);
+  const textOnly = chart === 'text';
   const request: KpiQuery | null =
     table &&
-    (dimension || measure) &&
-    (!sheet.dimension || dimension) &&
+    (dimension || measure || textOnly) &&
+    (textOnly || !sheet.dimension || dimension) &&
     (!sheet.measure || measure) &&
     !missingFilterColumn
       ? {
           table_name: table.name,
-          dimension: dimension?.name ?? '',
-          ...(dateDimension ? { dimension_granularity: sheet.dimensionGranularity } : {}),
+          dimension: textOnly ? '' : (dimension?.name ?? ''),
+          ...(!textOnly && dateDimension
+            ? { dimension_granularity: sheet.dimensionGranularity }
+            : {}),
           ...(measure ? { measure: measure.name } : {}),
           aggregation: measure ? sheet.aggregation : 'count',
-          limit: 100,
+          limit: textOnly ? 1 : 100,
           filters: sheet.filters,
         }
       : null;
@@ -92,7 +100,9 @@ export const WorkbookResult = ({
             semanticId,
             {
               ...sheet,
-              dimensionGranularity: dateDimension ? sheet.dimensionGranularity : undefined,
+              ...(textOnly ? { dimension: '' } : {}),
+              dimensionGranularity:
+                !textOnly && dateDimension ? sheet.dimensionGranularity : undefined,
             },
             signal,
           )
@@ -103,7 +113,6 @@ export const WorkbookResult = ({
     retry: false,
     meta: { errorPresentation: 'inline' },
   });
-  const chart = sheet.chart === 'automatic' ? (dateDimension ? 'line' : 'bar') : sheet.chart;
   const rows =
     request && result.data
       ? result.data.y.flatMap((raw, index) => {
@@ -134,10 +143,30 @@ export const WorkbookResult = ({
                 : result.isError
                   ? 'liveQueryError'
                   : 'noRows';
+  const isLoading =
+    Boolean(sheet.table) &&
+    (catalog.isPending ||
+      (semanticId !== null && semanticTables.isPending) ||
+      (request !== null && result.isPending));
+  if (isLoading) {
+    return (
+      <div className="nb-chart-loading" role="status" aria-label={t('liveQueryLoading')}>
+        <span className="nb-chart-loading-line" />
+        <div className="nb-chart-loading-bars" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+          <i />
+          <i />
+        </div>
+      </div>
+    );
+  }
   if (!rows.length) {
     return (
       <div className="nb-workbook-empty" role="status">
-        <ChartNoAxesCombined aria-hidden size={22} />
+        <EmptyStateIllustration />
         <span>{t(hint)}</span>
         {request && result.isError && (
           <Button variant="ghost" size="auto" type="button" onClick={() => void result.refetch()}>
@@ -154,6 +183,19 @@ export const WorkbookResult = ({
       })
     : t('countRows');
   const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  const chartLabel = sheet.widgetTitle.trim() || sheet.name || t('value');
+  if (chart === 'text') {
+    const displayedValue = format.format(rows[0].value);
+    return (
+      <div
+        className="flex min-h-80 items-center justify-center text-4xl font-semibold tabular-nums"
+        role="img"
+        aria-label={`${chartLabel}: ${displayedValue}`}
+      >
+        <bdi>{displayedValue}</bdi>
+      </div>
+    );
+  }
   const dataTable = (
     <div className="nb-workbook-table" role="region" aria-label={t('viewData')} tabIndex={0}>
       <table aria-label={sheet.name || t('value')}>
@@ -180,7 +222,7 @@ export const WorkbookResult = ({
   );
   if (chart === 'table') return dataTable;
   if (
-    chart === 'pie' &&
+    (chart === 'pie' || chart === 'donut') &&
     (rows.some(({ value }) => value < 0) || !rows.some(({ value }) => value > 0))
   ) {
     return (
@@ -193,53 +235,78 @@ export const WorkbookResult = ({
     );
   }
   const { color } = sheet;
-  const chartLabel = sheet.widgetTitle.trim() || sheet.name || t('value');
   const categoryTitle = sheet.xAxisTitle.trim() || dimension?.name || '';
   const measureTitle = sheet.yAxisTitle.trim() || valueLabel;
   const styles = getComputedStyle(document.body);
-  const muted = styles.getPropertyValue('--chart-muted').trim() || '#64748b';
+  const muted = '#334155';
   const border = styles.getPropertyValue('--chart-border').trim() || '#e2e8f0';
   const surface = styles.getPropertyValue('--chart-surface').trim() || '#fff';
   const grid = styles.getPropertyValue('--chart-grid').trim() || '#e2e8f0';
   const horizontal = sheet.transposed;
   const seriesType =
-    chart === 'pie'
+    chart === 'pie' || chart === 'donut'
       ? 'pie'
-      : chart === 'bar'
-        ? horizontal
-          ? 'bar'
-          : 'column'
-        : chart === 'square' || chart === 'circle' || chart === 'shape'
-          ? 'scatter'
-          : 'line';
-  const categoryColors = [color, '#0f8b8d', '#e79b33', '#7c62c4', '#d86774', '#50a779', '#5686c5'];
+      : chart === 'heatmap'
+        ? 'heatmap'
+        : chart === 'spline'
+          ? 'spline'
+          : chart === 'bar'
+            ? horizontal
+              ? 'bar'
+              : 'column'
+            : chart === 'square' || chart === 'circle' || chart === 'shape'
+              ? 'scatter'
+              : 'line';
+  const categoryColors = [
+    color,
+    ...accessibleCategoryColors.filter((item) => item !== color),
+  ].slice(0, 7);
   const options: Highcharts.Options = {
+    colorAxis: chart === 'heatmap' ? { minColor: '#eef4ff', maxColor: color } : undefined,
     chart: {
       type: seriesType,
       inverted: horizontal && seriesType === 'line',
       backgroundColor: 'transparent',
-      height: 320,
+      height: null,
+      polar: chart === 'radar',
+      spacing: [24, 20, 20, 20],
       style: { fontFamily: 'inherit' },
     },
     title: { text: '' },
     credits: { enabled: false },
     accessibility: { enabled: true, description: chartLabel },
     colors: categoryColors,
-    legend: { enabled: chart === 'pie' && sheet.showLegend, itemStyle: { color: muted } },
+    legend: {
+      enabled: sheet.showLegend,
+      align: 'right',
+      verticalAlign: 'middle',
+      layout: 'vertical',
+      itemStyle: { color: muted },
+    },
     xAxis: {
       categories: rows.map(({ label }) => label),
       visible: sheet.showXAxis && chart !== 'pie',
-      title: { text: horizontal ? measureTitle : categoryTitle, style: { color: muted } },
+      title: {
+        text: horizontal ? measureTitle : categoryTitle,
+        style: { color: '#1e293b', fontSize: '14px', fontWeight: '600' },
+      },
       lineColor: border,
-      labels: { style: { color: muted }, autoRotation: [0] },
+      tickLength: 0,
+      labels: { style: { color: muted, fontSize: '12px' }, rotation: -90, autoRotation: undefined },
     },
     yAxis: {
       visible: sheet.showYAxis && chart !== 'pie',
-      title: { text: horizontal ? categoryTitle : measureTitle, style: { color: muted } },
+      min: chart === 'bar' && rows.every(({ value }) => value >= 0) ? 0 : undefined,
+      title: {
+        text: horizontal ? categoryTitle : measureTitle,
+        style: { color: '#1e293b', fontSize: '14px', fontWeight: '600' },
+      },
       gridLineWidth: sheet.showGrid ? 1 : 0,
       gridLineColor: grid,
       labels: {
-        style: { color: muted },
+        style: { color: muted, fontSize: '12px' },
+        align: 'center',
+        x: -18,
         formatter() {
           return new Intl.NumberFormat(locale, {
             notation: 'compact',
@@ -251,7 +318,9 @@ export const WorkbookResult = ({
     tooltip: {
       enabled: sheet.showTooltip,
       backgroundColor: surface,
-      borderColor: border,
+      borderColor: 'transparent',
+      borderRadius: 12,
+      shadow: true,
       formatter() {
         return `${this.key}: ${formatExactValue(this.y, locale)}`;
       },
@@ -266,8 +335,8 @@ export const WorkbookResult = ({
           },
         },
       },
-      column: { color, borderRadius: sheet.barRadius, maxPointWidth: 42 },
-      bar: { color, borderRadius: sheet.barRadius, maxPointWidth: 42 },
+      column: { color, borderWidth: 0, borderRadius: sheet.barRadius, maxPointWidth: 42 },
+      bar: { color, borderWidth: 0, borderRadius: sheet.barRadius, maxPointWidth: 42 },
       line: {
         color,
         lineWidth: sheet.lineWidth,
@@ -280,20 +349,39 @@ export const WorkbookResult = ({
           symbol: chart === 'square' ? 'square' : chart === 'shape' ? 'triangle' : 'circle',
         },
       },
-      pie: { innerSize: 0, borderColor: surface, borderWidth: 2 },
-    },
-    series: [
-      {
-        type: seriesType,
-        name: valueLabel,
-        color,
-        data: rows.map(({ label, value }, index) => ({
-          name: label,
-          y: value,
-          color: chart === 'pie' ? categoryColors[index % categoryColors.length] : undefined,
-        })),
+      pie: {
+        innerSize: chart === 'donut' ? '62%' : '0%',
+        borderColor: surface,
+        borderWidth: 3,
+        borderRadius: 5,
       },
-    ] as Highcharts.SeriesOptionsType[],
+    },
+    series:
+      chart === 'heatmap'
+        ? [
+            {
+              type: 'heatmap',
+              name: valueLabel,
+              data: rows.map(({ value }, index) => [index, 0, value]),
+              borderWidth: 2,
+              borderColor: surface,
+            },
+          ]
+        : ([
+            {
+              type: seriesType,
+              name: valueLabel,
+              color,
+              data: rows.map(({ label, value }, index) => ({
+                name: label,
+                y: value,
+                color:
+                  chart === 'pie' || chart === 'donut'
+                    ? categoryColors[index % categoryColors.length]
+                    : undefined,
+              })),
+            },
+          ] as Highcharts.SeriesOptionsType[]),
   };
   if (chart === 'area' && options.plotOptions?.series) {
     options.chart = { ...options.chart, type: 'area' };
@@ -309,17 +397,12 @@ export const WorkbookResult = ({
   }
   return (
     <div className="nb-workbook-result">
+      {chart === 'pie' && rows.length > 5 && (
+        <p className="nb-workbook-result-actions" role="status">
+          {t('pieCategoryGuidance')}
+        </p>
+      )}
       <div className="nb-workbook-result-actions">
-        {!showData && sheet.showLegend && chart !== 'pie' && (
-          <div id={legendId} className="nb-workbook-chart-legend">
-            <span
-              className="nb-workbook-chart-swatch"
-              aria-hidden="true"
-              style={{ backgroundColor: color }}
-            />
-            <bdi>{valueLabel}</bdi>
-          </div>
-        )}
         <Button
           variant="ghost"
           size="auto"
@@ -341,7 +424,7 @@ export const WorkbookResult = ({
           className="nb-workbook-chart"
           role="img"
           aria-label={chartLabel}
-          aria-describedby={sheet.showLegend ? legendId : undefined}
+          aria-describedby={sheet.showLegend && chart === 'pie' ? legendId : undefined}
         >
           {chart === 'pie' && sheet.showLegend && (
             <span id={legendId} className="sr-only">

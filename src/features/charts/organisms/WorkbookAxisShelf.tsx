@@ -22,6 +22,7 @@ export const WorkbookAxisShelf = ({
   onAssign,
   onAggregationChange,
   onClear,
+  onSwap,
 }: {
   shelf: AxisShelf;
   value: string;
@@ -30,6 +31,7 @@ export const WorkbookAxisShelf = ({
   onAssign: (field: CatalogField, shelf: AxisShelf) => void;
   onAggregationChange: (aggregation: KpiAggregation) => void;
   onClear: () => void;
+  onSwap: () => void;
 }) => {
   const t = useTranslations('localWorkbook');
   const dir = useLocale() === 'fa' ? 'rtl' : 'ltr';
@@ -45,9 +47,15 @@ export const WorkbookAxisShelf = ({
       aria-label={t(shelf)}
       onDragOver={(event) => {
         const transfer = event.dataTransfer;
-        if (!transfer.types.includes(fieldType)) return;
+        if (
+          !transfer.types.includes(fieldType) &&
+          !transfer.types.includes('application/x-workbook-axis')
+        )
+          return;
         event.preventDefault();
-        transfer.dropEffect = 'copy';
+        transfer.dropEffect = transfer.types.includes('application/x-workbook-axis')
+          ? 'move'
+          : 'copy';
         setActive(true);
       }}
       onDragLeave={(event) => {
@@ -56,6 +64,11 @@ export const WorkbookAxisShelf = ({
       }}
       onDrop={(event) => {
         setActive(false);
+        if (event.dataTransfer.types.includes('application/x-workbook-axis')) {
+          event.preventDefault();
+          if (event.dataTransfer.getData('application/x-workbook-axis') !== shelf) onSwap();
+          return;
+        }
         if (!event.dataTransfer.types.includes(fieldType)) return;
         event.preventDefault();
         const field = parseCatalogField(event.dataTransfer.getData(fieldType));
@@ -67,7 +80,16 @@ export const WorkbookAxisShelf = ({
         {t(shelf)}
       </span>
       {value && (
-        <span className="nb-workbook-axis-pill" data-kind={kind}>
+        <span
+          className="nb-workbook-axis-pill"
+          data-kind={kind}
+          draggable
+          onDragStart={(event) => {
+            const transfer = event.dataTransfer;
+            transfer.setData('application/x-workbook-axis', shelf);
+            transfer.effectAllowed = 'move';
+          }}
+        >
           <DropdownMenu.Root modal={false} dir={dir}>
             <DropdownMenu.Trigger asChild>
               <Button

@@ -8,8 +8,13 @@ export const chartTypes = [
   'square',
   'circle',
   'shape',
+  'text',
   'table',
   'pie',
+  'heatmap',
+  'radar',
+  'spline',
+  'donut',
 ] as const;
 export const workbookAggregations = [
   'sum',
@@ -79,7 +84,6 @@ export interface Sheet {
 }
 
 export interface Workbook {
-  name: string;
   sheets: Sheet[];
   dashboard: string[];
   dashboardCards: Record<string, { width: number; height: number; order?: number }>;
@@ -108,7 +112,7 @@ export const blankSheet = (id: string, name: string): Sheet => ({
   aggregation: 'sum',
   filters: [],
   transposed: false,
-  chart: 'bar',
+  chart: 'automatic',
   color: defaultChartColor,
   infoJson: '{}',
   xAxisTitle: '',
@@ -125,8 +129,7 @@ export const blankSheet = (id: string, name: string): Sheet => ({
   barRadius: 4,
 });
 
-export const defaultWorkbook = (name: string, sheetName: string): Workbook => ({
-  name,
+export const defaultWorkbook = (sheetName: string): Workbook => ({
   sheets: [blankSheet('worksheet-1', sheetName)],
   dashboard: [],
   dashboardCards: {},

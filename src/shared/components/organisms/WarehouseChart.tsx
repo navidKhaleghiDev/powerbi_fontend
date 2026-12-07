@@ -111,7 +111,9 @@ export const WarehouseChart = ({
     tooltip: {
       enabled: true,
       backgroundColor: tokens.surface,
-      borderColor: tokens.border,
+      borderColor: 'transparent',
+      borderRadius: 12,
+      shadow: true,
       style: { color: tokens.foreground },
       formatter() {
         return `${this.key}: ${formatExactValue(this.y, locale)}`;
@@ -130,20 +132,24 @@ export const WarehouseChart = ({
       },
       column: {
         color,
-        borderRadius: 4,
+        borderWidth: 0,
+        borderRadius: 8,
         maxPointWidth: 32,
         dataLabels: { enabled: showValues && !dashboard },
       },
       bar: {
         color,
-        borderRadius: 4,
+        borderWidth: 0,
+        borderRadius: 8,
         maxPointWidth: 32,
         dataLabels: { enabled: showValues && !dashboard },
       },
       line: { color, lineWidth: 2, marker: { enabled: kind === 'radar' || !dashboard, radius: 3 } },
       pie: {
         innerSize: '68%',
-        borderWidth: 0,
+        borderWidth: 3,
+        borderColor: tokens.surface,
+        borderRadius: 5,
         dataLabels: { enabled: dashboard, format: '{point.name}: {point.y}' },
       },
     },

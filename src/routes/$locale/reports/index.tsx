@@ -1,7 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { LocalWorkbookPage } from '@/features/dashboards/pages/LocalWorkbookPage';
+import { ReportsPage } from '@/features/dashboards/pages/ReportsPage';
 
 export const Route = createFileRoute('/$locale/reports/')({
-  component: () => <LocalWorkbookPage initialView="reports" />,
+  validateSearch: (search): { tab?: 'sheets' } => ({
+    tab: search.tab === 'sheets' ? 'sheets' : undefined,
+  }),
+  component: ReportsPage,
 });

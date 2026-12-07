@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
 
-import { SheetDetailRoute } from '@/features/dashboards/pages/ReportDetailRoutes';
+import { ChartSheetDetailPage } from '@/features/charts/pages/ChartSheetPage';
 
 export const Route = createFileRoute('/$locale/reports/sheet/$sheetId')({
   beforeLoad: ({ params }) => {
@@ -8,5 +8,5 @@ export const Route = createFileRoute('/$locale/reports/sheet/$sheetId')({
     // eslint-disable-next-line @typescript-eslint/only-throw-error
     if (!/^[1-9]\d*$/.test(params.sheetId)) throw notFound();
   },
-  component: SheetDetailRoute,
+  component: ChartSheetDetailPage,
 });

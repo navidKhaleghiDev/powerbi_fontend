@@ -1,44 +1,25 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from '@tanstack/react-router';
-import {
-  ArrowLeft,
-  BarChart3,
-  ChartArea,
-  ChartLine,
-  ChartPie,
-  Circle,
-  Play,
-  RefreshCw,
-  Pencil,
-  Save,
-  Settings2,
-  Shapes,
-  Square,
-  Table2,
-  Trash2,
-  type LucideIcon,
-} from 'lucide-react';
+import { ArrowLeft, Pencil, RefreshCw, Save } from 'lucide-react';
 import { useEffect, useReducer, useRef, useState, type KeyboardEvent } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
+import { isSheetReadyToSave } from '@/features/charts/lib/chart-design';
+import { toChartSheet, toKpiChartCreate } from '@/features/charts/lib/chart-mapping';
+import { ChartEditorPage } from '@/features/charts/pages/ChartEditorPage';
 import {
+  createSemanticChart,
   getSemanticModelTables,
   semanticCatalogTable,
 } from '@/features/dashboards/api/saved-semantic-models';
 import {
   blankSheet,
-  chartTypes,
-  dimensionGranularities,
-  isDateColumn,
   defaultWorkbook,
-  axisField,
   placeAxisField,
   type AxisShelf,
-  type Chart,
   reduceWorkbook,
   workbookHistory,
   workbookFilterLimit,
-  workbookFilterOperators,
   type Sheet,
   type Workbook,
   type WorkbookFilter,
@@ -47,50 +28,29 @@ import { useWorkbookCatalog } from '@/features/dashboards/lib/use-workbook-catal
 import { readWorkbook, saveWorkbook } from '@/features/dashboards/lib/workbook-storage';
 import { DashboardOverview } from '@/features/dashboards/organisms/DashboardOverview';
 import { SavedDashboardPanel } from '@/features/dashboards/organisms/SavedDashboardPanel';
-import { WorkbookAxisShelf } from '@/features/dashboards/organisms/WorkbookAxisShelf';
 import { WorkbookDashboard } from '@/features/dashboards/organisms/WorkbookDashboard';
-import { WorkbookFilterShelf } from '@/features/dashboards/organisms/WorkbookFilterShelf';
-import { WorkbookResult } from '@/features/dashboards/organisms/WorkbookResult';
 import { WorkbookSemanticLayer } from '@/features/dashboards/organisms/WorkbookSemanticLayer';
 import { WorkbookSource } from '@/features/dashboards/organisms/WorkbookSource';
-import { WorkbookTableCatalog } from '@/features/dashboards/organisms/WorkbookTableCatalog';
 import {
   createKpiChart,
   deleteKpiChart,
   getKpiChart,
   listKpiDashboards,
-  type KpiChartType,
   type MartTableDetails,
 } from '@/features/kpis/api/kpi-api';
-import { parseChartInfo } from '@/features/kpis/lib/chart-draft';
-import { IconTooltip } from '@/shared/components/molecules/icon-tooltip';
 import { createId } from '@/shared/lib/create-id';
 import { Button } from '@/shared/ui/atoms/button/button';
-import { Checkbox } from '@/shared/ui/atoms/checkbox/checkbox';
-import { Input } from '@/shared/ui/atoms/input/input';
-import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
-import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
 import type { CatalogField } from '@/features/dashboards/lib/workbook-drag';
 
-const chartIcons: Record<Chart, LucideIcon> = {
-  automatic: Play,
-  bar: BarChart3,
-  line: ChartLine,
-  area: ChartArea,
-  square: Square,
-  circle: Circle,
-  shape: Shapes,
-  table: Table2,
-  pie: ChartPie,
-};
-
 export const LocalWorkbookPage = ({
   initialView = 'dashboard',
+  reportsTab = 'dashboards',
   semanticModelId,
   martId,
 }: {
   initialView?: string;
+  reportsTab?: 'dashboards' | 'sheets';
   semanticModelId?: number;
   martId?: string;
 }) => {
@@ -101,9 +61,8 @@ export const LocalWorkbookPage = ({
   const routePath = pathname.replace(/^\/(?:en|fa)(?=\/|$)/, '') || '/';
   const reportDashboardId = routePath.match(/^\/reports\/dashboard\/(\d+)\/?$/)?.[1];
   const reportSheetId = routePath.match(/^\/reports\/sheet\/(\d+)\/?$/)?.[1];
-  const home = useTranslations('dashboardHome');
   const [history, dispatch] = useReducer(reduceWorkbook, null, () => {
-    const defaults = defaultWorkbook(t('workbook'), t('sheetNumber', { number: 1 }));
+    const defaults = defaultWorkbook(t('sheetNumber', { number: 1 }));
     const saved = readWorkbook();
     return workbookHistory(
       saved ? { ...saved, sheets: saved.sheets.length ? saved.sheets : defaults.sheets } : defaults,
@@ -130,7 +89,6 @@ export const LocalWorkbookPage = ({
   const activeDashboardWorkbook: Workbook = draft
     ? { ...workbook, ...draft }
     : { ...workbook, dashboard: [], dashboardCards: {}, dashboardNotes: [], refreshSeconds: 0 };
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [filterTarget, setFilterTarget] = useState<{
     sheetId: string;
     field: CatalogField;
@@ -150,44 +108,13 @@ export const LocalWorkbookPage = ({
   const [dashboardSaveMessage, setDashboardSaveMessage] = useState('');
   const [dashboardEditing, setDashboardEditing] = useState(false);
   const [chartOpenError, setChartOpenError] = useState('');
-  const [confirmChartDelete, setConfirmChartDelete] = useState(false);
-  const canSaveChart = Boolean(
-    (sheet?.widgetTitle || sheet?.name)?.trim() &&
-    sheet?.table &&
-    (sheet.dimension || sheet.measure) &&
-    (sheet.aggregation === 'count' || sheet.measure) &&
-    parseChartInfo(sheet.infoJson),
-  );
+  const canSaveChart = isSheetReadyToSave(sheet);
   const saveChart = useMutation({
     mutationFn: async (sheet: Sheet) => {
       if (!canSaveChart) throw new Error(t('chartSaveIncomplete'));
-      const chartType: KpiChartType =
-        sheet.chart === 'line' || sheet.chart === 'area'
-          ? 'line'
-          : sheet.chart === 'pie'
-            ? 'pie'
-            : sheet.chart === 'table'
-              ? 'table'
-              : 'bar';
-      return createKpiChart({
-        title: (sheet.widgetTitle || sheet.name).trim(),
-        description: sheet.description.trim(),
-        table_name: sheet.table,
-        dimension: sheet.dimension,
-        ...(sheet.dimension && dimension && isDateColumn(dimension.type)
-          ? { dimension_granularity: sheet.dimensionGranularity }
-          : {}),
-        ...(sheet.measure ? { measure: sheet.measure } : {}),
-        aggregation: sheet.aggregation,
-        filters: sheet.filters,
-        limit: 100,
-        info: {
-          ...parseChartInfo(sheet.infoJson),
-          chart_type: chartType,
-          x_label: sheet.xAxisTitle,
-          y_label: sheet.yAxisTitle,
-        },
-      });
+      const chart = toKpiChartCreate(sheet, dimension?.type);
+      const id = /^semantic:(\d+)$/.exec(sheet.table)?.[1];
+      return id ? createSemanticChart(Number(id), chart) : createKpiChart(chart);
     },
     onSuccess: (created, savedSheet) => {
       dispatch({ type: 'syncSavedChart', sheetId: savedSheet.id, chartId: created.id });
@@ -200,12 +127,7 @@ export const LocalWorkbookPage = ({
       void queryClient.invalidateQueries({ queryKey: ['kpi-charts'] });
       void queryClient.invalidateQueries({ queryKey: ['kpi-sheets'] });
     },
-    onError: (error) =>
-      setChartSaveMessage(
-        sheet?.table.startsWith('semantic:')
-          ? `${t('semanticChartSaveUnsupported')} ${error.message}`
-          : error.message,
-      ),
+    onError: (error) => setChartSaveMessage(error.message),
   });
   const removeChart = useMutation({
     mutationFn: async ({ chartId }: { sheetId: string; chartId: number }) =>
@@ -266,26 +188,7 @@ export const LocalWorkbookPage = ({
         return;
       }
       const sheetId = createId();
-      const chartKind = chart.info?.chart_type ?? chart.info?.type;
-      const mapped: Sheet = {
-        ...blankSheet(sheetId, chart.title),
-        savedChartId: id,
-        widgetTitle: chart.title,
-        description: chart.description ?? '',
-        table: chart.table_name ?? '',
-        dimension: chart.dimension ?? '',
-        dimensionGranularity: chart.dimension_granularity ?? 'exact',
-        measure: chart.measure ?? '',
-        aggregation: chart.aggregation,
-        filters: (chart.filters ?? []).filter((filter): filter is WorkbookFilter =>
-          workbookFilterOperators.some((operator) => operator === filter.operator),
-        ),
-        chart:
-          chartKind === 'line' || chartKind === 'pie' || chartKind === 'table' ? chartKind : 'bar',
-        infoJson: JSON.stringify(chart.info ?? {}),
-        xAxisTitle: chart.info?.x_label ?? '',
-        yAxisTitle: chart.info?.y_label ?? '',
-      };
+      const mapped = toChartSheet(chart, sheetId);
       change((current) => ({ ...current, sheets: [...current.sheets, mapped] }));
       setChartSaveMessage('');
       setView(sheetId);
@@ -472,7 +375,7 @@ export const LocalWorkbookPage = ({
       }
       onKeyDown={handleShortcuts}
     >
-      {(sheet || savedDashboardId !== null || view === 'semantic' || view === 'source') && (
+      {!sheet && (savedDashboardId !== null || view === 'semantic' || view === 'source') && (
         <div className="nb-workbook-backbar">
           <Button
             type="button"
@@ -490,53 +393,6 @@ export const LocalWorkbookPage = ({
             <ArrowLeft size={18} aria-hidden />
             {locale === 'fa' ? 'بازگشت' : 'Back'}
           </Button>
-          {sheet && (
-            <div className="nb-workbook-backbar-actions">
-              {chartSaveMessage && (
-                <span
-                  role={saveChart.isError || removeChart.isError ? 'alert' : 'status'}
-                  className="nb-workbook-save-message"
-                >
-                  {chartSaveMessage}
-                </span>
-              )}
-              <Button
-                type="button"
-                variant="outline"
-                className="nb-sheet-delete-action"
-                disabled={!sheet.savedChartId || saveChart.isPending || removeChart.isPending}
-                title={sheet.savedChartId ? t('deleteSavedChart') : t('noSavedChart')}
-                onClick={() => setConfirmChartDelete(true)}
-              >
-                <Trash2 size={16} aria-hidden />
-                {t('deleteSavedChart')}
-              </Button>
-              <Button
-                type="button"
-                className="nb-sheet-save-action"
-                disabled={
-                  !canSaveChart ||
-                  Boolean(sheet.savedChartId) ||
-                  saveChart.isPending ||
-                  removeChart.isPending
-                }
-                title={
-                  sheet.savedChartId
-                    ? t('chartAlreadySaved')
-                    : canSaveChart
-                      ? t('saveChartToServer')
-                      : t('chartSaveIncomplete')
-                }
-                onClick={() => {
-                  setChartSaveMessage('');
-                  saveChart.mutate(sheet);
-                }}
-              >
-                <Save size={16} aria-hidden />
-                {t('saveChartToServer')}
-              </Button>
-            </div>
-          )}
           {savedDashboard && (
             <div className="nb-workbook-backbar-actions">
               {dashboardSaveMessage && (
@@ -616,475 +472,159 @@ export const LocalWorkbookPage = ({
           {t('loading')}
         </p>
       )}
-      <Dialog
-        open={confirmChartDelete && Boolean(sheet?.savedChartId)}
-        onClose={() => setConfirmChartDelete(false)}
-      >
-        <header>
-          <DialogTitle>{t('deleteSavedChart')}</DialogTitle>
-        </header>
-        <p>{t('confirmDeleteSavedChart')}</p>
-        <footer className="app-confirm-actions">
-          <Button type="button" variant="outline" onClick={() => setConfirmChartDelete(false)}>
-            {locale === 'fa' ? 'انصراف' : 'Cancel'}
-          </Button>
-          <Button
-            type="button"
-            disabled={removeChart.isPending}
-            onClick={() => {
-              if (!sheet?.savedChartId) return;
-              setChartSaveMessage('');
-              removeChart.mutate(
-                { sheetId: sheet.id, chartId: sheet.savedChartId },
-                { onSuccess: () => setConfirmChartDelete(false) },
-              );
-            }}
-          >
-            {locale === 'fa' ? 'حذف' : 'Delete'}
-          </Button>
-        </footer>
-        {removeChart.isError && <p role="alert">{removeChart.error.message}</p>}
-      </Dialog>
-      <div className="nb-workbook-stage">
-        {view === 'source' && (
-          <WorkbookSource
-            martId={martId}
-            onSelectMart={(id) =>
-              void navigate({
-                to: '/$locale/datasource/mart/$martId',
-                params: { locale, martId: id },
-              })
-            }
-            onCreateNew={() =>
-              void navigate({ to: '/$locale/datasource/mart', params: { locale } })
-            }
-          />
-        )}
-        {view === 'semantic' && (
-          <WorkbookSemanticLayer
-            modelId={semanticModelId}
-            onSelectModel={(id) =>
-              void navigate({
-                to: '/$locale/datasource/semantic-layer/$semanticModelId',
-                params: { locale, semanticModelId: String(id) },
-              })
-            }
-            onCreateNew={() =>
-              void navigate({ to: '/$locale/datasource/semantic-layer', params: { locale } })
-            }
-          />
-        )}
-        {view !== 'source' && view !== 'semantic' && sheet && (
-          <div className="nb-workbook-body nb-workbook-sheet">
-            <WorkbookTableCatalog onColumnPick={assignColumn} />
-            <div className="nb-workbook-content">
-              {(['columns', 'rows'] as const).map((shelf) => {
-                const field = axisField(sheet, shelf);
-                return (
-                  <WorkbookAxisShelf
-                    key={shelf}
-                    shelf={shelf}
-                    value={sheet[field]}
-                    kind={field}
-                    aggregation={sheet.aggregation}
-                    onAssign={assignColumn}
-                    onAggregationChange={(aggregation) =>
-                      updateSheetTable(sheet.id, (active) =>
-                        field === 'measure'
-                          ? { ...active, aggregation }
-                          : { ...active, aggregation: 'count', measure: '' },
-                      )
+      {sheet ? (
+        <ChartEditorPage
+          sheet={sheet}
+          dimensionType={dimension?.type}
+          filterEditor={filterEditor}
+          canSave={canSaveChart}
+          saving={saveChart.isPending}
+          deleting={removeChart.isPending}
+          saveMessage={chartSaveMessage}
+          saveMessageIsError={saveChart.isError || removeChart.isError}
+          deleteError={removeChart.isError ? removeChart.error.message : undefined}
+          onBack={() => void navigate({ to: '/$locale/reports', params: { locale } })}
+          onSave={() => {
+            setChartSaveMessage('');
+            saveChart.mutate(sheet);
+          }}
+          onDelete={(onSuccess) => {
+            if (!sheet.savedChartId) return;
+            setChartSaveMessage('');
+            removeChart.mutate({ sheetId: sheet.id, chartId: sheet.savedChartId }, { onSuccess });
+          }}
+          onAssignColumn={assignColumn}
+          onAggregationChange={(field, aggregation) =>
+            updateSheetTable(sheet.id, (active) =>
+              field === 'measure'
+                ? { ...active, aggregation }
+                : { ...active, aggregation: 'count', measure: '' },
+            )
+          }
+          onClearAxis={(field) =>
+            editSheet(sheet.id, {
+              [field]: '',
+              ...(field === 'measure' ? { aggregation: 'count' } : {}),
+            })
+          }
+          onEdit={(patch) => editSheet(sheet.id, patch)}
+          onConfigureFilter={(condition) => {
+            setFilterTarget({
+              sheetId: sheet.id,
+              field: { table: sheet.table, column: condition.column },
+              condition,
+            });
+          }}
+          onApplyFilter={applyFilter}
+          onApplyFilterRange={applyFilterRange}
+          onCancelFilter={() => setFilterTarget(undefined)}
+          onRemoveFilter={(condition) => {
+            setFilterTarget(undefined);
+            editSheet(sheet.id, {
+              filters: sheet.filters.filter((item) => item !== condition),
+            });
+          }}
+        />
+      ) : (
+        <div className="nb-workbook-stage">
+          {view === 'source' && (
+            <WorkbookSource
+              martId={martId}
+              onSelectMart={(id) =>
+                void navigate({
+                  to: '/$locale/datasource/mart/$martId',
+                  params: { locale, martId: id },
+                })
+              }
+              onCreateNew={() =>
+                void navigate({ to: '/$locale/datasource/mart', params: { locale } })
+              }
+            />
+          )}
+          {view === 'semantic' && (
+            <WorkbookSemanticLayer
+              modelId={semanticModelId}
+              onSelectModel={(id) =>
+                void navigate({
+                  to: '/$locale/datasource/semantic-layer/$semanticModelId',
+                  params: { locale, semanticModelId: String(id) },
+                })
+              }
+              onCreateNew={() =>
+                void navigate({ to: '/$locale/datasource/semantic-layer', params: { locale } })
+              }
+            />
+          )}
+          {(view === 'dashboard' || view === 'reports') && (
+            <DashboardOverview
+              mode={view === 'reports' ? 'reports' : 'overview'}
+              initialTab={reportsTab}
+              onOpen={(id) =>
+                void navigate({
+                  to: '/$locale/reports/dashboard/$dashboardId',
+                  params: { locale, dashboardId: String(id) },
+                })
+              }
+              onOpenChart={(id) =>
+                void navigate({
+                  to: '/$locale/reports/sheet/$sheetId',
+                  params: { locale, sheetId: String(id) },
+                })
+              }
+              chartOpenError={chartOpenError}
+              onCreateSheet={() =>
+                void navigate({ to: '/$locale/reports/sheet', params: { locale } })
+              }
+              onOpenSemanticLayer={() =>
+                void navigate({ to: '/$locale/datasource/semantic-layer', params: { locale } })
+              }
+              onOpenMarts={() =>
+                void navigate({ to: '/$locale/datasource/mart', params: { locale } })
+              }
+            />
+          )}
+          {savedDashboard && (
+            <WorkbookDashboard
+              key={savedDashboard.id}
+              title={savedDashboard.title}
+              workbook={activeDashboardWorkbook}
+              serverControls={
+                <>
+                  <SavedDashboardPanel
+                    mode="controls"
+                    editing={dashboardEditing}
+                    onCreateSheet={() =>
+                      void navigate({ to: '/$locale/reports/sheet', params: { locale } })
                     }
-                    onClear={() =>
-                      editSheet(sheet.id, {
-                        [field]: '',
-                        ...(field === 'measure' ? { aggregation: 'count' } : {}),
-                      })
-                    }
+                    selectedId={savedDashboard.id}
+                    layout={activeDashboardWorkbook}
+                    change={(update) => changeDashboard(savedDashboard.id, update)}
                   />
-                );
-              })}
-              <div className="nb-workbook-sheet-settings">
-                <fieldset className="nb-workbook-chart-details">
-                  <legend>{t('chartInformation')}</legend>
-                  <label>
-                    {t('chartName')}
-                    <Input
-                      value={sheet.widgetTitle || sheet.name}
-                      maxLength={100}
-                      dir="auto"
-                      onChange={(event) =>
-                        editSheet(sheet.id, {
-                          name: event.target.value,
-                          widgetTitle: event.target.value,
-                        })
-                      }
-                    />
-                  </label>
-                  <label>
-                    {t('chartDescription')}
-                    <textarea
-                      value={sheet.description}
-                      maxLength={500}
-                      rows={2}
-                      dir="auto"
-                      onChange={(event) => editSheet(sheet.id, { description: event.target.value })}
-                    />
-                  </label>
-                </fieldset>
-                <fieldset className="nb-workbook-appearance nb-workbook-chart-config">
-                  <legend>{t('chartAppearance')}</legend>
-                  <label>
-                    {t('marks')}
-                    <SelectField
-                      value={sheet.chart}
-                      onValueChange={(selectedValue) => {
-                        const chart = chartTypes.find((item) => item === selectedValue);
-                        if (chart) editSheet(sheet.id, { chart });
-                      }}
-                    >
-                      {chartTypes.map((chart) => {
-                        const Icon = chartIcons[chart];
-                        const label = t(chart);
-                        return (
-                          <SelectOption key={chart} value={chart} textValue={label}>
-                            <span className="inline-flex items-center gap-2">
-                              <Icon className="size-4 shrink-0" aria-hidden />
-                              {label}
-                            </span>
-                          </SelectOption>
-                        );
-                      })}
-                    </SelectField>
-                  </label>
-                  {dimension && isDateColumn(dimension.type) && (
-                    <label>
-                      {t('dateGrouping')}
-                      <SelectField
-                        value={sheet.dimensionGranularity}
-                        onValueChange={(value) => {
-                          const dimensionGranularity = dimensionGranularities.find(
-                            (item) => item === value,
-                          );
-                          if (dimensionGranularity) editSheet(sheet.id, { dimensionGranularity });
-                        }}
-                      >
-                        <SelectOption value="day">{t('groupByDay')}</SelectOption>
-                        <SelectOption value="exact">{t('groupByExactTime')}</SelectOption>
-                      </SelectField>
-                    </label>
-                  )}
-                  <label>
-                    {t('color')}
-                    <Input
-                      type="color"
-                      className="nb-workbook-color"
-                      value={sheet.color}
-                      onInput={(event) => {
-                        const color = event.currentTarget.value;
-                        if (sheet.color !== color) editSheet(sheet.id, { color });
-                      }}
-                    />
-                  </label>
-                  {sheet.chart !== 'pie' && sheet.chart !== 'table' && (
-                    <>
-                      <label>
-                        {t('xAxisTitle')}
-                        <Input
-                          value={sheet.xAxisTitle}
-                          onChange={(event) =>
-                            editSheet(sheet.id, { xAxisTitle: event.currentTarget.value })
-                          }
-                        />
-                      </label>
-                      <label>
-                        {t('yAxisTitle')}
-                        <Input
-                          value={sheet.yAxisTitle}
-                          onChange={(event) =>
-                            editSheet(sheet.id, { yAxisTitle: event.currentTarget.value })
-                          }
-                        />
-                      </label>
-                    </>
-                  )}
-                  <label>
-                    {home('customInfoJson')}
-                    <textarea
-                      className="nb-workbook-info-json"
-                      dir="ltr"
-                      spellCheck={false}
-                      value={sheet.infoJson ?? '{}'}
-                      onChange={(event) =>
-                        editSheet(sheet.id, { infoJson: event.currentTarget.value })
-                      }
-                      aria-invalid={parseChartInfo(sheet.infoJson ?? '{}') === null}
-                    />
-                    {parseChartInfo(sheet.infoJson ?? '{}') === null && (
-                      <span role="alert">{home('customInfoJsonError')}</span>
-                    )}
-                  </label>
-                  <IconTooltip label={t('moreChartSettings')}>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-xs"
-                      className="nb-workbook-settings-trigger"
-                      onClick={() => setSettingsOpen(true)}
-                    >
-                      <Settings2 size={14} aria-hidden />
-                    </Button>
-                  </IconTooltip>
-                  <Dialog
-                    open={settingsOpen}
-                    onClose={() => setSettingsOpen(false)}
-                    className="nb-workbook-settings-dialog"
-                  >
-                    <header>
-                      <DialogTitle>{t('chartSettings')}</DialogTitle>
-                    </header>
-                    <div className="nb-workbook-advanced-settings">
-                      {sheet.chart !== 'pie' && sheet.chart !== 'table' && (
-                        <>
-                          <label className="nb-workbook-setting-check">
-                            <Checkbox
-                              checked={sheet.showGrid}
-                              onCheckedChange={(checked) =>
-                                editSheet(sheet.id, { showGrid: checked === true })
-                              }
-                            />
-                            <span>{t('showGrid')}</span>
-                          </label>
-                        </>
-                      )}
-                      <label className="nb-workbook-setting-check">
-                        <Checkbox
-                          checked={sheet.showLegend}
-                          onCheckedChange={(checked) =>
-                            editSheet(sheet.id, { showLegend: checked === true })
-                          }
-                        />
-                        <span>{t('showLegend')}</span>
-                      </label>
-                      {sheet.chart !== 'table' && (
-                        <label className="nb-workbook-setting-check">
-                          <Checkbox
-                            checked={sheet.showTooltip}
-                            onCheckedChange={(checked) =>
-                              editSheet(sheet.id, { showTooltip: checked === true })
-                            }
-                          />
-                          <span>{t('showTooltip')}</span>
-                        </label>
-                      )}
-                      {sheet.chart !== 'pie' && sheet.chart !== 'table' && (
-                        <>
-                          <label className="nb-workbook-setting-check">
-                            <Checkbox
-                              checked={sheet.showValues}
-                              onCheckedChange={(checked) =>
-                                editSheet(sheet.id, { showValues: checked === true })
-                              }
-                            />
-                            <span>{t('showValues')}</span>
-                          </label>
-                          <label className="nb-workbook-setting-check">
-                            <Checkbox
-                              checked={sheet.showXAxis}
-                              onCheckedChange={(checked) =>
-                                editSheet(sheet.id, { showXAxis: checked === true })
-                              }
-                            />
-                            <span>{t('showXAxis')}</span>
-                          </label>
-                          <label className="nb-workbook-setting-check">
-                            <Checkbox
-                              checked={sheet.showYAxis}
-                              onCheckedChange={(checked) =>
-                                editSheet(sheet.id, { showYAxis: checked === true })
-                              }
-                            />
-                            <span>{t('showYAxis')}</span>
-                          </label>
-                        </>
-                      )}
-                      {['line', 'area'].includes(sheet.chart) && (
-                        <label>
-                          {t('lineTension')}
-                          <Input
-                            type="range"
-                            min={0}
-                            max={0.5}
-                            step={0.05}
-                            value={sheet.lineTension}
-                            onChange={(event) =>
-                              editSheet(sheet.id, {
-                                lineTension: event.currentTarget.valueAsNumber,
-                              })
-                            }
-                          />
-                        </label>
-                      )}
-                      {['line', 'area', 'square', 'circle', 'shape'].includes(sheet.chart) && (
-                        <label>
-                          {t('pointRadius')}
-                          <Input
-                            type="number"
-                            min={0}
-                            max={12}
-                            step={1}
-                            value={sheet.pointRadius}
-                            onChange={(event) => {
-                              const pointRadius = event.currentTarget.valueAsNumber;
-                              if (Number.isFinite(pointRadius)) {
-                                editSheet(sheet.id, {
-                                  pointRadius: Math.max(0, Math.min(12, pointRadius)),
-                                });
-                              }
-                            }}
-                          />
-                        </label>
-                      )}
-                      {['line', 'area'].includes(sheet.chart) && (
-                        <label>
-                          {t('lineWidth')}
-                          <Input
-                            type="number"
-                            min={1}
-                            max={5}
-                            step={0.5}
-                            value={sheet.lineWidth}
-                            onChange={(event) => {
-                              const lineWidth = event.currentTarget.valueAsNumber;
-                              if (Number.isFinite(lineWidth)) {
-                                editSheet(sheet.id, {
-                                  lineWidth: Math.max(1, Math.min(5, lineWidth)),
-                                });
-                              }
-                            }}
-                          />
-                        </label>
-                      )}
-                      {['automatic', 'bar'].includes(sheet.chart) && (
-                        <label>
-                          {t('barRadius')}
-                          <Input
-                            type="number"
-                            min={0}
-                            max={20}
-                            step={1}
-                            value={sheet.barRadius}
-                            onChange={(event) => {
-                              const barRadius = event.currentTarget.valueAsNumber;
-                              if (Number.isFinite(barRadius)) {
-                                editSheet(sheet.id, {
-                                  barRadius: Math.max(0, Math.min(20, barRadius)),
-                                });
-                              }
-                            }}
-                          />
-                        </label>
-                      )}
-                    </div>
-                  </Dialog>
-                </fieldset>
-                <WorkbookFilterShelf
-                  key={sheet.id}
-                  filters={sheet.filters}
-                  editor={filterEditor}
-                  onPick={(field) => assignColumn(field, 'filters')}
-                  onConfigure={(condition) => {
-                    setFilterTarget({
-                      sheetId: sheet.id,
-                      field: { table: sheet.table, column: condition.column },
-                      condition,
-                    });
-                  }}
-                  onApply={applyFilter}
-                  onApplyRange={applyFilterRange}
-                  onCancel={() => setFilterTarget(undefined)}
-                  onRemove={(condition) => {
-                    setFilterTarget(undefined);
-                    editSheet(sheet.id, {
-                      filters: sheet.filters.filter((item) => item !== condition),
-                    });
-                  }}
-                />
-              </div>
-              <div className="nb-workbook-plot">
-                <WorkbookResult key={sheet.id} sheet={sheet} />
-              </div>
-            </div>
-          </div>
-        )}
-        {(view === 'dashboard' || view === 'reports') && (
-          <DashboardOverview
-            mode={view === 'reports' ? 'reports' : 'overview'}
-            onOpen={(id) =>
-              void navigate({
-                to: '/$locale/reports/dashboard/$dashboardId',
-                params: { locale, dashboardId: String(id) },
-              })
-            }
-            onOpenChart={(id) =>
-              void navigate({
-                to: '/$locale/reports/sheet/$sheetId',
-                params: { locale, sheetId: String(id) },
-              })
-            }
-            chartOpenError={chartOpenError}
-            onCreateSheet={() =>
-              void navigate({ to: '/$locale/reports/sheet', params: { locale } })
-            }
-            onOpenSemanticLayer={() =>
-              void navigate({ to: '/$locale/datasource/semantic-layer', params: { locale } })
-            }
-            onOpenMarts={() =>
-              void navigate({ to: '/$locale/datasource/mart', params: { locale } })
-            }
-          />
-        )}
-        {savedDashboard && (
-          <WorkbookDashboard
-            key={savedDashboard.id}
-            title={savedDashboard.title}
-            workbook={activeDashboardWorkbook}
-            serverControls={
-              <>
+                </>
+              }
+              serverCharts={
                 <SavedDashboardPanel
-                  mode="controls"
+                  mode="charts"
                   editing={dashboardEditing}
-                  onCreateSheet={() =>
-                    void navigate({ to: '/$locale/reports/sheet', params: { locale } })
-                  }
                   selectedId={savedDashboard.id}
                   layout={activeDashboardWorkbook}
                   change={(update) => changeDashboard(savedDashboard.id, update)}
                 />
-              </>
-            }
-            serverCharts={
-              <SavedDashboardPanel
-                mode="charts"
-                editing={dashboardEditing}
-                selectedId={savedDashboard.id}
-                layout={activeDashboardWorkbook}
-                change={(update) => changeDashboard(savedDashboard.id, update)}
-              />
-            }
-            openSheet={setView}
-            editing={dashboardEditing}
-            addWidget={(id) =>
-              changeDashboard(savedDashboard.id, (current) =>
-                current.dashboard.includes(id)
-                  ? current
-                  : { ...current, dashboard: [...current.dashboard, id] },
-              )
-            }
-            change={(update) => changeDashboard(savedDashboard.id, update)}
-          />
-        )}
-      </div>
+              }
+              openSheet={setView}
+              editing={dashboardEditing}
+              addWidget={(id) =>
+                changeDashboard(savedDashboard.id, (current) =>
+                  current.dashboard.includes(id)
+                    ? current
+                    : { ...current, dashboard: [...current.dashboard, id] },
+                )
+              }
+              change={(update) => changeDashboard(savedDashboard.id, update)}
+            />
+          )}
+        </div>
+      )}
     </div>
   );
 };
