@@ -10,261 +10,287 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as CdcRouteImport } from './routes/cdc'
-import { Route as ConnectionRouteImport } from './routes/connection'
-import { Route as DatasourceRouteImport } from './routes/datasource'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as ReportsRouteRouteImport } from './routes/reports/route'
-import { Route as DatasourceIndexRouteImport } from './routes/datasource/index'
-import { Route as DatasourceMartRouteImport } from './routes/datasource.mart'
-import { Route as DatasourceSemanticLayerRouteImport } from './routes/datasource.semantic-layer'
-import { Route as ReportsIndexRouteImport } from './routes/reports/index'
-import { Route as ReportsDashboardRouteRouteImport } from './routes/reports/dashboard/route'
-import { Route as ReportsSheetRouteRouteImport } from './routes/reports/sheet/route'
-import { Route as DatasourceMartIndexRouteImport } from './routes/datasource/mart/index'
-import { Route as DatasourceMartMartIdRouteImport } from './routes/datasource.mart.$martId'
-import { Route as DatasourceSemanticLayerIndexRouteImport } from './routes/datasource/semantic-layer/index'
-import { Route as DatasourceSemanticLayerSemanticModelIdRouteImport } from './routes/datasource.semantic-layer.$semanticModelId'
-import { Route as ReportsDashboardIndexRouteImport } from './routes/reports/dashboard/index'
-import { Route as ReportsDashboardDashboardIdRouteImport } from './routes/reports/dashboard/$dashboardId'
-import { Route as ReportsSheetIndexRouteImport } from './routes/reports/sheet/index'
-import { Route as ReportsSheetSheetIdRouteImport } from './routes/reports/sheet/$sheetId'
+import { Route as LocaleRouteRouteImport } from './routes/$locale/route'
+import { Route as LocaleIndexRouteImport } from './routes/$locale/index'
+import { Route as LocaleCdcRouteRouteImport } from './routes/$locale/cdc/route'
+import { Route as LocaleDatasourceRouteRouteImport } from './routes/$locale/datasource/route'
+import { Route as LocaleLoginRouteRouteImport } from './routes/$locale/login/route'
+import { Route as LocaleReportsRouteRouteImport } from './routes/$locale/reports/route'
+import { Route as LocaleCdcConnectionRouteRouteImport } from './routes/$locale/cdc/connection/route'
+import { Route as LocaleDatasourceIndexRouteImport } from './routes/$locale/datasource/index'
+import { Route as LocaleDatasourceMartRouteRouteImport } from './routes/$locale/datasource/mart/route'
+import { Route as LocaleDatasourceSemanticLayerRouteRouteImport } from './routes/$locale/datasource/semantic-layer/route'
+import { Route as LocaleReportsIndexRouteImport } from './routes/$locale/reports/index'
+import { Route as LocaleReportsDashboardRouteRouteImport } from './routes/$locale/reports/dashboard/route'
+import { Route as LocaleReportsSheetRouteRouteImport } from './routes/$locale/reports/sheet/route'
+import { Route as LocaleDatasourceMartIndexRouteImport } from './routes/$locale/datasource/mart/index'
+import { Route as LocaleDatasourceMartMartIdRouteImport } from './routes/$locale/datasource/mart/$martId'
+import { Route as LocaleDatasourceSemanticLayerIndexRouteImport } from './routes/$locale/datasource/semantic-layer/index'
+import { Route as LocaleDatasourceSemanticLayerSemanticModelIdRouteImport } from './routes/$locale/datasource/semantic-layer/$semanticModelId'
+import { Route as LocaleReportsDashboardIndexRouteImport } from './routes/$locale/reports/dashboard/index'
+import { Route as LocaleReportsDashboardDashboardIdRouteImport } from './routes/$locale/reports/dashboard/$dashboardId'
+import { Route as LocaleReportsSheetIndexRouteImport } from './routes/$locale/reports/sheet/index'
+import { Route as LocaleReportsSheetSheetIdRouteImport } from './routes/$locale/reports/sheet/$sheetId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CdcRoute = CdcRouteImport.update({
+const LocaleRouteRoute = LocaleRouteRouteImport.update({
+  id: '/$locale',
+  path: '/$locale',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LocaleIndexRoute = LocaleIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LocaleRouteRoute,
+} as any)
+const LocaleCdcRouteRoute = LocaleCdcRouteRouteImport.update({
   id: '/cdc',
   path: '/cdc',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => LocaleRouteRoute,
 } as any)
-const ConnectionRoute = ConnectionRouteImport.update({
-  id: '/connection',
-  path: '/connection',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DatasourceRoute = DatasourceRouteImport.update({
+const LocaleDatasourceRouteRoute = LocaleDatasourceRouteRouteImport.update({
   id: '/datasource',
   path: '/datasource',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => LocaleRouteRoute,
 } as any)
-const LoginRoute = LoginRouteImport.update({
+const LocaleLoginRouteRoute = LocaleLoginRouteRouteImport.update({
   id: '/login',
   path: '/login',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => LocaleRouteRoute,
 } as any)
-const ReportsRouteRoute = ReportsRouteRouteImport.update({
+const LocaleReportsRouteRoute = LocaleReportsRouteRouteImport.update({
   id: '/reports',
   path: '/reports',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => LocaleRouteRoute,
 } as any)
-const DatasourceIndexRoute = DatasourceIndexRouteImport.update({
+const LocaleCdcConnectionRouteRoute =
+  LocaleCdcConnectionRouteRouteImport.update({
+    id: '/connection',
+    path: '/connection',
+    getParentRoute: () => LocaleCdcRouteRoute,
+  } as any)
+const LocaleDatasourceIndexRoute = LocaleDatasourceIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => DatasourceRoute,
+  getParentRoute: () => LocaleDatasourceRouteRoute,
 } as any)
-const DatasourceMartRoute = DatasourceMartRouteImport.update({
-  id: '/mart',
-  path: '/mart',
-  getParentRoute: () => DatasourceRoute,
-} as any)
-const DatasourceSemanticLayerRoute = DatasourceSemanticLayerRouteImport.update({
-  id: '/semantic-layer',
-  path: '/semantic-layer',
-  getParentRoute: () => DatasourceRoute,
-} as any)
-const ReportsIndexRoute = ReportsIndexRouteImport.update({
+const LocaleDatasourceMartRouteRoute =
+  LocaleDatasourceMartRouteRouteImport.update({
+    id: '/mart',
+    path: '/mart',
+    getParentRoute: () => LocaleDatasourceRouteRoute,
+  } as any)
+const LocaleDatasourceSemanticLayerRouteRoute =
+  LocaleDatasourceSemanticLayerRouteRouteImport.update({
+    id: '/semantic-layer',
+    path: '/semantic-layer',
+    getParentRoute: () => LocaleDatasourceRouteRoute,
+  } as any)
+const LocaleReportsIndexRoute = LocaleReportsIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => ReportsRouteRoute,
+  getParentRoute: () => LocaleReportsRouteRoute,
 } as any)
-const ReportsDashboardRouteRoute = ReportsDashboardRouteRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => ReportsRouteRoute,
-} as any)
-const ReportsSheetRouteRoute = ReportsSheetRouteRouteImport.update({
+const LocaleReportsDashboardRouteRoute =
+  LocaleReportsDashboardRouteRouteImport.update({
+    id: '/dashboard',
+    path: '/dashboard',
+    getParentRoute: () => LocaleReportsRouteRoute,
+  } as any)
+const LocaleReportsSheetRouteRoute = LocaleReportsSheetRouteRouteImport.update({
   id: '/sheet',
   path: '/sheet',
-  getParentRoute: () => ReportsRouteRoute,
+  getParentRoute: () => LocaleReportsRouteRoute,
 } as any)
-const DatasourceMartIndexRoute = DatasourceMartIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => DatasourceMartRoute,
-} as any)
-const DatasourceMartMartIdRoute = DatasourceMartMartIdRouteImport.update({
-  id: '/$martId',
-  path: '/$martId',
-  getParentRoute: () => DatasourceMartRoute,
-} as any)
-const DatasourceSemanticLayerIndexRoute =
-  DatasourceSemanticLayerIndexRouteImport.update({
+const LocaleDatasourceMartIndexRoute =
+  LocaleDatasourceMartIndexRouteImport.update({
     id: '/',
     path: '/',
-    getParentRoute: () => DatasourceSemanticLayerRoute,
+    getParentRoute: () => LocaleDatasourceMartRouteRoute,
   } as any)
-const DatasourceSemanticLayerSemanticModelIdRoute =
-  DatasourceSemanticLayerSemanticModelIdRouteImport.update({
+const LocaleDatasourceMartMartIdRoute =
+  LocaleDatasourceMartMartIdRouteImport.update({
+    id: '/$martId',
+    path: '/$martId',
+    getParentRoute: () => LocaleDatasourceMartRouteRoute,
+  } as any)
+const LocaleDatasourceSemanticLayerIndexRoute =
+  LocaleDatasourceSemanticLayerIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => LocaleDatasourceSemanticLayerRouteRoute,
+  } as any)
+const LocaleDatasourceSemanticLayerSemanticModelIdRoute =
+  LocaleDatasourceSemanticLayerSemanticModelIdRouteImport.update({
     id: '/$semanticModelId',
     path: '/$semanticModelId',
-    getParentRoute: () => DatasourceSemanticLayerRoute,
+    getParentRoute: () => LocaleDatasourceSemanticLayerRouteRoute,
   } as any)
-const ReportsDashboardIndexRoute = ReportsDashboardIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => ReportsDashboardRouteRoute,
-} as any)
-const ReportsDashboardDashboardIdRoute =
-  ReportsDashboardDashboardIdRouteImport.update({
+const LocaleReportsDashboardIndexRoute =
+  LocaleReportsDashboardIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => LocaleReportsDashboardRouteRoute,
+  } as any)
+const LocaleReportsDashboardDashboardIdRoute =
+  LocaleReportsDashboardDashboardIdRouteImport.update({
     id: '/$dashboardId',
     path: '/$dashboardId',
-    getParentRoute: () => ReportsDashboardRouteRoute,
+    getParentRoute: () => LocaleReportsDashboardRouteRoute,
   } as any)
-const ReportsSheetIndexRoute = ReportsSheetIndexRouteImport.update({
+const LocaleReportsSheetIndexRoute = LocaleReportsSheetIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => ReportsSheetRouteRoute,
+  getParentRoute: () => LocaleReportsSheetRouteRoute,
 } as any)
-const ReportsSheetSheetIdRoute = ReportsSheetSheetIdRouteImport.update({
-  id: '/$sheetId',
-  path: '/$sheetId',
-  getParentRoute: () => ReportsSheetRouteRoute,
-} as any)
+const LocaleReportsSheetSheetIdRoute =
+  LocaleReportsSheetSheetIdRouteImport.update({
+    id: '/$sheetId',
+    path: '/$sheetId',
+    getParentRoute: () => LocaleReportsSheetRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/reports': typeof ReportsRouteRouteWithChildren
-  '/cdc': typeof CdcRoute
-  '/connection': typeof ConnectionRoute
-  '/datasource': typeof DatasourceRouteWithChildren
-  '/login': typeof LoginRoute
-  '/reports/dashboard': typeof ReportsDashboardRouteRouteWithChildren
-  '/reports/sheet': typeof ReportsSheetRouteRouteWithChildren
-  '/datasource/mart': typeof DatasourceMartRouteWithChildren
-  '/datasource/semantic-layer': typeof DatasourceSemanticLayerRouteWithChildren
-  '/datasource/': typeof DatasourceIndexRoute
-  '/reports/': typeof ReportsIndexRoute
-  '/datasource/mart/$martId': typeof DatasourceMartMartIdRoute
-  '/datasource/semantic-layer/$semanticModelId': typeof DatasourceSemanticLayerSemanticModelIdRoute
-  '/reports/dashboard/$dashboardId': typeof ReportsDashboardDashboardIdRoute
-  '/reports/sheet/$sheetId': typeof ReportsSheetSheetIdRoute
-  '/datasource/mart/': typeof DatasourceMartIndexRoute
-  '/datasource/semantic-layer/': typeof DatasourceSemanticLayerIndexRoute
-  '/reports/dashboard/': typeof ReportsDashboardIndexRoute
-  '/reports/sheet/': typeof ReportsSheetIndexRoute
+  '/$locale': typeof LocaleRouteRouteWithChildren
+  '/$locale/cdc': typeof LocaleCdcRouteRouteWithChildren
+  '/$locale/datasource': typeof LocaleDatasourceRouteRouteWithChildren
+  '/$locale/login': typeof LocaleLoginRouteRoute
+  '/$locale/reports': typeof LocaleReportsRouteRouteWithChildren
+  '/$locale/': typeof LocaleIndexRoute
+  '/$locale/cdc/connection': typeof LocaleCdcConnectionRouteRoute
+  '/$locale/datasource/mart': typeof LocaleDatasourceMartRouteRouteWithChildren
+  '/$locale/datasource/semantic-layer': typeof LocaleDatasourceSemanticLayerRouteRouteWithChildren
+  '/$locale/reports/dashboard': typeof LocaleReportsDashboardRouteRouteWithChildren
+  '/$locale/reports/sheet': typeof LocaleReportsSheetRouteRouteWithChildren
+  '/$locale/datasource/': typeof LocaleDatasourceIndexRoute
+  '/$locale/reports/': typeof LocaleReportsIndexRoute
+  '/$locale/datasource/mart/$martId': typeof LocaleDatasourceMartMartIdRoute
+  '/$locale/datasource/semantic-layer/$semanticModelId': typeof LocaleDatasourceSemanticLayerSemanticModelIdRoute
+  '/$locale/reports/dashboard/$dashboardId': typeof LocaleReportsDashboardDashboardIdRoute
+  '/$locale/reports/sheet/$sheetId': typeof LocaleReportsSheetSheetIdRoute
+  '/$locale/datasource/mart/': typeof LocaleDatasourceMartIndexRoute
+  '/$locale/datasource/semantic-layer/': typeof LocaleDatasourceSemanticLayerIndexRoute
+  '/$locale/reports/dashboard/': typeof LocaleReportsDashboardIndexRoute
+  '/$locale/reports/sheet/': typeof LocaleReportsSheetIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/cdc': typeof CdcRoute
-  '/connection': typeof ConnectionRoute
-  '/login': typeof LoginRoute
-  '/datasource': typeof DatasourceIndexRoute
-  '/reports': typeof ReportsIndexRoute
-  '/datasource/mart/$martId': typeof DatasourceMartMartIdRoute
-  '/datasource/semantic-layer/$semanticModelId': typeof DatasourceSemanticLayerSemanticModelIdRoute
-  '/reports/dashboard/$dashboardId': typeof ReportsDashboardDashboardIdRoute
-  '/reports/sheet/$sheetId': typeof ReportsSheetSheetIdRoute
-  '/datasource/mart': typeof DatasourceMartIndexRoute
-  '/datasource/semantic-layer': typeof DatasourceSemanticLayerIndexRoute
-  '/reports/dashboard': typeof ReportsDashboardIndexRoute
-  '/reports/sheet': typeof ReportsSheetIndexRoute
+  '/$locale/cdc': typeof LocaleCdcRouteRouteWithChildren
+  '/$locale/login': typeof LocaleLoginRouteRoute
+  '/$locale': typeof LocaleIndexRoute
+  '/$locale/cdc/connection': typeof LocaleCdcConnectionRouteRoute
+  '/$locale/datasource': typeof LocaleDatasourceIndexRoute
+  '/$locale/reports': typeof LocaleReportsIndexRoute
+  '/$locale/datasource/mart/$martId': typeof LocaleDatasourceMartMartIdRoute
+  '/$locale/datasource/semantic-layer/$semanticModelId': typeof LocaleDatasourceSemanticLayerSemanticModelIdRoute
+  '/$locale/reports/dashboard/$dashboardId': typeof LocaleReportsDashboardDashboardIdRoute
+  '/$locale/reports/sheet/$sheetId': typeof LocaleReportsSheetSheetIdRoute
+  '/$locale/datasource/mart': typeof LocaleDatasourceMartIndexRoute
+  '/$locale/datasource/semantic-layer': typeof LocaleDatasourceSemanticLayerIndexRoute
+  '/$locale/reports/dashboard': typeof LocaleReportsDashboardIndexRoute
+  '/$locale/reports/sheet': typeof LocaleReportsSheetIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/reports': typeof ReportsRouteRouteWithChildren
-  '/cdc': typeof CdcRoute
-  '/connection': typeof ConnectionRoute
-  '/datasource': typeof DatasourceRouteWithChildren
-  '/login': typeof LoginRoute
-  '/reports/dashboard': typeof ReportsDashboardRouteRouteWithChildren
-  '/reports/sheet': typeof ReportsSheetRouteRouteWithChildren
-  '/datasource/mart': typeof DatasourceMartRouteWithChildren
-  '/datasource/semantic-layer': typeof DatasourceSemanticLayerRouteWithChildren
-  '/datasource/': typeof DatasourceIndexRoute
-  '/reports/': typeof ReportsIndexRoute
-  '/datasource/mart/$martId': typeof DatasourceMartMartIdRoute
-  '/datasource/semantic-layer/$semanticModelId': typeof DatasourceSemanticLayerSemanticModelIdRoute
-  '/reports/dashboard/$dashboardId': typeof ReportsDashboardDashboardIdRoute
-  '/reports/sheet/$sheetId': typeof ReportsSheetSheetIdRoute
-  '/datasource/mart/': typeof DatasourceMartIndexRoute
-  '/datasource/semantic-layer/': typeof DatasourceSemanticLayerIndexRoute
-  '/reports/dashboard/': typeof ReportsDashboardIndexRoute
-  '/reports/sheet/': typeof ReportsSheetIndexRoute
+  '/$locale': typeof LocaleRouteRouteWithChildren
+  '/$locale/cdc': typeof LocaleCdcRouteRouteWithChildren
+  '/$locale/datasource': typeof LocaleDatasourceRouteRouteWithChildren
+  '/$locale/login': typeof LocaleLoginRouteRoute
+  '/$locale/reports': typeof LocaleReportsRouteRouteWithChildren
+  '/$locale/': typeof LocaleIndexRoute
+  '/$locale/cdc/connection': typeof LocaleCdcConnectionRouteRoute
+  '/$locale/datasource/mart': typeof LocaleDatasourceMartRouteRouteWithChildren
+  '/$locale/datasource/semantic-layer': typeof LocaleDatasourceSemanticLayerRouteRouteWithChildren
+  '/$locale/reports/dashboard': typeof LocaleReportsDashboardRouteRouteWithChildren
+  '/$locale/reports/sheet': typeof LocaleReportsSheetRouteRouteWithChildren
+  '/$locale/datasource/': typeof LocaleDatasourceIndexRoute
+  '/$locale/reports/': typeof LocaleReportsIndexRoute
+  '/$locale/datasource/mart/$martId': typeof LocaleDatasourceMartMartIdRoute
+  '/$locale/datasource/semantic-layer/$semanticModelId': typeof LocaleDatasourceSemanticLayerSemanticModelIdRoute
+  '/$locale/reports/dashboard/$dashboardId': typeof LocaleReportsDashboardDashboardIdRoute
+  '/$locale/reports/sheet/$sheetId': typeof LocaleReportsSheetSheetIdRoute
+  '/$locale/datasource/mart/': typeof LocaleDatasourceMartIndexRoute
+  '/$locale/datasource/semantic-layer/': typeof LocaleDatasourceSemanticLayerIndexRoute
+  '/$locale/reports/dashboard/': typeof LocaleReportsDashboardIndexRoute
+  '/$locale/reports/sheet/': typeof LocaleReportsSheetIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/reports'
-    | '/cdc'
-    | '/connection'
-    | '/datasource'
-    | '/login'
-    | '/reports/dashboard'
-    | '/reports/sheet'
-    | '/datasource/mart'
-    | '/datasource/semantic-layer'
-    | '/datasource/'
-    | '/reports/'
-    | '/datasource/mart/$martId'
-    | '/datasource/semantic-layer/$semanticModelId'
-    | '/reports/dashboard/$dashboardId'
-    | '/reports/sheet/$sheetId'
-    | '/datasource/mart/'
-    | '/datasource/semantic-layer/'
-    | '/reports/dashboard/'
-    | '/reports/sheet/'
+    | '/$locale'
+    | '/$locale/cdc'
+    | '/$locale/datasource'
+    | '/$locale/login'
+    | '/$locale/reports'
+    | '/$locale/'
+    | '/$locale/cdc/connection'
+    | '/$locale/datasource/mart'
+    | '/$locale/datasource/semantic-layer'
+    | '/$locale/reports/dashboard'
+    | '/$locale/reports/sheet'
+    | '/$locale/datasource/'
+    | '/$locale/reports/'
+    | '/$locale/datasource/mart/$martId'
+    | '/$locale/datasource/semantic-layer/$semanticModelId'
+    | '/$locale/reports/dashboard/$dashboardId'
+    | '/$locale/reports/sheet/$sheetId'
+    | '/$locale/datasource/mart/'
+    | '/$locale/datasource/semantic-layer/'
+    | '/$locale/reports/dashboard/'
+    | '/$locale/reports/sheet/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/cdc'
-    | '/connection'
-    | '/login'
-    | '/datasource'
-    | '/reports'
-    | '/datasource/mart/$martId'
-    | '/datasource/semantic-layer/$semanticModelId'
-    | '/reports/dashboard/$dashboardId'
-    | '/reports/sheet/$sheetId'
-    | '/datasource/mart'
-    | '/datasource/semantic-layer'
-    | '/reports/dashboard'
-    | '/reports/sheet'
+    | '/$locale/cdc'
+    | '/$locale/login'
+    | '/$locale'
+    | '/$locale/cdc/connection'
+    | '/$locale/datasource'
+    | '/$locale/reports'
+    | '/$locale/datasource/mart/$martId'
+    | '/$locale/datasource/semantic-layer/$semanticModelId'
+    | '/$locale/reports/dashboard/$dashboardId'
+    | '/$locale/reports/sheet/$sheetId'
+    | '/$locale/datasource/mart'
+    | '/$locale/datasource/semantic-layer'
+    | '/$locale/reports/dashboard'
+    | '/$locale/reports/sheet'
   id:
     | '__root__'
     | '/'
-    | '/reports'
-    | '/cdc'
-    | '/connection'
-    | '/datasource'
-    | '/login'
-    | '/reports/dashboard'
-    | '/reports/sheet'
-    | '/datasource/mart'
-    | '/datasource/semantic-layer'
-    | '/datasource/'
-    | '/reports/'
-    | '/datasource/mart/$martId'
-    | '/datasource/semantic-layer/$semanticModelId'
-    | '/reports/dashboard/$dashboardId'
-    | '/reports/sheet/$sheetId'
-    | '/datasource/mart/'
-    | '/datasource/semantic-layer/'
-    | '/reports/dashboard/'
-    | '/reports/sheet/'
+    | '/$locale'
+    | '/$locale/cdc'
+    | '/$locale/datasource'
+    | '/$locale/login'
+    | '/$locale/reports'
+    | '/$locale/'
+    | '/$locale/cdc/connection'
+    | '/$locale/datasource/mart'
+    | '/$locale/datasource/semantic-layer'
+    | '/$locale/reports/dashboard'
+    | '/$locale/reports/sheet'
+    | '/$locale/datasource/'
+    | '/$locale/reports/'
+    | '/$locale/datasource/mart/$martId'
+    | '/$locale/datasource/semantic-layer/$semanticModelId'
+    | '/$locale/reports/dashboard/$dashboardId'
+    | '/$locale/reports/sheet/$sheetId'
+    | '/$locale/datasource/mart/'
+    | '/$locale/datasource/semantic-layer/'
+    | '/$locale/reports/dashboard/'
+    | '/$locale/reports/sheet/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  ReportsRouteRoute: typeof ReportsRouteRouteWithChildren
-  CdcRoute: typeof CdcRoute
-  ConnectionRoute: typeof ConnectionRoute
-  DatasourceRoute: typeof DatasourceRouteWithChildren
-  LoginRoute: typeof LoginRoute
+  LocaleRouteRoute: typeof LocaleRouteRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -276,240 +302,292 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/cdc': {
-      id: '/cdc'
+    '/$locale': {
+      id: '/$locale'
+      path: '/$locale'
+      fullPath: '/$locale'
+      preLoaderRoute: typeof LocaleRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$locale/': {
+      id: '/$locale/'
+      path: '/'
+      fullPath: '/$locale/'
+      preLoaderRoute: typeof LocaleIndexRouteImport
+      parentRoute: typeof LocaleRouteRoute
+    }
+    '/$locale/cdc': {
+      id: '/$locale/cdc'
       path: '/cdc'
-      fullPath: '/cdc'
-      preLoaderRoute: typeof CdcRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/$locale/cdc'
+      preLoaderRoute: typeof LocaleCdcRouteRouteImport
+      parentRoute: typeof LocaleRouteRoute
     }
-    '/connection': {
-      id: '/connection'
-      path: '/connection'
-      fullPath: '/connection'
-      preLoaderRoute: typeof ConnectionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/datasource': {
-      id: '/datasource'
+    '/$locale/datasource': {
+      id: '/$locale/datasource'
       path: '/datasource'
-      fullPath: '/datasource'
-      preLoaderRoute: typeof DatasourceRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/$locale/datasource'
+      preLoaderRoute: typeof LocaleDatasourceRouteRouteImport
+      parentRoute: typeof LocaleRouteRoute
     }
-    '/login': {
-      id: '/login'
+    '/$locale/login': {
+      id: '/$locale/login'
       path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/$locale/login'
+      preLoaderRoute: typeof LocaleLoginRouteRouteImport
+      parentRoute: typeof LocaleRouteRoute
     }
-    '/reports': {
-      id: '/reports'
+    '/$locale/reports': {
+      id: '/$locale/reports'
       path: '/reports'
-      fullPath: '/reports'
-      preLoaderRoute: typeof ReportsRouteRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/$locale/reports'
+      preLoaderRoute: typeof LocaleReportsRouteRouteImport
+      parentRoute: typeof LocaleRouteRoute
     }
-    '/datasource/': {
-      id: '/datasource/'
+    '/$locale/cdc/connection': {
+      id: '/$locale/cdc/connection'
+      path: '/connection'
+      fullPath: '/$locale/cdc/connection'
+      preLoaderRoute: typeof LocaleCdcConnectionRouteRouteImport
+      parentRoute: typeof LocaleCdcRouteRoute
+    }
+    '/$locale/datasource/': {
+      id: '/$locale/datasource/'
       path: '/'
-      fullPath: '/datasource/'
-      preLoaderRoute: typeof DatasourceIndexRouteImport
-      parentRoute: typeof DatasourceRoute
+      fullPath: '/$locale/datasource/'
+      preLoaderRoute: typeof LocaleDatasourceIndexRouteImport
+      parentRoute: typeof LocaleDatasourceRouteRoute
     }
-    '/datasource/mart': {
-      id: '/datasource/mart'
+    '/$locale/datasource/mart': {
+      id: '/$locale/datasource/mart'
       path: '/mart'
-      fullPath: '/datasource/mart'
-      preLoaderRoute: typeof DatasourceMartRouteImport
-      parentRoute: typeof DatasourceRoute
+      fullPath: '/$locale/datasource/mart'
+      preLoaderRoute: typeof LocaleDatasourceMartRouteRouteImport
+      parentRoute: typeof LocaleDatasourceRouteRoute
     }
-    '/datasource/semantic-layer': {
-      id: '/datasource/semantic-layer'
+    '/$locale/datasource/semantic-layer': {
+      id: '/$locale/datasource/semantic-layer'
       path: '/semantic-layer'
-      fullPath: '/datasource/semantic-layer'
-      preLoaderRoute: typeof DatasourceSemanticLayerRouteImport
-      parentRoute: typeof DatasourceRoute
+      fullPath: '/$locale/datasource/semantic-layer'
+      preLoaderRoute: typeof LocaleDatasourceSemanticLayerRouteRouteImport
+      parentRoute: typeof LocaleDatasourceRouteRoute
     }
-    '/reports/': {
-      id: '/reports/'
+    '/$locale/reports/': {
+      id: '/$locale/reports/'
       path: '/'
-      fullPath: '/reports/'
-      preLoaderRoute: typeof ReportsIndexRouteImport
-      parentRoute: typeof ReportsRouteRoute
+      fullPath: '/$locale/reports/'
+      preLoaderRoute: typeof LocaleReportsIndexRouteImport
+      parentRoute: typeof LocaleReportsRouteRoute
     }
-    '/reports/dashboard': {
-      id: '/reports/dashboard'
+    '/$locale/reports/dashboard': {
+      id: '/$locale/reports/dashboard'
       path: '/dashboard'
-      fullPath: '/reports/dashboard'
-      preLoaderRoute: typeof ReportsDashboardRouteRouteImport
-      parentRoute: typeof ReportsRouteRoute
+      fullPath: '/$locale/reports/dashboard'
+      preLoaderRoute: typeof LocaleReportsDashboardRouteRouteImport
+      parentRoute: typeof LocaleReportsRouteRoute
     }
-    '/reports/sheet': {
-      id: '/reports/sheet'
+    '/$locale/reports/sheet': {
+      id: '/$locale/reports/sheet'
       path: '/sheet'
-      fullPath: '/reports/sheet'
-      preLoaderRoute: typeof ReportsSheetRouteRouteImport
-      parentRoute: typeof ReportsRouteRoute
+      fullPath: '/$locale/reports/sheet'
+      preLoaderRoute: typeof LocaleReportsSheetRouteRouteImport
+      parentRoute: typeof LocaleReportsRouteRoute
     }
-    '/datasource/mart/': {
-      id: '/datasource/mart/'
+    '/$locale/datasource/mart/': {
+      id: '/$locale/datasource/mart/'
       path: '/'
-      fullPath: '/datasource/mart/'
-      preLoaderRoute: typeof DatasourceMartIndexRouteImport
-      parentRoute: typeof DatasourceMartRoute
+      fullPath: '/$locale/datasource/mart/'
+      preLoaderRoute: typeof LocaleDatasourceMartIndexRouteImport
+      parentRoute: typeof LocaleDatasourceMartRouteRoute
     }
-    '/datasource/mart/$martId': {
-      id: '/datasource/mart/$martId'
+    '/$locale/datasource/mart/$martId': {
+      id: '/$locale/datasource/mart/$martId'
       path: '/$martId'
-      fullPath: '/datasource/mart/$martId'
-      preLoaderRoute: typeof DatasourceMartMartIdRouteImport
-      parentRoute: typeof DatasourceMartRoute
+      fullPath: '/$locale/datasource/mart/$martId'
+      preLoaderRoute: typeof LocaleDatasourceMartMartIdRouteImport
+      parentRoute: typeof LocaleDatasourceMartRouteRoute
     }
-    '/datasource/semantic-layer/': {
-      id: '/datasource/semantic-layer/'
+    '/$locale/datasource/semantic-layer/': {
+      id: '/$locale/datasource/semantic-layer/'
       path: '/'
-      fullPath: '/datasource/semantic-layer/'
-      preLoaderRoute: typeof DatasourceSemanticLayerIndexRouteImport
-      parentRoute: typeof DatasourceSemanticLayerRoute
+      fullPath: '/$locale/datasource/semantic-layer/'
+      preLoaderRoute: typeof LocaleDatasourceSemanticLayerIndexRouteImport
+      parentRoute: typeof LocaleDatasourceSemanticLayerRouteRoute
     }
-    '/datasource/semantic-layer/$semanticModelId': {
-      id: '/datasource/semantic-layer/$semanticModelId'
+    '/$locale/datasource/semantic-layer/$semanticModelId': {
+      id: '/$locale/datasource/semantic-layer/$semanticModelId'
       path: '/$semanticModelId'
-      fullPath: '/datasource/semantic-layer/$semanticModelId'
-      preLoaderRoute: typeof DatasourceSemanticLayerSemanticModelIdRouteImport
-      parentRoute: typeof DatasourceSemanticLayerRoute
+      fullPath: '/$locale/datasource/semantic-layer/$semanticModelId'
+      preLoaderRoute: typeof LocaleDatasourceSemanticLayerSemanticModelIdRouteImport
+      parentRoute: typeof LocaleDatasourceSemanticLayerRouteRoute
     }
-    '/reports/dashboard/': {
-      id: '/reports/dashboard/'
+    '/$locale/reports/dashboard/': {
+      id: '/$locale/reports/dashboard/'
       path: '/'
-      fullPath: '/reports/dashboard/'
-      preLoaderRoute: typeof ReportsDashboardIndexRouteImport
-      parentRoute: typeof ReportsDashboardRouteRoute
+      fullPath: '/$locale/reports/dashboard/'
+      preLoaderRoute: typeof LocaleReportsDashboardIndexRouteImport
+      parentRoute: typeof LocaleReportsDashboardRouteRoute
     }
-    '/reports/dashboard/$dashboardId': {
-      id: '/reports/dashboard/$dashboardId'
+    '/$locale/reports/dashboard/$dashboardId': {
+      id: '/$locale/reports/dashboard/$dashboardId'
       path: '/$dashboardId'
-      fullPath: '/reports/dashboard/$dashboardId'
-      preLoaderRoute: typeof ReportsDashboardDashboardIdRouteImport
-      parentRoute: typeof ReportsDashboardRouteRoute
+      fullPath: '/$locale/reports/dashboard/$dashboardId'
+      preLoaderRoute: typeof LocaleReportsDashboardDashboardIdRouteImport
+      parentRoute: typeof LocaleReportsDashboardRouteRoute
     }
-    '/reports/sheet/': {
-      id: '/reports/sheet/'
+    '/$locale/reports/sheet/': {
+      id: '/$locale/reports/sheet/'
       path: '/'
-      fullPath: '/reports/sheet/'
-      preLoaderRoute: typeof ReportsSheetIndexRouteImport
-      parentRoute: typeof ReportsSheetRouteRoute
+      fullPath: '/$locale/reports/sheet/'
+      preLoaderRoute: typeof LocaleReportsSheetIndexRouteImport
+      parentRoute: typeof LocaleReportsSheetRouteRoute
     }
-    '/reports/sheet/$sheetId': {
-      id: '/reports/sheet/$sheetId'
+    '/$locale/reports/sheet/$sheetId': {
+      id: '/$locale/reports/sheet/$sheetId'
       path: '/$sheetId'
-      fullPath: '/reports/sheet/$sheetId'
-      preLoaderRoute: typeof ReportsSheetSheetIdRouteImport
-      parentRoute: typeof ReportsSheetRouteRoute
+      fullPath: '/$locale/reports/sheet/$sheetId'
+      preLoaderRoute: typeof LocaleReportsSheetSheetIdRouteImport
+      parentRoute: typeof LocaleReportsSheetRouteRoute
     }
   }
 }
 
-interface ReportsDashboardRouteRouteChildren {
-  ReportsDashboardDashboardIdRoute: typeof ReportsDashboardDashboardIdRoute
-  ReportsDashboardIndexRoute: typeof ReportsDashboardIndexRoute
+interface LocaleCdcRouteRouteChildren {
+  LocaleCdcConnectionRouteRoute: typeof LocaleCdcConnectionRouteRoute
 }
 
-const ReportsDashboardRouteRouteChildren: ReportsDashboardRouteRouteChildren = {
-  ReportsDashboardDashboardIdRoute: ReportsDashboardDashboardIdRoute,
-  ReportsDashboardIndexRoute: ReportsDashboardIndexRoute,
+const LocaleCdcRouteRouteChildren: LocaleCdcRouteRouteChildren = {
+  LocaleCdcConnectionRouteRoute: LocaleCdcConnectionRouteRoute,
 }
 
-const ReportsDashboardRouteRouteWithChildren =
-  ReportsDashboardRouteRoute._addFileChildren(
-    ReportsDashboardRouteRouteChildren,
-  )
-
-interface ReportsSheetRouteRouteChildren {
-  ReportsSheetSheetIdRoute: typeof ReportsSheetSheetIdRoute
-  ReportsSheetIndexRoute: typeof ReportsSheetIndexRoute
-}
-
-const ReportsSheetRouteRouteChildren: ReportsSheetRouteRouteChildren = {
-  ReportsSheetSheetIdRoute: ReportsSheetSheetIdRoute,
-  ReportsSheetIndexRoute: ReportsSheetIndexRoute,
-}
-
-const ReportsSheetRouteRouteWithChildren =
-  ReportsSheetRouteRoute._addFileChildren(ReportsSheetRouteRouteChildren)
-
-interface ReportsRouteRouteChildren {
-  ReportsDashboardRouteRoute: typeof ReportsDashboardRouteRouteWithChildren
-  ReportsSheetRouteRoute: typeof ReportsSheetRouteRouteWithChildren
-  ReportsIndexRoute: typeof ReportsIndexRoute
-}
-
-const ReportsRouteRouteChildren: ReportsRouteRouteChildren = {
-  ReportsDashboardRouteRoute: ReportsDashboardRouteRouteWithChildren,
-  ReportsSheetRouteRoute: ReportsSheetRouteRouteWithChildren,
-  ReportsIndexRoute: ReportsIndexRoute,
-}
-
-const ReportsRouteRouteWithChildren = ReportsRouteRoute._addFileChildren(
-  ReportsRouteRouteChildren,
+const LocaleCdcRouteRouteWithChildren = LocaleCdcRouteRoute._addFileChildren(
+  LocaleCdcRouteRouteChildren,
 )
 
-interface DatasourceMartRouteChildren {
-  DatasourceMartMartIdRoute: typeof DatasourceMartMartIdRoute
-  DatasourceMartIndexRoute: typeof DatasourceMartIndexRoute
+interface LocaleDatasourceMartRouteRouteChildren {
+  LocaleDatasourceMartMartIdRoute: typeof LocaleDatasourceMartMartIdRoute
+  LocaleDatasourceMartIndexRoute: typeof LocaleDatasourceMartIndexRoute
 }
 
-const DatasourceMartRouteChildren: DatasourceMartRouteChildren = {
-  DatasourceMartMartIdRoute: DatasourceMartMartIdRoute,
-  DatasourceMartIndexRoute: DatasourceMartIndexRoute,
-}
-
-const DatasourceMartRouteWithChildren = DatasourceMartRoute._addFileChildren(
-  DatasourceMartRouteChildren,
-)
-
-interface DatasourceSemanticLayerRouteChildren {
-  DatasourceSemanticLayerSemanticModelIdRoute: typeof DatasourceSemanticLayerSemanticModelIdRoute
-  DatasourceSemanticLayerIndexRoute: typeof DatasourceSemanticLayerIndexRoute
-}
-
-const DatasourceSemanticLayerRouteChildren: DatasourceSemanticLayerRouteChildren =
+const LocaleDatasourceMartRouteRouteChildren: LocaleDatasourceMartRouteRouteChildren =
   {
-    DatasourceSemanticLayerSemanticModelIdRoute:
-      DatasourceSemanticLayerSemanticModelIdRoute,
-    DatasourceSemanticLayerIndexRoute: DatasourceSemanticLayerIndexRoute,
+    LocaleDatasourceMartMartIdRoute: LocaleDatasourceMartMartIdRoute,
+    LocaleDatasourceMartIndexRoute: LocaleDatasourceMartIndexRoute,
   }
 
-const DatasourceSemanticLayerRouteWithChildren =
-  DatasourceSemanticLayerRoute._addFileChildren(
-    DatasourceSemanticLayerRouteChildren,
+const LocaleDatasourceMartRouteRouteWithChildren =
+  LocaleDatasourceMartRouteRoute._addFileChildren(
+    LocaleDatasourceMartRouteRouteChildren,
   )
 
-interface DatasourceRouteChildren {
-  DatasourceMartRoute: typeof DatasourceMartRouteWithChildren
-  DatasourceSemanticLayerRoute: typeof DatasourceSemanticLayerRouteWithChildren
-  DatasourceIndexRoute: typeof DatasourceIndexRoute
+interface LocaleDatasourceSemanticLayerRouteRouteChildren {
+  LocaleDatasourceSemanticLayerSemanticModelIdRoute: typeof LocaleDatasourceSemanticLayerSemanticModelIdRoute
+  LocaleDatasourceSemanticLayerIndexRoute: typeof LocaleDatasourceSemanticLayerIndexRoute
 }
 
-const DatasourceRouteChildren: DatasourceRouteChildren = {
-  DatasourceMartRoute: DatasourceMartRouteWithChildren,
-  DatasourceSemanticLayerRoute: DatasourceSemanticLayerRouteWithChildren,
-  DatasourceIndexRoute: DatasourceIndexRoute,
+const LocaleDatasourceSemanticLayerRouteRouteChildren: LocaleDatasourceSemanticLayerRouteRouteChildren =
+  {
+    LocaleDatasourceSemanticLayerSemanticModelIdRoute:
+      LocaleDatasourceSemanticLayerSemanticModelIdRoute,
+    LocaleDatasourceSemanticLayerIndexRoute:
+      LocaleDatasourceSemanticLayerIndexRoute,
+  }
+
+const LocaleDatasourceSemanticLayerRouteRouteWithChildren =
+  LocaleDatasourceSemanticLayerRouteRoute._addFileChildren(
+    LocaleDatasourceSemanticLayerRouteRouteChildren,
+  )
+
+interface LocaleDatasourceRouteRouteChildren {
+  LocaleDatasourceMartRouteRoute: typeof LocaleDatasourceMartRouteRouteWithChildren
+  LocaleDatasourceSemanticLayerRouteRoute: typeof LocaleDatasourceSemanticLayerRouteRouteWithChildren
+  LocaleDatasourceIndexRoute: typeof LocaleDatasourceIndexRoute
 }
 
-const DatasourceRouteWithChildren = DatasourceRoute._addFileChildren(
-  DatasourceRouteChildren,
+const LocaleDatasourceRouteRouteChildren: LocaleDatasourceRouteRouteChildren = {
+  LocaleDatasourceMartRouteRoute: LocaleDatasourceMartRouteRouteWithChildren,
+  LocaleDatasourceSemanticLayerRouteRoute:
+    LocaleDatasourceSemanticLayerRouteRouteWithChildren,
+  LocaleDatasourceIndexRoute: LocaleDatasourceIndexRoute,
+}
+
+const LocaleDatasourceRouteRouteWithChildren =
+  LocaleDatasourceRouteRoute._addFileChildren(
+    LocaleDatasourceRouteRouteChildren,
+  )
+
+interface LocaleReportsDashboardRouteRouteChildren {
+  LocaleReportsDashboardDashboardIdRoute: typeof LocaleReportsDashboardDashboardIdRoute
+  LocaleReportsDashboardIndexRoute: typeof LocaleReportsDashboardIndexRoute
+}
+
+const LocaleReportsDashboardRouteRouteChildren: LocaleReportsDashboardRouteRouteChildren =
+  {
+    LocaleReportsDashboardDashboardIdRoute:
+      LocaleReportsDashboardDashboardIdRoute,
+    LocaleReportsDashboardIndexRoute: LocaleReportsDashboardIndexRoute,
+  }
+
+const LocaleReportsDashboardRouteRouteWithChildren =
+  LocaleReportsDashboardRouteRoute._addFileChildren(
+    LocaleReportsDashboardRouteRouteChildren,
+  )
+
+interface LocaleReportsSheetRouteRouteChildren {
+  LocaleReportsSheetSheetIdRoute: typeof LocaleReportsSheetSheetIdRoute
+  LocaleReportsSheetIndexRoute: typeof LocaleReportsSheetIndexRoute
+}
+
+const LocaleReportsSheetRouteRouteChildren: LocaleReportsSheetRouteRouteChildren =
+  {
+    LocaleReportsSheetSheetIdRoute: LocaleReportsSheetSheetIdRoute,
+    LocaleReportsSheetIndexRoute: LocaleReportsSheetIndexRoute,
+  }
+
+const LocaleReportsSheetRouteRouteWithChildren =
+  LocaleReportsSheetRouteRoute._addFileChildren(
+    LocaleReportsSheetRouteRouteChildren,
+  )
+
+interface LocaleReportsRouteRouteChildren {
+  LocaleReportsDashboardRouteRoute: typeof LocaleReportsDashboardRouteRouteWithChildren
+  LocaleReportsSheetRouteRoute: typeof LocaleReportsSheetRouteRouteWithChildren
+  LocaleReportsIndexRoute: typeof LocaleReportsIndexRoute
+}
+
+const LocaleReportsRouteRouteChildren: LocaleReportsRouteRouteChildren = {
+  LocaleReportsDashboardRouteRoute:
+    LocaleReportsDashboardRouteRouteWithChildren,
+  LocaleReportsSheetRouteRoute: LocaleReportsSheetRouteRouteWithChildren,
+  LocaleReportsIndexRoute: LocaleReportsIndexRoute,
+}
+
+const LocaleReportsRouteRouteWithChildren =
+  LocaleReportsRouteRoute._addFileChildren(LocaleReportsRouteRouteChildren)
+
+interface LocaleRouteRouteChildren {
+  LocaleCdcRouteRoute: typeof LocaleCdcRouteRouteWithChildren
+  LocaleDatasourceRouteRoute: typeof LocaleDatasourceRouteRouteWithChildren
+  LocaleLoginRouteRoute: typeof LocaleLoginRouteRoute
+  LocaleReportsRouteRoute: typeof LocaleReportsRouteRouteWithChildren
+  LocaleIndexRoute: typeof LocaleIndexRoute
+}
+
+const LocaleRouteRouteChildren: LocaleRouteRouteChildren = {
+  LocaleCdcRouteRoute: LocaleCdcRouteRouteWithChildren,
+  LocaleDatasourceRouteRoute: LocaleDatasourceRouteRouteWithChildren,
+  LocaleLoginRouteRoute: LocaleLoginRouteRoute,
+  LocaleReportsRouteRoute: LocaleReportsRouteRouteWithChildren,
+  LocaleIndexRoute: LocaleIndexRoute,
+}
+
+const LocaleRouteRouteWithChildren = LocaleRouteRoute._addFileChildren(
+  LocaleRouteRouteChildren,
 )
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  ReportsRouteRoute: ReportsRouteRouteWithChildren,
-  CdcRoute: CdcRoute,
-  ConnectionRoute: ConnectionRoute,
-  DatasourceRoute: DatasourceRouteWithChildren,
-  LoginRoute: LoginRoute,
+  LocaleRouteRoute: LocaleRouteRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

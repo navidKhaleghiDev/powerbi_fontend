@@ -201,7 +201,7 @@ export const WorkbookTableCatalog = ({ onColumnPick }: { onColumnPick?: ColumnPi
       aria-label={t('tables')}
     >
       {!signedIn ? (
-        <Link className="nb-workbook-catalog-link" to="/login">
+        <Link className="nb-workbook-catalog-link" to="/$locale/login" params={{ locale }}>
           {t('catalogSignIn')}
         </Link>
       ) : (

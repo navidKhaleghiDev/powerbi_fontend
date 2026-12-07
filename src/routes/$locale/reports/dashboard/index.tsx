@@ -1,9 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { requireSession } from '@/app/protected-route';
 import { CreateDashboardPage } from '@/features/dashboards/pages/CreateDashboardPage';
 
-export const Route = createFileRoute('/reports/dashboard/')({
-  beforeLoad: requireSession,
+export const Route = createFileRoute('/$locale/reports/dashboard/')({
   component: CreateDashboardPage,
 });

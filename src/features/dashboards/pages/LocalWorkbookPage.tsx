@@ -98,8 +98,9 @@ export const LocalWorkbookPage = ({
   const locale = useLocale();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const reportDashboardId = pathname.match(/^\/reports\/dashboard\/(\d+)\/?$/)?.[1];
-  const reportSheetId = pathname.match(/^\/reports\/sheet\/(\d+)\/?$/)?.[1];
+  const routePath = pathname.replace(/^\/(?:en|fa)(?=\/|$)/, '') || '/';
+  const reportDashboardId = routePath.match(/^\/reports\/dashboard\/(\d+)\/?$/)?.[1];
+  const reportSheetId = routePath.match(/^\/reports\/sheet\/(\d+)\/?$/)?.[1];
   const home = useTranslations('dashboardHome');
   const [history, dispatch] = useReducer(reduceWorkbook, null, () => {
     const defaults = defaultWorkbook(t('workbook'), t('sheetNumber', { number: 1 }));
@@ -192,8 +193,8 @@ export const LocalWorkbookPage = ({
       dispatch({ type: 'syncSavedChart', sheetId: savedSheet.id, chartId: created.id });
       setChartSaveMessage(t('chartSaved'));
       void navigate({
-        to: '/reports/sheet/$sheetId',
-        params: { sheetId: String(created.id) },
+        to: '/$locale/reports/sheet/$sheetId',
+        params: { locale, sheetId: String(created.id) },
         replace: true,
       });
       void queryClient.invalidateQueries({ queryKey: ['kpi-charts'] });
@@ -477,12 +478,12 @@ export const LocalWorkbookPage = ({
             type="button"
             variant="ghost"
             onClick={() => {
-              if (pathname === '/datasource') {
-                void navigate({ to: '/' });
-              } else if (pathname.startsWith('/datasource/')) {
-                void navigate({ to: '/datasource' });
+              if (routePath === '/datasource') {
+                void navigate({ to: '/$locale', params: { locale } });
+              } else if (routePath.startsWith('/datasource/')) {
+                void navigate({ to: '/$locale/datasource', params: { locale } });
               } else {
-                void navigate({ to: '/reports' });
+                void navigate({ to: '/$locale/reports', params: { locale } });
               }
             }}
           >
@@ -649,9 +650,14 @@ export const LocalWorkbookPage = ({
           <WorkbookSource
             martId={martId}
             onSelectMart={(id) =>
-              void navigate({ to: '/datasource/mart/$martId', params: { martId: id } })
+              void navigate({
+                to: '/$locale/datasource/mart/$martId',
+                params: { locale, martId: id },
+              })
             }
-            onCreateNew={() => void navigate({ to: '/datasource/mart' })}
+            onCreateNew={() =>
+              void navigate({ to: '/$locale/datasource/mart', params: { locale } })
+            }
           />
         )}
         {view === 'semantic' && (
@@ -659,11 +665,13 @@ export const LocalWorkbookPage = ({
             modelId={semanticModelId}
             onSelectModel={(id) =>
               void navigate({
-                to: '/datasource/semantic-layer/$semanticModelId',
-                params: { semanticModelId: String(id) },
+                to: '/$locale/datasource/semantic-layer/$semanticModelId',
+                params: { locale, semanticModelId: String(id) },
               })
             }
-            onCreateNew={() => void navigate({ to: '/datasource/semantic-layer' })}
+            onCreateNew={() =>
+              void navigate({ to: '/$locale/datasource/semantic-layer', params: { locale } })
+            }
           />
         )}
         {view !== 'source' && view !== 'semantic' && sheet && (
@@ -1014,17 +1022,26 @@ export const LocalWorkbookPage = ({
             mode={view === 'reports' ? 'reports' : 'overview'}
             onOpen={(id) =>
               void navigate({
-                to: '/reports/dashboard/$dashboardId',
-                params: { dashboardId: String(id) },
+                to: '/$locale/reports/dashboard/$dashboardId',
+                params: { locale, dashboardId: String(id) },
               })
             }
             onOpenChart={(id) =>
-              void navigate({ to: '/reports/sheet/$sheetId', params: { sheetId: String(id) } })
+              void navigate({
+                to: '/$locale/reports/sheet/$sheetId',
+                params: { locale, sheetId: String(id) },
+              })
             }
             chartOpenError={chartOpenError}
-            onCreateSheet={() => void navigate({ to: '/reports/sheet' })}
-            onOpenSemanticLayer={() => void navigate({ to: '/datasource/semantic-layer' })}
-            onOpenMarts={() => void navigate({ to: '/datasource/mart' })}
+            onCreateSheet={() =>
+              void navigate({ to: '/$locale/reports/sheet', params: { locale } })
+            }
+            onOpenSemanticLayer={() =>
+              void navigate({ to: '/$locale/datasource/semantic-layer', params: { locale } })
+            }
+            onOpenMarts={() =>
+              void navigate({ to: '/$locale/datasource/mart', params: { locale } })
+            }
           />
         )}
         {savedDashboard && (
@@ -1037,7 +1054,9 @@ export const LocalWorkbookPage = ({
                 <SavedDashboardPanel
                   mode="controls"
                   editing={dashboardEditing}
-                  onCreateSheet={() => void navigate({ to: '/reports/sheet' })}
+                  onCreateSheet={() =>
+                    void navigate({ to: '/$locale/reports/sheet', params: { locale } })
+                  }
                   selectedId={savedDashboard.id}
                   layout={activeDashboardWorkbook}
                   change={(update) => changeDashboard(savedDashboard.id, update)}

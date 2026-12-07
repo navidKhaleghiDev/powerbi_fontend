@@ -72,7 +72,13 @@ export const WorkspaceHeader = () => {
           type="button"
           className="workspace-product-tool"
           aria-label={t('language')}
-          onClick={() => setWorkspaceLocale(locale === 'fa' ? 'en' : 'fa')}
+          onClick={() => {
+            const nextLocale = locale === 'fa' ? 'en' : 'fa';
+            setWorkspaceLocale(nextLocale);
+            window.location.assign(
+              `${window.location.pathname.replace(/^\/(?:en|fa)(?=\/|$)/, `/${nextLocale}`)}${window.location.search}${window.location.hash}`,
+            );
+          }}
         >
           <Languages size={18} aria-hidden="true" />
         </button>
@@ -107,7 +113,11 @@ export const WorkspaceHeader = () => {
             onClick={() => {
               clearAuthTokens();
               queryClient.clear();
-              void navigate({ to: '/login', replace: true });
+              void navigate({
+                to: '/$locale/login',
+                params: { locale },
+                replace: true,
+              });
             }}
           >
             {studio('logout')}

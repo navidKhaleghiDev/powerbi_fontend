@@ -119,7 +119,7 @@ export const DashboardOverview = ({
                   variant="ghost"
                   onClick={() => {
                     setCreateMenuOpen(false);
-                    void navigate({ to: '/reports/dashboard' });
+                    void navigate({ to: '/$locale/reports/dashboard', params: { locale } });
                   }}
                 >
                   <LayoutDashboard size={16} aria-hidden />

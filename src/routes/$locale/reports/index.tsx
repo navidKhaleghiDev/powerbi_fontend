@@ -2,6 +2,6 @@ import { createFileRoute } from '@tanstack/react-router';
 
 import { LocalWorkbookPage } from '@/features/dashboards/pages/LocalWorkbookPage';
 
-export const Route = createFileRoute('/datasource/semantic-layer/')({
-  component: () => <LocalWorkbookPage initialView="semantic" />,
+export const Route = createFileRoute('/$locale/reports/')({
+  component: () => <LocalWorkbookPage initialView="reports" />,
 });

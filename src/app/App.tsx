@@ -1,9 +1,9 @@
-import { Link, useLocation } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { Link, Outlet, useLocation, useParams } from '@tanstack/react-router';
+import { useEffect } from 'react';
 import { IntlProvider } from 'use-intl';
 
 import { WorkspaceShell } from '@/app/layouts/app-layout';
-import { readWorkspaceLocale } from '@/app/locale';
+import { setWorkspaceLocale } from '@/app/locale';
 import { WorkspaceProviders } from '@/app/providers/WorkspaceProviders';
 import { EmptyStateIllustration } from '@/shared/components/atoms/EmptyStateIllustration';
 import { Typography } from '@/shared/ui/atoms/typography/typography';
@@ -11,35 +11,31 @@ import { Typography } from '@/shared/ui/atoms/typography/typography';
 import en from '../../public/locales/en.json';
 import fa from '../../public/locales/fa.json';
 
-export const Workspace = ({ children }: { children: React.ReactNode }) => {
-  const [locale, setLocale] = useState(readWorkspaceLocale);
+export const Workspace = ({
+  children,
+  locale,
+}: {
+  children: React.ReactNode;
+  locale: 'en' | 'fa';
+}) => {
   const { pathname } = useLocation();
-  const login = pathname === '/login';
+  const routePath = pathname.replace(/^\/(?:en|fa)(?=\/|$)/, '') || '/';
+  const login = routePath === '/login';
   const editor =
-    pathname === '/' ||
-    pathname === '/reports' ||
-    pathname.startsWith('/reports/') ||
-    pathname === '/datasource' ||
-    pathname.startsWith('/datasource/semantic-layer') ||
-    pathname.startsWith('/datasource/mart');
+    routePath === '/' ||
+    routePath === '/reports' ||
+    routePath.startsWith('/reports/') ||
+    routePath === '/datasource' ||
+    routePath.startsWith('/datasource/semantic-layer') ||
+    routePath.startsWith('/datasource/mart');
   const messages = locale === 'en' ? en : fa;
-
-  useEffect(() => {
-    const update = () => setLocale(readWorkspaceLocale());
-    window.addEventListener('control-center:locale-change', update);
-    window.addEventListener('storage', update);
-    return () => {
-      window.removeEventListener('control-center:locale-change', update);
-      window.removeEventListener('storage', update);
-    };
-  }, []);
 
   useEffect(() => {
     document.documentElement.lang = locale;
     document.documentElement.dir = locale === 'fa' ? 'rtl' : 'ltr';
-    document.title = pathname === '/' ? messages.sidebar.home : messages.workspace.title;
+    document.title = routePath === '/' ? messages.sidebar.home : messages.workspace.title;
     document.body.className = `workspace-canvas ${locale === 'fa' ? 'font-kalameh' : 'font-sans'}`;
-  }, [locale, messages, pathname]);
+  }, [locale, messages, routePath]);
 
   return (
     <IntlProvider locale={locale} messages={messages} timeZone="Asia/Tehran">
@@ -56,12 +52,32 @@ export const Workspace = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
+export const LocaleWorkspace = () => {
+  const { locale } = useParams({ from: '/$locale' });
+
+  useEffect(() => {
+    if (locale === 'en' || locale === 'fa') setWorkspaceLocale(locale);
+  }, [locale]);
+
+  return (
+    <Workspace locale={locale === 'en' ? 'en' : 'fa'}>
+      <Outlet />
+    </Workspace>
+  );
+};
+
 export const NotFound = () => (
   <main className="app-not-found p-8">
     <EmptyStateIllustration />
     <Typography as="h1" variant={null}>
       404
     </Typography>
-    <Link to="/">{en.workspace.title}</Link>
+    <Link to="/$locale" params={{ locale: 'en' }}>
+      {en.workspace.title}
+    </Link>
+    {' · '}
+    <Link to="/$locale" params={{ locale: 'fa' }}>
+      {fa.workspace.title}
+    </Link>
   </main>
 );

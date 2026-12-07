@@ -76,12 +76,17 @@ export const DataFlowsPage = () => {
         </div>
         <div className="flex items-center gap-2">
           <IconTooltip label={nav('home')}>
-            <Link to="/" className={buttonVariants({ variant: 'outline', size: 'icon' })}>
+            <Link
+              to="/$locale"
+              params={{ locale }}
+              className={buttonVariants({ variant: 'outline', size: 'icon' })}
+            >
               <LayoutDashboard aria-hidden="true" />
             </Link>
           </IconTooltip>
           <Link
-            to="/connection"
+            to="/$locale/cdc/connection"
+            params={{ locale }}
             className="inline-flex items-center gap-2 rounded-lg bg-zinc-700 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-600"
           >
             <Plus size={16} aria-hidden="true" />
@@ -110,7 +115,8 @@ export const DataFlowsPage = () => {
           </Typography>
           <p className="mx-auto mt-2 max-w-lg text-sm text-slate-600">{t('emptyHelp')}</p>
           <Link
-            to="/connection"
+            to="/$locale/cdc/connection"
+            params={{ locale }}
             className="mt-5 inline-flex items-center gap-2 rounded-lg bg-zinc-700 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-600"
           >
             {t('create')}

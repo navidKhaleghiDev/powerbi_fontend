@@ -3,5 +3,4 @@ export const readWorkspaceLocale = () =>
 
 export const setWorkspaceLocale = (locale: 'en' | 'fa') => {
   window.localStorage.setItem('control-center.locale', locale);
-  window.dispatchEvent(new Event('control-center:locale-change'));
 };

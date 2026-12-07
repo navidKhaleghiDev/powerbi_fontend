@@ -1,4 +1,4 @@
-import { Link, useLocation } from '@tanstack/react-router';
+import { Link, useLocation, useParams } from '@tanstack/react-router';
 import { Database, House, LayoutGrid, Workflow } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'use-intl';
@@ -7,6 +7,8 @@ export const WorkspaceSidebar = () => {
   const studio = useTranslations('studio');
   const nav = useTranslations('sidebar');
   const { pathname } = useLocation();
+  const { locale } = useParams({ from: '/$locale' });
+  const routePath = pathname.replace(/^\/(?:en|fa)(?=\/|$)/, '') || '/';
   const [collapsed, setCollapsed] = useState(true);
 
   useEffect(() => {
@@ -17,10 +19,15 @@ export const WorkspaceSidebar = () => {
   }, [collapsed]);
 
   const items = [
-    { to: '/', label: nav('home'), Icon: House },
-    { to: '/reports', label: nav('dashboards'), Icon: LayoutGrid },
-    { to: '/datasource', label: nav('datasets'), Icon: Database },
-    { to: '/cdc', label: studio('cdcConnections'), Icon: Workflow },
+    { to: '/$locale', activePath: '/', label: nav('home'), Icon: House },
+    { to: '/$locale/reports', activePath: '/reports', label: nav('dashboards'), Icon: LayoutGrid },
+    {
+      to: '/$locale/datasource',
+      activePath: '/datasource',
+      label: nav('datasets'),
+      Icon: Database,
+    },
+    { to: '/$locale/cdc', activePath: '/cdc', label: studio('cdcConnections'), Icon: Workflow },
   ] as const;
 
   return (
@@ -60,18 +67,21 @@ export const WorkspaceSidebar = () => {
       </div>
       <div className="workspace-sidebar-scroll">
         <nav className="workspace-sidebar-nav" aria-label={studio('workspaceNavigation')}>
-          {items.map(({ to, label, Icon }) => (
+          {items.map(({ to, activePath, label, Icon }) => (
             <Link
-              key={to}
+              key={activePath}
               to={to}
-              activeOptions={{ exact: to !== '/reports', includeSearch: false }}
+              params={{ locale }}
+              activeOptions={{ exact: activePath !== '/reports', includeSearch: false }}
               className={
-                to === '/cdc' && pathname === '/connection'
+                activePath === '/cdc' && routePath.startsWith('/cdc/')
                   ? 'workspace-sidebar-link is-active'
                   : 'workspace-sidebar-link'
               }
               activeProps={{ className: 'is-active', 'aria-current': 'page' }}
-              aria-current={to === '/cdc' && pathname === '/connection' ? 'page' : undefined}
+              aria-current={
+                activePath === '/cdc' && routePath.startsWith('/cdc/') ? 'page' : undefined
+              }
               title={collapsed ? label : undefined}
               aria-label={label}
             >

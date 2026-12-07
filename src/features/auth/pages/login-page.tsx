@@ -138,7 +138,12 @@ export const LoginPage = () => {
       <header className="login-page-header" dir="ltr">
         <button
           type="button"
-          onClick={() => setWorkspaceLocale(otherLocale)}
+          onClick={() => {
+            setWorkspaceLocale(otherLocale);
+            window.location.assign(
+              `/${otherLocale}/login${window.location.search}${window.location.hash}`,
+            );
+          }}
           className="login-language"
           lang={otherLocale}
           aria-label={t('language')}
@@ -176,7 +181,7 @@ export const LoginPage = () => {
               }
               reset();
               toast.success(t('loginSuccess'));
-              await navigate({ to: '/' });
+              await navigate({ to: '/$locale', params: { locale } });
             })}
           >
             <div className="login-field">
