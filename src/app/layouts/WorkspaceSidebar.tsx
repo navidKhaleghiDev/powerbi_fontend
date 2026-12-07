@@ -1,19 +1,13 @@
 import { Link, useLocation } from '@tanstack/react-router';
 import { Database, House, LayoutGrid, Workflow } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useLocale, useTranslations } from 'use-intl';
+import { useTranslations } from 'use-intl';
 
 export const WorkspaceSidebar = () => {
-  const locale = useLocale();
   const studio = useTranslations('studio');
   const nav = useTranslations('sidebar');
   const { pathname } = useLocation();
   const [collapsed, setCollapsed] = useState(true);
-  const contentTabActive =
-    pathname.startsWith(`/${locale}/sheets`) || pathname.startsWith(`/${locale}/kpis`);
-  const datasetWorkspaceActive =
-    pathname.startsWith(`/${locale}/semantic-layer`) ||
-    pathname.startsWith(`/${locale}/data-platform`);
 
   useEffect(() => {
     document.documentElement.dataset.sidebarCollapsed = String(collapsed);
@@ -23,9 +17,10 @@ export const WorkspaceSidebar = () => {
   }, [collapsed]);
 
   const items = [
-    { to: '/$locale/dashboards', label: nav('dashboards'), Icon: LayoutGrid },
-    { to: '/$locale/datasets', label: nav('datasets'), Icon: Database },
-    { to: '/$locale/cdc-connections', label: studio('cdcConnections'), Icon: Workflow },
+    { to: '/', label: nav('home'), Icon: House },
+    { to: '/reports', label: nav('dashboards'), Icon: LayoutGrid },
+    { to: '/datasource', label: nav('datasets'), Icon: Database },
+    { to: '/cdc', label: studio('cdcConnections'), Icon: Workflow },
   ] as const;
 
   return (
@@ -65,33 +60,18 @@ export const WorkspaceSidebar = () => {
       </div>
       <div className="workspace-sidebar-scroll">
         <nav className="workspace-sidebar-nav" aria-label={studio('workspaceNavigation')}>
-          <Link
-            to="/$locale/dashboard"
-            params={{ locale }}
-            activeOptions={{ exact: true }}
-            className="workspace-sidebar-link"
-            activeProps={{ className: 'is-active', 'aria-current': 'page' }}
-            title={collapsed ? nav('home') : undefined}
-            aria-label={nav('home')}
-          >
-            <House size={16} strokeWidth={1.7} aria-hidden="true" />
-            <span>{nav('home')}</span>
-          </Link>
-        </nav>
-        <nav className="workspace-sidebar-nav" aria-label={studio('workspaceNavigation')}>
           {items.map(({ to, label, Icon }) => (
             <Link
               key={to}
               to={to}
-              params={{ locale }}
-
+              activeOptions={{ exact: to !== '/reports', includeSearch: false }}
               className={
-                (to === '/$locale/dashboards' && contentTabActive) ||
-                (to === '/$locale/datasets' && datasetWorkspaceActive)
+                to === '/cdc' && pathname === '/connection'
                   ? 'workspace-sidebar-link is-active'
                   : 'workspace-sidebar-link'
               }
               activeProps={{ className: 'is-active', 'aria-current': 'page' }}
+              aria-current={to === '/cdc' && pathname === '/connection' ? 'page' : undefined}
               title={collapsed ? label : undefined}
               aria-label={label}
             >

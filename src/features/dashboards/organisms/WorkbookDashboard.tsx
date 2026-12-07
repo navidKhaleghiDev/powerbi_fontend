@@ -15,6 +15,7 @@ interface Props {
   workbook: Workbook;
   serverControls?: ReactNode;
   serverCharts?: ReactNode;
+  editing?: boolean;
   openSheet: (id: string) => void;
   addWidget: (id: string) => void;
   change: (update: (current: Workbook) => Workbook) => void;
@@ -25,6 +26,7 @@ export const WorkbookDashboard = ({
   workbook,
   serverControls,
   serverCharts,
+  editing = false,
   openSheet,
   addWidget,
   change,
@@ -54,6 +56,7 @@ export const WorkbookDashboard = ({
           <strong dir="auto">{title || t('dashboard')}</strong>
           <span>{t('dashboardContents')}</span>
         </div>
+        {!editing && <p className="nb-dashboard-view-hint">{t('dashboardViewHint')}</p>}
         {serverControls}
       </aside>
       <div
@@ -64,7 +67,7 @@ export const WorkbookDashboard = ({
         ]
           .filter(Boolean)
           .join(' ')}
-        {...receiveDrag(sheetType, addWidget)}
+        {...(editing ? receiveDrag(sheetType, addWidget) : {})}
       >
         <div className="nb-workbook-grid">
           {widgets.map((item) => (
@@ -73,6 +76,7 @@ export const WorkbookDashboard = ({
               key={item.id}
               id={`dashboard-card-${item.id}`}
               onDragStart={(event) => {
+                if (!editing) return;
                 setDraggedId(item.id);
                 event.dataTransfer.setData('text/plain', item.id);
               }}
@@ -94,8 +98,10 @@ export const WorkbookDashboard = ({
               }}
               aria-label={item.widgetTitle || item.name || t('untitled')}
             >
-              <header draggable className="nb-workbook-card-handle">
-                <GripVertical size={16} aria-hidden className="nb-workbook-drag-icon" />
+              <header draggable={editing} className="nb-workbook-card-handle">
+                {editing && (
+                  <GripVertical size={16} aria-hidden className="nb-workbook-drag-icon" />
+                )}
                 <Button
                   variant="ghost"
                   size="auto"
@@ -104,54 +110,56 @@ export const WorkbookDashboard = ({
                 >
                   {item.widgetTitle || item.name || t('untitled')}
                 </Button>
-                <div>
-                  <select
-                    aria-label={t('cardWidth')}
-                    value={workbook.dashboardCards[item.id]?.width ?? 2}
-                    onChange={(event) => resize(item.id, 'width', Number(event.target.value))}
-                  >
-                    {[1, 2, 3, 4].map((value) => (
-                      <option key={value} value={value}>
-                        {value}
-                      </option>
-                    ))}
-                  </select>
-                  <select
-                    aria-label={t('cardHeight')}
-                    value={workbook.dashboardCards[item.id]?.height ?? 1}
-                    onChange={(event) => resize(item.id, 'height', Number(event.target.value))}
-                  >
-                    {[1, 2, 3, 4].map((value) => (
-                      <option key={value} value={value}>
-                        {value}
-                      </option>
-                    ))}
-                  </select>
-                  <Button
-                    variant="ghost"
-                    size="auto"
-                    type="button"
-                    aria-label={t('removeNamed', {
-                      name: item.widgetTitle || item.name || t('untitled'),
-                    })}
-                    onClick={() => {
-                      if (
-                        !confirmDestructiveAction(
-                          t('removeDashboardWidgetConfirm', {
-                            name: item.widgetTitle || item.name || t('untitled'),
-                          }),
+                {editing && (
+                  <div>
+                    <select
+                      aria-label={t('cardWidth')}
+                      value={workbook.dashboardCards[item.id]?.width ?? 2}
+                      onChange={(event) => resize(item.id, 'width', Number(event.target.value))}
+                    >
+                      {[1, 2, 3, 4].map((value) => (
+                        <option key={value} value={value}>
+                          {value}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      aria-label={t('cardHeight')}
+                      value={workbook.dashboardCards[item.id]?.height ?? 1}
+                      onChange={(event) => resize(item.id, 'height', Number(event.target.value))}
+                    >
+                      {[1, 2, 3, 4].map((value) => (
+                        <option key={value} value={value}>
+                          {value}
+                        </option>
+                      ))}
+                    </select>
+                    <Button
+                      variant="ghost"
+                      size="auto"
+                      type="button"
+                      aria-label={t('removeNamed', {
+                        name: item.widgetTitle || item.name || t('untitled'),
+                      })}
+                      onClick={() => {
+                        if (
+                          !confirmDestructiveAction(
+                            t('removeDashboardWidgetConfirm', {
+                              name: item.widgetTitle || item.name || t('untitled'),
+                            }),
+                          )
                         )
-                      )
-                        return;
-                      change((current) => ({
-                        ...current,
-                        dashboard: current.dashboard.filter((id) => id !== item.id),
-                      }));
-                    }}
-                  >
-                    <Trash2 size={15} aria-hidden />
-                  </Button>
-                </div>
+                          return;
+                        change((current) => ({
+                          ...current,
+                          dashboard: current.dashboard.filter((id) => id !== item.id),
+                        }));
+                      }}
+                    >
+                      <Trash2 size={15} aria-hidden />
+                    </Button>
+                  </div>
+                )}
               </header>
               <WorkbookResult sheet={item} refreshSeconds={workbook.refreshSeconds} />
             </section>
@@ -162,6 +170,7 @@ export const WorkbookDashboard = ({
               key={note.id}
               id={`dashboard-card-${note.id}`}
               onDragStart={(event) => {
+                if (!editing) return;
                 setDraggedId(note.id);
                 event.dataTransfer.setData('text/plain', note.id);
               }}
@@ -187,10 +196,13 @@ export const WorkbookDashboard = ({
                 minHeight: `${(workbook.dashboardCards[note.id]?.height ?? 1) * 15}rem`,
               }}
             >
-              <header draggable className="nb-workbook-card-handle">
-                <GripVertical size={16} aria-hidden className="nb-workbook-drag-icon" />
+              <header draggable={editing} className="nb-workbook-card-handle">
+                {editing && (
+                  <GripVertical size={16} aria-hidden className="nb-workbook-drag-icon" />
+                )}
                 <input
                   aria-label={t('noteTitle')}
+                  readOnly={!editing}
                   value={note.title}
                   onChange={(event) =>
                     change((current) => ({
@@ -201,48 +213,51 @@ export const WorkbookDashboard = ({
                     }))
                   }
                 />
-                <div>
-                  <select
-                    aria-label={t('cardWidth')}
-                    value={workbook.dashboardCards[note.id]?.width ?? 2}
-                    onChange={(event) => resize(note.id, 'width', Number(event.target.value))}
-                  >
-                    {[1, 2, 3, 4].map((value) => (
-                      <option key={value} value={value}>
-                        {value}
-                      </option>
-                    ))}
-                  </select>
-                  <select
-                    aria-label={t('cardHeight')}
-                    value={workbook.dashboardCards[note.id]?.height ?? 1}
-                    onChange={(event) => resize(note.id, 'height', Number(event.target.value))}
-                  >
-                    {[1, 2, 3, 4].map((value) => (
-                      <option key={value} value={value}>
-                        {value}
-                      </option>
-                    ))}
-                  </select>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    aria-label={t('removeNote')}
-                    onClick={() =>
-                      change((current) => ({
-                        ...current,
-                        dashboardNotes: current.dashboardNotes.filter(
-                          (item) => item.id !== note.id,
-                        ),
-                      }))
-                    }
-                  >
-                    <Trash2 size={15} />
-                  </Button>
-                </div>
+                {editing && (
+                  <div>
+                    <select
+                      aria-label={t('cardWidth')}
+                      value={workbook.dashboardCards[note.id]?.width ?? 2}
+                      onChange={(event) => resize(note.id, 'width', Number(event.target.value))}
+                    >
+                      {[1, 2, 3, 4].map((value) => (
+                        <option key={value} value={value}>
+                          {value}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      aria-label={t('cardHeight')}
+                      value={workbook.dashboardCards[note.id]?.height ?? 1}
+                      onChange={(event) => resize(note.id, 'height', Number(event.target.value))}
+                    >
+                      {[1, 2, 3, 4].map((value) => (
+                        <option key={value} value={value}>
+                          {value}
+                        </option>
+                      ))}
+                    </select>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      aria-label={t('removeNote')}
+                      onClick={() =>
+                        change((current) => ({
+                          ...current,
+                          dashboardNotes: current.dashboardNotes.filter(
+                            (item) => item.id !== note.id,
+                          ),
+                        }))
+                      }
+                    >
+                      <Trash2 size={15} />
+                    </Button>
+                  </div>
+                )}
               </header>
               <textarea
                 aria-label={t('noteText')}
+                readOnly={!editing}
                 value={note.text}
                 onChange={(event) =>
                   change((current) => ({

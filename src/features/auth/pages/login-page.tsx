@@ -1,11 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { useNavigate } from '@tanstack/react-router';
 import { Globe2, LoaderCircle } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocale, useTranslations } from 'use-intl';
 
+import { setWorkspaceLocale } from '@/app/locale';
 import { login } from '@/features/auth/api/auth-api';
 import { createLoginSchema, type LoginValues } from '@/features/auth/lib/login-schema';
 import { toast } from '@/shared/lib/toast';
@@ -135,15 +136,15 @@ export const LoginPage = () => {
         })}
       </div>
       <header className="login-page-header" dir="ltr">
-        <Link
-          to="/$locale/login"
-          params={{ locale: otherLocale }}
+        <button
+          type="button"
+          onClick={() => setWorkspaceLocale(otherLocale)}
           className="login-language"
           lang={otherLocale}
           aria-label={t('language')}
         >
           <Globe2 size={18} aria-hidden="true" />
-        </Link>
+        </button>
       </header>
       <section
         className="login-panel"
@@ -175,7 +176,7 @@ export const LoginPage = () => {
               }
               reset();
               toast.success(t('loginSuccess'));
-              await navigate({ to: '/$locale/dashboard', params: { locale } });
+              await navigate({ to: '/' });
             })}
           >
             <div className="login-field">

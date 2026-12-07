@@ -8715,6 +8715,43 @@ body.workspace-canvas [data-slot='dropdown-menu-content'].nb-workbook-aggregatio
 .nb-workbook-dashboard-body--with-sidebar {
   grid-template-columns: clamp(15rem, 19vw, 19rem) minmax(0, 1fr);
 }
+.nb-dashboard-view-hint {
+  margin: 0.75rem;
+  color: #64748b;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.datasets-landing-workflow {
+  width: min(100%, 48rem);
+  margin: 1.5rem auto;
+  padding: 1.25rem;
+  border: 1px solid #dce4f0;
+  border-radius: 0.75rem;
+  background: #fff;
+  text-align: start;
+}
+.datasets-landing-workflow p {
+  margin: 0.35rem 0 1rem;
+}
+.datasets-landing-workflow ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.datasets-landing-workflow a {
+  display: inline-block;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: #eef4ff;
+  color: #214da7;
+}
+.datasets-landing-workflow a:focus-visible {
+  outline: 2px solid #214da7;
+  outline-offset: 2px;
+}
 .nb-workbook-dashboard-body--with-sidebar .nb-workbook-dashboard {
   padding: 0;
   gap: 0;
@@ -13267,6 +13304,133 @@ body.workspace-canvas .nb-dashboard-overview-create > button:focus-visible {
   width: 100%;
   color: #1f2937;
 }
+.nb-segmented-tabs {
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  gap: 0.25rem;
+  margin-bottom: 1.5rem;
+  padding: 0.3rem;
+  border: 1px solid #dce5f0;
+  border-radius: 0.8rem;
+  background: linear-gradient(180deg, #f3f6fb, #eaf0f7);
+  box-shadow: inset 0 1px 2px rgb(26 47 79 / 5%);
+}
+.nb-segmented-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-width: 10.5rem;
+  min-height: 2.8rem;
+  padding: 0.55rem 1rem;
+  border: 0;
+  border-radius: 0.58rem;
+  background: transparent;
+  color: #5b6b82;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
+}
+.nb-segmented-tab[aria-selected='true'],
+.nb-segmented-tab[aria-current='page'] {
+  background: #fff;
+  color: #244cc2;
+  box-shadow:
+    0 2px 6px rgb(30 55 94 / 8%),
+    0 1px 2px rgb(30 55 94 / 5%);
+}
+.nb-segmented-tab:hover {
+  color: #244cc2;
+}
+.nb-segmented-tab:focus-visible {
+  outline: 2px solid #2647b1;
+  outline-offset: 2px;
+}
+.nb-segmented-tab-count {
+  display: inline-grid;
+  min-width: 1.45rem;
+  height: 1.45rem;
+  place-items: center;
+  padding-inline: 0.35rem;
+  border-radius: 999px;
+  background: #e8edf5;
+  color: #5b6b82;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.nb-segmented-tab[aria-selected='true'] .nb-segmented-tab-count {
+  background: #eaf1ff;
+  color: #244cc2;
+}
+.nb-segmented-links {
+  margin-inline: auto;
+}
+.nb-reports-overview {
+  padding: clamp(24px, 4vw, 52px);
+}
+.nb-reports-overview-header {
+  min-height: unset;
+  margin-bottom: 1.75rem;
+  padding-bottom: 1.5rem;
+}
+.nb-reports-page-title {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.nb-reports-page-icon {
+  display: grid;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border: 1px solid #dce7f7;
+  border-radius: 0.9rem;
+  background: linear-gradient(145deg, #edf4ff, #e4edfc);
+  color: #315fb7;
+  box-shadow: 0 4px 12px rgb(40 73 125 / 7%);
+}
+.nb-reports-page-title h1 {
+  margin: 0;
+}
+.nb-reports-page-title p {
+  margin: 0.2rem 0 0;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+.nb-reports-overview > .nb-segmented-tabs {
+  margin-bottom: 1.75rem;
+}
+.nb-reports-overview .nb-dashboard-overview-section {
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid #e1e8f2;
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 82%);
+  box-shadow: 0 8px 24px rgb(30 55 94 / 4%);
+}
+.nb-reports-overview .nb-dashboard-overview-section-heading {
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid #edf1f7;
+}
+.nb-reports-overview .nb-dashboard-overview-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
+  gap: 1rem;
+}
+.nb-reports-overview .nb-dashboard-overview-card,
+.nb-reports-overview .nb-dashboard-overview-simple-card {
+  box-shadow: 0 4px 14px rgb(29 57 100 / 4%);
+}
+.datasets-landing-content .nb-segmented-tabs {
+  margin-inline: auto;
+}
 .nb-dashboard-overview-section {
   margin-bottom: 36px;
 }
@@ -13423,7 +13587,7 @@ body.workspace-canvas .nb-dashboard-overview-section .nb-dashboard-overview-empt
   }
 }
 
-/* Dedicated dashboard and indicator listings. */
+/* Data-source selection landing page. */
 .datasets-landing {
   display: grid;
   place-items: center;
@@ -13445,63 +13609,6 @@ body.workspace-canvas .nb-dashboard-overview-section .nb-dashboard-overview-empt
   margin: 0 0 32px;
   color: #64748b;
   font-size: 15px;
-}
-.datasets-landing-choices {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-}
-.datasets-landing-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-  min-height: 190px;
-  padding: 26px;
-  border: 1px solid #dce5f1;
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 8px 26px rgb(34 65 111 / 5%);
-  color: inherit;
-  text-align: start;
-  text-decoration: none;
-  transition:
-    border-color 160ms ease,
-    box-shadow 160ms ease;
-}
-.datasets-landing-card:hover,
-.datasets-landing-card:focus-visible {
-  border-color: #8cb0e8;
-  box-shadow: 0 12px 30px rgb(34 65 111 / 12%);
-}
-.datasets-landing-icon {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  background: #eaf2ff;
-  color: #285bbb;
-}
-.datasets-landing-card strong {
-  font-size: 18px;
-}
-.datasets-landing-card > span:not(.datasets-landing-icon) {
-  color: #64748b;
-  font-size: 13px;
-  line-height: 1.7;
-}
-.datasets-landing-arrow {
-  position: absolute;
-  inset-block-end: 22px;
-  inset-inline-end: 22px;
-  color: #285bbb;
-}
-@media (max-width: 620px) {
-  .datasets-landing-choices {
-    grid-template-columns: 1fr;
-  }
 }
 /* A compact overview keeps the next useful action visible with sparse data. */
 .nb-dashboard-overview,

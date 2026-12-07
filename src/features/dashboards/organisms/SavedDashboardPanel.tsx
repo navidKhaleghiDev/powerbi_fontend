@@ -34,6 +34,7 @@ const SavedChartCard = ({
   filterSelections,
   sharedSelection,
   onSelectValue,
+  editing,
 }: {
   chart: KpiChart;
   refreshSeconds: number;
@@ -46,6 +47,7 @@ const SavedChartCard = ({
   filterSelections: KpiChartFilterSelection[];
   sharedSelection: { column: string; value: string } | null;
   onSelectValue: (column: string, value: string) => void;
+  editing: boolean;
 }) => {
   const t = useTranslations('kpis');
   const management = useTranslations('chartManagement');
@@ -66,52 +68,63 @@ const SavedChartCard = ({
     queryFn: ({ signal }) => getKpiChart(chart.id, signal, selections),
     refetchInterval: refreshSeconds > 0 ? refreshSeconds * 1000 : false,
   });
+  const isSummary =
+    result.data?.query.x.length === 1 && String(result.data.query.x[0]).toLowerCase() === 'total';
   return (
     <section
       id={`dashboard-chart-${chart.id}`}
       className="nb-workbook-saved-chart"
-      style={{ gridColumn: `span ${size.width}`, minHeight: `${size.height * 15}rem` }}
-      onDragOver={(event) => event.preventDefault()}
+      style={{
+        gridColumn: `span ${size.width}`,
+        minHeight: `${isSummary && !editing ? 9 : size.height * 15}rem`,
+      }}
+      onDragOver={(event) => {
+        if (editing) event.preventDefault();
+      }}
       onDrop={(event) => {
+        if (!editing) return;
         event.preventDefault();
         onDrop();
       }}
     >
       <header
-        draggable
+        draggable={editing}
         onDragStart={(event) => {
+          if (!editing) return;
           event.dataTransfer.setData('text/plain', String(chart.id));
           onDragStart();
         }}
       >
-        <GripVertical size={16} aria-hidden />
+        {editing && <GripVertical size={16} aria-hidden />}
         <h3>{chart.title}</h3>
-        <div className="nb-saved-chart-actions">
-          {(['width', 'height'] as const).map((field) => (
-            <select
-              key={field}
-              aria-label={`${chart.title} ${field}`}
-              value={size[field]}
-              onChange={(event) => onResize(field, Number(event.target.value))}
+        {editing && (
+          <div className="nb-saved-chart-actions">
+            {(['width', 'height'] as const).map((field) => (
+              <select
+                key={field}
+                aria-label={`${chart.title} ${field}`}
+                value={size[field]}
+                onChange={(event) => onResize(field, Number(event.target.value))}
+              >
+                {[1, 2, 3, 4].map((value) => (
+                  <option key={value} value={value}>
+                    {value}
+                  </option>
+                ))}
+              </select>
+            ))}
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`${management('detach')}: ${chart.title}`}
+              disabled={detaching}
+              onClick={onDetach}
             >
-              {[1, 2, 3, 4].map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </select>
-          ))}
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label={`${management('detach')}: ${chart.title}`}
-            disabled={detaching}
-            onClick={onDetach}
-          >
-            <Trash2 size={16} aria-hidden />
-          </Button>
-        </div>
+              <Trash2 size={16} aria-hidden />
+            </Button>
+          </div>
+        )}
       </header>
       {result.isPending && <p role="status">{t('loading')}</p>}
       {result.isError && <p role="alert">{result.error.message}</p>}
@@ -133,12 +146,14 @@ export const SavedDashboardPanel = ({
   selectedId,
   mode = 'charts',
   onCreateSheet,
+  editing = false,
 }: {
   layout: Workbook;
   change: (update: (current: Workbook) => Workbook) => void;
   selectedId: number | null;
   mode?: 'controls' | 'charts';
   onCreateSheet?: () => void;
+  editing?: boolean;
 }) => {
   const t = useTranslations('kpis');
   const local = useTranslations('localWorkbook');
@@ -172,11 +187,15 @@ export const SavedDashboardPanel = ({
   return (
     <section
       onDragOver={(event) => {
-        if (mode === 'charts' && event.dataTransfer.types.includes(dashboardChartDragType))
+        if (
+          editing &&
+          mode === 'charts' &&
+          event.dataTransfer.types.includes(dashboardChartDragType)
+        )
           event.preventDefault();
       }}
       onDrop={(event) => {
-        if (mode !== 'charts' || dashboardId === null) return;
+        if (!editing || mode !== 'charts' || dashboardId === null) return;
         const value = event.dataTransfer.getData(dashboardChartDragType);
         if (!value) return;
         event.preventDefault();
@@ -201,7 +220,7 @@ export const SavedDashboardPanel = ({
           )}
           {dashboard.data && (
             <>
-              {mode === 'controls' && (
+              {mode === 'controls' && editing && (
                 <>
                   <DashboardChartManager
                     onCreateSheet={onCreateSheet}
@@ -260,6 +279,7 @@ export const SavedDashboardPanel = ({
                           filterSelections={filterSelections}
                           sharedSelection={sharedSelection}
                           onSelectValue={(column, value) => setSharedSelection({ column, value })}
+                          editing={editing}
                           refreshSeconds={layout.refreshSeconds}
                           size={
                             layout.dashboardCards[`server-${chart.id}`] ?? { width: 2, height: 1 }

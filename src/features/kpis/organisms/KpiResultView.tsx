@@ -31,12 +31,29 @@ export const KpiResultView = ({
   onSelectValue?: (value: string) => void;
 }) => {
   const t = useTranslations('kpis');
+  const locale = useLocale();
   const gradientId = useId();
   if (!result.x.length) return <p role="status">{t('noResults')}</p>;
   const rows = result.x.map((x, index) => ({
     label: display(x),
     value: typeof result.y[index] === 'number' ? result.y[index] : Number(result.y[index]),
   }));
+  if (
+    kind !== 'table' &&
+    kind !== 'number' &&
+    rows.length === 1 &&
+    rows[0].label.toLowerCase() === 'total' &&
+    Number.isFinite(rows[0].value)
+  ) {
+    return (
+      <div className="kpi-reference-layout" role="group" aria-label={title}>
+        <div className="kpi-reference-copy">
+          <span>{title}</span>
+          <strong>{new Intl.NumberFormat(locale).format(rows[0].value)}</strong>
+        </div>
+      </div>
+    );
+  }
   if (kind === 'number') {
     const values = rows.map((row) => row.value);
     const finite = values.filter(Number.isFinite);

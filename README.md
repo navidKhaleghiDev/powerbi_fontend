@@ -27,7 +27,7 @@ Open `http://localhost:3001`. The image builds the Vite app, then serves it with
 
 ## Available UI
 
-Configuration: `/en/data-platform` or `/fa/data-platform`. Analytics: `/en/analytics/reports` or `/fa/analytics/reports`, with KPI and data-browser pages alongside it. The root opens the Persian configuration page. Invalid locales and unknown paths display a 404 view. Navigation preserves locale and query parameters, including legacy `?report=` links.
+The overview is at `/`. The other main pages are `/cdc`, `/datasource`, `/connection`, and `/reports`. Existing dashboards and sheets open at `/reports/dashboard/:dashboardId` and `/reports/sheet/:sheetId`; their creation pages are `/reports/dashboard/` and `/reports/sheet/`. Sign-in uses `/login`. English and Persian are selected in the UI and do not change the URL. Unknown paths display a 404 view.
 
 CSV parsing and preview run entirely in the browser. Configuration and production workspace lists start empty. The login page provides preview navigation only; there is no authentication, authorization, persistent storage, source discovery, ingestion, CDC, warehouse execution, or publication. Actions requiring these services report unavailability; no fake successful operations or live data are supplied. Report edits are temporary UI state.
 

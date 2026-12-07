@@ -1,5 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { BarChart3, ChevronDown, LayoutDashboard, Plus, Trash2 } from 'lucide-react';
+import { useNavigate } from '@tanstack/react-router';
+import {
+  BarChart3,
+  ChevronDown,
+  Database,
+  Layers3,
+  LayoutDashboard,
+  Plus,
+  PanelsTopLeft,
+  Trash2,
+} from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
@@ -10,33 +20,41 @@ import {
   listKpiCharts,
   listKpiDashboards,
 } from '@/features/kpis/api/kpi-api';
-import { CreateKpiDashboardForm } from '@/features/kpis/organisms/CreateKpiDashboardForm';
 import { IconTooltip } from '@/shared/components/molecules/icon-tooltip';
 import { useOutsideClick } from '@/shared/hooks/useOutsideClick';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
+import { SegmentedTabs } from '@/shared/ui/molecules/segmented-tabs/segmented-tabs';
 
 export const DashboardOverview = ({
+  mode = 'overview',
   onOpen,
   onOpenChart,
   chartOpenError,
   onCreateSheet,
+  onOpenSemanticLayer,
+  onOpenMarts,
 }: {
+  mode?: 'overview' | 'reports';
   onOpen: (id: number) => void;
   onOpenChart: (id: number) => void;
   chartOpenError?: string;
   onCreateSheet: () => void;
+  onOpenSemanticLayer: () => void;
+  onOpenMarts: () => void;
 }) => {
   const t = useTranslations('kpis');
   const workbook = useTranslations('localWorkbook');
   const overview = useTranslations('overviewHome');
   const analytics = useTranslations('analytics');
+  const datasets = useTranslations('datasetsLanding');
   const locale = useLocale();
   const profile = useUserProfile();
   const client = useQueryClient();
-  const [creating, setCreating] = useState(false);
+  const navigate = useNavigate();
   const [deleting, setDeleting] = useState<{ id: number; title: string } | null>(null);
   const [deletingChart, setDeletingChart] = useState<{ id: number; title: string } | null>(null);
+  const [reportsTab, setReportsTab] = useState<'dashboards' | 'sheets'>('dashboards');
   const [createMenuOpen, setCreateMenuOpen] = useState(false);
   const createMenuRef = useRef<HTMLDivElement>(null);
   useOutsideClick(createMenuRef, () => setCreateMenuOpen(false), createMenuOpen);
@@ -70,8 +88,20 @@ export const DashboardOverview = ({
   });
   return (
     <div className="nb-workbook-body nb-workbook-dashboard-body">
-      <div className="nb-workbook-content nb-dashboard-overview">
-        <header className="nb-dashboard-overview-header">
+      <div
+        className={
+          mode === 'reports'
+            ? 'nb-workbook-content nb-dashboard-overview nb-reports-overview'
+            : 'nb-workbook-content nb-dashboard-overview'
+        }
+      >
+        <header
+          className={
+            mode === 'reports'
+              ? 'nb-dashboard-overview-header nb-reports-overview-header'
+              : 'nb-dashboard-overview-header'
+          }
+        >
           <div ref={createMenuRef} className="nb-dashboard-overview-create">
             <Button
               type="button"
@@ -89,7 +119,7 @@ export const DashboardOverview = ({
                   variant="ghost"
                   onClick={() => {
                     setCreateMenuOpen(false);
-                    setCreating(true);
+                    void navigate({ to: '/reports/dashboard' });
                   }}
                 >
                   <LayoutDashboard size={16} aria-hidden />
@@ -106,171 +136,243 @@ export const DashboardOverview = ({
                   <BarChart3 size={16} aria-hidden />
                   {workbook('newSheet')}
                 </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    setCreateMenuOpen(false);
+                    onOpenSemanticLayer();
+                  }}
+                >
+                  <Layers3 size={16} aria-hidden />
+                  {datasets('semanticTitle')}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    setCreateMenuOpen(false);
+                    onOpenMarts();
+                  }}
+                >
+                  <Database size={16} aria-hidden />
+                  {datasets('martsTitle')}
+                </Button>
               </div>
             )}
           </div>
           <div className="nb-dashboard-overview-greeting">
-            <h1>
-              {displayName ? overview('welcomeNamed', { name: displayName }) : overview('welcome')}
-            </h1>
-            <p>{formattedDate}</p>
+            {mode === 'overview' ? (
+              <>
+                <h1>
+                  {displayName
+                    ? overview('welcomeNamed', { name: displayName })
+                    : overview('welcome')}
+                </h1>
+                <p>{formattedDate}</p>
+              </>
+            ) : (
+              <div className="nb-reports-page-title">
+                <span className="nb-reports-page-icon" aria-hidden>
+                  <PanelsTopLeft size={20} />
+                </span>
+                <div>
+                  <h1>{overview('reportsTitle')}</h1>
+                  <p>{overview('reportsDescription')}</p>
+                </div>
+              </div>
+            )}
           </div>
         </header>
-        <section
-          className="nb-dashboard-overview-section"
-          aria-labelledby="overview-dashboards-heading"
-        >
-          <header className="nb-dashboard-overview-section-heading">
-            <div>
-              <h2 id="overview-dashboards-heading">{overview('dashboards')}</h2>
-              <span>
-                {overview('itemCount', { count: formatCount(dashboards.data?.length ?? 0) })}
-              </span>
-            </div>
-          </header>
-          {dashboards.isPending && <p role="status">{t('loading')}</p>}
-          {dashboards.isError && (
-            <div className="nb-dashboard-overview-error" role="alert">
-              <p>{dashboards.error.message}</p>
-              <Button type="button" variant="outline" onClick={() => void dashboards.refetch()}>
-                {workbook('catalogRetry')}
-              </Button>
-            </div>
-          )}
-          {remove.isError && <p role="alert">{remove.error.message}</p>}
-          {!dashboards.isError && dashboards.data?.length === 0 && (
-            <div className="nb-dashboard-overview-empty">
-              <span className="nb-dashboard-overview-empty-icon" aria-hidden>
-                <LayoutDashboard size={28} />
-              </span>
-              <div className="nb-dashboard-overview-empty-copy">
-                <h3>{t('noDashboards')}</h3>
-                <p>{t('createFirstDashboard')}</p>
+        {mode === 'reports' && (
+          <SegmentedTabs
+            ariaLabel={overview('reportsSections')}
+            idPrefix="reports"
+            value={reportsTab}
+            onValueChange={setReportsTab}
+            tabs={[
+              {
+                value: 'dashboards',
+                label: overview('dashboards'),
+                icon: <LayoutDashboard size={17} aria-hidden />,
+                count: formatCount(dashboards.data?.length ?? 0),
+              },
+              {
+                value: 'sheets',
+                label: overview('sheets'),
+                icon: <BarChart3 size={17} aria-hidden />,
+                count: formatCount(charts.data?.length ?? 0),
+              },
+            ]}
+          />
+        )}
+        {(mode !== 'reports' || reportsTab === 'dashboards') && (
+          <section
+            id={mode === 'reports' ? 'reports-dashboards-panel' : undefined}
+            role={mode === 'reports' ? 'tabpanel' : undefined}
+            aria-labelledby={
+              mode === 'reports' ? 'reports-dashboards-tab' : 'overview-dashboards-heading'
+            }
+            className="nb-dashboard-overview-section"
+            tabIndex={mode === 'reports' ? 0 : undefined}
+          >
+            <header className="nb-dashboard-overview-section-heading">
+              <div>
+                <h2 id="overview-dashboards-heading">{overview('dashboards')}</h2>
+                <span>
+                  {overview('itemCount', { count: formatCount(dashboards.data?.length ?? 0) })}
+                </span>
               </div>
-            </div>
-          )}
-          <div id="overview-dashboards-grid" className="nb-dashboard-overview-grid">
-            {dashboards.data?.map((dashboard) => (
-              <article className="nb-dashboard-overview-card" key={dashboard.id}>
-                <button
-                  className="nb-dashboard-overview-open"
-                  type="button"
-                  aria-label={`${t('openDashboard')}: ${dashboard.title}`}
-                  onClick={() => onOpen(dashboard.id)}
-                >
-                  <span
-                    className="nb-dashboard-overview-preview"
-                    data-has-charts={dashboard.charts.length > 0 || undefined}
-                    aria-hidden
+            </header>
+            {dashboards.isPending && <p role="status">{t('loading')}</p>}
+            {dashboards.isError && (
+              <div className="nb-dashboard-overview-error" role="alert">
+                <p>{dashboards.error.message}</p>
+                <Button type="button" variant="outline" onClick={() => void dashboards.refetch()}>
+                  {workbook('catalogRetry')}
+                </Button>
+              </div>
+            )}
+            {remove.isError && <p role="alert">{remove.error.message}</p>}
+            {!dashboards.isError && dashboards.data?.length === 0 && (
+              <div className="nb-dashboard-overview-empty">
+                <span className="nb-dashboard-overview-empty-icon" aria-hidden>
+                  <LayoutDashboard size={28} />
+                </span>
+                <div className="nb-dashboard-overview-empty-copy">
+                  <h3>{t('noDashboards')}</h3>
+                  <p>{t('createFirstDashboard')}</p>
+                </div>
+              </div>
+            )}
+            <div id="overview-dashboards-grid" className="nb-dashboard-overview-grid">
+              {dashboards.data?.map((dashboard) => (
+                <article className="nb-dashboard-overview-card" key={dashboard.id}>
+                  <button
+                    className="nb-dashboard-overview-open"
+                    type="button"
+                    aria-label={`${t('openDashboard')}: ${dashboard.title}`}
+                    onClick={() => onOpen(dashboard.id)}
                   >
-                    <span className="overview-preview-tiles">
-                      <i />
-                      <i />
-                      <i />
-                    </span>
-                    <span className="overview-preview-panels">
-                      <span className="overview-preview-bars">
-                        <i />
-                        <i />
+                    <span
+                      className="nb-dashboard-overview-preview"
+                      data-has-charts={dashboard.charts.length > 0 || undefined}
+                      aria-hidden
+                    >
+                      <span className="overview-preview-tiles">
                         <i />
                         <i />
                         <i />
                       </span>
-                      <span className="overview-preview-line" />
-                    </span>
-                  </span>
-                  <span className="nb-dashboard-overview-card-content">
-                    <strong title={dashboard.title}>{dashboard.title}</strong>
-                    <span className="nb-dashboard-overview-description">
-                      {dashboard.description || t('openDashboard')}
-                    </span>
-                    <span className="nb-dashboard-overview-card-footer">
-                      <small>{t('chartCount', { count: dashboard.charts.length })}</small>
-                    </span>
-                  </span>
-                </button>
-                <IconTooltip label={workbook('deleteDashboardNamed', { name: dashboard.title })}>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    className="nb-dashboard-overview-delete"
-                    disabled={remove.isPending}
-                    onClick={() => setDeleting({ id: dashboard.id, title: dashboard.title })}
-                  >
-                    <Trash2 size={15} aria-hidden />
-                  </Button>
-                </IconTooltip>
-              </article>
-            ))}
-          </div>
-        </section>
-        <section
-          className="nb-dashboard-overview-section"
-          aria-labelledby="overview-sheets-heading"
-        >
-          <header className="nb-dashboard-overview-section-heading">
-            <div>
-              <h2 id="overview-sheets-heading">{overview('sheets')}</h2>
-              {charts.data && (
-                <span>{overview('itemCount', { count: formatCount(charts.data.length) })}</span>
-              )}
-            </div>
-          </header>
-          {charts.isPending && <p role="status">{t('loading')}</p>}
-          {charts.isError && (
-            <div className="nb-dashboard-overview-error" role="alert">
-              <p>{listing('chartsUnavailable')}</p>
-              <Button type="button" variant="outline" onClick={() => void charts.refetch()}>
-                {listing('retry')}
-              </Button>
-            </div>
-          )}
-          {chartOpenError && <p role="alert">{chartOpenError}</p>}
-          {charts.data?.length ? (
-            <div className="nb-dashboard-overview-grid">
-              {charts.data.map((chart) => (
-                <article className="nb-dashboard-list-item" key={chart.id}>
-                  <button
-                    className="nb-dashboard-overview-simple-card"
-                    type="button"
-                    onClick={() => onOpenChart(chart.id)}
-                  >
-                    <span className="nb-dashboard-overview-simple-preview" aria-hidden="true">
-                      <span className="overview-sheet-chart">
+                      <span className="overview-preview-panels">
+                        <span className="overview-preview-bars">
+                          <i />
+                          <i />
+                          <i />
+                          <i />
+                          <i />
+                        </span>
                         <span className="overview-preview-line" />
                       </span>
                     </span>
-                    <strong>{chart.title}</strong>
-                    <span className="nb-dashboard-overview-simple-card-footer">
-                      <span>{chart.description || overview('openSheet')}</span>
+                    <span className="nb-dashboard-overview-card-content">
+                      <strong title={dashboard.title}>{dashboard.title}</strong>
+                      <span className="nb-dashboard-overview-description">
+                        {dashboard.description || t('openDashboard')}
+                      </span>
+                      <span className="nb-dashboard-overview-card-footer">
+                        <small>{t('chartCount', { count: dashboard.charts.length })}</small>
+                      </span>
                     </span>
                   </button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    className="nb-dashboard-overview-delete"
-                    aria-label={`${workbook('deleteSavedChart')}: ${chart.title}`}
-                    onClick={() => setDeletingChart({ id: chart.id, title: chart.title })}
-                  >
-                    <Trash2 size={15} aria-hidden />
-                  </Button>
+                  <IconTooltip label={workbook('deleteDashboardNamed', { name: dashboard.title })}>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      className="nb-dashboard-overview-delete"
+                      disabled={remove.isPending}
+                      onClick={() => setDeleting({ id: dashboard.id, title: dashboard.title })}
+                    >
+                      <Trash2 size={15} aria-hidden />
+                    </Button>
+                  </IconTooltip>
                 </article>
               ))}
             </div>
-          ) : charts.data?.length === 0 ? (
-            <div className="nb-dashboard-overview-empty">
-              <span className="nb-dashboard-overview-empty-icon" aria-hidden>
-                <BarChart3 size={28} />
-              </span>
-              <div className="nb-dashboard-overview-empty-copy">
-                <h3>{overview('noSheets')}</h3>
-                <p>{analytics('noSheetsHelp')}</p>
+          </section>
+        )}
+        {(mode !== 'reports' || reportsTab === 'sheets') && (
+          <section
+            id={mode === 'reports' ? 'reports-sheets-panel' : undefined}
+            role={mode === 'reports' ? 'tabpanel' : undefined}
+            aria-labelledby={mode === 'reports' ? 'reports-sheets-tab' : 'overview-sheets-heading'}
+            className="nb-dashboard-overview-section"
+            tabIndex={mode === 'reports' ? 0 : undefined}
+          >
+            <header className="nb-dashboard-overview-section-heading">
+              <div>
+                <h2 id="overview-sheets-heading">{overview('sheets')}</h2>
+                {charts.data && (
+                  <span>{overview('itemCount', { count: formatCount(charts.data.length) })}</span>
+                )}
               </div>
-            </div>
-          ) : null}
-        </section>
+            </header>
+            {charts.isPending && <p role="status">{t('loading')}</p>}
+            {charts.isError && (
+              <div className="nb-dashboard-overview-error" role="alert">
+                <p>{listing('chartsUnavailable')}</p>
+                <Button type="button" variant="outline" onClick={() => void charts.refetch()}>
+                  {listing('retry')}
+                </Button>
+              </div>
+            )}
+            {chartOpenError && <p role="alert">{chartOpenError}</p>}
+            {charts.data?.length ? (
+              <div className="nb-dashboard-overview-grid">
+                {charts.data.map((chart) => (
+                  <article className="nb-dashboard-list-item" key={chart.id}>
+                    <button
+                      className="nb-dashboard-overview-simple-card"
+                      type="button"
+                      onClick={() => onOpenChart(chart.id)}
+                    >
+                      <span className="nb-dashboard-overview-simple-preview" aria-hidden="true">
+                        <span className="overview-sheet-chart">
+                          <span className="overview-preview-line" />
+                        </span>
+                      </span>
+                      <strong>{chart.title}</strong>
+                      <span className="nb-dashboard-overview-simple-card-footer">
+                        <span>{chart.description || overview('openSheet')}</span>
+                      </span>
+                    </button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      className="nb-dashboard-overview-delete"
+                      aria-label={`${workbook('deleteSavedChart')}: ${chart.title}`}
+                      onClick={() => setDeletingChart({ id: chart.id, title: chart.title })}
+                    >
+                      <Trash2 size={15} aria-hidden />
+                    </Button>
+                  </article>
+                ))}
+              </div>
+            ) : charts.data?.length === 0 ? (
+              <div className="nb-dashboard-overview-empty">
+                <span className="nb-dashboard-overview-empty-icon" aria-hidden>
+                  <BarChart3 size={28} />
+                </span>
+                <div className="nb-dashboard-overview-empty-copy">
+                  <h3>{overview('noSheets')}</h3>
+                  <p>{analytics('noSheetsHelp')}</p>
+                </div>
+              </div>
+            ) : null}
+          </section>
+        )}
         <Dialog open={Boolean(deletingChart)} onClose={() => setDeletingChart(null)}>
           <header>
             <DialogTitle>
@@ -315,22 +417,6 @@ export const DashboardOverview = ({
               {locale === 'fa' ? 'حذف' : 'Delete'}
             </Button>
           </footer>
-        </Dialog>
-        <Dialog
-          open={creating}
-          onClose={() => setCreating(false)}
-          className="nb-workbook-create-dashboard-dialog"
-        >
-          <header>
-            <DialogTitle>{t('createDashboard')}</DialogTitle>
-          </header>
-          <CreateKpiDashboardForm
-            onCancel={() => setCreating(false)}
-            onCreated={(id) => {
-              setCreating(false);
-              onOpen(id);
-            }}
-          />
         </Dialog>
       </div>
     </div>

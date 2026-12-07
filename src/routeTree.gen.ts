@@ -10,301 +10,261 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as LocaleRouteRouteImport } from './routes/$locale/route'
-import { Route as LocaleIndexRouteImport } from './routes/$locale/index'
-import { Route as LocaleCdcConnectionsRouteRouteImport } from './routes/$locale/cdc-connections/route'
-import { Route as LocaleDashboardRouteImport } from './routes/$locale/dashboard'
-import { Route as LocaleDashboardsRouteImport } from './routes/$locale/dashboards'
-import { Route as LocaleDataPlatformRouteImport } from './routes/$locale/data-platform'
-import { Route as LocaleDatasetsRouteImport } from './routes/$locale/datasets'
-import { Route as LocaleKpisRouteRouteImport } from './routes/$locale/kpis/route'
-import { Route as LocaleLoginRouteImport } from './routes/$locale/login'
-import { Route as LocaleSemanticLayerRouteImport } from './routes/$locale/semantic-layer'
-import { Route as LocaleSheetsRouteImport } from './routes/$locale/sheets'
-import { Route as LocaleCdcConnectionsIndexRouteImport } from './routes/$locale/cdc-connections/index'
-import { Route as LocaleCdcConnectionsNewRouteImport } from './routes/$locale/cdc-connections/new'
-import { Route as LocaleDataFlowsIndexRouteImport } from './routes/$locale/data-flows/index'
-import { Route as LocaleDataFlowsNewRouteImport } from './routes/$locale/data-flows/new'
-import { Route as LocaleDatasetsNewRouteImport } from './routes/$locale/datasets/new'
-import { Route as LocaleKpisIndexRouteImport } from './routes/$locale/kpis/index'
-import { Route as LocaleKpisDashboardIdRouteImport } from './routes/$locale/kpis/$dashboardId'
-import { Route as LocaleCdcConnectionsConnectorNameConsumerRouteImport } from './routes/$locale/cdc-connections/$connectorName/consumer'
-import { Route as LocaleDatasetsDatasetIdCloneRouteImport } from './routes/$locale/datasets/$datasetId/clone'
-import { Route as LocaleDatasetsDatasetIdEditRouteImport } from './routes/$locale/datasets/$datasetId/edit'
-import { Route as LocaleKpisChartsNewRouteImport } from './routes/$locale/kpis/charts/new'
+import { Route as CdcRouteImport } from './routes/cdc'
+import { Route as ConnectionRouteImport } from './routes/connection'
+import { Route as DatasourceRouteImport } from './routes/datasource'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as ReportsRouteRouteImport } from './routes/reports/route'
+import { Route as DatasourceIndexRouteImport } from './routes/datasource/index'
+import { Route as DatasourceMartRouteImport } from './routes/datasource.mart'
+import { Route as DatasourceSemanticLayerRouteImport } from './routes/datasource.semantic-layer'
+import { Route as ReportsIndexRouteImport } from './routes/reports/index'
+import { Route as ReportsDashboardRouteRouteImport } from './routes/reports/dashboard/route'
+import { Route as ReportsSheetRouteRouteImport } from './routes/reports/sheet/route'
+import { Route as DatasourceMartIndexRouteImport } from './routes/datasource/mart/index'
+import { Route as DatasourceMartMartIdRouteImport } from './routes/datasource.mart.$martId'
+import { Route as DatasourceSemanticLayerIndexRouteImport } from './routes/datasource/semantic-layer/index'
+import { Route as DatasourceSemanticLayerSemanticModelIdRouteImport } from './routes/datasource.semantic-layer.$semanticModelId'
+import { Route as ReportsDashboardIndexRouteImport } from './routes/reports/dashboard/index'
+import { Route as ReportsDashboardDashboardIdRouteImport } from './routes/reports/dashboard/$dashboardId'
+import { Route as ReportsSheetIndexRouteImport } from './routes/reports/sheet/index'
+import { Route as ReportsSheetSheetIdRouteImport } from './routes/reports/sheet/$sheetId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LocaleRouteRoute = LocaleRouteRouteImport.update({
-  id: '/$locale',
-  path: '/$locale',
+const CdcRoute = CdcRouteImport.update({
+  id: '/cdc',
+  path: '/cdc',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LocaleIndexRoute = LocaleIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => LocaleRouteRoute,
+const ConnectionRoute = ConnectionRouteImport.update({
+  id: '/connection',
+  path: '/connection',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const LocaleCdcConnectionsRouteRoute =
-  LocaleCdcConnectionsRouteRouteImport.update({
-    id: '/cdc-connections',
-    path: '/cdc-connections',
-    getParentRoute: () => LocaleRouteRoute,
-  } as any)
-const LocaleDashboardRoute = LocaleDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => LocaleRouteRoute,
+const DatasourceRoute = DatasourceRouteImport.update({
+  id: '/datasource',
+  path: '/datasource',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const LocaleDashboardsRoute = LocaleDashboardsRouteImport.update({
-  id: '/dashboards',
-  path: '/dashboards',
-  getParentRoute: () => LocaleRouteRoute,
-} as any)
-const LocaleDataPlatformRoute = LocaleDataPlatformRouteImport.update({
-  id: '/data-platform',
-  path: '/data-platform',
-  getParentRoute: () => LocaleRouteRoute,
-} as any)
-const LocaleDatasetsRoute = LocaleDatasetsRouteImport.update({
-  id: '/datasets',
-  path: '/datasets',
-  getParentRoute: () => LocaleRouteRoute,
-} as any)
-const LocaleKpisRouteRoute = LocaleKpisRouteRouteImport.update({
-  id: '/kpis',
-  path: '/kpis',
-  getParentRoute: () => LocaleRouteRoute,
-} as any)
-const LocaleLoginRoute = LocaleLoginRouteImport.update({
+const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
-  getParentRoute: () => LocaleRouteRoute,
+  getParentRoute: () => rootRouteImport,
 } as any)
-const LocaleSemanticLayerRoute = LocaleSemanticLayerRouteImport.update({
-  id: '/semantic-layer',
-  path: '/semantic-layer',
-  getParentRoute: () => LocaleRouteRoute,
+const ReportsRouteRoute = ReportsRouteRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const LocaleSheetsRoute = LocaleSheetsRouteImport.update({
-  id: '/sheets',
-  path: '/sheets',
-  getParentRoute: () => LocaleRouteRoute,
-} as any)
-const LocaleCdcConnectionsIndexRoute =
-  LocaleCdcConnectionsIndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => LocaleCdcConnectionsRouteRoute,
-  } as any)
-const LocaleCdcConnectionsNewRoute = LocaleCdcConnectionsNewRouteImport.update({
-  id: '/new',
-  path: '/new',
-  getParentRoute: () => LocaleCdcConnectionsRouteRoute,
-} as any)
-const LocaleDataFlowsIndexRoute = LocaleDataFlowsIndexRouteImport.update({
-  id: '/data-flows/',
-  path: '/data-flows/',
-  getParentRoute: () => LocaleRouteRoute,
-} as any)
-const LocaleDataFlowsNewRoute = LocaleDataFlowsNewRouteImport.update({
-  id: '/data-flows/new',
-  path: '/data-flows/new',
-  getParentRoute: () => LocaleRouteRoute,
-} as any)
-const LocaleDatasetsNewRoute = LocaleDatasetsNewRouteImport.update({
-  id: '/new',
-  path: '/new',
-  getParentRoute: () => LocaleDatasetsRoute,
-} as any)
-const LocaleKpisIndexRoute = LocaleKpisIndexRouteImport.update({
+const DatasourceIndexRoute = DatasourceIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => LocaleKpisRouteRoute,
+  getParentRoute: () => DatasourceRoute,
 } as any)
-const LocaleKpisDashboardIdRoute = LocaleKpisDashboardIdRouteImport.update({
-  id: '/$dashboardId',
-  path: '/$dashboardId',
-  getParentRoute: () => LocaleKpisRouteRoute,
+const DatasourceMartRoute = DatasourceMartRouteImport.update({
+  id: '/mart',
+  path: '/mart',
+  getParentRoute: () => DatasourceRoute,
 } as any)
-const LocaleCdcConnectionsConnectorNameConsumerRoute =
-  LocaleCdcConnectionsConnectorNameConsumerRouteImport.update({
-    id: '/$connectorName/consumer',
-    path: '/$connectorName/consumer',
-    getParentRoute: () => LocaleCdcConnectionsRouteRoute,
+const DatasourceSemanticLayerRoute = DatasourceSemanticLayerRouteImport.update({
+  id: '/semantic-layer',
+  path: '/semantic-layer',
+  getParentRoute: () => DatasourceRoute,
+} as any)
+const ReportsIndexRoute = ReportsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ReportsRouteRoute,
+} as any)
+const ReportsDashboardRouteRoute = ReportsDashboardRouteRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => ReportsRouteRoute,
+} as any)
+const ReportsSheetRouteRoute = ReportsSheetRouteRouteImport.update({
+  id: '/sheet',
+  path: '/sheet',
+  getParentRoute: () => ReportsRouteRoute,
+} as any)
+const DatasourceMartIndexRoute = DatasourceMartIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DatasourceMartRoute,
+} as any)
+const DatasourceMartMartIdRoute = DatasourceMartMartIdRouteImport.update({
+  id: '/$martId',
+  path: '/$martId',
+  getParentRoute: () => DatasourceMartRoute,
+} as any)
+const DatasourceSemanticLayerIndexRoute =
+  DatasourceSemanticLayerIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => DatasourceSemanticLayerRoute,
   } as any)
-const LocaleDatasetsDatasetIdCloneRoute =
-  LocaleDatasetsDatasetIdCloneRouteImport.update({
-    id: '/$datasetId/clone',
-    path: '/$datasetId/clone',
-    getParentRoute: () => LocaleDatasetsRoute,
+const DatasourceSemanticLayerSemanticModelIdRoute =
+  DatasourceSemanticLayerSemanticModelIdRouteImport.update({
+    id: '/$semanticModelId',
+    path: '/$semanticModelId',
+    getParentRoute: () => DatasourceSemanticLayerRoute,
   } as any)
-const LocaleDatasetsDatasetIdEditRoute =
-  LocaleDatasetsDatasetIdEditRouteImport.update({
-    id: '/$datasetId/edit',
-    path: '/$datasetId/edit',
-    getParentRoute: () => LocaleDatasetsRoute,
+const ReportsDashboardIndexRoute = ReportsDashboardIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ReportsDashboardRouteRoute,
+} as any)
+const ReportsDashboardDashboardIdRoute =
+  ReportsDashboardDashboardIdRouteImport.update({
+    id: '/$dashboardId',
+    path: '/$dashboardId',
+    getParentRoute: () => ReportsDashboardRouteRoute,
   } as any)
-const LocaleKpisChartsNewRoute = LocaleKpisChartsNewRouteImport.update({
-  id: '/charts/new',
-  path: '/charts/new',
-  getParentRoute: () => LocaleKpisRouteRoute,
+const ReportsSheetIndexRoute = ReportsSheetIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ReportsSheetRouteRoute,
+} as any)
+const ReportsSheetSheetIdRoute = ReportsSheetSheetIdRouteImport.update({
+  id: '/$sheetId',
+  path: '/$sheetId',
+  getParentRoute: () => ReportsSheetRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/$locale': typeof LocaleRouteRouteWithChildren
-  '/$locale/cdc-connections': typeof LocaleCdcConnectionsRouteRouteWithChildren
-  '/$locale/kpis': typeof LocaleKpisRouteRouteWithChildren
-  '/$locale/dashboard': typeof LocaleDashboardRoute
-  '/$locale/dashboards': typeof LocaleDashboardsRoute
-  '/$locale/data-platform': typeof LocaleDataPlatformRoute
-  '/$locale/datasets': typeof LocaleDatasetsRouteWithChildren
-  '/$locale/login': typeof LocaleLoginRoute
-  '/$locale/semantic-layer': typeof LocaleSemanticLayerRoute
-  '/$locale/sheets': typeof LocaleSheetsRoute
-  '/$locale/': typeof LocaleIndexRoute
-  '/$locale/cdc-connections/new': typeof LocaleCdcConnectionsNewRoute
-  '/$locale/data-flows/new': typeof LocaleDataFlowsNewRoute
-  '/$locale/datasets/new': typeof LocaleDatasetsNewRoute
-  '/$locale/kpis/$dashboardId': typeof LocaleKpisDashboardIdRoute
-  '/$locale/cdc-connections/': typeof LocaleCdcConnectionsIndexRoute
-  '/$locale/data-flows/': typeof LocaleDataFlowsIndexRoute
-  '/$locale/kpis/': typeof LocaleKpisIndexRoute
-  '/$locale/cdc-connections/$connectorName/consumer': typeof LocaleCdcConnectionsConnectorNameConsumerRoute
-  '/$locale/datasets/$datasetId/clone': typeof LocaleDatasetsDatasetIdCloneRoute
-  '/$locale/datasets/$datasetId/edit': typeof LocaleDatasetsDatasetIdEditRoute
-  '/$locale/kpis/charts/new': typeof LocaleKpisChartsNewRoute
+  '/reports': typeof ReportsRouteRouteWithChildren
+  '/cdc': typeof CdcRoute
+  '/connection': typeof ConnectionRoute
+  '/datasource': typeof DatasourceRouteWithChildren
+  '/login': typeof LoginRoute
+  '/reports/dashboard': typeof ReportsDashboardRouteRouteWithChildren
+  '/reports/sheet': typeof ReportsSheetRouteRouteWithChildren
+  '/datasource/mart': typeof DatasourceMartRouteWithChildren
+  '/datasource/semantic-layer': typeof DatasourceSemanticLayerRouteWithChildren
+  '/datasource/': typeof DatasourceIndexRoute
+  '/reports/': typeof ReportsIndexRoute
+  '/datasource/mart/$martId': typeof DatasourceMartMartIdRoute
+  '/datasource/semantic-layer/$semanticModelId': typeof DatasourceSemanticLayerSemanticModelIdRoute
+  '/reports/dashboard/$dashboardId': typeof ReportsDashboardDashboardIdRoute
+  '/reports/sheet/$sheetId': typeof ReportsSheetSheetIdRoute
+  '/datasource/mart/': typeof DatasourceMartIndexRoute
+  '/datasource/semantic-layer/': typeof DatasourceSemanticLayerIndexRoute
+  '/reports/dashboard/': typeof ReportsDashboardIndexRoute
+  '/reports/sheet/': typeof ReportsSheetIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/$locale/dashboard': typeof LocaleDashboardRoute
-  '/$locale/dashboards': typeof LocaleDashboardsRoute
-  '/$locale/data-platform': typeof LocaleDataPlatformRoute
-  '/$locale/datasets': typeof LocaleDatasetsRouteWithChildren
-  '/$locale/login': typeof LocaleLoginRoute
-  '/$locale/semantic-layer': typeof LocaleSemanticLayerRoute
-  '/$locale/sheets': typeof LocaleSheetsRoute
-  '/$locale': typeof LocaleIndexRoute
-  '/$locale/cdc-connections/new': typeof LocaleCdcConnectionsNewRoute
-  '/$locale/data-flows/new': typeof LocaleDataFlowsNewRoute
-  '/$locale/datasets/new': typeof LocaleDatasetsNewRoute
-  '/$locale/kpis/$dashboardId': typeof LocaleKpisDashboardIdRoute
-  '/$locale/cdc-connections': typeof LocaleCdcConnectionsIndexRoute
-  '/$locale/data-flows': typeof LocaleDataFlowsIndexRoute
-  '/$locale/kpis': typeof LocaleKpisIndexRoute
-  '/$locale/cdc-connections/$connectorName/consumer': typeof LocaleCdcConnectionsConnectorNameConsumerRoute
-  '/$locale/datasets/$datasetId/clone': typeof LocaleDatasetsDatasetIdCloneRoute
-  '/$locale/datasets/$datasetId/edit': typeof LocaleDatasetsDatasetIdEditRoute
-  '/$locale/kpis/charts/new': typeof LocaleKpisChartsNewRoute
+  '/cdc': typeof CdcRoute
+  '/connection': typeof ConnectionRoute
+  '/login': typeof LoginRoute
+  '/datasource': typeof DatasourceIndexRoute
+  '/reports': typeof ReportsIndexRoute
+  '/datasource/mart/$martId': typeof DatasourceMartMartIdRoute
+  '/datasource/semantic-layer/$semanticModelId': typeof DatasourceSemanticLayerSemanticModelIdRoute
+  '/reports/dashboard/$dashboardId': typeof ReportsDashboardDashboardIdRoute
+  '/reports/sheet/$sheetId': typeof ReportsSheetSheetIdRoute
+  '/datasource/mart': typeof DatasourceMartIndexRoute
+  '/datasource/semantic-layer': typeof DatasourceSemanticLayerIndexRoute
+  '/reports/dashboard': typeof ReportsDashboardIndexRoute
+  '/reports/sheet': typeof ReportsSheetIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/$locale': typeof LocaleRouteRouteWithChildren
-  '/$locale/cdc-connections': typeof LocaleCdcConnectionsRouteRouteWithChildren
-  '/$locale/kpis': typeof LocaleKpisRouteRouteWithChildren
-  '/$locale/dashboard': typeof LocaleDashboardRoute
-  '/$locale/dashboards': typeof LocaleDashboardsRoute
-  '/$locale/data-platform': typeof LocaleDataPlatformRoute
-  '/$locale/datasets': typeof LocaleDatasetsRouteWithChildren
-  '/$locale/login': typeof LocaleLoginRoute
-  '/$locale/semantic-layer': typeof LocaleSemanticLayerRoute
-  '/$locale/sheets': typeof LocaleSheetsRoute
-  '/$locale/': typeof LocaleIndexRoute
-  '/$locale/cdc-connections/new': typeof LocaleCdcConnectionsNewRoute
-  '/$locale/data-flows/new': typeof LocaleDataFlowsNewRoute
-  '/$locale/datasets/new': typeof LocaleDatasetsNewRoute
-  '/$locale/kpis/$dashboardId': typeof LocaleKpisDashboardIdRoute
-  '/$locale/cdc-connections/': typeof LocaleCdcConnectionsIndexRoute
-  '/$locale/data-flows/': typeof LocaleDataFlowsIndexRoute
-  '/$locale/kpis/': typeof LocaleKpisIndexRoute
-  '/$locale/cdc-connections/$connectorName/consumer': typeof LocaleCdcConnectionsConnectorNameConsumerRoute
-  '/$locale/datasets/$datasetId/clone': typeof LocaleDatasetsDatasetIdCloneRoute
-  '/$locale/datasets/$datasetId/edit': typeof LocaleDatasetsDatasetIdEditRoute
-  '/$locale/kpis/charts/new': typeof LocaleKpisChartsNewRoute
+  '/reports': typeof ReportsRouteRouteWithChildren
+  '/cdc': typeof CdcRoute
+  '/connection': typeof ConnectionRoute
+  '/datasource': typeof DatasourceRouteWithChildren
+  '/login': typeof LoginRoute
+  '/reports/dashboard': typeof ReportsDashboardRouteRouteWithChildren
+  '/reports/sheet': typeof ReportsSheetRouteRouteWithChildren
+  '/datasource/mart': typeof DatasourceMartRouteWithChildren
+  '/datasource/semantic-layer': typeof DatasourceSemanticLayerRouteWithChildren
+  '/datasource/': typeof DatasourceIndexRoute
+  '/reports/': typeof ReportsIndexRoute
+  '/datasource/mart/$martId': typeof DatasourceMartMartIdRoute
+  '/datasource/semantic-layer/$semanticModelId': typeof DatasourceSemanticLayerSemanticModelIdRoute
+  '/reports/dashboard/$dashboardId': typeof ReportsDashboardDashboardIdRoute
+  '/reports/sheet/$sheetId': typeof ReportsSheetSheetIdRoute
+  '/datasource/mart/': typeof DatasourceMartIndexRoute
+  '/datasource/semantic-layer/': typeof DatasourceSemanticLayerIndexRoute
+  '/reports/dashboard/': typeof ReportsDashboardIndexRoute
+  '/reports/sheet/': typeof ReportsSheetIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/$locale'
-    | '/$locale/cdc-connections'
-    | '/$locale/kpis'
-    | '/$locale/dashboard'
-    | '/$locale/dashboards'
-    | '/$locale/data-platform'
-    | '/$locale/datasets'
-    | '/$locale/login'
-    | '/$locale/semantic-layer'
-    | '/$locale/sheets'
-    | '/$locale/'
-    | '/$locale/cdc-connections/new'
-    | '/$locale/data-flows/new'
-    | '/$locale/datasets/new'
-    | '/$locale/kpis/$dashboardId'
-    | '/$locale/cdc-connections/'
-    | '/$locale/data-flows/'
-    | '/$locale/kpis/'
-    | '/$locale/cdc-connections/$connectorName/consumer'
-    | '/$locale/datasets/$datasetId/clone'
-    | '/$locale/datasets/$datasetId/edit'
-    | '/$locale/kpis/charts/new'
+    | '/reports'
+    | '/cdc'
+    | '/connection'
+    | '/datasource'
+    | '/login'
+    | '/reports/dashboard'
+    | '/reports/sheet'
+    | '/datasource/mart'
+    | '/datasource/semantic-layer'
+    | '/datasource/'
+    | '/reports/'
+    | '/datasource/mart/$martId'
+    | '/datasource/semantic-layer/$semanticModelId'
+    | '/reports/dashboard/$dashboardId'
+    | '/reports/sheet/$sheetId'
+    | '/datasource/mart/'
+    | '/datasource/semantic-layer/'
+    | '/reports/dashboard/'
+    | '/reports/sheet/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/$locale/dashboard'
-    | '/$locale/dashboards'
-    | '/$locale/data-platform'
-    | '/$locale/datasets'
-    | '/$locale/login'
-    | '/$locale/semantic-layer'
-    | '/$locale/sheets'
-    | '/$locale'
-    | '/$locale/cdc-connections/new'
-    | '/$locale/data-flows/new'
-    | '/$locale/datasets/new'
-    | '/$locale/kpis/$dashboardId'
-    | '/$locale/cdc-connections'
-    | '/$locale/data-flows'
-    | '/$locale/kpis'
-    | '/$locale/cdc-connections/$connectorName/consumer'
-    | '/$locale/datasets/$datasetId/clone'
-    | '/$locale/datasets/$datasetId/edit'
-    | '/$locale/kpis/charts/new'
+    | '/cdc'
+    | '/connection'
+    | '/login'
+    | '/datasource'
+    | '/reports'
+    | '/datasource/mart/$martId'
+    | '/datasource/semantic-layer/$semanticModelId'
+    | '/reports/dashboard/$dashboardId'
+    | '/reports/sheet/$sheetId'
+    | '/datasource/mart'
+    | '/datasource/semantic-layer'
+    | '/reports/dashboard'
+    | '/reports/sheet'
   id:
     | '__root__'
     | '/'
-    | '/$locale'
-    | '/$locale/cdc-connections'
-    | '/$locale/kpis'
-    | '/$locale/dashboard'
-    | '/$locale/dashboards'
-    | '/$locale/data-platform'
-    | '/$locale/datasets'
-    | '/$locale/login'
-    | '/$locale/semantic-layer'
-    | '/$locale/sheets'
-    | '/$locale/'
-    | '/$locale/cdc-connections/new'
-    | '/$locale/data-flows/new'
-    | '/$locale/datasets/new'
-    | '/$locale/kpis/$dashboardId'
-    | '/$locale/cdc-connections/'
-    | '/$locale/data-flows/'
-    | '/$locale/kpis/'
-    | '/$locale/cdc-connections/$connectorName/consumer'
-    | '/$locale/datasets/$datasetId/clone'
-    | '/$locale/datasets/$datasetId/edit'
-    | '/$locale/kpis/charts/new'
+    | '/reports'
+    | '/cdc'
+    | '/connection'
+    | '/datasource'
+    | '/login'
+    | '/reports/dashboard'
+    | '/reports/sheet'
+    | '/datasource/mart'
+    | '/datasource/semantic-layer'
+    | '/datasource/'
+    | '/reports/'
+    | '/datasource/mart/$martId'
+    | '/datasource/semantic-layer/$semanticModelId'
+    | '/reports/dashboard/$dashboardId'
+    | '/reports/sheet/$sheetId'
+    | '/datasource/mart/'
+    | '/datasource/semantic-layer/'
+    | '/reports/dashboard/'
+    | '/reports/sheet/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  LocaleRouteRoute: typeof LocaleRouteRouteWithChildren
+  ReportsRouteRoute: typeof ReportsRouteRouteWithChildren
+  CdcRoute: typeof CdcRoute
+  ConnectionRoute: typeof ConnectionRoute
+  DatasourceRoute: typeof DatasourceRouteWithChildren
+  LoginRoute: typeof LoginRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -316,251 +276,240 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/$locale': {
-      id: '/$locale'
-      path: '/$locale'
-      fullPath: '/$locale'
-      preLoaderRoute: typeof LocaleRouteRouteImport
+    '/cdc': {
+      id: '/cdc'
+      path: '/cdc'
+      fullPath: '/cdc'
+      preLoaderRoute: typeof CdcRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/$locale/': {
-      id: '/$locale/'
-      path: '/'
-      fullPath: '/$locale/'
-      preLoaderRoute: typeof LocaleIndexRouteImport
-      parentRoute: typeof LocaleRouteRoute
+    '/connection': {
+      id: '/connection'
+      path: '/connection'
+      fullPath: '/connection'
+      preLoaderRoute: typeof ConnectionRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/$locale/cdc-connections': {
-      id: '/$locale/cdc-connections'
-      path: '/cdc-connections'
-      fullPath: '/$locale/cdc-connections'
-      preLoaderRoute: typeof LocaleCdcConnectionsRouteRouteImport
-      parentRoute: typeof LocaleRouteRoute
+    '/datasource': {
+      id: '/datasource'
+      path: '/datasource'
+      fullPath: '/datasource'
+      preLoaderRoute: typeof DatasourceRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/$locale/dashboard': {
-      id: '/$locale/dashboard'
-      path: '/dashboard'
-      fullPath: '/$locale/dashboard'
-      preLoaderRoute: typeof LocaleDashboardRouteImport
-      parentRoute: typeof LocaleRouteRoute
-    }
-    '/$locale/dashboards': {
-      id: '/$locale/dashboards'
-      path: '/dashboards'
-      fullPath: '/$locale/dashboards'
-      preLoaderRoute: typeof LocaleDashboardsRouteImport
-      parentRoute: typeof LocaleRouteRoute
-    }
-    '/$locale/data-platform': {
-      id: '/$locale/data-platform'
-      path: '/data-platform'
-      fullPath: '/$locale/data-platform'
-      preLoaderRoute: typeof LocaleDataPlatformRouteImport
-      parentRoute: typeof LocaleRouteRoute
-    }
-    '/$locale/datasets': {
-      id: '/$locale/datasets'
-      path: '/datasets'
-      fullPath: '/$locale/datasets'
-      preLoaderRoute: typeof LocaleDatasetsRouteImport
-      parentRoute: typeof LocaleRouteRoute
-    }
-    '/$locale/kpis': {
-      id: '/$locale/kpis'
-      path: '/kpis'
-      fullPath: '/$locale/kpis'
-      preLoaderRoute: typeof LocaleKpisRouteRouteImport
-      parentRoute: typeof LocaleRouteRoute
-    }
-    '/$locale/login': {
-      id: '/$locale/login'
+    '/login': {
+      id: '/login'
       path: '/login'
-      fullPath: '/$locale/login'
-      preLoaderRoute: typeof LocaleLoginRouteImport
-      parentRoute: typeof LocaleRouteRoute
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/$locale/semantic-layer': {
-      id: '/$locale/semantic-layer'
+    '/reports': {
+      id: '/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof ReportsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/datasource/': {
+      id: '/datasource/'
+      path: '/'
+      fullPath: '/datasource/'
+      preLoaderRoute: typeof DatasourceIndexRouteImport
+      parentRoute: typeof DatasourceRoute
+    }
+    '/datasource/mart': {
+      id: '/datasource/mart'
+      path: '/mart'
+      fullPath: '/datasource/mart'
+      preLoaderRoute: typeof DatasourceMartRouteImport
+      parentRoute: typeof DatasourceRoute
+    }
+    '/datasource/semantic-layer': {
+      id: '/datasource/semantic-layer'
       path: '/semantic-layer'
-      fullPath: '/$locale/semantic-layer'
-      preLoaderRoute: typeof LocaleSemanticLayerRouteImport
-      parentRoute: typeof LocaleRouteRoute
+      fullPath: '/datasource/semantic-layer'
+      preLoaderRoute: typeof DatasourceSemanticLayerRouteImport
+      parentRoute: typeof DatasourceRoute
     }
-    '/$locale/sheets': {
-      id: '/$locale/sheets'
-      path: '/sheets'
-      fullPath: '/$locale/sheets'
-      preLoaderRoute: typeof LocaleSheetsRouteImport
-      parentRoute: typeof LocaleRouteRoute
-    }
-    '/$locale/cdc-connections/': {
-      id: '/$locale/cdc-connections/'
+    '/reports/': {
+      id: '/reports/'
       path: '/'
-      fullPath: '/$locale/cdc-connections/'
-      preLoaderRoute: typeof LocaleCdcConnectionsIndexRouteImport
-      parentRoute: typeof LocaleCdcConnectionsRouteRoute
+      fullPath: '/reports/'
+      preLoaderRoute: typeof ReportsIndexRouteImport
+      parentRoute: typeof ReportsRouteRoute
     }
-    '/$locale/cdc-connections/new': {
-      id: '/$locale/cdc-connections/new'
-      path: '/new'
-      fullPath: '/$locale/cdc-connections/new'
-      preLoaderRoute: typeof LocaleCdcConnectionsNewRouteImport
-      parentRoute: typeof LocaleCdcConnectionsRouteRoute
+    '/reports/dashboard': {
+      id: '/reports/dashboard'
+      path: '/dashboard'
+      fullPath: '/reports/dashboard'
+      preLoaderRoute: typeof ReportsDashboardRouteRouteImport
+      parentRoute: typeof ReportsRouteRoute
     }
-    '/$locale/data-flows/': {
-      id: '/$locale/data-flows/'
-      path: '/data-flows'
-      fullPath: '/$locale/data-flows/'
-      preLoaderRoute: typeof LocaleDataFlowsIndexRouteImport
-      parentRoute: typeof LocaleRouteRoute
+    '/reports/sheet': {
+      id: '/reports/sheet'
+      path: '/sheet'
+      fullPath: '/reports/sheet'
+      preLoaderRoute: typeof ReportsSheetRouteRouteImport
+      parentRoute: typeof ReportsRouteRoute
     }
-    '/$locale/data-flows/new': {
-      id: '/$locale/data-flows/new'
-      path: '/data-flows/new'
-      fullPath: '/$locale/data-flows/new'
-      preLoaderRoute: typeof LocaleDataFlowsNewRouteImport
-      parentRoute: typeof LocaleRouteRoute
-    }
-    '/$locale/datasets/new': {
-      id: '/$locale/datasets/new'
-      path: '/new'
-      fullPath: '/$locale/datasets/new'
-      preLoaderRoute: typeof LocaleDatasetsNewRouteImport
-      parentRoute: typeof LocaleDatasetsRoute
-    }
-    '/$locale/kpis/': {
-      id: '/$locale/kpis/'
+    '/datasource/mart/': {
+      id: '/datasource/mart/'
       path: '/'
-      fullPath: '/$locale/kpis/'
-      preLoaderRoute: typeof LocaleKpisIndexRouteImport
-      parentRoute: typeof LocaleKpisRouteRoute
+      fullPath: '/datasource/mart/'
+      preLoaderRoute: typeof DatasourceMartIndexRouteImport
+      parentRoute: typeof DatasourceMartRoute
     }
-    '/$locale/kpis/$dashboardId': {
-      id: '/$locale/kpis/$dashboardId'
+    '/datasource/mart/$martId': {
+      id: '/datasource/mart/$martId'
+      path: '/$martId'
+      fullPath: '/datasource/mart/$martId'
+      preLoaderRoute: typeof DatasourceMartMartIdRouteImport
+      parentRoute: typeof DatasourceMartRoute
+    }
+    '/datasource/semantic-layer/': {
+      id: '/datasource/semantic-layer/'
+      path: '/'
+      fullPath: '/datasource/semantic-layer/'
+      preLoaderRoute: typeof DatasourceSemanticLayerIndexRouteImport
+      parentRoute: typeof DatasourceSemanticLayerRoute
+    }
+    '/datasource/semantic-layer/$semanticModelId': {
+      id: '/datasource/semantic-layer/$semanticModelId'
+      path: '/$semanticModelId'
+      fullPath: '/datasource/semantic-layer/$semanticModelId'
+      preLoaderRoute: typeof DatasourceSemanticLayerSemanticModelIdRouteImport
+      parentRoute: typeof DatasourceSemanticLayerRoute
+    }
+    '/reports/dashboard/': {
+      id: '/reports/dashboard/'
+      path: '/'
+      fullPath: '/reports/dashboard/'
+      preLoaderRoute: typeof ReportsDashboardIndexRouteImport
+      parentRoute: typeof ReportsDashboardRouteRoute
+    }
+    '/reports/dashboard/$dashboardId': {
+      id: '/reports/dashboard/$dashboardId'
       path: '/$dashboardId'
-      fullPath: '/$locale/kpis/$dashboardId'
-      preLoaderRoute: typeof LocaleKpisDashboardIdRouteImport
-      parentRoute: typeof LocaleKpisRouteRoute
+      fullPath: '/reports/dashboard/$dashboardId'
+      preLoaderRoute: typeof ReportsDashboardDashboardIdRouteImport
+      parentRoute: typeof ReportsDashboardRouteRoute
     }
-    '/$locale/cdc-connections/$connectorName/consumer': {
-      id: '/$locale/cdc-connections/$connectorName/consumer'
-      path: '/$connectorName/consumer'
-      fullPath: '/$locale/cdc-connections/$connectorName/consumer'
-      preLoaderRoute: typeof LocaleCdcConnectionsConnectorNameConsumerRouteImport
-      parentRoute: typeof LocaleCdcConnectionsRouteRoute
+    '/reports/sheet/': {
+      id: '/reports/sheet/'
+      path: '/'
+      fullPath: '/reports/sheet/'
+      preLoaderRoute: typeof ReportsSheetIndexRouteImport
+      parentRoute: typeof ReportsSheetRouteRoute
     }
-    '/$locale/datasets/$datasetId/clone': {
-      id: '/$locale/datasets/$datasetId/clone'
-      path: '/$datasetId/clone'
-      fullPath: '/$locale/datasets/$datasetId/clone'
-      preLoaderRoute: typeof LocaleDatasetsDatasetIdCloneRouteImport
-      parentRoute: typeof LocaleDatasetsRoute
-    }
-    '/$locale/datasets/$datasetId/edit': {
-      id: '/$locale/datasets/$datasetId/edit'
-      path: '/$datasetId/edit'
-      fullPath: '/$locale/datasets/$datasetId/edit'
-      preLoaderRoute: typeof LocaleDatasetsDatasetIdEditRouteImport
-      parentRoute: typeof LocaleDatasetsRoute
-    }
-    '/$locale/kpis/charts/new': {
-      id: '/$locale/kpis/charts/new'
-      path: '/charts/new'
-      fullPath: '/$locale/kpis/charts/new'
-      preLoaderRoute: typeof LocaleKpisChartsNewRouteImport
-      parentRoute: typeof LocaleKpisRouteRoute
+    '/reports/sheet/$sheetId': {
+      id: '/reports/sheet/$sheetId'
+      path: '/$sheetId'
+      fullPath: '/reports/sheet/$sheetId'
+      preLoaderRoute: typeof ReportsSheetSheetIdRouteImport
+      parentRoute: typeof ReportsSheetRouteRoute
     }
   }
 }
 
-interface LocaleCdcConnectionsRouteRouteChildren {
-  LocaleCdcConnectionsNewRoute: typeof LocaleCdcConnectionsNewRoute
-  LocaleCdcConnectionsIndexRoute: typeof LocaleCdcConnectionsIndexRoute
-  LocaleCdcConnectionsConnectorNameConsumerRoute: typeof LocaleCdcConnectionsConnectorNameConsumerRoute
+interface ReportsDashboardRouteRouteChildren {
+  ReportsDashboardDashboardIdRoute: typeof ReportsDashboardDashboardIdRoute
+  ReportsDashboardIndexRoute: typeof ReportsDashboardIndexRoute
 }
 
-const LocaleCdcConnectionsRouteRouteChildren: LocaleCdcConnectionsRouteRouteChildren =
-  {
-    LocaleCdcConnectionsNewRoute: LocaleCdcConnectionsNewRoute,
-    LocaleCdcConnectionsIndexRoute: LocaleCdcConnectionsIndexRoute,
-    LocaleCdcConnectionsConnectorNameConsumerRoute:
-      LocaleCdcConnectionsConnectorNameConsumerRoute,
-  }
+const ReportsDashboardRouteRouteChildren: ReportsDashboardRouteRouteChildren = {
+  ReportsDashboardDashboardIdRoute: ReportsDashboardDashboardIdRoute,
+  ReportsDashboardIndexRoute: ReportsDashboardIndexRoute,
+}
 
-const LocaleCdcConnectionsRouteRouteWithChildren =
-  LocaleCdcConnectionsRouteRoute._addFileChildren(
-    LocaleCdcConnectionsRouteRouteChildren,
+const ReportsDashboardRouteRouteWithChildren =
+  ReportsDashboardRouteRoute._addFileChildren(
+    ReportsDashboardRouteRouteChildren,
   )
 
-interface LocaleKpisRouteRouteChildren {
-  LocaleKpisDashboardIdRoute: typeof LocaleKpisDashboardIdRoute
-  LocaleKpisIndexRoute: typeof LocaleKpisIndexRoute
-  LocaleKpisChartsNewRoute: typeof LocaleKpisChartsNewRoute
+interface ReportsSheetRouteRouteChildren {
+  ReportsSheetSheetIdRoute: typeof ReportsSheetSheetIdRoute
+  ReportsSheetIndexRoute: typeof ReportsSheetIndexRoute
 }
 
-const LocaleKpisRouteRouteChildren: LocaleKpisRouteRouteChildren = {
-  LocaleKpisDashboardIdRoute: LocaleKpisDashboardIdRoute,
-  LocaleKpisIndexRoute: LocaleKpisIndexRoute,
-  LocaleKpisChartsNewRoute: LocaleKpisChartsNewRoute,
+const ReportsSheetRouteRouteChildren: ReportsSheetRouteRouteChildren = {
+  ReportsSheetSheetIdRoute: ReportsSheetSheetIdRoute,
+  ReportsSheetIndexRoute: ReportsSheetIndexRoute,
 }
 
-const LocaleKpisRouteRouteWithChildren = LocaleKpisRouteRoute._addFileChildren(
-  LocaleKpisRouteRouteChildren,
+const ReportsSheetRouteRouteWithChildren =
+  ReportsSheetRouteRoute._addFileChildren(ReportsSheetRouteRouteChildren)
+
+interface ReportsRouteRouteChildren {
+  ReportsDashboardRouteRoute: typeof ReportsDashboardRouteRouteWithChildren
+  ReportsSheetRouteRoute: typeof ReportsSheetRouteRouteWithChildren
+  ReportsIndexRoute: typeof ReportsIndexRoute
+}
+
+const ReportsRouteRouteChildren: ReportsRouteRouteChildren = {
+  ReportsDashboardRouteRoute: ReportsDashboardRouteRouteWithChildren,
+  ReportsSheetRouteRoute: ReportsSheetRouteRouteWithChildren,
+  ReportsIndexRoute: ReportsIndexRoute,
+}
+
+const ReportsRouteRouteWithChildren = ReportsRouteRoute._addFileChildren(
+  ReportsRouteRouteChildren,
 )
 
-interface LocaleDatasetsRouteChildren {
-  LocaleDatasetsNewRoute: typeof LocaleDatasetsNewRoute
-  LocaleDatasetsDatasetIdCloneRoute: typeof LocaleDatasetsDatasetIdCloneRoute
-  LocaleDatasetsDatasetIdEditRoute: typeof LocaleDatasetsDatasetIdEditRoute
+interface DatasourceMartRouteChildren {
+  DatasourceMartMartIdRoute: typeof DatasourceMartMartIdRoute
+  DatasourceMartIndexRoute: typeof DatasourceMartIndexRoute
 }
 
-const LocaleDatasetsRouteChildren: LocaleDatasetsRouteChildren = {
-  LocaleDatasetsNewRoute: LocaleDatasetsNewRoute,
-  LocaleDatasetsDatasetIdCloneRoute: LocaleDatasetsDatasetIdCloneRoute,
-  LocaleDatasetsDatasetIdEditRoute: LocaleDatasetsDatasetIdEditRoute,
+const DatasourceMartRouteChildren: DatasourceMartRouteChildren = {
+  DatasourceMartMartIdRoute: DatasourceMartMartIdRoute,
+  DatasourceMartIndexRoute: DatasourceMartIndexRoute,
 }
 
-const LocaleDatasetsRouteWithChildren = LocaleDatasetsRoute._addFileChildren(
-  LocaleDatasetsRouteChildren,
+const DatasourceMartRouteWithChildren = DatasourceMartRoute._addFileChildren(
+  DatasourceMartRouteChildren,
 )
 
-interface LocaleRouteRouteChildren {
-  LocaleCdcConnectionsRouteRoute: typeof LocaleCdcConnectionsRouteRouteWithChildren
-  LocaleKpisRouteRoute: typeof LocaleKpisRouteRouteWithChildren
-  LocaleDashboardRoute: typeof LocaleDashboardRoute
-  LocaleDashboardsRoute: typeof LocaleDashboardsRoute
-  LocaleDataPlatformRoute: typeof LocaleDataPlatformRoute
-  LocaleDatasetsRoute: typeof LocaleDatasetsRouteWithChildren
-  LocaleLoginRoute: typeof LocaleLoginRoute
-  LocaleSemanticLayerRoute: typeof LocaleSemanticLayerRoute
-  LocaleSheetsRoute: typeof LocaleSheetsRoute
-  LocaleIndexRoute: typeof LocaleIndexRoute
-  LocaleDataFlowsNewRoute: typeof LocaleDataFlowsNewRoute
-  LocaleDataFlowsIndexRoute: typeof LocaleDataFlowsIndexRoute
+interface DatasourceSemanticLayerRouteChildren {
+  DatasourceSemanticLayerSemanticModelIdRoute: typeof DatasourceSemanticLayerSemanticModelIdRoute
+  DatasourceSemanticLayerIndexRoute: typeof DatasourceSemanticLayerIndexRoute
 }
 
-const LocaleRouteRouteChildren: LocaleRouteRouteChildren = {
-  LocaleCdcConnectionsRouteRoute: LocaleCdcConnectionsRouteRouteWithChildren,
-  LocaleKpisRouteRoute: LocaleKpisRouteRouteWithChildren,
-  LocaleDashboardRoute: LocaleDashboardRoute,
-  LocaleDashboardsRoute: LocaleDashboardsRoute,
-  LocaleDataPlatformRoute: LocaleDataPlatformRoute,
-  LocaleDatasetsRoute: LocaleDatasetsRouteWithChildren,
-  LocaleLoginRoute: LocaleLoginRoute,
-  LocaleSemanticLayerRoute: LocaleSemanticLayerRoute,
-  LocaleSheetsRoute: LocaleSheetsRoute,
-  LocaleIndexRoute: LocaleIndexRoute,
-  LocaleDataFlowsNewRoute: LocaleDataFlowsNewRoute,
-  LocaleDataFlowsIndexRoute: LocaleDataFlowsIndexRoute,
+const DatasourceSemanticLayerRouteChildren: DatasourceSemanticLayerRouteChildren =
+  {
+    DatasourceSemanticLayerSemanticModelIdRoute:
+      DatasourceSemanticLayerSemanticModelIdRoute,
+    DatasourceSemanticLayerIndexRoute: DatasourceSemanticLayerIndexRoute,
+  }
+
+const DatasourceSemanticLayerRouteWithChildren =
+  DatasourceSemanticLayerRoute._addFileChildren(
+    DatasourceSemanticLayerRouteChildren,
+  )
+
+interface DatasourceRouteChildren {
+  DatasourceMartRoute: typeof DatasourceMartRouteWithChildren
+  DatasourceSemanticLayerRoute: typeof DatasourceSemanticLayerRouteWithChildren
+  DatasourceIndexRoute: typeof DatasourceIndexRoute
 }
 
-const LocaleRouteRouteWithChildren = LocaleRouteRoute._addFileChildren(
-  LocaleRouteRouteChildren,
+const DatasourceRouteChildren: DatasourceRouteChildren = {
+  DatasourceMartRoute: DatasourceMartRouteWithChildren,
+  DatasourceSemanticLayerRoute: DatasourceSemanticLayerRouteWithChildren,
+  DatasourceIndexRoute: DatasourceIndexRoute,
+}
+
+const DatasourceRouteWithChildren = DatasourceRoute._addFileChildren(
+  DatasourceRouteChildren,
 )
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  LocaleRouteRoute: LocaleRouteRouteWithChildren,
+  ReportsRouteRoute: ReportsRouteRouteWithChildren,
+  CdcRoute: CdcRoute,
+  ConnectionRoute: ConnectionRoute,
+  DatasourceRoute: DatasourceRouteWithChildren,
+  LoginRoute: LoginRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

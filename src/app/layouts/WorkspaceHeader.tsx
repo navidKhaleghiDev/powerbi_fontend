@@ -4,6 +4,7 @@ import { Bell, ChevronDown, Languages, LayoutGrid, LogOut, Moon } from 'lucide-r
 import { useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
+import { setWorkspaceLocale } from '@/app/locale';
 import { clearAuthTokens } from '@/features/auth/api/auth-api';
 import { useUserProfile } from '@/features/auth/lib/use-user-profile';
 import { useOutsideClick } from '@/shared/hooks/useOutsideClick';
@@ -67,9 +68,14 @@ export const WorkspaceHeader = () => {
         <span className="workspace-product-tool" role="img" aria-label={t('appearance')}>
           <Moon size={18} aria-hidden="true" />
         </span>
-        <span className="workspace-product-tool" role="img" aria-label={t('language')}>
+        <button
+          type="button"
+          className="workspace-product-tool"
+          aria-label={t('language')}
+          onClick={() => setWorkspaceLocale(locale === 'fa' ? 'en' : 'fa')}
+        >
           <Languages size={18} aria-hidden="true" />
-        </span>
+        </button>
       </div>
       <div className="workspace-product-identity">
         <span>{t('productArea')}</span>
@@ -101,7 +107,7 @@ export const WorkspaceHeader = () => {
             onClick={() => {
               clearAuthTokens();
               queryClient.clear();
-              void navigate({ to: '/$locale/login', params: { locale }, replace: true });
+              void navigate({ to: '/login', replace: true });
             }}
           >
             {studio('logout')}

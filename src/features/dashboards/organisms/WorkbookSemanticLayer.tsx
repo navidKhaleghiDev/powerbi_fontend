@@ -69,7 +69,15 @@ const parseRelations = (response: unknown): SemanticRelation[] => {
   });
 };
 
-export const WorkbookSemanticLayer = () => {
+export const WorkbookSemanticLayer = ({
+  modelId,
+  onSelectModel,
+  onCreateNew,
+}: {
+  modelId?: number;
+  onSelectModel?: (id: number) => void;
+  onCreateNew?: () => void;
+}) => {
   const fa = useLocale() === 'fa';
   const { signedIn, catalog } = useWorkbookCatalog();
   const [query, setQuery] = useState('');
@@ -80,8 +88,10 @@ export const WorkbookSemanticLayer = () => {
   const [response, setResponse] = useState<unknown>(null);
   const [activeTab, setActiveTab] = useState<'relationships' | PreviewFormat>('relationships');
   const [previews, setPreviews] = useState<Partial<Record<PreviewFormat, unknown>>>({});
-  const [selectedModel, setSelectedModel] = useState<number | null>(null);
-  const [sidebarView, setSidebarView] = useState<'new' | 'saved'>('new');
+  const [selectedModel, setSelectedModel] = useState<number | null>(modelId ?? null);
+  const [sidebarView, setSidebarView] = useState<'new' | 'saved'>(
+    modelId === undefined ? 'new' : 'saved',
+  );
   const models = useQuery({
     queryKey: ['semantic-models'],
     queryFn: ({ signal }) => listSemanticModels(signal),
@@ -222,18 +232,20 @@ export const WorkbookSemanticLayer = () => {
     setResponse(null);
     setPreviews({});
   };
-  const selectModel = (id: number) => {
+  const selectModel = (id: number, navigate = true) => {
     setSidebarView('saved');
     setSelectedModel(id);
     setSelected([]);
     clearResults();
     setActiveTab('relationships');
+    if (navigate) onSelectModel?.(id);
   };
-  const selectDraft = () => {
+  const selectDraft = (navigate = true) => {
     setSidebarView('new');
     setSelectedModel(null);
     clearResults();
     setActiveTab('relationships');
+    if (navigate) onCreateNew?.();
   };
   const emptyTitle =
     selectedModel !== null
@@ -274,7 +286,7 @@ export const WorkbookSemanticLayer = () => {
     >
       <aside className="nb-source-sidebar">
         <div className="nb-semantic-sidebar-sections">
-          <button type="button" aria-pressed={sidebarView === 'new'} onClick={selectDraft}>
+          <button type="button" aria-pressed={sidebarView === 'new'} onClick={() => selectDraft()}>
             <Table2 size={14} aria-hidden />
             {fa ? 'مدل جدید' : 'New model'}
           </button>
@@ -286,6 +298,7 @@ export const WorkbookSemanticLayer = () => {
               setSelectedModel(null);
               clearResults();
               setActiveTab('relationships');
+              onCreateNew?.();
             }}
           >
             <Layers3 size={14} aria-hidden />

@@ -1,7 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useLocation, useNavigate } from '@tanstack/react-router';
 import { useEffect, type ReactNode } from 'react';
-import { useLocale } from 'use-intl';
 
 import { queryClient } from '@/app/query-client';
 import { hasAccessToken } from '@/features/auth/api/auth-api';
@@ -16,13 +15,12 @@ const ProfileLoader = ({ children }: { children: ReactNode }) => {
 
 export const WorkspaceProviders = ({ children }: { children: ReactNode }) => {
   const navigate = useNavigate();
-  const locale = useLocale();
 
   useEffect(() => {
     const handleSessionChange = () => {
       queryClient.clear();
       if (!hasAccessToken()) {
-        void navigate({ to: '/$locale/login', params: { locale }, replace: true });
+        void navigate({ to: '/login', replace: true });
       }
     };
     const handleStorageChange = (event: StorageEvent) => {
@@ -36,7 +34,7 @@ export const WorkspaceProviders = ({ children }: { children: ReactNode }) => {
       window.removeEventListener('control-center:session-change', handleSessionChange);
       window.removeEventListener('storage', handleStorageChange);
     };
-  }, [locale, navigate]);
+  }, [navigate]);
 
   return (
     <QueryClientProvider client={queryClient}>

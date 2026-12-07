@@ -1,5 +1,11 @@
 {
   "localWorkbook": {
+    "loading": "در حال بارگذاری…",
+    "dashboardUnavailable": "داشبورد پیدا نشد.",
+    "back": "بازگشت به گزارش‌ها",
+    "editDashboard": "ویرایش چیدمان",
+    "finishDashboardEditing": "پایان ویرایش",
+    "dashboardViewHint": "برای جابه‌جایی نمودارها و مدیریت داشبورد، ویرایش چیدمان را انتخاب کنید.",
     "chartName": "نام نمودار",
     "chartDescription": "توضیحات",
     "chartInformation": "اطلاعات نمودار",
@@ -281,6 +287,11 @@
     "language": "زبان"
   },
   "datasetsLanding": {
+    "workflowTitle": "از داده تا داشبورد",
+    "workflowDescription": "ابتدا داده را متصل کنید، سپس مدل را آماده کنید و در گزارش‌ها نمودار بسازید.",
+    "connectionStep": "۱. اتصال داده",
+    "modelStep": "۲. آماده‌سازی داده",
+    "reportStep": "۳. ساخت گزارش",
     "title": "مجموعه‌داده‌ها",
     "description": "برای آماده‌سازی داده‌های خود یک بخش را انتخاب کنید.",
     "semanticTitle": "لایه معنایی",
@@ -377,6 +388,7 @@
     "indicators": "شاخص‌ها",
     "dashboards": "گزارش‌ها",
     "home": "نمای کلی",
+    "connection": "اتصال",
     "datasets": "مجموعه‌داده‌ها",
     "dataHub": "هاب داده",
     "collapse": "بستن نوار کناری",
@@ -1547,6 +1559,9 @@
     "welcome": "خوش آمدید!",
     "welcomeNamed": "{name}، خوش آمدید!",
     "create": "ایجاد",
+    "reportsTitle": "گزارش‌ها",
+    "reportsDescription": "داشبوردها و برگه‌های ذخیره‌شده را ببینید و مدیریت کنید.",
+    "reportsSections": "بخش‌های گزارش",
     "dashboards": "داشبوردها",
     "sheets": "برگه‌ها",
     "indicators": "شاخص‌ها",

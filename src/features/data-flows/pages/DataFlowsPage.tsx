@@ -17,14 +17,13 @@ import {
   getCdcConnections,
   getConnectorConfig,
 } from '@/features/data-flows/api/data-flow-api';
-import { CreateConsumerAction } from '@/features/data-flows/molecules/CreateConsumerAction';
 import { IconTooltip } from '@/shared/components/molecules/icon-tooltip';
 import { Button, buttonVariants } from '@/shared/ui/atoms/button/button';
 import { Typography } from '@/shared/ui/atoms/typography/typography';
 
 export const DataFlowsPage = () => {
   const t = useTranslations('cdcConnections');
-  const analytics = useTranslations('analytics');
+  const nav = useTranslations('sidebar');
   const locale = useLocale();
   const isPersian = locale === 'fa';
   const queryClient = useQueryClient();
@@ -76,18 +75,13 @@ export const DataFlowsPage = () => {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <IconTooltip label={analytics('titleDashboard')}>
-            <Link
-              to="/$locale/dashboard"
-              params={{ locale }}
-              className={buttonVariants({ variant: 'outline', size: 'icon' })}
-            >
+          <IconTooltip label={nav('home')}>
+            <Link to="/" className={buttonVariants({ variant: 'outline', size: 'icon' })}>
               <LayoutDashboard aria-hidden="true" />
             </Link>
           </IconTooltip>
           <Link
-            to="/$locale/cdc-connections/new"
-            params={{ locale }}
+            to="/connection"
             className="inline-flex items-center gap-2 rounded-lg bg-zinc-700 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-600"
           >
             <Plus size={16} aria-hidden="true" />
@@ -116,8 +110,7 @@ export const DataFlowsPage = () => {
           </Typography>
           <p className="mx-auto mt-2 max-w-lg text-sm text-slate-600">{t('emptyHelp')}</p>
           <Link
-            to="/$locale/cdc-connections/new"
-            params={{ locale }}
+            to="/connection"
             className="mt-5 inline-flex items-center gap-2 rounded-lg bg-zinc-700 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-600"
           >
             {t('create')}
@@ -192,7 +185,6 @@ export const DataFlowsPage = () => {
                         <td className="px-5 py-4">
                           {name ? (
                             <div className="flex flex-wrap items-center gap-2">
-                              <CreateConsumerAction connectorName={name} />
                               <IconTooltip
                                 label={
                                   configMutation.isPending ? t('retrieving') : t('retrieveConfig')

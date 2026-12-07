@@ -70,7 +70,15 @@ const fieldTypeIcon = (value: string) => {
   return <Type size={15} aria-hidden />;
 };
 
-export const WorkbookSource = () => {
+export const WorkbookSource = ({
+  martId,
+  onSelectMart,
+  onCreateNew,
+}: {
+  martId?: string;
+  onSelectMart?: (id: string) => void;
+  onCreateNew?: () => void;
+}) => {
   const fa = useLocale() === 'fa';
   const { signedIn, catalog } = useWorkbookCatalog();
   const queryClient = useQueryClient();
@@ -82,16 +90,18 @@ export const WorkbookSource = () => {
   });
   const tables = useMemo(() => (catalog.data ?? []).filter(sourceTable), [catalog.data]);
   const [query, setQuery] = useState('');
-  const [sidebarView, setSidebarView] = useState<'new' | 'saved'>('new');
-  const [base, setBase] = useState('');
+  const [sidebarView, setSidebarView] = useState<'new' | 'saved'>(
+    martId === undefined ? 'new' : 'saved',
+  );
+  const [base, setBase] = useState(martId ?? '');
   const [baseColumns, setBaseColumns] = useState<MartColumn[]>([]);
   const [joins, setJoins] = useState<JoinDraft[]>([]);
-  const [selected, setSelected] = useState('');
+  const [selected, setSelected] = useState(martId ?? '');
   const [tableNames, setTableNames] = useState<Record<string, string>>({});
   const [selectedConnection, setSelectedConnection] = useState('');
   const [detailsCollapsed, setDetailsCollapsed] = useState(false);
-  const [martName, setMartName] = useState('');
-  const [openedMart, setOpenedMart] = useState('');
+  const [martName, setMartName] = useState(martId ?? '');
+  const [openedMart, setOpenedMart] = useState(martId ?? '');
   const [martToDelete, setMartToDelete] = useState('');
   const [editingName, setEditingName] = useState(false);
   const [editingAlias, setEditingAlias] = useState('');
@@ -409,6 +419,7 @@ export const WorkbookSource = () => {
         setJoins([]);
         setSelected(result.table_name);
         setSidebarView('saved');
+        onSelectMart?.(result.table_name);
         toast.success(fa ? 'مارت با موفقیت ساخته شد.' : 'Mart created successfully.');
         void queryClient.invalidateQueries({ queryKey: ['workbook-marts'] });
       })
@@ -430,6 +441,7 @@ export const WorkbookSource = () => {
             onClick={() => {
               if (sidebarView === 'saved') resetDraft();
               setSidebarView('new');
+              if (sidebarView === 'saved') onCreateNew?.();
             }}
           >
             <Plus size={14} aria-hidden />
@@ -556,6 +568,7 @@ export const WorkbookSource = () => {
                       setSelectedConnection('');
                       setMartName(name);
                       mutation.reset();
+                      onSelectMart?.(name);
                     }}
                     title={name}
                   >

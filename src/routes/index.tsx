@@ -1,5 +1,9 @@
-import { createFileRoute, redirect } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
+
+import { requireSession } from '@/app/protected-route';
+import { OverviewPage } from '@/features/dashboards/pages/OverviewPage';
 
 export const Route = createFileRoute('/')({
-  beforeLoad: () => redirect({ to: '/$locale/login', params: { locale: 'fa' }, replace: true }),
+  beforeLoad: requireSession,
+  component: OverviewPage,
 });

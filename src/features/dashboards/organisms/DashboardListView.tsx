@@ -5,19 +5,23 @@ import { useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { deleteKpiDashboard, listKpiDashboards } from '@/features/kpis/api/kpi-api';
-import { CreateKpiDashboardForm } from '@/features/kpis/organisms/CreateKpiDashboardForm';
 import { EmptyStateIllustration } from '@/shared/components/atoms/EmptyStateIllustration';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
-export const DashboardListView = ({ onOpen }: { onOpen: (id: number) => void }) => {
+export const DashboardListView = ({
+  onOpen,
+  onCreate,
+}: {
+  onOpen: (id: number) => void;
+  onCreate: () => void;
+}) => {
   const locale = useLocale();
   const t = useTranslations('kpis');
   const listing = useTranslations('dashboardListing');
   const workbook = useTranslations('localWorkbook');
   const client = useQueryClient();
   const [deleting, setDeleting] = useState<{ id: number; title: string } | null>(null);
-  const [creating, setCreating] = useState(false);
   const remove = useMutation({
     mutationFn: deleteKpiDashboard,
     onSuccess: () => {
@@ -36,12 +40,12 @@ export const DashboardListView = ({ onOpen }: { onOpen: (id: number) => void }) 
       <div className="nb-workbook-content nb-dashboard-list-page">
         <nav className="nb-dashboard-list-tabs" aria-label={listing('categories')}>
           <span aria-current="page">{listing('dashboards')}</span>
-          <Link to="/$locale/sheets" params={{ locale }}>
+          <Link to="/reports" search={{ tab: 'sheets' }}>
             {listing('sheets')}
           </Link>
         </nav>
         <header className="nb-dashboard-list-header">
-          <Button type="button" onClick={() => setCreating(true)}>
+          <Button type="button" onClick={onCreate}>
             <Plus size={16} aria-hidden />
             {listing('addDashboard')}
           </Button>
@@ -130,22 +134,6 @@ export const DashboardListView = ({ onOpen }: { onOpen: (id: number) => void }) 
               {locale === 'fa' ? 'حذف' : 'Delete'}
             </Button>
           </footer>
-        </Dialog>
-        <Dialog
-          open={creating}
-          onClose={() => setCreating(false)}
-          className="nb-workbook-create-dashboard-dialog"
-        >
-          <header>
-            <DialogTitle>{t('createDashboard')}</DialogTitle>
-          </header>
-          <CreateKpiDashboardForm
-            onCancel={() => setCreating(false)}
-            onCreated={(id) => {
-              setCreating(false);
-              onOpen(id);
-            }}
-          />
         </Dialog>
       </div>
     </div>

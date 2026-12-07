@@ -1,5 +1,11 @@
 {
   "localWorkbook": {
+    "loading": "Loading…",
+    "dashboardUnavailable": "Dashboard not found.",
+    "back": "Back to reports",
+    "editDashboard": "Edit layout",
+    "finishDashboardEditing": "Finish editing",
+    "dashboardViewHint": "Use Edit layout to arrange charts and manage this dashboard.",
     "chartName": "Chart name",
     "chartDescription": "Description",
     "chartInformation": "Chart information",
@@ -281,6 +287,11 @@
     "language": "Language"
   },
   "datasetsLanding": {
+    "workflowTitle": "From data to a dashboard",
+    "workflowDescription": "Start with a connection, prepare a data model, then build charts in Reports.",
+    "connectionStep": "1. Connect data",
+    "modelStep": "2. Prepare data",
+    "reportStep": "3. Build a report",
     "title": "Datasets",
     "description": "Choose how you want to prepare your data.",
     "semanticTitle": "Semantic layer",
@@ -376,7 +387,8 @@
   "sidebar": {
     "indicators": "KPIs",
     "dashboards": "Reports",
-    "home": "Home",
+    "home": "Overview",
+    "connection": "Connection",
     "datasets": "Datasets",
     "dataHub": "Data hub",
     "collapse": "Collapse sidebar",
@@ -1547,6 +1559,9 @@
     "welcome": "Welcome!",
     "welcomeNamed": "Welcome, {name}!",
     "create": "Create",
+    "reportsTitle": "Reports",
+    "reportsDescription": "Browse and manage your dashboards and saved sheets.",
+    "reportsSections": "Report sections",
     "dashboards": "Dashboards",
     "sheets": "Sheets",
     "indicators": "Indicators",
