@@ -1,10 +1,8 @@
 import { Chart } from '@highcharts/react';
-import 'highcharts/es-modules/masters/highcharts.src.js';
-import 'highcharts/es-modules/masters/highcharts-more.src.js';
-import 'highcharts/es-modules/masters/modules/heatmap.src.js';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { formatExactValue } from '@/shared/lib/format-exact-value';
+import '@/shared/lib/highcharts';
 
 import type Highcharts from 'highcharts';
 

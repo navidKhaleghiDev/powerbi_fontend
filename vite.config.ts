@@ -20,6 +20,9 @@ export default defineConfig(({ mode }) => {
     ],
     resolve: {
       alias: {
+        'highcharts/es-modules/masters/highcharts.src.js': fileURLToPath(
+          new URL('./node_modules/highcharts/esm/highcharts.js', import.meta.url),
+        ),
         '@': fileURLToPath(new URL('./src', import.meta.url)),
       },
     },

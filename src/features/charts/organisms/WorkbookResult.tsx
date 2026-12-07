@@ -1,6 +1,4 @@
 import { Chart } from '@highcharts/react';
-import 'highcharts/es-modules/masters/highcharts-more.src.js';
-import 'highcharts/es-modules/masters/modules/heatmap.src.js';
 import { useQuery } from '@tanstack/react-query';
 import { ChartNoAxesCombined, Table2 } from 'lucide-react';
 import { useId, useState } from 'react';
@@ -23,6 +21,7 @@ import { getMartColumns, queryKpi, type KpiQuery } from '@/features/kpis/api/kpi
 import { EmptyStateIllustration } from '@/shared/components/atoms/EmptyStateIllustration';
 import { formatExactValue } from '@/shared/lib/format-exact-value';
 import { Button } from '@/shared/ui/atoms/button/button';
+import '@/shared/lib/highcharts';
 
 import type Highcharts from 'highcharts';
 
