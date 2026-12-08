@@ -4,6 +4,7 @@ import {
   API_KPIS_CHARTS_ID,
   API_KPIS_CHARTS_ID_DELETE,
   API_KPIS_CHARTS_ID_FILTERS_ID_VALUES,
+  API_KPIS_CHARTS_ID_UPDATE,
   API_KPIS_CHARTS_CREATE_CHART_FILTER,
   API_KPIS_CHECK_MART_JOIN,
   API_KPIS_CREATE_CHART,
@@ -208,6 +209,7 @@ export interface KpiChartCreate extends KpiQuery {
     y_label?: string;
   };
 }
+export type KpiChartUpdate = Omit<KpiChartCreate, 'table_name'>;
 export interface KpiChart extends KpiChartCreate {
   id: number;
   semantic_model?: number | null;
@@ -317,6 +319,8 @@ export const querySavedKpiChart = async (
 ): Promise<KpiResult> => (await getKpiChart(id, signal)).query;
 export const createKpiChart = (chart: KpiChartCreate): Promise<KpiChart> =>
   postJson(API_KPIS_CREATE_CHART, chart);
+export const updateKpiChart = (id: number, chart: KpiChartUpdate): Promise<KpiChart> =>
+  http.put<KpiChart>(API_KPIS_CHARTS_ID_UPDATE(id), chart);
 export const listKpiCharts = async (
   signal?: AbortSignal,
 ): Promise<{ id: number; title: string; description: string | null; dashboards: number[] }[]> =>

@@ -22,6 +22,7 @@ import {
   getKpiChart,
   getKpiDashboard,
 } from '@/features/kpis/api/kpi-api';
+import { CreateKpiDashboardForm } from '@/features/kpis/organisms/CreateKpiDashboardForm';
 import { KpiResultView } from '@/features/kpis/organisms/KpiResultView';
 import { IconTooltip } from '@/shared/components/molecules/icon-tooltip';
 import { useOutsideClick } from '@/shared/hooks/useOutsideClick';
@@ -101,6 +102,7 @@ export const DashboardOverview = ({
   const [deletingChart, setDeletingChart] = useState<{ id: number; title: string } | null>(null);
   const [reportsTab, setReportsTab] = useState<'dashboards' | 'sheets'>(initialTab);
   const [createMenuOpen, setCreateMenuOpen] = useState(false);
+  const [createDashboardOpen, setCreateDashboardOpen] = useState(false);
   const createMenuRef = useRef<HTMLDivElement>(null);
   useOutsideClick(createMenuRef, () => setCreateMenuOpen(false), createMenuOpen);
   const dashboards = useQuery({
@@ -164,7 +166,7 @@ export const DashboardOverview = ({
                   variant="ghost"
                   onClick={() => {
                     setCreateMenuOpen(false);
-                    void navigate({ to: '/$locale/reports/dashboard', params: { locale } });
+                    setCreateDashboardOpen(true);
                   }}
                 >
                   <LayoutDashboard size={16} aria-hidden />
@@ -483,6 +485,25 @@ export const DashboardOverview = ({
               {preview?.kind === 'dashboard' ? t('openDashboard') : overview('openSheet')}
             </Button>
           </footer>
+        </Dialog>
+        <Dialog
+          open={createDashboardOpen}
+          onClose={() => setCreateDashboardOpen(false)}
+          className="nb-workbook-create-dashboard-dialog"
+        >
+          <header>
+            <DialogTitle>{t('createDashboard')}</DialogTitle>
+          </header>
+          <CreateKpiDashboardForm
+            onCancel={() => setCreateDashboardOpen(false)}
+            onCreated={(dashboardId) => {
+              setCreateDashboardOpen(false);
+              void navigate({
+                to: '/$locale/reports/dashboard/$dashboardId',
+                params: { locale, dashboardId: String(dashboardId) },
+              });
+            }}
+          />
         </Dialog>
         <Dialog open={Boolean(deletingChart)} onClose={() => setDeletingChart(null)}>
           <header>

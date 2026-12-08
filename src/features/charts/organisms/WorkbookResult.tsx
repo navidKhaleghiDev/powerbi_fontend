@@ -13,7 +13,7 @@ import {
 } from '@/features/dashboards/api/saved-semantic-models';
 import {
   isDateColumn,
-  isNumericColumn,
+  isMeasureColumn,
   type Sheet,
 } from '@/features/dashboards/lib/local-workbook';
 import { useWorkbookCatalog } from '@/features/dashboards/lib/use-workbook-catalog';
@@ -64,7 +64,7 @@ export const WorkbookResult = ({
     semanticId !== null && name ? semanticFieldName(name, 0) : name;
   const dimension = table?.columns.find(({ name }) => name === normalizeField(sheet.dimension));
   const measure = table?.columns.find(
-    ({ name, type }) => name === normalizeField(sheet.measure) && isNumericColumn(type),
+    ({ name, type }) => name === normalizeField(sheet.measure) && isMeasureColumn(type),
   );
   const missingFilterColumn = sheet.filters.some(
     (filter) => !table?.columns.some(({ name }) => name === normalizeField(filter.column)),

@@ -9,7 +9,7 @@ import { parseChartInfo } from '@/features/kpis/lib/chart-draft';
 
 import { resolveChartType } from './chart-design';
 
-import type { KpiChart, KpiChartCreate } from '@/features/kpis/api/kpi-api';
+import type { KpiChart, KpiChartCreate, KpiChartUpdate } from '@/features/kpis/api/kpi-api';
 
 export const toKpiChartCreate = (sheet: Sheet, dimensionType?: string): KpiChartCreate => {
   const info = parseChartInfo(sheet.infoJson);
@@ -47,6 +47,11 @@ export const toKpiChartCreate = (sheet: Sheet, dimensionType?: string): KpiChart
       y_label: sheet.yAxisTitle,
     },
   };
+};
+
+export const toKpiChartUpdate = (sheet: Sheet, dimensionType?: string): KpiChartUpdate => {
+  const { table_name: _tableName, ...chart } = toKpiChartCreate(sheet, dimensionType);
+  return chart;
 };
 
 export const toChartSheet = (chart: KpiChart, id: string): Sheet => {

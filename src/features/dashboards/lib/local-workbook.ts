@@ -195,8 +195,11 @@ export const isDateColumn = (type: string) =>
 
 export type AxisShelf = 'columns' | 'rows';
 
-export const columnRole = ({ name, type }: { name: string; type: string }) =>
-  isNumericColumn(type) && !/(^|_)id$/i.test(name) ? 'measure' : 'dimension';
+export const isMeasureColumn = (type: string) =>
+  /^(?:(?:Nullable|LowCardinality)\s*\(\s*)*Decimal(?:\d+)?(?:\s*\(|$)/i.test(type.trim());
+
+export const columnRole = ({ type }: { name: string; type: string }) =>
+  isMeasureColumn(type) ? 'measure' : 'dimension';
 
 export const axisField = (sheet: Sheet, shelf: AxisShelf) =>
   (shelf === 'columns') !== sheet.transposed ? 'dimension' : 'measure';

@@ -7,6 +7,7 @@ import {
   Plus,
   RefreshCw,
   Settings2,
+  SlidersHorizontal,
   Trash2,
 } from 'lucide-react';
 import { Fragment, useState } from 'react';
@@ -191,6 +192,16 @@ export const DataFlowsPage = () => {
                         <td className="px-5 py-4">
                           {name ? (
                             <div className="flex flex-wrap items-center gap-2">
+                              <IconTooltip label={t('consumer.title')}>
+                                <Link
+                                  to="/$locale/cdc/$connectorName/consumer"
+                                  params={{ locale, connectorName: name }}
+                                  className={buttonVariants({ variant: 'outline', size: 'icon' })}
+                                  aria-label={t('consumer.title')}
+                                >
+                                  <SlidersHorizontal size={15} aria-hidden="true" />
+                                </Link>
+                              </IconTooltip>
                               <IconTooltip
                                 label={
                                   configMutation.isPending ? t('retrieving') : t('retrieveConfig')

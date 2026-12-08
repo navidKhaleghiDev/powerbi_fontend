@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { GripVertical, Trash2 } from 'lucide-react';
+import { ChartNoAxesCombined, GripVertical, List, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 
@@ -8,6 +8,7 @@ import {
   getKpiChart,
   getKpiDashboard,
   attachKpiChart,
+  listKpiCharts,
   type KpiChart,
   type KpiChartFilterSelection,
 } from '@/features/kpis/api/kpi-api';
@@ -19,6 +20,7 @@ import {
 import { DashboardChartPreview } from '@/features/kpis/organisms/KpiResultView';
 import { confirmDestructiveAction } from '@/shared/lib/confirm-destructive-action';
 import { Button } from '@/shared/ui/atoms/button/button';
+import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
 import type { Workbook } from '@/features/dashboards/lib/local-workbook';
 
@@ -73,7 +75,7 @@ const SavedChartCard = ({
   return (
     <section
       id={`dashboard-chart-${chart.id}`}
-      className="nb-workbook-saved-chart"
+      className="nb-workbook-saved-chart flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 focus-within:border-slate-300 focus-within:shadow-md hover:border-slate-300 hover:shadow-md [&_.kpi-reference-copy>span]:hidden"
       style={{
         gridColumn: `span ${size.width}`,
         minHeight: `${isSummary && !editing ? 9 : size.height * 15}rem`,
@@ -89,6 +91,9 @@ const SavedChartCard = ({
     >
       <header
         draggable={editing}
+        className={`flex min-w-0 items-center gap-2 border-b border-slate-100 pb-3 ${
+          editing ? 'cursor-grab' : 'cursor-default'
+        }`}
         onDragStart={(event) => {
           if (!editing) return;
           event.dataTransfer.setData('text/plain', String(chart.id));
@@ -96,12 +101,15 @@ const SavedChartCard = ({
         }}
       >
         {editing && <GripVertical size={16} aria-hidden />}
-        <h3>{chart.title}</h3>
+        <h3 className="m-0 min-w-0 flex-1 text-start text-sm leading-5 font-semibold text-slate-700">
+          {chart.title}
+        </h3>
         {editing && (
           <div className="nb-saved-chart-actions">
             {(['width', 'height'] as const).map((field) => (
               <select
                 key={field}
+                className="h-7 w-11 rounded-md border border-slate-200 bg-slate-50 text-xs font-medium text-slate-600 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 focus:outline-none"
                 aria-label={`${chart.title} ${field}`}
                 value={size[field]}
                 onChange={(event) => onResize(field, Number(event.target.value))}
@@ -156,7 +164,9 @@ export const SavedDashboardPanel = ({
   editing?: boolean;
 }) => {
   const t = useTranslations('kpis');
+  const management = useTranslations('chartManagement');
   const local = useTranslations('localWorkbook');
+  const overview = useTranslations('overviewHome');
   const client = useQueryClient();
   const [draggedChartId, setDraggedChartId] = useState<number | null>(null);
   const [filterSelections, setFilterSelections] = useState<KpiChartFilterSelection[]>([]);
@@ -165,11 +175,19 @@ export const SavedDashboardPanel = ({
   );
   const dashboardId = selectedId;
   const [actionError, setActionError] = useState('');
+  const [chooseExistingOpen, setChooseExistingOpen] = useState(false);
+  const availableSheets = useQuery({
+    queryKey: ['kpi-charts'],
+    queryFn: ({ signal }) => listKpiCharts(signal),
+    enabled: chooseExistingOpen,
+    meta: { errorPresentation: 'inline' },
+  });
   const attach = useMutation({
     mutationFn: (chartId: number) => attachKpiChart(dashboardId ?? 0, chartId),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ['kpi-dashboard', dashboardId] });
       void client.invalidateQueries({ queryKey: ['kpi-sheets'] });
+      setChooseExistingOpen(false);
     },
   });
   const detach = useMutation({
@@ -185,173 +203,239 @@ export const SavedDashboardPanel = ({
     enabled: dashboardId !== null,
   });
   return (
-    <section
-      onDragOver={(event) => {
-        if (
-          editing &&
-          mode === 'charts' &&
-          event.dataTransfer.types.includes(dashboardChartDragType)
-        )
+    <>
+      <section
+        onDragOver={(event) => {
+          if (
+            editing &&
+            mode === 'charts' &&
+            event.dataTransfer.types.includes(dashboardChartDragType)
+          )
+            event.preventDefault();
+        }}
+        onDrop={(event) => {
+          if (!editing || mode !== 'charts' || dashboardId === null) return;
+          const value = event.dataTransfer.getData(dashboardChartDragType);
+          if (!value) return;
           event.preventDefault();
-      }}
-      onDrop={(event) => {
-        if (!editing || mode !== 'charts' || dashboardId === null) return;
-        const value = event.dataTransfer.getData(dashboardChartDragType);
-        if (!value) return;
-        event.preventDefault();
-        const chartId = Number(value);
-        if (
-          Number.isInteger(chartId) &&
-          !dashboard.data?.charts.some((chart) => chart.id === chartId)
-        )
-          attach.mutate(chartId);
-      }}
-      className={
-        mode === 'controls'
-          ? 'nb-workbook-saved-controls'
-          : 'nb-workbook-saved-dashboards space-y-3 rounded-xl border p-4'
-      }
-    >
-      {dashboardId !== null && (
-        <>
-          {mode === 'controls' && dashboard.isPending && <p role="status">{t('loading')}</p>}
-          {mode === 'controls' && dashboard.isError && (
-            <p role="alert">{dashboard.error.message}</p>
-          )}
-          {dashboard.data && (
-            <>
-              {mode === 'controls' && editing && (
-                <>
-                  <DashboardChartManager
-                    onCreateSheet={onCreateSheet}
-                    dashboardId={dashboardId}
-                    charts={dashboard.data.charts}
-                    onChanged={() => {
-                      void client.invalidateQueries({ queryKey: ['kpi-dashboard', dashboardId] });
-                      void client.invalidateQueries({ queryKey: ['kpi-sheets'] });
-                      void client.invalidateQueries({ queryKey: ['kpi-chart'] });
-                    }}
-                  />
-                </>
-              )}
-              {mode === 'charts' && (
-                <>
-                  <DashboardFilterControls
-                    charts={dashboard.data.charts}
-                    selections={filterSelections}
-                    onChange={setFilterSelections}
-                  />
-                  <div className="nb-workbook-saved-chart-grid">
-                    {!dashboard.data.charts.length && (
-                      <p className="nb-dashboard-drop-hint">{t('dropChartHere')}</p>
-                    )}
-                    {(actionError || attach.isError || detach.isError) && (
-                      <p role="alert">
-                        {actionError || attach.error?.message || detach.error?.message}
-                      </p>
-                    )}
-                    {sharedSelection && (
-                      <div className="nb-workbook-chart-selection">
-                        <span>
-                          {sharedSelection.column}: {sharedSelection.value}
-                        </span>
+          const chartId = Number(value);
+          if (
+            Number.isInteger(chartId) &&
+            !dashboard.data?.charts.some((chart) => chart.id === chartId)
+          )
+            attach.mutate(chartId);
+        }}
+        className={
+          mode === 'controls'
+            ? 'nb-workbook-saved-controls'
+            : 'nb-workbook-saved-dashboards space-y-3 rounded-xl border p-4'
+        }
+      >
+        {dashboardId !== null && (
+          <>
+            {mode === 'controls' && dashboard.isPending && <p role="status">{t('loading')}</p>}
+            {mode === 'controls' && dashboard.isError && (
+              <p role="alert">{dashboard.error.message}</p>
+            )}
+            {dashboard.data && (
+              <>
+                {mode === 'controls' && editing && (
+                  <>
+                    <DashboardChartManager
+                      onCreateSheet={onCreateSheet}
+                      dashboardId={dashboardId}
+                      charts={dashboard.data.charts}
+                      onChanged={() => {
+                        void client.invalidateQueries({ queryKey: ['kpi-dashboard', dashboardId] });
+                        void client.invalidateQueries({ queryKey: ['kpi-sheets'] });
+                        void client.invalidateQueries({ queryKey: ['kpi-chart'] });
+                      }}
+                    />
+                  </>
+                )}
+                {mode === 'charts' && (
+                  <>
+                    {onCreateSheet && (
+                      <div className="flex flex-wrap gap-3">
+                        <Button type="button" onClick={onCreateSheet}>
+                          <Plus size={16} aria-hidden />
+                          {overview('createSheet')}
+                        </Button>
                         <Button
                           type="button"
                           variant="outline"
-                          onClick={() => setSharedSelection(null)}
+                          onClick={() => setChooseExistingOpen(true)}
                         >
-                          {local('clearFilter')}
+                          <List size={16} aria-hidden />
+                          {local('chooseExistingSheet')}
                         </Button>
                       </div>
                     )}
-                    {[...dashboard.data.charts]
-                      .sort(
-                        (a, b) =>
-                          (layout.dashboardCards[`server-${a.id}`]?.order ??
-                            dashboard.data.charts.indexOf(a)) -
-                          (layout.dashboardCards[`server-${b.id}`]?.order ??
-                            dashboard.data.charts.indexOf(b)),
-                      )
-                      .map((chart) => (
-                        <SavedChartCard
-                          key={chart.id}
-                          chart={chart}
-                          filterSelections={filterSelections}
-                          sharedSelection={sharedSelection}
-                          onSelectValue={(column, value) => setSharedSelection({ column, value })}
-                          editing={editing}
-                          refreshSeconds={layout.refreshSeconds}
-                          size={
-                            layout.dashboardCards[`server-${chart.id}`] ?? { width: 2, height: 1 }
-                          }
-                          onDragStart={() => setDraggedChartId(chart.id)}
-                          detaching={detach.isPending}
-                          onDetach={() => {
-                            if (
-                              dashboardId === null ||
-                              !confirmDestructiveAction(t('confirmRemove'))
-                            )
-                              return;
-                            setActionError('');
-                            detach.mutate(chart.id, {
-                              onError: (error) => setActionError(error.message),
-                            });
-                          }}
-                          onDrop={() => {
-                            if (draggedChartId === null || draggedChartId === chart.id) return;
-                            change((current) => {
-                              const order = [...dashboard.data.charts]
-                                .sort(
-                                  (a, b) =>
-                                    (current.dashboardCards[`server-${a.id}`]?.order ??
-                                      dashboard.data.charts.indexOf(a)) -
-                                    (current.dashboardCards[`server-${b.id}`]?.order ??
-                                      dashboard.data.charts.indexOf(b)),
-                                )
-                                .map(({ id }) => id);
-                              const from = order.indexOf(draggedChartId);
-                              const to = order.indexOf(chart.id);
-                              if (from < 0 || to < 0) return current;
-                              order.splice(to, 0, ...order.splice(from, 1));
-                              const dashboardCards = { ...current.dashboardCards };
-                              order.forEach((id, position) => {
-                                const key = `server-${id}`;
-                                dashboardCards[key] = {
-                                  width: dashboardCards[key]?.width ?? 2,
-                                  height: dashboardCards[key]?.height ?? 1,
-                                  order: position,
-                                };
+                    <DashboardFilterControls
+                      charts={dashboard.data.charts}
+                      selections={filterSelections}
+                      onChange={setFilterSelections}
+                    />
+                    <div className="nb-workbook-saved-chart-grid">
+                      {!dashboard.data.charts.length &&
+                        !layout.dashboard.length &&
+                        !layout.dashboardNotes.length && (
+                          <div
+                            className="nb-dashboard-placement-grid"
+                            role="status"
+                            aria-label={local('emptyDashboardHint')}
+                          >
+                            {[0, 1, 2].map((slot) => (
+                              <div className="nb-dashboard-placement-slot" key={slot}>
+                                <ChartNoAxesCombined size={32} strokeWidth={1.5} aria-hidden />
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      {(actionError || attach.isError || detach.isError) && (
+                        <p role="alert">
+                          {actionError || attach.error?.message || detach.error?.message}
+                        </p>
+                      )}
+                      {sharedSelection && (
+                        <div className="nb-workbook-chart-selection">
+                          <span>
+                            {sharedSelection.column}: {sharedSelection.value}
+                          </span>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setSharedSelection(null)}
+                          >
+                            {local('clearFilter')}
+                          </Button>
+                        </div>
+                      )}
+                      {[...dashboard.data.charts]
+                        .sort(
+                          (a, b) =>
+                            (layout.dashboardCards[`server-${a.id}`]?.order ??
+                              dashboard.data.charts.indexOf(a)) -
+                            (layout.dashboardCards[`server-${b.id}`]?.order ??
+                              dashboard.data.charts.indexOf(b)),
+                        )
+                        .map((chart) => (
+                          <SavedChartCard
+                            key={chart.id}
+                            chart={chart}
+                            filterSelections={filterSelections}
+                            sharedSelection={sharedSelection}
+                            onSelectValue={(column, value) => setSharedSelection({ column, value })}
+                            editing={editing}
+                            refreshSeconds={layout.refreshSeconds}
+                            size={
+                              layout.dashboardCards[`server-${chart.id}`] ?? { width: 2, height: 1 }
+                            }
+                            onDragStart={() => setDraggedChartId(chart.id)}
+                            detaching={detach.isPending}
+                            onDetach={() => {
+                              if (
+                                dashboardId === null ||
+                                !confirmDestructiveAction(t('confirmRemove'))
+                              )
+                                return;
+                              setActionError('');
+                              detach.mutate(chart.id, {
+                                onError: (error) => setActionError(error.message),
                               });
-                              return { ...current, dashboardCards };
-                            });
-                            setDraggedChartId(null);
-                          }}
-                          onResize={(field, value) =>
-                            change((current) => {
-                              const key = `server-${chart.id}`;
-                              return {
-                                ...current,
-                                dashboardCards: {
-                                  ...current.dashboardCards,
-                                  [key]: {
-                                    width: current.dashboardCards[key]?.width ?? 2,
-                                    height: current.dashboardCards[key]?.height ?? 1,
-                                    order: current.dashboardCards[key]?.order,
-                                    [field]: value,
+                            }}
+                            onDrop={() => {
+                              if (draggedChartId === null || draggedChartId === chart.id) return;
+                              change((current) => {
+                                const order = [...dashboard.data.charts]
+                                  .sort(
+                                    (a, b) =>
+                                      (current.dashboardCards[`server-${a.id}`]?.order ??
+                                        dashboard.data.charts.indexOf(a)) -
+                                      (current.dashboardCards[`server-${b.id}`]?.order ??
+                                        dashboard.data.charts.indexOf(b)),
+                                  )
+                                  .map(({ id }) => id);
+                                const from = order.indexOf(draggedChartId);
+                                const to = order.indexOf(chart.id);
+                                if (from < 0 || to < 0) return current;
+                                order.splice(to, 0, ...order.splice(from, 1));
+                                const dashboardCards = { ...current.dashboardCards };
+                                order.forEach((id, position) => {
+                                  const key = `server-${id}`;
+                                  dashboardCards[key] = {
+                                    width: dashboardCards[key]?.width ?? 2,
+                                    height: dashboardCards[key]?.height ?? 1,
+                                    order: position,
+                                  };
+                                });
+                                return { ...current, dashboardCards };
+                              });
+                              setDraggedChartId(null);
+                            }}
+                            onResize={(field, value) =>
+                              change((current) => {
+                                const key = `server-${chart.id}`;
+                                return {
+                                  ...current,
+                                  dashboardCards: {
+                                    ...current.dashboardCards,
+                                    [key]: {
+                                      width: current.dashboardCards[key]?.width ?? 2,
+                                      height: current.dashboardCards[key]?.height ?? 1,
+                                      order: current.dashboardCards[key]?.order,
+                                      [field]: value,
+                                    },
                                   },
-                                },
-                              };
-                            })
-                          }
-                        />
-                      ))}
-                  </div>
-                </>
-              )}
-            </>
-          )}
-        </>
-      )}
-    </section>
+                                };
+                              })
+                            }
+                          />
+                        ))}
+                    </div>
+                  </>
+                )}
+              </>
+            )}
+          </>
+        )}
+      </section>
+      <Dialog open={chooseExistingOpen} onClose={() => setChooseExistingOpen(false)}>
+        <header>
+          <DialogTitle>{local('addExistingSheetTitle')}</DialogTitle>
+        </header>
+        {availableSheets.isPending && <p role="status">{t('loading')}</p>}
+        {availableSheets.isError && <p role="alert">{availableSheets.error.message}</p>}
+        {availableSheets.data && (
+          <ul className="nb-dashboard-chart-list" aria-label={management('availableCharts')}>
+            {availableSheets.data
+              .filter(
+                (chart) =>
+                  !dashboard.data?.charts.some((attachedChart) => attachedChart.id === chart.id),
+              )
+              .map((chart) => (
+                <li className="nb-dashboard-chart-item" key={chart.id}>
+                  <List size={16} aria-hidden />
+                  <span title={chart.title}>{chart.title}</span>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon-sm"
+                    aria-label={`${management('attach')}: ${chart.title}`}
+                    disabled={attach.isPending}
+                    onClick={() => attach.mutate(chart.id)}
+                  >
+                    <Plus size={14} aria-hidden />
+                  </Button>
+                </li>
+              ))}
+          </ul>
+        )}
+        {availableSheets.data?.every((chart) =>
+          dashboard.data?.charts.some((attachedChart) => attachedChart.id === chart.id),
+        ) && <p>{local('noExistingSheetsToAdd')}</p>}
+        {attach.isError && <p role="alert">{attach.error.message}</p>}
+      </Dialog>
+    </>
   );
 };

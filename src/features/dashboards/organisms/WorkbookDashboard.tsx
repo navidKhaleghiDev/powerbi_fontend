@@ -10,7 +10,6 @@ import { Button } from '@/shared/ui/atoms/button/button';
 import type { Workbook } from '@/features/dashboards/lib/local-workbook';
 
 interface Props {
-  title?: string;
   workbook: Workbook;
   serverControls?: ReactNode;
   serverCharts?: ReactNode;
@@ -21,7 +20,6 @@ interface Props {
 }
 
 export const WorkbookDashboard = ({
-  title,
   workbook,
   serverControls,
   serverCharts,
@@ -49,15 +47,24 @@ export const WorkbookDashboard = ({
     return item ? [item] : [];
   });
   return (
-    <div className="nb-workbook-body nb-workbook-dashboard-body nb-workbook-dashboard-body--with-sidebar">
-      <aside className="nb-dashboard-sidebar" aria-label={t('dashboardContents')}>
-        <div className="nb-dashboard-sidebar-brand">
-          <strong dir="auto">{title || t('dashboard')}</strong>
-          <span>{t('dashboardContents')}</span>
-        </div>
-        {!editing && <p className="nb-dashboard-view-hint">{t('dashboardViewHint')}</p>}
-        {serverControls}
-      </aside>
+    <div
+      className={[
+        'nb-workbook-body',
+        'nb-workbook-dashboard-body',
+        editing ? 'nb-workbook-dashboard-body--with-sidebar' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
+      {editing && (
+        <aside className="nb-dashboard-sidebar" aria-label={t('dashboardContents')}>
+          <div className="nb-dashboard-sidebar-brand">
+            <strong>{t('componentLibrary')}</strong>
+            <span>{t('sheetHelp')}</span>
+          </div>
+          {serverControls}
+        </aside>
+      )}
       <div
         className={[
           'nb-workbook-content',

@@ -48,6 +48,7 @@ export const API_KPIS_QUERY = '/kpis/query/';
 export const API_KPIS_CHARTS = '/kpis/charts/';
 export const API_KPIS_CREATE_CHART = '/kpis/create-chart/';
 export const API_KPIS_CHARTS_ID = (id: number): string => `${API_KPIS_CHARTS}${id}/`;
+export const API_KPIS_CHARTS_ID_UPDATE = (id: number): string => `${API_KPIS_CHARTS_ID(id)}update/`;
 export const API_KPIS_CHARTS_ID_DELETE = (id: number): string => `${API_KPIS_CHARTS_ID(id)}delete/`;
 export const API_KPIS_CHARTS_ID_FILTERS_ID_VALUES = (chartId: number, filterId: number): string =>
   `${API_KPIS_CHARTS_ID(chartId)}filters/${filterId}/values/`;

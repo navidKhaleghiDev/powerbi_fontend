@@ -113,10 +113,10 @@ export const ChartEditorPage = ({
           <Button
             type="button"
             className="nb-sheet-save-action"
-            disabled={Boolean(sheet.savedChartId) || saving || deleting}
+            disabled={saving || deleting}
             title={
               sheet.savedChartId
-                ? t('chartAlreadySaved')
+                ? t('updateChart')
                 : canSave
                   ? t('saveChart')
                   : !sheet.widgetTitle.trim()
@@ -133,7 +133,7 @@ export const ChartEditorPage = ({
             }}
           >
             <Save size={16} aria-hidden />
-            {t('saveChart')}
+            {t(sheet.savedChartId ? 'updateChart' : 'saveChart')}
           </Button>
         </div>
       </div>

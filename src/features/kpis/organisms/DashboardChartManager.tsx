@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { BarChart3, GripVertical, Plus } from 'lucide-react';
+import { BarChart3, GripVertical, Plus, Search } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 
@@ -31,12 +31,14 @@ export const DashboardChartManager = ({
 }) => {
   const t = useTranslations('chartManagement');
   const overview = useTranslations('overviewHome');
+  const local = useTranslations('localWorkbook');
   const client = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selected, setSelected] = useState<number[]>([]);
   const [title, setTitle] = useState('');
   const [mart, setMart] = useState('');
   const [column, setColumn] = useState('');
+  const [search, setSearch] = useState('');
   const catalog = useQuery({
     queryKey: ['kpi-charts'],
     queryFn: ({ signal }) => listKpiCharts(signal),
@@ -72,10 +74,26 @@ export const DashboardChartManager = ({
     },
   });
   const availableColumns = columns.data?.columns.map(({ name }) => name) ?? [];
+  const matchingCharts = catalog.data?.filter((chart) =>
+    chart.title.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
+  );
   return (
     <section className="nb-dashboard-chart-manager space-y-4 rounded-xl border p-4">
       <div className="nb-dashboard-manager-section">
-        <h2 className="font-semibold">{overview('sheets')}</h2>
+        <div className="nb-dashboard-library-heading">
+          <h2 className="font-semibold">{overview('sheets')}</h2>
+          <span>{matchingCharts?.length ?? 0}</span>
+        </div>
+        <label className="nb-dashboard-library-search">
+          <Search size={16} aria-hidden />
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={local('searchCharts')}
+            aria-label={local('searchCharts')}
+          />
+        </label>
         {onCreateSheet && (
           <Button
             className="nb-dashboard-create-sheet"
@@ -91,7 +109,7 @@ export const DashboardChartManager = ({
         {catalog.isError && <p role="alert">{catalog.error.message}</p>}
         {catalog.data?.length === 0 && <p>{t('noChartsAvailable')}</p>}
         <ul className="nb-dashboard-chart-list" aria-label={t('availableCharts')}>
-          {catalog.data?.map((chart) => (
+          {matchingCharts?.map((chart) => (
             <li
               className="nb-dashboard-chart-item"
               key={chart.id}

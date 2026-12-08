@@ -4,7 +4,11 @@ import { useEffect, useReducer, useRef, useState, type KeyboardEvent } from 'rea
 import { useLocale, useTranslations } from 'use-intl';
 
 import { isSheetReadyToSave } from '@/features/charts/lib/chart-design';
-import { toChartSheet, toKpiChartCreate } from '@/features/charts/lib/chart-mapping';
+import {
+  toChartSheet,
+  toKpiChartCreate,
+  toKpiChartUpdate,
+} from '@/features/charts/lib/chart-mapping';
 import { ChartEditorPage } from '@/features/charts/pages/ChartEditorPage';
 import {
   createSemanticChart,
@@ -28,6 +32,7 @@ import {
   createKpiChart,
   deleteKpiChart,
   getKpiChart,
+  updateKpiChart,
   type MartTableDetails,
 } from '@/features/kpis/api/kpi-api';
 import { createId } from '@/shared/lib/create-id';
@@ -101,20 +106,28 @@ export const ChartSheetPage = ({ chartId }: { chartId?: number }) => {
   const saveChart = useMutation({
     mutationFn: (savedSheet: Sheet) => {
       if (!canSave) throw new Error(t('chartSaveIncomplete'));
+      if (savedSheet.savedChartId)
+        return updateKpiChart(
+          savedSheet.savedChartId,
+          toKpiChartUpdate(savedSheet, dimension?.type),
+        );
       const chart = toKpiChartCreate(savedSheet, dimension?.type);
       const id = /^semantic:(\d+)$/.exec(savedSheet.table)?.[1];
       return id ? createSemanticChart(Number(id), chart) : createKpiChart(chart);
     },
     onSuccess: (created, savedSheet) => {
       dispatch({ type: 'syncSavedChart', sheetId: savedSheet.id, chartId: created.id });
-      setSaveMessage(t('chartSaved'));
-      void navigate({
-        to: '/$locale/reports/sheet/$sheetId',
-        params: { locale, sheetId: String(created.id) },
-        replace: true,
-      });
+      setSaveMessage(t(savedSheet.savedChartId ? 'chartUpdated' : 'chartSaved'));
+      if (!savedSheet.savedChartId)
+        void navigate({
+          to: '/$locale/reports/sheet/$sheetId',
+          params: { locale, sheetId: String(created.id) },
+          replace: true,
+        });
       void queryClient.invalidateQueries({ queryKey: ['kpi-charts'] });
       void queryClient.invalidateQueries({ queryKey: ['kpi-sheets'] });
+      void queryClient.invalidateQueries({ queryKey: ['kpi-dashboards'] });
+      void queryClient.invalidateQueries({ queryKey: ['kpi-chart', created.id] });
     },
     onError: (error) => setSaveMessage(error.message),
   });

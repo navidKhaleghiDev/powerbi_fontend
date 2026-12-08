@@ -27,7 +27,7 @@ export const ToastViewport = () => {
                 toast.resume(item.id, 'focus');
             }}
             data-kind={item.kind}
-            className="application-toast pointer-events-auto relative flex shrink-0 items-center gap-3 overflow-hidden rounded-xl p-3 text-start text-white shadow-lg"
+            className="pointer-events-auto relative flex shrink-0 animate-[toast-enter_240ms_ease-out_both] items-center gap-3 overflow-hidden rounded-xl bg-[#272830] p-3 text-start text-white shadow-lg"
           >
             <span
               className={`relative flex size-9 shrink-0 items-center justify-center rounded-lg ${isError ? 'bg-red-500/10 text-red-400' : 'bg-emerald-500/10 text-emerald-400'}`}
