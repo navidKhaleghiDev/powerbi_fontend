@@ -1,11 +1,12 @@
+import { useQuery } from '@tanstack/react-query';
 import { Filter, Settings2, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 
+import { getFilterValues } from '@/features/charts/api/filter-values';
 import {
   isDateColumn,
   isNumericColumn,
-  workbookFilterListLimit,
   workbookFilterOperators,
   type WorkbookFilterScalar,
   type WorkbookFilter,
@@ -20,95 +21,96 @@ import { IconTooltip } from '@/shared/components/molecules/icon-tooltip';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Input } from '@/shared/ui/atoms/input/input';
 import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
-import { Textarea } from '@/shared/ui/atoms/textarea/textarea';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
-const filterEditorOperators = {
-  ordered: ['eq', 'ne', 'gt', 'gte', 'lt', 'lte', 'in', 'not_in', 'is_null', 'is_not_null'],
-  text: ['eq', 'ne', 'like', 'in', 'not_in', 'is_null', 'is_not_null'],
-  boolean: ['eq', 'ne', 'in', 'not_in', 'is_null', 'is_not_null'],
-} satisfies Record<string, WorkbookFilter['operator'][]>;
+const operatorSymbols: Record<WorkbookFilter['operator'], string> = {
+  eq: '=',
+  ne: '≠',
+  gt: '>',
+  gte: '≥',
+  lt: '<',
+  lte: '≤',
+  like: '∼',
+  in: '∈',
+  not_in: '∉',
+  is_null: '∅',
+  is_not_null: '≠∅',
+};
 
 const FilterEditor = ({
   column,
+  table,
   type,
   filter,
   onApply,
-  onApplyRange,
+  onCancel,
 }: {
   column: string;
+  table: string;
   type: string;
   filter?: WorkbookFilter;
   onApply: (filter: WorkbookFilter) => void;
-  onApplyRange: (filters: WorkbookFilter[]) => void;
+  onCancel: () => void;
 }) => {
   const t = useTranslations('localWorkbook');
-  const [operator, setOperator] = useState(filter?.operator ?? 'eq');
-  const [value, setValue] = useState(
-    filter?.value === undefined || Array.isArray(filter.value) ? '' : String(filter.value),
+  const [operator, setOperator] = useState<WorkbookFilter['operator']>(filter?.operator ?? 'eq');
+  const [selected, setSelected] = useState<string[]>(
+    filter?.value === undefined
+      ? []
+      : (Array.isArray(filter.value) ? filter.value : [filter.value]).map(String),
   );
-  const [list, setList] = useState(Array.isArray(filter?.value) ? filter.value.join('\n') : '');
+  const [search, setSearch] = useState('');
+  const availableValues = useQuery({
+    queryKey: ['filter-values-all', table, column],
+    queryFn: async ({ signal }) => {
+      const results: (string | number | boolean | null)[] = [];
+      let count: number;
+      do {
+        const page = await getFilterValues(table, column, results.length, signal);
+        count = page.count;
+        results.push(...page.results);
+        if (!page.next || !page.results.length) break;
+      } while (results.length < 1000);
+      return { results, count };
+    },
+    retry: false,
+    meta: { errorPresentation: 'inline' },
+  });
   const numeric = isNumericColumn(type);
   const date = isDateColumn(type);
-  const dateRange = date && operator === 'in';
-  const baseType = type.trim().replace(/^(?:(?:Nullable|LowCardinality)\s*\(\s*)+/i, '');
-  const dateTime = /^DateTime/i.test(baseType);
-  const boolean = /^Bool(?:ean)?\b/i.test(baseType);
+  const boolean = /^Bool(?:ean)?\b/i.test(
+    type.trim().replace(/^(?:(?:Nullable|LowCardinality)\s*\(\s*)+/i, ''),
+  );
   const operators: WorkbookFilter['operator'][] =
     numeric || date
-      ? filterEditorOperators.ordered
+      ? ['eq', 'ne', 'gt', 'gte', 'lt', 'lte', 'in', 'not_in', 'is_null', 'is_not_null']
       : boolean
-        ? filterEditorOperators.boolean
-        : filterEditorOperators.text;
+        ? ['eq', 'ne', 'in', 'not_in', 'is_null', 'is_not_null']
+        : ['eq', 'ne', 'in', 'not_in', 'is_null', 'is_not_null'];
   const needsValue = operator !== 'is_null' && operator !== 'is_not_null';
-  const isList = operator === 'in' || operator === 'not_in';
-  const inputValue = dateTime ? value.replace(' ', 'T') : value;
-  const listValues = isList
-    ? list
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter(Boolean)
-    : [];
-  const values = isList ? listValues : [value];
-  const validValues = values.every((item) => {
-    if (boolean) return /^(true|false)$/i.test(item);
-    if (numeric) return item.trim() !== '' && Number.isFinite(Number(item));
-    if (date) {
-      return dateTime
-        ? /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(item)
-        : /^\d{4}-\d{2}-\d{2}$/.test(item);
-    }
-    return operator !== 'like' || item !== '';
-  });
-  const invalidList =
-    isList &&
-    listValues.length > 0 &&
-    (listValues.length > workbookFilterListLimit || !validValues);
-  const canApply = dateRange
-    ? /^\d{4}-\d{2}-\d{2}$/.test(value) && /^\d{4}-\d{2}-\d{2}$/.test(list) && value <= list
-    : !needsValue || (values.length > 0 && validValues && !invalidList);
-  const toScalar = (item: string): WorkbookFilterScalar => {
-    if (numeric) return Number(item);
-    if (boolean) return item.toLowerCase() === 'true';
-    return dateTime ? item.replace('T', ' ') : item;
-  };
+  const multiple = operator === 'in' || operator === 'not_in';
+  const options = (availableValues.data?.results ?? []).filter(
+    (item): item is string | number | boolean => item !== null,
+  );
+  const matches = options.filter((item) =>
+    String(item).toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
+  );
+  const toScalar = (item: string): WorkbookFilterScalar =>
+    numeric ? Number(item) : boolean ? item.toLowerCase() === 'true' : item;
 
   return (
     <form
       className="nb-workbook-filter-editor"
       onSubmit={(event) => {
         event.preventDefault();
-        if (!canApply) return;
-        const condition: WorkbookFilter = { column, operator };
-        if (dateRange) {
-          onApplyRange([
-            { column, operator: 'gte', value },
-            { column, operator: dateTime ? 'lt' : 'lte', value: list },
-          ]);
-          return;
-        } else if (needsValue)
-          condition.value = isList ? listValues.map(toScalar) : toScalar(value);
-        onApply(condition);
+        if (needsValue && !selected.length) return;
+        onApply({
+          column,
+          operator,
+          ...(needsValue
+            ? { value: multiple ? selected.map(toScalar) : toScalar(selected[0]) }
+            : {}),
+        });
       }}
     >
       <bdi className="nb-workbook-filter-name" title={column}>
@@ -121,74 +123,102 @@ const FilterEditor = ({
           value={operator}
           onValueChange={(choice) => {
             const next = workbookFilterOperators.find((item) => item === choice);
-            if (next) setOperator(next);
+            if (next) {
+              setOperator(next);
+              if (next !== 'in' && next !== 'not_in') setSelected((items) => items.slice(0, 1));
+            }
           }}
         >
           {operators.map((item) => (
             <SelectOption key={item} value={item}>
-              {t(`filterOperations.${item}`)}
+              <span dir="ltr">{operatorSymbols[item]}</span> {t(`filterOperations.${item}`)}
             </SelectOption>
           ))}
         </SelectField>
       </label>
-      {dateRange && (
-        <label>
-          {t('filterDateRange')}
-          <div className="nb-workbook-date-range-fields">
-            <Input
-              type="date"
-              aria-label={t('filterStartDate')}
-              value={value}
-              onChange={(event) => setValue(event.target.value)}
-            />
-            <Input
-              type="date"
-              aria-label={t('filterEndDate')}
-              value={list}
-              onChange={(event) => setList(event.target.value)}
-            />
+      {needsValue && (
+        <section className="nb-filter-values" aria-label={t('filterValue')}>
+          <div className="nb-filter-values-heading">
+            <strong>{t('filterValue')}</strong>
+            {availableValues.data && <span>{availableValues.data.count}</span>}
           </div>
-        </label>
-      )}
-      {isList && !dateRange && (
-        <label>
-          {t('filterValues')}
-          <Textarea
-            value={list}
-            rows={3}
-            aria-invalid={invalidList || undefined}
-            onChange={(event) => setList(event.target.value)}
-            required
+          <Input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={t('filterSearchValues')}
+            aria-label={t('filterSearchValues')}
           />
-          <small>{t('filterListHint', { limit: workbookFilterListLimit })}</small>
-          {date && <small>{t(dateTime ? 'filterDateTimeHint' : 'filterDateHint')}</small>}
-          {boolean && <small>{t('filterBooleanListHint')}</small>}
-          {invalidList && <small role="status">{t('filterListInvalid')}</small>}
-        </label>
-      )}
-      {needsValue && !isList && !dateRange && (
-        <label>
-          {t('filterValue')}
-          {boolean ? (
-            <SelectField aria-label={t('filterValue')} value={value} onValueChange={setValue}>
-              <SelectOption value="">{t('filterChooseValue')}</SelectOption>
-              <SelectOption value="true">{t('filterTrue')}</SelectOption>
-              <SelectOption value="false">{t('filterFalse')}</SelectOption>
-            </SelectField>
-          ) : (
-            <Input
-              type={numeric ? 'number' : dateTime ? 'datetime-local' : date ? 'date' : 'text'}
-              step={numeric || dateTime ? 'any' : undefined}
-              value={inputValue}
-              onChange={(event) => setValue(event.target.value)}
-              required={numeric || date || operator === 'like'}
-            />
+          {selected.length > 0 && (
+            <div className="nb-filter-selected">
+              {selected.map((item) => (
+                <button
+                  type="button"
+                  key={item}
+                  onClick={() => setSelected((items) => items.filter((entry) => entry !== item))}
+                  aria-label={`${t('removeNamed', { name: item })}`}
+                >
+                  {item} <X size={12} aria-hidden />
+                </button>
+              ))}
+            </div>
           )}
-          {operator === 'like' && <small>{t('filterPatternHint')}</small>}
-        </label>
+          {availableValues.isPending && <p role="status">{t('filterValuesLoading')}</p>}
+          {availableValues.isError && (
+            <p role="alert">
+              {t('filterValuesError')}{' '}
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                onClick={() => void availableValues.refetch()}
+              >
+                {t('catalogRetry')}
+              </Button>
+            </p>
+          )}
+          {availableValues.data && (
+            <>
+              <div
+                className="nb-filter-values-list"
+                role="group"
+                aria-label={t('filterAvailableValues')}
+              >
+                {matches.map((item) => {
+                  const text = String(item);
+                  return (
+                    <button
+                      type="button"
+                      key={text}
+                      aria-pressed={selected.includes(text)}
+                      onClick={() =>
+                        setSelected((items) =>
+                          multiple
+                            ? items.includes(text)
+                              ? items.filter((entry) => entry !== text)
+                              : [...items, text]
+                            : [text],
+                        )
+                      }
+                    >
+                      {text}
+                    </button>
+                  );
+                })}
+                {!matches.length && <p>{t('filterNoMatchingValues')}</p>}
+              </div>
+              {availableValues.data.count > availableValues.data.results.length && (
+                <p>{t('filterValuesLimited', { count: availableValues.data.results.length })}</p>
+              )}
+            </>
+          )}
+        </section>
       )}
       <div className="nb-workbook-filter-actions">
-        <Button type="submit" size="xs" disabled={!canApply}>
+        <Button type="button" variant="outline" onClick={onCancel} className="nb-filter-cancel">
+          {t('filterCancel')}
+        </Button>
+        <Button type="submit" disabled={needsValue && !selected.length} className="nb-filter-apply">
           {t('filterApply')}
         </Button>
       </div>
@@ -201,7 +231,6 @@ export const WorkbookFilterShelf = ({
   editor,
   onPick,
   onApply,
-  onApplyRange,
   onCancel,
   onRemove,
   onConfigure,
@@ -315,7 +344,7 @@ export const WorkbookFilterShelf = ({
       {editor && (
         <Dialog open onClose={onCancel} className="nb-workbook-filter-dialog">
           <header>
-            <DialogTitle>{t('filterEdit', { condition: editor.field.column })}</DialogTitle>
+            <DialogTitle>{t('filterDialogTitle')}</DialogTitle>
           </header>
           {editor.error ? (
             <>
@@ -328,10 +357,11 @@ export const WorkbookFilterShelf = ({
                 editor.condition ? filters.indexOf(editor.condition) : -1,
               ])}
               column={editor.field.column}
+              table={editor.field.table}
               type={editor.type}
               filter={editor.condition}
               onApply={onApply}
-              onApplyRange={onApplyRange}
+              onCancel={onCancel}
             />
           )}
         </Dialog>

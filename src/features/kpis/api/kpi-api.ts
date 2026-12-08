@@ -191,6 +191,8 @@ export interface KpiQuery {
   dimension: string;
   dimension_granularity?: 'exact' | 'day';
   measure?: string;
+  other_field?: string;
+  operator?: '+' | '*';
   aggregation: KpiAggregation;
   join_table_name?: string;
   join_type?: 'INNER' | 'LEFT';

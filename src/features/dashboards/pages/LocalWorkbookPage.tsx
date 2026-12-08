@@ -521,14 +521,26 @@ export const LocalWorkbookPage = ({
           onAggregationChange={(field, aggregation) =>
             updateSheetTable(sheet.id, (active) =>
               field === 'measure'
-                ? { ...active, aggregation }
-                : { ...active, aggregation: 'count', measure: '' },
+                ? {
+                    ...active,
+                    aggregation,
+                    ...(aggregation !== 'sum' ? { measureOperator: '', otherField: '' } : {}),
+                  }
+                : {
+                    ...active,
+                    aggregation: 'count',
+                    measure: '',
+                    measureOperator: '',
+                    otherField: '',
+                  },
             )
           }
           onClearAxis={(field) =>
             editSheet(sheet.id, {
               [field]: '',
-              ...(field === 'measure' ? { aggregation: 'count' } : {}),
+              ...(field === 'measure'
+                ? { aggregation: 'count', measureOperator: '', otherField: '' }
+                : {}),
             })
           }
           onEdit={(patch) => editSheet(sheet.id, patch)}

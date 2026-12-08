@@ -36,6 +36,9 @@ export const toKpiChartCreate = (sheet: Sheet, dimensionType?: string): KpiChart
     dimension: textOnly ? '' : sheet.dimension,
     ...(!textOnly && dateDimension ? { dimension_granularity: sheet.dimensionGranularity } : {}),
     ...(sheet.measure ? { measure: sheet.measure } : {}),
+    ...(sheet.measure && sheet.aggregation === 'sum' && sheet.measureOperator && sheet.otherField
+      ? { operator: sheet.measureOperator, other_field: sheet.otherField }
+      : {}),
     aggregation: sheet.measure ? sheet.aggregation : 'count',
     filters: sheet.filters,
     limit: 100,
@@ -67,6 +70,8 @@ export const toChartSheet = (chart: KpiChart, id: string): Sheet => {
     dimension: chart.dimension ?? '',
     dimensionGranularity: chart.dimension_granularity ?? 'exact',
     measure: chart.measure ?? '',
+    otherField: chart.other_field ?? '',
+    measureOperator: chart.operator ?? '',
     aggregation: chart.aggregation,
     filters: (chart.filters ?? []).filter((filter) =>
       workbookFilterOperators.some((operator) => operator === filter.operator),

@@ -14,6 +14,7 @@ import {
 import {
   isDateColumn,
   isMeasureColumn,
+  isNumericColumn,
   type Sheet,
 } from '@/features/dashboards/lib/local-workbook';
 import { useWorkbookCatalog } from '@/features/dashboards/lib/use-workbook-catalog';
@@ -77,6 +78,12 @@ export const WorkbookResult = ({
     (dimension || measure || textOnly) &&
     (textOnly || !sheet.dimension || dimension) &&
     (!sheet.measure || measure) &&
+    (!sheet.measureOperator ||
+      (sheet.aggregation === 'sum' &&
+        sheet.otherField &&
+        table.columns.some(
+          ({ name, type }) => name === normalizeField(sheet.otherField) && isNumericColumn(type),
+        ))) &&
     !missingFilterColumn
       ? {
           table_name: table.name,
@@ -85,6 +92,9 @@ export const WorkbookResult = ({
             ? { dimension_granularity: sheet.dimensionGranularity }
             : {}),
           ...(measure ? { measure: measure.name } : {}),
+          ...(measure && sheet.aggregation === 'sum' && sheet.measureOperator && sheet.otherField
+            ? { operator: sheet.measureOperator, other_field: normalizeField(sheet.otherField) }
+            : {}),
           aggregation: measure ? sheet.aggregation : 'count',
           limit: textOnly ? 1 : 100,
           filters: sheet.filters,
@@ -240,7 +250,7 @@ export const WorkbookResult = ({
   const muted = '#334155';
   const border = styles.getPropertyValue('--chart-border').trim() || '#e2e8f0';
   const surface = styles.getPropertyValue('--chart-surface').trim() || '#fff';
-  const grid = styles.getPropertyValue('--chart-grid').trim() || '#e2e8f0';
+  const grid = '#e2e8f0';
   const horizontal = sheet.transposed;
   const seriesType =
     chart === 'pie' || chart === 'donut'
@@ -268,7 +278,7 @@ export const WorkbookResult = ({
       backgroundColor: 'transparent',
       height: null,
       polar: chart === 'radar',
-      spacing: [24, 20, 20, 20],
+      spacing: [28, 28, 32, 28],
       style: { fontFamily: 'inherit' },
     },
     title: { text: '' },
@@ -280,32 +290,41 @@ export const WorkbookResult = ({
       align: 'right',
       verticalAlign: 'middle',
       layout: 'vertical',
-      itemStyle: { color: muted },
+      itemStyle: { color: muted, fontSize: '12px', fontWeight: '500' },
+      itemMarginTop: 6,
+      itemMarginBottom: 6,
+      padding: 12,
     },
     xAxis: {
       categories: rows.map(({ label }) => label),
       visible: sheet.showXAxis && chart !== 'pie',
       title: {
         text: horizontal ? measureTitle : categoryTitle,
+        margin: 20,
         style: { color: '#1e293b', fontSize: '14px', fontWeight: '600' },
       },
       lineColor: border,
       tickLength: 0,
-      labels: { style: { color: muted, fontSize: '12px' }, rotation: -90, autoRotation: undefined },
+      labels: {
+        style: { color: muted, fontSize: '12px' },
+        distance: 12,
+        autoRotation: [-45, -90],
+      },
     },
     yAxis: {
       visible: sheet.showYAxis && chart !== 'pie',
       min: chart === 'bar' && rows.every(({ value }) => value >= 0) ? 0 : undefined,
       title: {
         text: horizontal ? categoryTitle : measureTitle,
+        margin: 24,
         style: { color: '#1e293b', fontSize: '14px', fontWeight: '600' },
       },
       gridLineWidth: sheet.showGrid ? 1 : 0,
       gridLineColor: grid,
+      gridLineDashStyle: 'ShortDash',
       labels: {
         style: { color: muted, fontSize: '12px' },
-        align: 'center',
-        x: -18,
+        distance: 12,
         formatter() {
           return new Intl.NumberFormat(locale, {
             notation: 'compact',

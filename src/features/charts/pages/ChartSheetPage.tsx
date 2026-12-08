@@ -333,14 +333,26 @@ export const ChartSheetPage = ({ chartId }: { chartId?: number }) => {
           onAggregationChange={(field, aggregation) =>
             updateSheet((active) =>
               field === 'measure'
-                ? { ...active, aggregation }
-                : { ...active, aggregation: 'count', measure: '' },
+                ? {
+                    ...active,
+                    aggregation,
+                    ...(aggregation !== 'sum' ? { measureOperator: '', otherField: '' } : {}),
+                  }
+                : {
+                    ...active,
+                    aggregation: 'count',
+                    measure: '',
+                    measureOperator: '',
+                    otherField: '',
+                  },
             )
           }
           onClearAxis={(field) =>
             editSheet({
               [field]: '',
-              ...(field === 'measure' ? { aggregation: 'count' } : {}),
+              ...(field === 'measure'
+                ? { aggregation: 'count', measureOperator: '', otherField: '' }
+                : {}),
             })
           }
           onEdit={editSheet}

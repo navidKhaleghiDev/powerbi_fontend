@@ -40,6 +40,8 @@ const sheetSchema = sheetIdentity.extend({
   dimension: z.string(),
   dimensionGranularity: z.enum(dimensionGranularities).default('exact'),
   measure: z.string(),
+  otherField: z.string().default(''),
+  measureOperator: z.enum(['', '+', '*']).default(''),
   aggregation: z.enum(workbookAggregations).default('sum'),
   filters: z
     .array(

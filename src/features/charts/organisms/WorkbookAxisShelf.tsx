@@ -1,24 +1,37 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
-import { Check, ChevronDown, Columns3, Rows3, X } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { Calculator, Check, ChevronDown, Columns3, Rows3, X } from 'lucide-react';
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
-import { workbookAggregations, type AxisShelf } from '@/features/dashboards/lib/local-workbook';
+import {
+  getSemanticModelTables,
+  semanticCatalogTable,
+} from '@/features/dashboards/api/saved-semantic-models';
+import {
+  isNumericColumn,
+  workbookAggregations,
+  type AxisShelf,
+  type Sheet,
+} from '@/features/dashboards/lib/local-workbook';
 import {
   fieldType,
   parseCatalogField,
   type CatalogField,
 } from '@/features/dashboards/lib/workbook-drag';
+import { getMartColumns, type KpiAggregation } from '@/features/kpis/api/kpi-api';
 import { IconTooltip } from '@/shared/components/molecules/icon-tooltip';
 import { Button } from '@/shared/ui/atoms/button/button';
-
-import type { KpiAggregation } from '@/features/kpis/api/kpi-api';
+import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
+import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
 export const WorkbookAxisShelf = ({
   shelf,
   value,
   kind,
   aggregation,
+  sheet,
+  onEdit,
   onAssign,
   onAggregationChange,
   onClear,
@@ -28,6 +41,8 @@ export const WorkbookAxisShelf = ({
   value: string;
   kind: 'dimension' | 'measure';
   aggregation: KpiAggregation;
+  sheet: Sheet;
+  onEdit: (patch: Partial<Sheet>) => void;
   onAssign: (field: CatalogField, shelf: AxisShelf) => void;
   onAggregationChange: (aggregation: KpiAggregation) => void;
   onClear: () => void;
@@ -36,6 +51,21 @@ export const WorkbookAxisShelf = ({
   const t = useTranslations('localWorkbook');
   const dir = useLocale() === 'fa' ? 'rtl' : 'ltr';
   const [active, setActive] = useState(false);
+  const [calculationOpen, setCalculationOpen] = useState(false);
+  const semanticId = /^semantic:(\d+)$/.exec(sheet.table)?.[1];
+  const fields = useQuery({
+    queryKey: ['arithmetic-fields', sheet.table],
+    queryFn: async ({ signal }) =>
+      semanticId
+        ? semanticCatalogTable(
+            Number(semanticId),
+            await getSemanticModelTables(Number(semanticId), signal),
+          ).columns
+        : (await getMartColumns(sheet.table, signal)).columns,
+    enabled: calculationOpen && Boolean(sheet.table),
+    retry: false,
+    meta: { errorPresentation: 'inline' },
+  });
   const Icon = shelf === 'columns' ? Columns3 : Rows3;
 
   return (
@@ -132,6 +162,19 @@ export const WorkbookAxisShelf = ({
               </DropdownMenu.Content>
             </DropdownMenu.Portal>
           </DropdownMenu.Root>
+          {kind === 'measure' && aggregation === 'sum' && (
+            <IconTooltip label={t('measureCalculation')}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                aria-label={t('measureCalculation')}
+                onClick={() => setCalculationOpen(true)}
+              >
+                <Calculator aria-hidden />
+              </Button>
+            </IconTooltip>
+          )}
           <IconTooltip label={t('removeNamed', { name: value })}>
             <Button type="button" variant="ghost" size="icon-xs" onClick={onClear}>
               <X aria-hidden />
@@ -139,6 +182,55 @@ export const WorkbookAxisShelf = ({
           </IconTooltip>
         </span>
       )}
+      <Dialog
+        open={calculationOpen}
+        onClose={() => setCalculationOpen(false)}
+        className="w-[min(28rem,calc(100vw-32px))]"
+      >
+        <header>
+          <DialogTitle>{t('measureCalculation')}</DialogTitle>
+        </header>
+        <div className="grid gap-4">
+          <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-700" dir="auto">
+            {value}
+          </p>
+          <label className="grid gap-2 text-sm font-medium">
+            {t('measureCalculation')}
+            <SelectField
+              value={sheet.measureOperator || 'none'}
+              onValueChange={(choice) =>
+                onEdit({
+                  measureOperator: choice === '+' || choice === '*' ? choice : '',
+                  ...(choice === 'none' ? { otherField: '' } : {}),
+                })
+              }
+            >
+              <SelectOption value="none">{t('measureOnly')}</SelectOption>
+              <SelectOption value="*">{t('measureMultiply')}</SelectOption>
+              <SelectOption value="+">{t('measureAdd')}</SelectOption>
+            </SelectField>
+          </label>
+          {sheet.measureOperator && (
+            <label className="grid gap-2 text-sm font-medium">
+              {t('measureOtherField')}
+              <SelectField
+                value={sheet.otherField || 'none'}
+                onValueChange={(choice) => onEdit({ otherField: choice === 'none' ? '' : choice })}
+              >
+                <SelectOption value="none">{t('measureChooseField')}</SelectOption>
+                {fields.data
+                  ?.filter((column) => isNumericColumn(column.type))
+                  .map((column) => (
+                    <SelectOption key={column.name} value={column.name}>
+                      {column.name}
+                    </SelectOption>
+                  ))}
+              </SelectField>
+              {fields.isError && <small role="alert">{t('catalogUnavailable')}</small>}
+            </label>
+          )}
+        </div>
+      </Dialog>
     </div>
   );
 };

@@ -199,6 +199,8 @@ export const ChartEditorPage = ({
                   value={sheet[field]}
                   kind={field}
                   aggregation={sheet.aggregation}
+                  sheet={sheet}
+                  onEdit={onEdit}
                   onAssign={onAssignColumn}
                   onAggregationChange={(aggregation) => onAggregationChange(field, aggregation)}
                   onClear={() => onClearAxis(field)}

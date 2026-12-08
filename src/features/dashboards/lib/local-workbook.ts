@@ -63,6 +63,8 @@ export interface Sheet {
   dimension: string;
   dimensionGranularity: (typeof dimensionGranularities)[number];
   measure: string;
+  otherField: string;
+  measureOperator: '' | '+' | '*';
   aggregation: KpiAggregation;
   filters: WorkbookFilter[];
   transposed: boolean;
@@ -109,6 +111,8 @@ export const blankSheet = (id: string, name: string): Sheet => ({
   dimension: '',
   dimensionGranularity: 'exact',
   measure: '',
+  otherField: '',
+  measureOperator: '',
   aggregation: 'sum',
   filters: [],
   transposed: false,
@@ -223,6 +227,7 @@ export const placeAxisField = (
     table,
     transposed,
     filters: switchingTable ? [] : sheet.filters,
+    ...(switchingTable ? { otherField: '', measureOperator: '' as const } : {}),
     [role]: column.name,
     [other]: switchingTable || sheet.transposed !== transposed ? '' : sheet[other],
     aggregation:

@@ -15494,8 +15494,9 @@ body.workspace-canvas
 }
 
 .nb-chart-recommendation {
-  inset-inline-end: auto;
-  inset-inline-start: auto;
+  inset-inline: auto;
+  left: 24px;
+  right: auto;
   border-radius: 12px;
   box-shadow: 0 12px 32px rgb(15 23 42 / 18%);
 }
@@ -15504,4 +15505,130 @@ body.workspace-canvas
     left: 16px;
     top: 72px;
   }
+}
+
+/* Field filter value picker */
+body.workspace-canvas .app-dialog.nb-workbook-filter-dialog {
+  width: min(36rem, calc(100vw - 32px));
+  max-height: min(90dvh, 52rem);
+  padding: 24px;
+  background: #fff;
+  color: #172033;
+}
+.nb-workbook-filter-dialog .nb-workbook-filter-editor {
+  gap: 16px;
+}
+.nb-workbook-filter-dialog .nb-workbook-filter-editor > label {
+  display: grid;
+  gap: 6px;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 600;
+}
+.nb-workbook-filter-dialog .nb-workbook-filter-name {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f3f6fb;
+  color: #34445d;
+}
+.nb-filter-values {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+.nb-filter-values-heading,
+.nb-filter-values-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  color: #52627a;
+}
+.nb-filter-values-list {
+  display: grid;
+  max-height: 180px;
+  overflow-y: auto;
+  gap: 4px;
+}
+.nb-filter-values-list button {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: #fff;
+  color: #25334b;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.nb-filter-values-list button:hover,
+.nb-filter-values-list button[aria-pressed='true'] {
+  border-color: #9db6ed;
+  background: #eaf1ff;
+  color: #2647b1;
+}
+.nb-filter-values-list button:focus-visible {
+  outline: 2px solid #2647b1;
+  outline-offset: -2px;
+}
+.nb-workbook-filter-dialog .nb-workbook-filter-actions {
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.nb-workbook-filter-dialog .nb-workbook-filter-editor {
+  gap: 18px;
+}
+.nb-workbook-filter-dialog .nb-workbook-filter-name {
+  font-weight: 600;
+  padding: 12px 14px;
+  border: 1px solid #e3eaf5;
+}
+.nb-workbook-filter-dialog .nb-filter-values {
+  padding: 16px;
+  background: #f8fafc;
+}
+.nb-filter-selected {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.nb-filter-selected button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #bfd0f2;
+  border-radius: 999px;
+  background: #eaf1ff;
+  color: #2647b1;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+.nb-filter-values-list {
+  max-height: 220px;
+}
+body.workspace-canvas .nb-workbook-filter-dialog .nb-workbook-filter-actions .nb-filter-cancel {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid #e2b9bd !important;
+  background: #fff !important;
+  color: #b42332 !important;
+}
+body.workspace-canvas .nb-workbook-filter-dialog .nb-workbook-filter-actions .nb-filter-apply {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid #2647b1 !important;
+  background: #2647b1 !important;
+  color: #fff !important;
+}
+body.workspace-canvas
+  .nb-workbook-filter-dialog
+  .nb-workbook-filter-actions
+  .nb-filter-apply:disabled {
+  opacity: 0.5;
 }

@@ -29,6 +29,8 @@ export const API_KPIS_SEMANTIC_MODELS_ID_CREATE_CHART = (id: number): string =>
   `${API_KPIS_SEMANTIC_MODELS}${encodeURIComponent(id)}/create-chart/`;
 export const API_KPIS_SEMANTIC_MODELS_ID_QUERY = (id: number): string =>
   `${API_KPIS_SEMANTIC_MODELS}${encodeURIComponent(id)}/query/`;
+export const API_KPIS_SEMANTIC_MODELS_ID_VALUES = (id: number): string =>
+  `${API_KPIS_SEMANTIC_MODELS}${encodeURIComponent(id)}/values/`;
 export const API_KPIS_SEMANTIC_MODELS_ID_PREVIEW_FORMAT = (
   id: number,
   format: 'yaml' | 'json',
@@ -40,6 +42,8 @@ export const API_KPIS_MARTS_NAME = (name: string): string =>
   `${API_KPIS_MARTS}${encodeURIComponent(name)}/`;
 export const API_KPIS_MARTS_NAME_COLUMNS = (name: string): string =>
   `${API_KPIS_MARTS_NAME(name)}columns/`;
+export const API_KPIS_MARTS_NAME_VALUES = (name: string): string =>
+  `${API_KPIS_MARTS_NAME(name)}values/`;
 
 //Database Query
 export const API_KPIS_QUERY = '/kpis/query/';

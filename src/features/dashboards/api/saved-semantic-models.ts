@@ -54,7 +54,10 @@ export const semanticCatalogTable = (id: number, tables: KpiTable[]): KpiTable =
 
 export const querySemanticModel = async (
   id: number,
-  query: Pick<Sheet, 'dimension' | 'measure' | 'aggregation' | 'filters'> & {
+  query: Pick<
+    Sheet,
+    'dimension' | 'measure' | 'aggregation' | 'filters' | 'otherField' | 'measureOperator'
+  > & {
     dimensionGranularity?: Sheet['dimensionGranularity'];
   },
   signal?: AbortSignal,
@@ -67,6 +70,9 @@ export const querySemanticModel = async (
         ? { dimension_granularity: query.dimensionGranularity }
         : {}),
       ...(query.measure ? { measure: semanticFieldName(query.measure, 0) } : {}),
+      ...(query.measure && query.aggregation === 'sum' && query.measureOperator && query.otherField
+        ? { operator: query.measureOperator, other_field: semanticFieldName(query.otherField, 0) }
+        : {}),
       aggregation: query.measure ? query.aggregation : 'count',
       filters: query.filters.map((filter) => ({
         ...filter,

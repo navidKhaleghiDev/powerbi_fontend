@@ -21,6 +21,8 @@ export const isSheetReadyToSave = (sheet?: Sheet): boolean =>
     sheet.widgetTitle.trim() &&
     sheet.table &&
     (sheet.dimension || sheet.measure || sheet.chart === 'text' || sheet.chart === 'automatic') &&
+    (!sheet.measureOperator ||
+      (sheet.measure && sheet.aggregation === 'sum' && sheet.otherField)) &&
     parseChartInfo(sheet.infoJson),
   );
 
