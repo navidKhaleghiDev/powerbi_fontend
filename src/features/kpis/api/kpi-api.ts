@@ -251,6 +251,7 @@ export interface KpiResult {
   success: boolean;
   x: unknown[];
   y: unknown[];
+  query?: string;
   message?: string;
 }
 
@@ -260,6 +261,8 @@ const assertKpiResult = (result: KpiResult): KpiResult => {
   if (!result.success) throw new Error(result.message || 'KPI query failed');
   if (!Array.isArray(result.x) || !Array.isArray(result.y))
     throw new Error('The KPI response has an unexpected format');
+  if (result.query !== undefined && typeof result.query !== 'string')
+    throw new Error('The KPI query response has an unexpected format');
   return result;
 };
 

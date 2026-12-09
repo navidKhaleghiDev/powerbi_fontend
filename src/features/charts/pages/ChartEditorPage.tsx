@@ -77,6 +77,7 @@ export const ChartEditorPage = ({
   const nameErrorId = useId();
   const nameInvalid = attemptedSave && !sheet.widgetTitle.trim();
   const [catalogWidth, setCatalogWidth] = useState(240);
+  const preferredSemanticModelId = /^semantic:(\d+)$/.exec(sheet.table)?.[1];
 
   return (
     <>
@@ -147,7 +148,12 @@ export const ChartEditorPage = ({
             } as CSSProperties
           }
         >
-          <WorkbookTableCatalog onColumnPick={onAssignColumn} />
+          <WorkbookTableCatalog
+            preferredSemanticModelId={
+              preferredSemanticModelId ? Number(preferredSemanticModelId) : undefined
+            }
+            onColumnPick={onAssignColumn}
+          />
           <div
             className="nb-catalog-resizer"
             role="separator"
@@ -221,28 +227,34 @@ export const ChartEditorPage = ({
             />
             <WorkbookSheetSettings sheet={sheet} dimensionType={dimensionType} onEdit={onEdit} />
             <div className="nb-workbook-plot">
-              <header className="nb-chart-preview-heading">
-                <input
-                  ref={nameInput}
-                  aria-label={t('chartName')}
-                  aria-invalid={nameInvalid || undefined}
-                  aria-describedby={nameInvalid ? nameErrorId : undefined}
-                  value={sheet.widgetTitle}
-                  placeholder={t('chartName')}
-                  required
-                  maxLength={100}
-                  dir={locale === 'fa' ? 'rtl' : 'ltr'}
-                  onChange={(event) =>
-                    onEdit({ name: event.target.value, widgetTitle: event.target.value })
-                  }
-                />
-                {nameInvalid && (
-                  <p id={nameErrorId} className="nb-chart-name-error" role="alert">
-                    {t('chartNameRequired')}
-                  </p>
-                )}
-              </header>
-              <WorkbookResult key={sheet.id} sheet={sheet} />
+              <WorkbookResult
+                key={sheet.id}
+                sheet={sheet}
+                onEdit={onEdit}
+                header={
+                  <header className="nb-chart-preview-heading">
+                    <input
+                      ref={nameInput}
+                      aria-label={t('chartName')}
+                      aria-invalid={nameInvalid || undefined}
+                      aria-describedby={nameInvalid ? nameErrorId : undefined}
+                      value={sheet.widgetTitle}
+                      placeholder={t('chartName')}
+                      required
+                      maxLength={100}
+                      dir={locale === 'fa' ? 'rtl' : 'ltr'}
+                      onChange={(event) =>
+                        onEdit({ name: event.target.value, widgetTitle: event.target.value })
+                      }
+                    />
+                    {nameInvalid && (
+                      <p id={nameErrorId} className="nb-chart-name-error" role="alert">
+                        {t('chartNameRequired')}
+                      </p>
+                    )}
+                  </header>
+                }
+              />
             </div>
           </div>
         </div>

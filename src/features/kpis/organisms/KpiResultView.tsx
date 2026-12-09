@@ -24,11 +24,13 @@ export const KpiResultView = ({
   title,
   kind,
   onSelectValue,
+  dashboard = false,
 }: {
   result: KpiResult;
   title: string;
   kind: KpiChartType;
   onSelectValue?: (value: string) => void;
+  dashboard?: boolean;
 }) => {
   const t = useTranslations('kpis');
   const locale = useLocale();
@@ -115,7 +117,7 @@ export const KpiResultView = ({
           kind={kind === 'pie' ? 'pie' : kind}
           title={title}
           rows={rows}
-          dashboard
+          dashboard={dashboard}
           onSelectValue={onSelectValue}
         />
       </Suspense>
@@ -166,12 +168,12 @@ export const DashboardChartPreview = (props: ComponentProps<typeof KpiResultView
           }
         }}
       >
-        <KpiResultView result={props.result} title={props.title} kind={props.kind} />
+        <KpiResultView result={props.result} title={props.title} kind={props.kind} dashboard />
       </div>
       <Dialog open={open} onClose={() => setOpen(false)} className="w-4xl">
         <DialogTitle className="mb-4 pe-10 text-lg font-semibold">{props.title}</DialogTitle>
         <div className="[&_.workspace-chart-canvas]:h-[clamp(16rem,55dvh,36rem)]">
-          {open && <KpiResultView {...props} />}
+          {open && <KpiResultView {...props} dashboard />}
         </div>
       </Dialog>
     </>

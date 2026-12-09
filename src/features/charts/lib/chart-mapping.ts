@@ -1,5 +1,6 @@
 import {
   blankSheet,
+  circularChartVariants,
   chartTypes,
   isDateColumn,
   workbookFilterOperators,
@@ -46,8 +47,25 @@ export const toKpiChartCreate = (sheet: Sheet, dimensionType?: string): KpiChart
       ...info,
       chart_type: chartType,
       editor_chart_type: sheet.chart,
+      circular_chart_variant: sheet.circularChartVariant,
       x_label: sheet.xAxisTitle,
       y_label: sheet.yAxisTitle,
+      color: sheet.color,
+      pie_slice_colors: sheet.pieSliceColors,
+      show_grid: sheet.showGrid,
+      show_legend: sheet.showLegend,
+      show_values: sheet.showValues,
+      show_max_indicator: sheet.showMaxIndicator,
+      show_min_indicator: sheet.showMinIndicator,
+      show_tooltip: sheet.showTooltip,
+      show_x_axis: sheet.showXAxis,
+      show_y_axis: sheet.showYAxis,
+      bar_radius: sheet.barRadius,
+      bar_min_line: sheet.barMinLine,
+      bar_max_line: sheet.barMaxLine,
+      line_tension: sheet.lineTension,
+      point_radius: sheet.pointRadius,
+      line_width: sheet.lineWidth,
     },
   };
 };
@@ -58,9 +76,23 @@ export const toKpiChartUpdate = (sheet: Sheet, dimensionType?: string): KpiChart
 };
 
 export const toChartSheet = (chart: KpiChart, id: string): Sheet => {
+  const info = chart.info ?? {};
+  const numberSetting = (key: string, fallback: number, min: number, max: number) => {
+    const value = Number(info[key]);
+    return Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback;
+  };
   const chartKind = chart.info?.chart_type ?? chart.info?.type;
   const editorChart = chart.info?.editor_chart_type;
   const savedEditorChart = chartTypes.find((item) => item === editorChart);
+  const resolvedEditorChart = savedEditorChart === 'automatic' ? undefined : savedEditorChart;
+  const savedPieSliceColors =
+    info.pie_slice_colors && typeof info.pie_slice_colors === 'object'
+      ? Object.fromEntries(
+          Object.entries(info.pie_slice_colors).filter(
+            ([, value]) => typeof value === 'string' && /^#[\da-f]{6}$/i.test(value),
+          ),
+        )
+      : {};
   return {
     ...blankSheet(id, chart.title),
     savedChartId: chart.id,
@@ -77,14 +109,33 @@ export const toChartSheet = (chart: KpiChart, id: string): Sheet => {
       workbookFilterOperators.some((operator) => operator === filter.operator),
     ),
     chart:
-      savedEditorChart ??
+      resolvedEditorChart ??
       (chartKind === 'line' || chartKind === 'pie' || chartKind === 'table'
         ? chartKind
         : chartKind === 'number'
           ? 'text'
           : 'bar'),
-    infoJson: JSON.stringify(chart.info ?? {}),
-    xAxisTitle: chart.info?.x_label ?? '',
-    yAxisTitle: chart.info?.y_label ?? '',
+    infoJson: JSON.stringify(info),
+    color: typeof info.color === 'string' ? info.color : blankSheet(id, chart.title).color,
+    circularChartVariant:
+      circularChartVariants.find((variant) => variant === info.circular_chart_variant) ??
+      blankSheet(id, chart.title).circularChartVariant,
+    pieSliceColors: savedPieSliceColors,
+    xAxisTitle: typeof info.x_label === 'string' ? info.x_label : '',
+    yAxisTitle: typeof info.y_label === 'string' ? info.y_label : '',
+    showGrid: typeof info.show_grid === 'boolean' ? info.show_grid : true,
+    showLegend: typeof info.show_legend === 'boolean' ? info.show_legend : true,
+    showValues: typeof info.show_values === 'boolean' ? info.show_values : false,
+    showMaxIndicator: typeof info.show_max_indicator === 'boolean' ? info.show_max_indicator : true,
+    showMinIndicator: typeof info.show_min_indicator === 'boolean' ? info.show_min_indicator : true,
+    showTooltip: typeof info.show_tooltip === 'boolean' ? info.show_tooltip : true,
+    showXAxis: typeof info.show_x_axis === 'boolean' ? info.show_x_axis : true,
+    showYAxis: typeof info.show_y_axis === 'boolean' ? info.show_y_axis : true,
+    barRadius: numberSetting('bar_radius', 14, 0, 24),
+    barMinLine: typeof info.bar_min_line === 'string' ? info.bar_min_line : '',
+    barMaxLine: typeof info.bar_max_line === 'string' ? info.bar_max_line : '',
+    lineTension: numberSetting('line_tension', 0, 0, 0.5),
+    pointRadius: numberSetting('point_radius', 3, 0, 12),
+    lineWidth: numberSetting('line_width', 2, 1, 5),
   };
 };

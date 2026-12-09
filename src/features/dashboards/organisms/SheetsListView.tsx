@@ -85,17 +85,6 @@ export const SheetsListView = ({
                   type="button"
                   onClick={() => onOpen(chart.id)}
                 >
-                  <span className="nb-dashboard-overview-simple-preview" aria-hidden="true">
-                    <span className="nb-dashboard-overview-simple-bars">
-                      <i />
-                      <i />
-                      <i />
-                      <i />
-                      <i />
-                      <i />
-                      <i />
-                    </span>
-                  </span>
                   <strong>{chart.title}</strong>
                   <span>{chart.description || overview('openSheet')}</span>
                 </button>

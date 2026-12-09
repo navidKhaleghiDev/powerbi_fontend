@@ -19,45 +19,13 @@ import {
   deleteKpiDashboard,
   listKpiCharts,
   listKpiDashboards,
-  getKpiChart,
-  getKpiDashboard,
 } from '@/features/kpis/api/kpi-api';
 import { CreateKpiDashboardForm } from '@/features/kpis/organisms/CreateKpiDashboardForm';
-import { KpiResultView } from '@/features/kpis/organisms/KpiResultView';
 import { IconTooltip } from '@/shared/components/molecules/icon-tooltip';
 import { useOutsideClick } from '@/shared/hooks/useOutsideClick';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 import { SegmentedTabs } from '@/shared/ui/molecules/segmented-tabs/segmented-tabs';
-
-const PreviewSkeleton = ({ label }: { label: string }) => (
-  <div className="nb-preview-skeleton" role="status" aria-label={label}>
-    <span className="nb-preview-skeleton-title" />
-    <span className="nb-preview-skeleton-chart" />
-  </div>
-);
-
-const OverviewChartPreview = ({ chartId, title }: { chartId: number; title: string }) => {
-  const t = useTranslations('kpis');
-  const result = useQuery({
-    queryKey: ['kpi-chart', chartId, []],
-    queryFn: ({ signal }) => getKpiChart(chartId, signal),
-  });
-  return (
-    <section className="nb-overview-modal-chart">
-      <h3>{title}</h3>
-      {result.isPending && <PreviewSkeleton label={t('loading')} />}
-      {result.isError && <p role="alert">{result.error.message}</p>}
-      {result.data && (
-        <KpiResultView
-          result={result.data.query}
-          title={title}
-          kind={result.data.chart.info?.chart_type ?? result.data.chart.info?.type ?? 'bar'}
-        />
-      )}
-    </section>
-  );
-};
 
 export const DashboardOverview = ({
   mode = 'overview',
@@ -87,20 +55,8 @@ export const DashboardOverview = ({
   const profile = useUserProfile();
   const client = useQueryClient();
   const navigate = useNavigate();
-  const [preview, setPreview] = useState<{
-    kind: 'dashboard' | 'chart';
-    id: number;
-    title: string;
-    description: string | null;
-  } | null>(null);
-  const previewDashboard = useQuery({
-    queryKey: ['kpi-dashboard', preview?.id],
-    queryFn: ({ signal }) => getKpiDashboard(preview?.id ?? 0, signal),
-    enabled: preview?.kind === 'dashboard',
-  });
   const [deleting, setDeleting] = useState<{ id: number; title: string } | null>(null);
   const [deletingChart, setDeletingChart] = useState<{ id: number; title: string } | null>(null);
-  const [reportsTab, setReportsTab] = useState<'dashboards' | 'sheets'>(initialTab);
   const [createMenuOpen, setCreateMenuOpen] = useState(false);
   const [createDashboardOpen, setCreateDashboardOpen] = useState(false);
   const createMenuRef = useRef<HTMLDivElement>(null);
@@ -235,8 +191,15 @@ export const DashboardOverview = ({
           <SegmentedTabs
             ariaLabel={overview('reportsSections')}
             idPrefix="reports"
-            value={reportsTab}
-            onValueChange={setReportsTab}
+            value={initialTab}
+            onValueChange={(tab) => {
+              void navigate({
+                to: '/$locale/reports',
+                params: { locale },
+                search: { tab: tab === 'sheets' ? 'sheets' : undefined },
+                replace: true,
+              });
+            }}
             tabs={[
               {
                 value: 'dashboards',
@@ -253,7 +216,7 @@ export const DashboardOverview = ({
             ]}
           />
         )}
-        {(mode !== 'reports' || reportsTab === 'dashboards') && (
+        {(mode !== 'reports' || initialTab === 'dashboards') && (
           <section
             id={mode === 'reports' ? 'reports-dashboards-panel' : undefined}
             role={mode === 'reports' ? 'tabpanel' : undefined}
@@ -299,14 +262,7 @@ export const DashboardOverview = ({
                     className="nb-dashboard-overview-open"
                     type="button"
                     aria-label={`${t('openDashboard')}: ${dashboard.title}`}
-                    onClick={() =>
-                      setPreview({
-                        kind: 'dashboard',
-                        id: dashboard.id,
-                        title: dashboard.title,
-                        description: dashboard.description,
-                      })
-                    }
+                    onClick={() => onOpen(dashboard.id)}
                   >
                     <span
                       className="nb-dashboard-overview-preview"
@@ -357,7 +313,7 @@ export const DashboardOverview = ({
             </div>
           </section>
         )}
-        {(mode !== 'reports' || reportsTab === 'sheets') && (
+        {(mode !== 'reports' || initialTab === 'sheets') && (
           <section
             id={mode === 'reports' ? 'reports-sheets-panel' : undefined}
             role={mode === 'reports' ? 'tabpanel' : undefined}
@@ -390,14 +346,7 @@ export const DashboardOverview = ({
                     <button
                       className="nb-dashboard-overview-simple-card"
                       type="button"
-                      onClick={() =>
-                        setPreview({
-                          kind: 'chart',
-                          id: chart.id,
-                          title: chart.title,
-                          description: chart.description,
-                        })
-                      }
+                      onClick={() => onOpenChart(chart.id)}
                     >
                       <span
                         className="nb-dashboard-overview-simple-preview"
@@ -439,53 +388,6 @@ export const DashboardOverview = ({
             ) : null}
           </section>
         )}
-        <Dialog
-          open={Boolean(preview)}
-          onClose={() => setPreview(null)}
-          className="nb-overview-preview-dialog"
-        >
-          <header>
-            <DialogTitle>{preview?.title}</DialogTitle>
-            {preview?.description && <p>{preview.description}</p>}
-          </header>
-          {preview?.kind === 'dashboard' && previewDashboard.isPending && (
-            <div className="nb-overview-modal-grid">
-              <PreviewSkeleton label={t('loading')} />
-              <PreviewSkeleton label={t('loading')} />
-            </div>
-          )}
-          {preview?.kind === 'dashboard' && previewDashboard.isError && (
-            <p role="alert">{previewDashboard.error.message}</p>
-          )}
-          <div className="nb-overview-modal-grid">
-            {preview?.kind === 'dashboard' ? (
-              previewDashboard.data?.charts.map((chart) => (
-                <OverviewChartPreview key={chart.id} chartId={chart.id} title={chart.title} />
-              ))
-            ) : preview?.kind === 'chart' ? (
-              <OverviewChartPreview chartId={preview.id} title={preview.title} />
-            ) : null}
-            {preview?.kind === 'dashboard' && previewDashboard.data?.charts.length === 0 && (
-              <p>{t('noResults')}</p>
-            )}
-          </div>
-          <footer className="app-confirm-actions">
-            <Button type="button" variant="outline" onClick={() => setPreview(null)}>
-              {locale === 'fa' ? 'بستن' : 'Close'}
-            </Button>
-            <Button
-              type="button"
-              onClick={() => {
-                if (!preview) return;
-                if (preview.kind === 'dashboard') onOpen(preview.id);
-                else onOpenChart(preview.id);
-                setPreview(null);
-              }}
-            >
-              {preview?.kind === 'dashboard' ? t('openDashboard') : overview('openSheet')}
-            </Button>
-          </footer>
-        </Dialog>
         <Dialog
           open={createDashboardOpen}
           onClose={() => setCreateDashboardOpen(false)}

@@ -97,6 +97,8 @@ const FilterEditor = ({
   );
   const toScalar = (item: string): WorkbookFilterScalar =>
     numeric ? Number(item) : boolean ? item.toLowerCase() === 'true' : item;
+  const customValue = search.trim();
+  const customAlreadyAvailable = options.some((item) => String(item) === customValue);
 
   return (
     <form
@@ -140,7 +142,6 @@ const FilterEditor = ({
         <section className="nb-filter-values" aria-label={t('filterValue')}>
           <div className="nb-filter-values-heading">
             <strong>{t('filterValue')}</strong>
-            {availableValues.data && <span>{availableValues.data.count}</span>}
           </div>
           <Input
             type="search"
@@ -149,6 +150,24 @@ const FilterEditor = ({
             placeholder={t('filterSearchValues')}
             aria-label={t('filterSearchValues')}
           />
+          {customValue && !customAlreadyAvailable && (
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              onClick={() =>
+                setSelected((items) =>
+                  multiple
+                    ? items.includes(customValue)
+                      ? items
+                      : [...items, customValue]
+                    : [customValue],
+                )
+              }
+            >
+              {t('filterUseCustomValue', { value: customValue })}
+            </Button>
+          )}
           {selected.length > 0 && (
             <div className="nb-filter-selected">
               {selected.map((item) => (

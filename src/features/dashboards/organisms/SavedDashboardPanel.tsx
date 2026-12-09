@@ -1,8 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChartNoAxesCombined, GripVertical, List, Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
-import { useTranslations } from 'use-intl';
+import { useEffect, useState } from 'react';
+import { useLocale, useTranslations } from 'use-intl';
 
+import { toChartSheet } from '@/features/charts/lib/chart-mapping';
+import { WorkbookResult } from '@/features/charts/organisms/WorkbookResult';
 import {
   detachKpiChart,
   getKpiChart,
@@ -17,7 +19,6 @@ import {
   dashboardChartDragType,
   DashboardChartManager,
 } from '@/features/kpis/organisms/DashboardChartManager';
-import { DashboardChartPreview } from '@/features/kpis/organisms/KpiResultView';
 import { confirmDestructiveAction } from '@/shared/lib/confirm-destructive-action';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
@@ -70,15 +71,14 @@ const SavedChartCard = ({
     queryFn: ({ signal }) => getKpiChart(chart.id, signal, selections),
     refetchInterval: refreshSeconds > 0 ? refreshSeconds * 1000 : false,
   });
-  const isSummary =
-    result.data?.query.x.length === 1 && String(result.data.query.x[0]).toLowerCase() === 'total';
+  const sheet = result.data ? toChartSheet(result.data.chart, `dashboard-chart-${chart.id}`) : null;
   return (
     <section
       id={`dashboard-chart-${chart.id}`}
-      className="nb-workbook-saved-chart flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 focus-within:border-slate-300 focus-within:shadow-md hover:border-slate-300 hover:shadow-md [&_.kpi-reference-copy>span]:hidden"
+      className="nb-workbook-saved-chart flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 p-4 shadow-sm transition duration-200 focus-within:border-slate-300 focus-within:shadow-md hover:border-slate-300 hover:shadow-md [&_.kpi-reference-copy>span]:hidden"
       style={{
         gridColumn: `span ${size.width}`,
-        minHeight: `${isSummary && !editing ? 9 : size.height * 15}rem`,
+        minHeight: `${14 + size.height * 12}rem`,
       }}
       onDragOver={(event) => {
         if (editing) event.preventDefault();
@@ -137,10 +137,11 @@ const SavedChartCard = ({
       {result.isPending && <p role="status">{t('loading')}</p>}
       {result.isError && <p role="alert">{result.error.message}</p>}
       {result.data && (
-        <DashboardChartPreview
-          result={result.data.query}
-          title={chart.title}
-          kind={chart.info?.chart_type ?? chart.info?.type ?? 'bar'}
+        <WorkbookResult
+          sheet={sheet!}
+          refreshSeconds={refreshSeconds}
+          dashboard
+          queryResult={result.data.query}
           onSelectValue={(value) => chart.dimension && onSelectValue(chart.dimension, value)}
         />
       )}
@@ -167,6 +168,7 @@ export const SavedDashboardPanel = ({
   const management = useTranslations('chartManagement');
   const local = useTranslations('localWorkbook');
   const overview = useTranslations('overviewHome');
+  const locale = useLocale();
   const client = useQueryClient();
   const [draggedChartId, setDraggedChartId] = useState<number | null>(null);
   const [filterSelections, setFilterSelections] = useState<KpiChartFilterSelection[]>([]);
@@ -176,10 +178,25 @@ export const SavedDashboardPanel = ({
   const dashboardId = selectedId;
   const [actionError, setActionError] = useState('');
   const [chooseExistingOpen, setChooseExistingOpen] = useState(false);
+  const [selectedExistingChartId, setSelectedExistingChartId] = useState<number | null>(null);
   const availableSheets = useQuery({
     queryKey: ['kpi-charts'],
     queryFn: ({ signal }) => listKpiCharts(signal),
     enabled: chooseExistingOpen,
+    meta: { errorPresentation: 'inline' },
+  });
+  const dashboard = useQuery({
+    queryKey: ['kpi-dashboard', dashboardId],
+    queryFn: ({ signal }) => getKpiDashboard(dashboardId ?? 0, signal),
+    enabled: dashboardId !== null,
+  });
+  const availableSheetsToAdd = (availableSheets.data ?? []).filter(
+    (chart) => !dashboard.data?.charts.some((attachedChart) => attachedChart.id === chart.id),
+  );
+  const selectedExistingChart = useQuery({
+    queryKey: ['kpi-chart', selectedExistingChartId, 'dashboard-picker-preview'],
+    queryFn: ({ signal }) => getKpiChart(selectedExistingChartId ?? 0, signal),
+    enabled: chooseExistingOpen && selectedExistingChartId !== null,
     meta: { errorPresentation: 'inline' },
   });
   const attach = useMutation({
@@ -197,11 +214,18 @@ export const SavedDashboardPanel = ({
       void client.invalidateQueries({ queryKey: ['kpi-sheets'] });
     },
   });
-  const dashboard = useQuery({
-    queryKey: ['kpi-dashboard', dashboardId],
-    queryFn: ({ signal }) => getKpiDashboard(dashboardId ?? 0, signal),
-    enabled: dashboardId !== null,
-  });
+  useEffect(() => {
+    if (!chooseExistingOpen || !availableSheets.data) return;
+    const firstAvailableId = availableSheets.data.find(
+      (chart) => !dashboard.data?.charts.some((attachedChart) => attachedChart.id === chart.id),
+    )?.id;
+    const selectionIsAvailable = availableSheets.data.some(
+      (chart) =>
+        chart.id === selectedExistingChartId &&
+        !dashboard.data?.charts.some((attachedChart) => attachedChart.id === chart.id),
+    );
+    if (!selectionIsAvailable) setSelectedExistingChartId(firstAvailableId ?? null);
+  }, [availableSheets.data, chooseExistingOpen, dashboard.data?.charts, selectedExistingChartId]);
   return (
     <>
       <section
@@ -264,7 +288,10 @@ export const SavedDashboardPanel = ({
                         <Button
                           type="button"
                           variant="outline"
-                          onClick={() => setChooseExistingOpen(true)}
+                          onClick={() => {
+                            setSelectedExistingChartId(null);
+                            setChooseExistingOpen(true);
+                          }}
                         >
                           <List size={16} aria-hidden />
                           {local('chooseExistingSheet')}
@@ -400,41 +427,101 @@ export const SavedDashboardPanel = ({
           </>
         )}
       </section>
-      <Dialog open={chooseExistingOpen} onClose={() => setChooseExistingOpen(false)}>
+      <Dialog
+        open={chooseExistingOpen}
+        onClose={() => setChooseExistingOpen(false)}
+        className="nb-dashboard-sheet-picker-dialog"
+      >
         <header>
           <DialogTitle>{local('addExistingSheetTitle')}</DialogTitle>
         </header>
         {availableSheets.isPending && <p role="status">{t('loading')}</p>}
         {availableSheets.isError && <p role="alert">{availableSheets.error.message}</p>}
-        {availableSheets.data && (
-          <ul className="nb-dashboard-chart-list" aria-label={management('availableCharts')}>
-            {availableSheets.data
-              .filter(
-                (chart) =>
-                  !dashboard.data?.charts.some((attachedChart) => attachedChart.id === chart.id),
-              )
-              .map((chart) => (
-                <li className="nb-dashboard-chart-item" key={chart.id}>
-                  <List size={16} aria-hidden />
-                  <span title={chart.title}>{chart.title}</span>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon-sm"
-                    aria-label={`${management('attach')}: ${chart.title}`}
-                    disabled={attach.isPending}
-                    onClick={() => attach.mutate(chart.id)}
-                  >
-                    <Plus size={14} aria-hidden />
-                  </Button>
+        <div className="nb-dashboard-picker-layout">
+          {availableSheets.data && availableSheetsToAdd.length > 0 ? (
+            <ul className="nb-dashboard-picker-list" aria-label={management('availableCharts')}>
+              {availableSheetsToAdd.map((chart) => (
+                <li key={chart.id}>
+                  <label className="nb-dashboard-picker-option">
+                    <input
+                      type="radio"
+                      name="dashboard-existing-sheet"
+                      checked={selectedExistingChartId === chart.id}
+                      onChange={() => setSelectedExistingChartId(chart.id)}
+                    />
+                    <span className="nb-dashboard-picker-option-icon" aria-hidden="true">
+                      <ChartNoAxesCombined size={16} />
+                    </span>
+                    <span className="nb-dashboard-picker-option-copy">
+                      <strong title={chart.title}>{chart.title}</strong>
+                      <small>{locale === 'fa' ? 'برگه تحلیلی' : 'Analytics sheet'}</small>
+                    </span>
+                  </label>
                 </li>
               ))}
-          </ul>
-        )}
-        {availableSheets.data?.every((chart) =>
-          dashboard.data?.charts.some((attachedChart) => attachedChart.id === chart.id),
-        ) && <p>{local('noExistingSheetsToAdd')}</p>}
+            </ul>
+          ) : availableSheets.data ? (
+            <p className="nb-dashboard-picker-empty">{local('noExistingSheetsToAdd')}</p>
+          ) : null}
+          <section
+            className="nb-dashboard-picker-preview"
+            aria-label={locale === 'fa' ? 'پیش‌نمایش برگه' : 'Sheet preview'}
+          >
+            {selectedExistingChartId !== null && selectedExistingChart.isPending && (
+              <p role="status">{t('loading')}</p>
+            )}
+            {selectedExistingChart.isError && (
+              <p role="alert">{selectedExistingChart.error.message}</p>
+            )}
+            {selectedExistingChart.data ? (
+              <>
+                <header className="nb-dashboard-picker-preview-heading">
+                  <div>
+                    <span>{locale === 'fa' ? 'پیش‌نمایش برگه' : 'Sheet preview'}</span>
+                    <h3>{selectedExistingChart.data.chart.title}</h3>
+                  </div>
+                  <span className="nb-dashboard-picker-kind">
+                    {selectedExistingChart.data.chart.info?.chart_type ??
+                      selectedExistingChart.data.chart.info?.type ??
+                      'bar'}
+                  </span>
+                </header>
+                <div className="nb-dashboard-picker-preview-canvas">
+                  <WorkbookResult
+                    sheet={toChartSheet(
+                      selectedExistingChart.data.chart,
+                      `dashboard-preview-${selectedExistingChart.data.chart.id}`,
+                    )}
+                    dashboard
+                    queryResult={selectedExistingChart.data.query}
+                  />
+                </div>
+              </>
+            ) : selectedExistingChartId === null && availableSheetsToAdd.length > 0 ? (
+              <div className="nb-dashboard-picker-preview-placeholder">
+                <ChartNoAxesCombined size={28} aria-hidden="true" />
+                <span>
+                  {locale === 'fa'
+                    ? 'یک برگه را برای پیش‌نمایش انتخاب کنید'
+                    : 'Select a sheet to preview'}
+                </span>
+              </div>
+            ) : null}
+          </section>
+        </div>
         {attach.isError && <p role="alert">{attach.error.message}</p>}
+        <footer className="mt-4 flex justify-end border-t border-slate-200 pt-3">
+          <Button
+            type="button"
+            disabled={selectedExistingChartId === null || attach.isPending}
+            onClick={() =>
+              selectedExistingChartId !== null && attach.mutate(selectedExistingChartId)
+            }
+          >
+            <Plus size={16} aria-hidden />
+            {management('attach')}
+          </Button>
+        </footer>
       </Dialog>
     </>
   );

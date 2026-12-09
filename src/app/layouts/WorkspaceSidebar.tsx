@@ -1,5 +1,5 @@
 import { Link, useLocation, useParams } from '@tanstack/react-router';
-import { Database, House, LayoutGrid, Workflow } from 'lucide-react';
+import { ChevronDown, Database, House, LayoutGrid, Workflow } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'use-intl';
 
@@ -10,6 +10,7 @@ export const WorkspaceSidebar = () => {
   const { locale } = useParams({ from: '/$locale' });
   const routePath = pathname.replace(/^\/(?:en|fa)(?=\/|$)/, '') || '/';
   const [collapsed, setCollapsed] = useState(false);
+  const [expandedSections, setExpandedSections] = useState({ reports: true, datasets: true });
 
   useEffect(() => {
     document.documentElement.dataset.sidebarCollapsed = String(collapsed);
@@ -18,17 +19,10 @@ export const WorkspaceSidebar = () => {
     };
   }, [collapsed]);
 
-  const items = [
-    { to: '/$locale', activePath: '/', label: nav('home'), Icon: House },
-    { to: '/$locale/reports', activePath: '/reports', label: nav('dashboards'), Icon: LayoutGrid },
-    {
-      to: '/$locale/datasource',
-      activePath: '/datasource',
-      label: nav('datasets'),
-      Icon: Database,
-    },
-    { to: '/$locale/cdc', activePath: '/cdc', label: studio('cdcConnections'), Icon: Workflow },
-  ] as const;
+  const sectionActive = (path: string) => routePath === path || routePath.startsWith(`${path}/`);
+  const toggleSection = (section: 'reports' | 'datasets') => {
+    setExpandedSections((sections) => ({ ...sections, [section]: !sections[section] }));
+  };
 
   return (
     <aside
@@ -67,28 +61,153 @@ export const WorkspaceSidebar = () => {
       </div>
       <div className="workspace-sidebar-scroll">
         <nav className="workspace-sidebar-nav" aria-label={studio('workspaceNavigation')}>
-          {items.map(({ to, activePath, label, Icon }) => (
-            <Link
-              key={activePath}
-              to={to}
-              params={{ locale }}
-              activeOptions={{ exact: activePath !== '/reports', includeSearch: false }}
-              className={
-                activePath === '/cdc' && routePath.startsWith('/cdc/')
-                  ? 'workspace-sidebar-link is-active'
-                  : 'workspace-sidebar-link'
-              }
-              activeProps={{ className: 'is-active', 'aria-current': 'page' }}
-              aria-current={
-                activePath === '/cdc' && routePath.startsWith('/cdc/') ? 'page' : undefined
-              }
-              title={collapsed ? label : undefined}
-              aria-label={label}
-            >
-              <Icon size={16} strokeWidth={1.7} aria-hidden="true" />
-              <span>{label}</span>
-            </Link>
-          ))}
+          <Link
+            to="/$locale"
+            params={{ locale }}
+            activeOptions={{ exact: true }}
+            className="workspace-sidebar-link"
+            activeProps={{ className: 'is-active', 'aria-current': 'page' }}
+            title={collapsed ? nav('home') : undefined}
+            aria-label={nav('home')}
+          >
+            <House size={16} strokeWidth={1.7} aria-hidden="true" />
+            <span>{nav('home')}</span>
+          </Link>
+
+          <section
+            className={`workspace-sidebar-group${sectionActive('/reports') ? 'is-active' : ''}`}
+            aria-label={nav('dashboards')}
+          >
+            <div className="workspace-sidebar-group-row">
+              <Link
+                to="/$locale/reports"
+                params={{ locale }}
+                activeOptions={{ exact: false, includeSearch: false }}
+                className="workspace-sidebar-link"
+                activeProps={{ className: 'is-active', 'aria-current': 'page' }}
+                title={collapsed ? nav('dashboards') : undefined}
+                aria-label={nav('dashboards')}
+              >
+                <LayoutGrid size={16} strokeWidth={1.7} aria-hidden="true" />
+                <span>{nav('dashboards')}</span>
+              </Link>
+              {!collapsed && (
+                <button
+                  type="button"
+                  className="workspace-sidebar-group-toggle"
+                  aria-label={nav(expandedSections.reports ? 'collapseMenu' : 'expandMenu')}
+                  aria-expanded={expandedSections.reports}
+                  aria-controls="workspace-sidebar-reports-menu"
+                  onClick={() => toggleSection('reports')}
+                >
+                  <ChevronDown size={14} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+            {!collapsed && expandedSections.reports && (
+              <div id="workspace-sidebar-reports-menu" className="workspace-sidebar-subnav">
+                <Link
+                  to="/$locale/reports"
+                  params={{ locale }}
+                  search={{ tab: 'sheets' }}
+                  className="workspace-sidebar-sublink"
+                  activeOptions={{ exact: true }}
+                  activeProps={{
+                    className: 'workspace-sidebar-sublink is-active',
+                    'aria-current': 'page',
+                  }}
+                >
+                  {nav('sheets')}
+                </Link>
+                <Link
+                  to="/$locale/reports"
+                  params={{ locale }}
+                  search={{ tab: undefined }}
+                  className="workspace-sidebar-sublink"
+                  activeOptions={{ exact: true }}
+                  activeProps={{
+                    className: 'workspace-sidebar-sublink is-active',
+                    'aria-current': 'page',
+                  }}
+                >
+                  {nav('dashboardPages')}
+                </Link>
+              </div>
+            )}
+          </section>
+
+          <section
+            className={`workspace-sidebar-group${sectionActive('/datasource') ? 'is-active' : ''}`}
+            aria-label={nav('datasets')}
+          >
+            <div className="workspace-sidebar-group-row">
+              <Link
+                to="/$locale/datasource"
+                params={{ locale }}
+                activeOptions={{ exact: false, includeSearch: false }}
+                className="workspace-sidebar-link"
+                activeProps={{ className: 'is-active', 'aria-current': 'page' }}
+                title={collapsed ? nav('datasets') : undefined}
+                aria-label={nav('datasets')}
+              >
+                <Database size={16} strokeWidth={1.7} aria-hidden="true" />
+                <span>{nav('datasets')}</span>
+              </Link>
+              {!collapsed && (
+                <button
+                  type="button"
+                  className="workspace-sidebar-group-toggle"
+                  aria-label={nav(expandedSections.datasets ? 'collapseMenu' : 'expandMenu')}
+                  aria-expanded={expandedSections.datasets}
+                  aria-controls="workspace-sidebar-datasets-menu"
+                  onClick={() => toggleSection('datasets')}
+                >
+                  <ChevronDown size={14} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+            {!collapsed && expandedSections.datasets && (
+              <div id="workspace-sidebar-datasets-menu" className="workspace-sidebar-subnav">
+                <Link
+                  to="/$locale/datasource/mart"
+                  params={{ locale }}
+                  className="workspace-sidebar-sublink"
+                  activeOptions={{ exact: false, includeSearch: false }}
+                  activeProps={{
+                    className: 'workspace-sidebar-sublink is-active',
+                    'aria-current': 'page',
+                  }}
+                >
+                  {nav('marts')}
+                </Link>
+                <Link
+                  to="/$locale/datasource/semantic-layer"
+                  params={{ locale }}
+                  className="workspace-sidebar-sublink"
+                  activeOptions={{ exact: false, includeSearch: false }}
+                  activeProps={{
+                    className: 'workspace-sidebar-sublink is-active',
+                    'aria-current': 'page',
+                  }}
+                >
+                  {nav('semanticLayer')}
+                </Link>
+              </div>
+            )}
+          </section>
+
+          <Link
+            to="/$locale/cdc"
+            params={{ locale }}
+            activeOptions={{ exact: false, includeSearch: false }}
+            className="workspace-sidebar-link"
+            activeProps={{ className: 'is-active', 'aria-current': 'page' }}
+            title={collapsed ? studio('cdcConnections') : undefined}
+            aria-label={studio('cdcConnections')}
+          >
+            <Workflow size={16} strokeWidth={1.7} aria-hidden="true" />
+            <span>{studio('cdcConnections')}</span>
+          </Link>
         </nav>
       </div>
     </aside>

@@ -1,6 +1,6 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { useQuery } from '@tanstack/react-query';
-import { Calculator, Check, ChevronDown, Columns3, Rows3, X } from 'lucide-react';
+import { Check, ChevronDown, Columns3, Rows3, Search, X } from 'lucide-react';
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
@@ -20,10 +20,8 @@ import {
   type CatalogField,
 } from '@/features/dashboards/lib/workbook-drag';
 import { getMartColumns, type KpiAggregation } from '@/features/kpis/api/kpi-api';
-import { IconTooltip } from '@/shared/components/molecules/icon-tooltip';
 import { Button } from '@/shared/ui/atoms/button/button';
-import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
-import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
+import { Input } from '@/shared/ui/atoms/input/input';
 
 export const WorkbookAxisShelf = ({
   shelf,
@@ -51,7 +49,7 @@ export const WorkbookAxisShelf = ({
   const t = useTranslations('localWorkbook');
   const dir = useLocale() === 'fa' ? 'rtl' : 'ltr';
   const [active, setActive] = useState(false);
-  const [calculationOpen, setCalculationOpen] = useState(false);
+  const [fieldSearch, setFieldSearch] = useState('');
   const semanticId = /^semantic:(\d+)$/.exec(sheet.table)?.[1];
   const fields = useQuery({
     queryKey: ['arithmetic-fields', sheet.table],
@@ -62,7 +60,7 @@ export const WorkbookAxisShelf = ({
             await getSemanticModelTables(Number(semanticId), signal),
           ).columns
         : (await getMartColumns(sheet.table, signal)).columns,
-    enabled: calculationOpen && Boolean(sheet.table),
+    enabled: kind === 'measure' && aggregation === 'sum' && Boolean(sheet.table),
     retry: false,
     meta: { errorPresentation: 'inline' },
   });
@@ -163,74 +161,144 @@ export const WorkbookAxisShelf = ({
             </DropdownMenu.Portal>
           </DropdownMenu.Root>
           {kind === 'measure' && aggregation === 'sum' && (
-            <IconTooltip label={t('measureCalculation')}>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
-                aria-label={t('measureCalculation')}
-                onClick={() => setCalculationOpen(true)}
-              >
-                <Calculator aria-hidden />
-              </Button>
-            </IconTooltip>
+            <span className="nb-workbook-measure-formula" aria-label={t('measureCalculation')}>
+              <DropdownMenu.Root modal={false} dir={dir}>
+                <DropdownMenu.Trigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    className="nb-workbook-formula-trigger"
+                    aria-label={t('measureCalculation')}
+                  >
+                    <span>Σ</span>
+                  </Button>
+                </DropdownMenu.Trigger>
+                <DropdownMenu.Portal>
+                  <DropdownMenu.Content
+                    className="nb-workbook-aggregation-menu"
+                    align="start"
+                    sideOffset={4}
+                  >
+                    <DropdownMenu.Label className="nb-workbook-aggregation-heading">
+                      {t('measureCalculation')}
+                    </DropdownMenu.Label>
+                    {(['none', '+', '*'] as const).map((operator) => (
+                      <DropdownMenu.Item
+                        key={operator}
+                        className="nb-workbook-aggregation-option"
+                        onSelect={() =>
+                          onEdit({
+                            measureOperator: operator === '+' || operator === '*' ? operator : '',
+                            ...(operator === 'none' ? { otherField: '' } : {}),
+                          })
+                        }
+                      >
+                        {sheet.measureOperator === operator ? (
+                          <Check size={14} aria-hidden />
+                        ) : (
+                          <span />
+                        )}
+                        <span>
+                          {operator === 'none'
+                            ? t('measureOnly')
+                            : operator === '+'
+                              ? t('measureAdd')
+                              : t('measureMultiply')}
+                        </span>
+                      </DropdownMenu.Item>
+                    ))}
+                  </DropdownMenu.Content>
+                </DropdownMenu.Portal>
+              </DropdownMenu.Root>
+              {sheet.measureOperator && (
+                <DropdownMenu.Root
+                  modal={false}
+                  dir={dir}
+                  onOpenChange={(open) => !open && setFieldSearch('')}
+                >
+                  <DropdownMenu.Trigger asChild>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="auto"
+                      className="nb-workbook-other-field-trigger"
+                      aria-label={t('measureOtherField')}
+                    >
+                      <bdi>{sheet.otherField || t('measureChooseField')}</bdi>
+                      <ChevronDown size={12} aria-hidden />
+                    </Button>
+                  </DropdownMenu.Trigger>
+                  <DropdownMenu.Portal>
+                    <DropdownMenu.Content
+                      className="nb-workbook-aggregation-menu nb-workbook-field-menu"
+                      align="start"
+                      sideOffset={4}
+                      collisionPadding={8}
+                    >
+                      <DropdownMenu.Label className="nb-workbook-aggregation-heading">
+                        {t('measureOtherField')}
+                      </DropdownMenu.Label>
+                      <label className="nb-workbook-field-search">
+                        <Search size={14} aria-hidden />
+                        <Input
+                          value={fieldSearch}
+                          onChange={(event) => setFieldSearch(event.currentTarget.value)}
+                          onKeyDown={(event) => event.stopPropagation()}
+                          placeholder={t('measureSearchField')}
+                          aria-label={t('measureSearchField')}
+                        />
+                      </label>
+                      <DropdownMenu.Item
+                        className="nb-workbook-aggregation-option"
+                        onSelect={() => onEdit({ otherField: '' })}
+                      >
+                        {sheet.otherField ? <span /> : <Check size={14} aria-hidden />}
+                        <span>{t('measureChooseField')}</span>
+                      </DropdownMenu.Item>
+                      {(fields.data ?? [])
+                        .filter(
+                          (column) =>
+                            isNumericColumn(column.type) &&
+                            column.name
+                              .toLocaleLowerCase()
+                              .includes(fieldSearch.trim().toLocaleLowerCase()),
+                        )
+                        .map((column) => (
+                          <DropdownMenu.Item
+                            key={column.name}
+                            className="nb-workbook-aggregation-option"
+                            onSelect={() => onEdit({ otherField: column.name })}
+                          >
+                            {sheet.otherField === column.name ? (
+                              <Check size={14} aria-hidden />
+                            ) : (
+                              <span />
+                            )}
+                            <bdi>{column.name}</bdi>
+                          </DropdownMenu.Item>
+                        ))}
+                      {fields.isError && <small role="alert">{t('catalogUnavailable')}</small>}
+                    </DropdownMenu.Content>
+                  </DropdownMenu.Portal>
+                </DropdownMenu.Root>
+              )}
+              {fields.isError && <small role="alert">{t('catalogUnavailable')}</small>}
+            </span>
           )}
-          <IconTooltip label={t('removeNamed', { name: value })}>
-            <Button type="button" variant="ghost" size="icon-xs" onClick={onClear}>
-              <X aria-hidden />
-            </Button>
-          </IconTooltip>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            className="nb-workbook-axis-remove"
+            title={t('removeNamed', { name: value })}
+            aria-label={t('removeNamed', { name: value })}
+            onClick={onClear}
+          >
+            <X aria-hidden />
+          </Button>
         </span>
       )}
-      <Dialog
-        open={calculationOpen}
-        onClose={() => setCalculationOpen(false)}
-        className="w-[min(28rem,calc(100vw-32px))]"
-      >
-        <header>
-          <DialogTitle>{t('measureCalculation')}</DialogTitle>
-        </header>
-        <div className="grid gap-4">
-          <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-700" dir="auto">
-            {value}
-          </p>
-          <label className="grid gap-2 text-sm font-medium">
-            {t('measureCalculation')}
-            <SelectField
-              value={sheet.measureOperator || 'none'}
-              onValueChange={(choice) =>
-                onEdit({
-                  measureOperator: choice === '+' || choice === '*' ? choice : '',
-                  ...(choice === 'none' ? { otherField: '' } : {}),
-                })
-              }
-            >
-              <SelectOption value="none">{t('measureOnly')}</SelectOption>
-              <SelectOption value="*">{t('measureMultiply')}</SelectOption>
-              <SelectOption value="+">{t('measureAdd')}</SelectOption>
-            </SelectField>
-          </label>
-          {sheet.measureOperator && (
-            <label className="grid gap-2 text-sm font-medium">
-              {t('measureOtherField')}
-              <SelectField
-                value={sheet.otherField || 'none'}
-                onValueChange={(choice) => onEdit({ otherField: choice === 'none' ? '' : choice })}
-              >
-                <SelectOption value="none">{t('measureChooseField')}</SelectOption>
-                {fields.data
-                  ?.filter((column) => isNumericColumn(column.type))
-                  .map((column) => (
-                    <SelectOption key={column.name} value={column.name}>
-                      {column.name}
-                    </SelectOption>
-                  ))}
-              </SelectField>
-              {fields.isError && <small role="alert">{t('catalogUnavailable')}</small>}
-            </label>
-          )}
-        </div>
-      </Dialog>
     </div>
   );
 };

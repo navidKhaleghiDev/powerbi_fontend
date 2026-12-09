@@ -1,7 +1,7 @@
 import { Chart } from '@highcharts/react';
 import { useQuery } from '@tanstack/react-query';
-import { ChartNoAxesCombined, Table2 } from 'lucide-react';
-import { useId, useState } from 'react';
+import { ChartNoAxesCombined, Code2, Table2 } from 'lucide-react';
+import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { accessibleCategoryColors, resolveChartType } from '@/features/charts/lib/chart-design';
@@ -18,7 +18,12 @@ import {
   type Sheet,
 } from '@/features/dashboards/lib/local-workbook';
 import { useWorkbookCatalog } from '@/features/dashboards/lib/use-workbook-catalog';
-import { getMartColumns, queryKpi, type KpiQuery } from '@/features/kpis/api/kpi-api';
+import {
+  getMartColumns,
+  queryKpi,
+  type KpiQuery,
+  type KpiResult,
+} from '@/features/kpis/api/kpi-api';
 import { EmptyStateIllustration } from '@/shared/components/atoms/EmptyStateIllustration';
 import { formatExactValue } from '@/shared/lib/format-exact-value';
 import { Button } from '@/shared/ui/atoms/button/button';
@@ -26,12 +31,149 @@ import '@/shared/lib/highcharts';
 
 import type Highcharts from 'highcharts';
 
+const buildBarReferenceLines = (
+  sheet: Sheet,
+  selectedValue?: number,
+): Highcharts.YAxisPlotLinesOptions[] => {
+  const minLine = sheet.barMinLine.trim() ? Number(sheet.barMinLine) : undefined;
+  const maxLine = sheet.barMaxLine.trim() ? Number(sheet.barMaxLine) : undefined;
+  return [
+    ...(selectedValue !== undefined
+      ? [
+          {
+            value: selectedValue,
+            color: withOpacity(sheet.color, 0.95),
+            width: 2,
+            zIndex: 10,
+          },
+        ]
+      : []),
+    ...(minLine !== undefined && Number.isFinite(minLine)
+      ? [
+          {
+            value: minLine,
+            color: '#0d9488',
+            width: 2,
+            dashStyle: 'ShortDash' as const,
+            zIndex: 12,
+          },
+        ]
+      : []),
+    ...(maxLine !== undefined && Number.isFinite(maxLine)
+      ? [
+          {
+            value: maxLine,
+            color: '#db6b45',
+            width: 2,
+            dashStyle: 'ShortDash' as const,
+            zIndex: 12,
+          },
+        ]
+      : []),
+  ];
+};
+
+const formatSql = (query: string) =>
+  query.replace(
+    /\s+(FROM|WHERE|GROUP\s+BY|ORDER\s+BY|HAVING|LIMIT|LEFT\s+JOIN|RIGHT\s+JOIN|INNER\s+JOIN|FULL\s+JOIN|JOIN|ON)\b/gi,
+    '\n$1',
+  );
+
+const renderSql = (query: string) => {
+  const tokens = query.split(
+    /(\b(?:SELECT|DISTINCT|FROM|WHERE|AND|OR|NOT|AS|ON|JOIN|LEFT|RIGHT|INNER|OUTER|FULL|CROSS|GROUP|BY|ORDER|HAVING|LIMIT|OFFSET|UNION|ALL|CASE|WHEN|THEN|ELSE|END|IS|NULL|IN|LIKE|ASC|DESC|FINAL)\b|`[^`]*`|'(?:''|[^'])*'|\b\d+(?:\.\d+)?\b|--[^\n]*|\/\*[\s\S]*?\*\/)/gi,
+  );
+  return tokens.map((token, index) => {
+    let className = '';
+    if (
+      /^(SELECT|DISTINCT|FROM|WHERE|AND|OR|NOT|AS|ON|JOIN|LEFT|RIGHT|INNER|OUTER|FULL|CROSS|GROUP|BY|ORDER|HAVING|LIMIT|OFFSET|UNION|ALL|CASE|WHEN|THEN|ELSE|END|IS|NULL|IN|LIKE|ASC|DESC|FINAL)$/i.test(
+        token,
+      )
+    ) {
+      className = 'is-keyword';
+    } else if (token.startsWith('`')) className = 'is-identifier';
+    else if (token.startsWith("'")) className = 'is-string';
+    else if (/^\d/.test(token)) className = 'is-number';
+    else if (token.startsWith('--') || token.startsWith('/*')) className = 'is-comment';
+    return className ? (
+      <span key={index} className={className}>
+        {token}
+      </span>
+    ) : (
+      token
+    );
+  });
+};
+
+const SqlEditorPanel = ({ query, label }: { query: string; label: string }) => {
+  const lines = formatSql(query).split('\n');
+  return (
+    <div className="nb-workbook-sql-editor" role="region" aria-label={label} dir="ltr" tabIndex={0}>
+      <div className="nb-workbook-sql-gutter" aria-hidden="true">
+        {lines.map((_, index) => (
+          <span key={index}>{index + 1}</span>
+        ))}
+      </div>
+      <pre className="nb-workbook-query">
+        <code>
+          {lines.map((line, index) => (
+            <span className="nb-workbook-sql-line" key={index}>
+              {renderSql(line)}
+              {'\n'}
+            </span>
+          ))}
+        </code>
+      </pre>
+    </div>
+  );
+};
+
+type ChartRow = { label: string; value: number };
+
+const withOpacity = (hex: string, opacity: number) => {
+  const normalized = /^#[\da-f]{6}$/i.test(hex) ? hex.slice(1) : '3656c6';
+  const [red, green, blue] = [0, 2, 4].map((offset) =>
+    Number.parseInt(normalized.slice(offset, offset + 2), 16),
+  );
+  return `rgba(${red}, ${green}, ${blue}, ${opacity})`;
+};
+
+const adjustColor = (hex: string, amount: number) => {
+  if (!/^#[\da-f]{6}$/i.test(hex)) return hex;
+  const channels = [0, 2, 4].map((offset) =>
+    Number.parseInt(hex.slice(offset + 1, offset + 3), 16),
+  );
+  return `#${channels
+    .map((channel) => Math.round(channel + (amount >= 0 ? 255 - channel : channel) * amount))
+    .map((channel) => channel.toString(16).padStart(2, '0'))
+    .join('')}`;
+};
+
+const glassColor = (hex: string): Highcharts.GradientColorObject => ({
+  linearGradient: { x1: 0.18, y1: 0, x2: 0.82, y2: 1 },
+  stops: [
+    [0, adjustColor(hex, 0.2)],
+    [0.52, hex],
+    [1, adjustColor(hex, -0.08)],
+  ],
+});
+
 export const WorkbookResult = ({
   sheet,
   refreshSeconds = 0,
+  header,
+  onEdit,
+  dashboard = false,
+  queryResult,
+  onSelectValue,
 }: {
   sheet: Sheet;
   refreshSeconds?: number;
+  header?: ReactNode;
+  onEdit?: (patch: Partial<Sheet>) => void;
+  dashboard?: boolean;
+  queryResult?: KpiResult;
+  onSelectValue?: (value: string) => void;
 }) => {
   const t = useTranslations('localWorkbook');
   const locale = useLocale();
@@ -43,7 +185,25 @@ export const WorkbookResult = ({
     enabled: signedIn && semanticId !== null,
     retry: false,
   });
-  const [showData, setShowData] = useState(false);
+  const [activeTab, setActiveTab] = useState<'plot' | 'data' | 'query'>('plot');
+  const chartCanvasRef = useRef<HTMLDivElement>(null);
+  const [chartHeight, setChartHeight] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const canvas = chartCanvasRef.current;
+    if (!canvas) return;
+
+    const measure = () => {
+      const nextHeight = Math.round(canvas.getBoundingClientRect().height);
+      if (nextHeight > 0) {
+        setChartHeight((current) => (current === nextHeight ? current : nextHeight));
+      }
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, [activeTab]);
   const legendId = useId();
   const martTable = useQuery({
     queryKey: ['workbook-mart-columns', sheet.table],
@@ -117,46 +277,98 @@ export const WorkbookResult = ({
           )
         : queryKpi(request, signal);
     },
-    enabled: request !== null,
+    enabled: request !== null && queryResult === undefined,
     refetchInterval: refreshSeconds > 0 ? refreshSeconds * 1000 : false,
     retry: false,
     meta: { errorPresentation: 'inline' },
   });
-  const rows =
-    request && result.data
-      ? result.data.y.flatMap((raw, index) => {
-          if (typeof raw !== 'number' && (typeof raw !== 'string' || !raw.trim())) return [];
-          const number = Number(raw);
-          const label = dimension ? result.data.x[index] : t('all');
-          const text =
-            typeof label === 'string' || typeof label === 'number' || typeof label === 'boolean'
-              ? String(label)
-              : t('blankValue');
-          return Number.isFinite(number) ? [{ label: text, value: number }] : [];
-        })
-      : [];
-  const hint = !signedIn
-    ? 'catalogSignIn'
-    : !sheet.table
-      ? 'chooseLiveFields'
-      : catalog.isPending
-        ? 'catalogLoading'
-        : !table
-          ? 'catalogUnavailable'
-          : missingFilterColumn
-            ? 'filterColumnUnavailable'
-            : !request
-              ? 'chooseLiveFields'
-              : result.isPending
-                ? 'liveQueryLoading'
-                : result.isError
-                  ? 'liveQueryError'
-                  : 'noRows';
+  const resolvedResult = queryResult ?? result.data;
+  const rows = useMemo(
+    () =>
+      resolvedResult
+        ? resolvedResult.y.flatMap((raw, index) => {
+            if (typeof raw !== 'number' && (typeof raw !== 'string' || !raw.trim())) return [];
+            const number = Number(raw);
+            const label = sheet.dimension ? resolvedResult.x[index] : t('all');
+            const text =
+              typeof label === 'string' || typeof label === 'number' || typeof label === 'boolean'
+                ? String(label)
+                : t('blankValue');
+            return Number.isFinite(number) ? [{ label: text, value: number }] : [];
+          })
+        : [],
+    [dimension, resolvedResult, sheet.dimension, t],
+  );
+  const { maxValue, maxIndex, minValue, minIndex } = useMemo(
+    () =>
+      rows.reduce(
+        (best, row, index) => ({
+          maxValue: row.value > best.maxValue ? row.value : best.maxValue,
+          maxIndex: row.value > best.maxValue ? index : best.maxIndex,
+          minValue: row.value < best.minValue ? row.value : best.minValue,
+          minIndex: row.value < best.minValue ? index : best.minIndex,
+        }),
+        {
+          maxValue: Number.NEGATIVE_INFINITY,
+          maxIndex: 0,
+          minValue: Number.POSITIVE_INFINITY,
+          minIndex: 0,
+        },
+      ),
+    [rows],
+  );
+  const barAxisMax = Math.max(1000, Math.ceil(maxValue / 0.75 / 1000) * 1000);
+  const barTrackData = useMemo(
+    () =>
+      rows.map(({ label }) => ({
+        name: label,
+        y: barAxisMax,
+        color: {
+          pattern: {
+            anchorToPoint: true,
+            backgroundColor: withOpacity(sheet.color, 0.06),
+            color: withOpacity(sheet.color, 0.18),
+            path: { d: 'M 0 8 L 8 0', strokeWidth: 1 },
+            width: 8,
+            height: 8,
+          },
+        },
+      })),
+    [barAxisMax, rows, sheet.color],
+  );
+  const barValueData = useMemo(
+    () =>
+      rows.map(({ label, value }) => ({
+        name: label,
+        y: value,
+        color: withOpacity(sheet.color, 0.72),
+      })),
+    [rows, sheet.color],
+  );
+  const hint = queryResult
+    ? 'noRows'
+    : !signedIn
+      ? 'catalogSignIn'
+      : !sheet.table
+        ? 'chooseLiveFields'
+        : catalog.isPending && !queryResult
+          ? 'catalogLoading'
+          : !table
+            ? 'catalogUnavailable'
+            : missingFilterColumn
+              ? 'filterColumnUnavailable'
+              : !request
+                ? 'chooseLiveFields'
+                : result.isPending && !queryResult
+                  ? 'liveQueryLoading'
+                  : result.isError && !queryResult
+                    ? 'liveQueryError'
+                    : 'noRows';
   const isLoading =
     Boolean(sheet.table) &&
-    (catalog.isPending ||
-      (semanticId !== null && semanticTables.isPending) ||
-      (request !== null && result.isPending));
+    ((catalog.isPending && !queryResult) ||
+      (semanticId !== null && semanticTables.isPending && !queryResult) ||
+      (request !== null && result.isPending && !queryResult));
   if (isLoading) {
     return (
       <div className="nb-chart-loading" role="status" aria-label={t('liveQueryLoading')}>
@@ -177,7 +389,7 @@ export const WorkbookResult = ({
       <div className="nb-workbook-empty" role="status">
         <EmptyStateIllustration />
         <span>{t(hint)}</span>
-        {request && result.isError && (
+        {request && result.isError && !queryResult && (
           <Button variant="ghost" size="auto" type="button" onClick={() => void result.refetch()}>
             {t('catalogRetry')}
           </Button>
@@ -192,19 +404,17 @@ export const WorkbookResult = ({
       })
     : t('countRows');
   const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  const percentageFormat = new Intl.NumberFormat(locale, {
+    style: 'percent',
+    maximumFractionDigits: 0,
+  });
+  const pieTotal = rows.reduce((total, row) => total + Math.max(0, row.value), 0);
+  const isCircularChart = chart === 'pie' || chart === 'donut';
+  const isRadialCircularChart = isCircularChart && sheet.circularChartVariant !== 'standard';
+  const isSemicircleChart = sheet.circularChartVariant === 'semicircle';
+  const radialRingThickness = 0.4;
   const chartLabel = sheet.widgetTitle.trim() || sheet.name || t('value');
-  if (chart === 'text') {
-    const displayedValue = format.format(rows[0].value);
-    return (
-      <div
-        className="flex min-h-80 items-center justify-center text-4xl font-semibold tabular-nums"
-        role="img"
-        aria-label={`${chartLabel}: ${displayedValue}`}
-      >
-        <bdi>{displayedValue}</bdi>
-      </div>
-    );
-  }
+  const displayedValue = format.format(rows[0].value);
   const dataTable = (
     <div className="nb-workbook-table" role="region" aria-label={t('viewData')} tabIndex={0}>
       <table aria-label={sheet.name || t('value')}>
@@ -229,43 +439,65 @@ export const WorkbookResult = ({
       </table>
     </div>
   );
-  if (chart === 'table') return dataTable;
-  if (
+  const pieHasInvalidValues =
     (chart === 'pie' || chart === 'donut') &&
-    (rows.some(({ value }) => value < 0) || !rows.some(({ value }) => value > 0))
-  ) {
-    return (
-      <div className="nb-workbook-result">
-        <p className="nb-workbook-result-actions" role="status">
-          {t('pieRequiresPositiveValues')}
-        </p>
-        {dataTable}
-      </div>
-    );
-  }
+    (rows.some(({ value }) => value < 0) || !rows.some(({ value }) => value > 0));
   const { color } = sheet;
+  const chartRows = rows;
+  const selectedMaxBar = chartRows[maxIndex];
   const categoryTitle = sheet.xAxisTitle.trim() || dimension?.name || '';
   const measureTitle = sheet.yAxisTitle.trim() || valueLabel;
   const styles = getComputedStyle(document.body);
   const muted = '#334155';
-  const border = styles.getPropertyValue('--chart-border').trim() || '#e2e8f0';
-  const surface = styles.getPropertyValue('--chart-surface').trim() || '#fff';
+  const border = dashboard
+    ? '#dce5f1'
+    : styles.getPropertyValue('--chart-border').trim() || '#e2e8f0';
+  const surface = dashboard ? '#fff' : styles.getPropertyValue('--chart-surface').trim() || '#fff';
   const grid = '#e2e8f0';
   const horizontal = sheet.transposed;
-  const seriesType =
-    chart === 'pie' || chart === 'donut'
+  const dateAxisFormatter = new Intl.DateTimeFormat(locale, {
+    month: 'short',
+    day: 'numeric',
+    ...(chartRows.some(({ label }) => /\d{1,2}:\d{2}/.test(label))
+      ? { hour: '2-digit' as const, minute: '2-digit' as const }
+      : {}),
+  });
+  const lineValueDataLabels: Highcharts.DataLabelsOptions = {
+    enabled: sheet.showValues,
+    allowOverlap: true,
+    crop: false,
+    overflow: 'allow',
+    padding: 2,
+    y: -8,
+    style: {
+      color: '#17243a',
+      fontSize: '11px',
+      fontWeight: '600',
+      textOutline: '2px #ffffff',
+    },
+    formatter() {
+      return formatExactValue(this.y, locale);
+    },
+  };
+  const seriesType = isRadialCircularChart
+    ? 'solidgauge'
+    : isCircularChart
       ? 'pie'
       : chart === 'heatmap'
         ? 'heatmap'
-        : chart === 'spline'
-          ? 'spline'
-          : chart === 'bar'
-            ? horizontal
-              ? 'bar'
-              : 'column'
-            : chart === 'square' || chart === 'circle' || chart === 'shape'
-              ? 'scatter'
-              : 'line';
+        : chart === 'area'
+          ? 'areaspline'
+          : chart === 'radar'
+            ? 'area'
+            : chart === 'spline'
+              ? 'spline'
+              : chart === 'bar'
+                ? horizontal
+                  ? 'bar'
+                  : 'column'
+                : chart === 'square' || chart === 'circle' || chart === 'shape'
+                  ? 'scatter'
+                  : 'line';
   const categoryColors = [
     color,
     ...accessibleCategoryColors.filter((item) => item !== color),
@@ -276,55 +508,168 @@ export const WorkbookResult = ({
       type: seriesType,
       inverted: horizontal && seriesType === 'line',
       backgroundColor: 'transparent',
-      height: null,
+      // Use the measured canvas height so Highcharts' plot area fills the
+      // available result panel instead of keeping its default intrinsic height.
+      height: chartHeight,
+      marginBottom:
+        chart === 'bar'
+          ? seriesType === 'bar'
+            ? 32
+            : chartRows.some(({ label }) => label.length > 12)
+              ? 80
+              : 48
+          : ['line', 'area'].includes(chart)
+            ? dateDimension || chartRows.some(({ label }) => label.length > 16)
+              ? 92
+              : 48
+            : undefined,
       polar: chart === 'radar',
-      spacing: [28, 28, 32, 28],
+      spacing: isRadialCircularChart
+        ? [12, 12, 12, 12]
+        : chart === 'radar'
+          ? [24, 28, 22, 28]
+          : ['bar', 'line', 'area'].includes(chart)
+            ? [12, 12, 4, 12]
+            : [28, 28, 32, 28],
       style: { fontFamily: 'inherit' },
     },
+    pane: isRadialCircularChart
+      ? {
+          startAngle: isSemicircleChart ? -90 : 0,
+          endAngle: isSemicircleChart ? 90 : 360,
+          center: isSemicircleChart ? ['50%', '88%'] : ['50%', '50%'],
+          size: isSemicircleChart ? (dashboard ? '100%' : '140%') : '76%',
+          background: chartRows.map((_, index) => {
+            const ringCount = Math.max(chartRows.length, 1);
+            const outerRadius = 100 - (index / ringCount) * 100;
+            const innerRadius = 100 - ((index + radialRingThickness) / ringCount) * 100;
+            return {
+              outerRadius: `${outerRadius}%`,
+              innerRadius: `${innerRadius}%`,
+              backgroundColor: 'rgba(148, 163, 184, 0.16)',
+              borderWidth: 0,
+              shape: 'arc' as const,
+            };
+          }),
+        }
+      : undefined,
     title: { text: '' },
     credits: { enabled: false },
     accessibility: { enabled: true, description: chartLabel },
     colors: categoryColors,
     legend: {
-      enabled: sheet.showLegend,
+      enabled: ['pie', 'donut'].includes(chart) ? false : sheet.showLegend,
       align: 'right',
-      verticalAlign: 'middle',
-      layout: 'vertical',
+      verticalAlign: 'top',
+      layout: 'horizontal',
+      y: -8,
+      symbolRadius: 6,
+      itemHoverStyle: { color, opacity: 0.72 },
       itemStyle: { color: muted, fontSize: '12px', fontWeight: '500' },
       itemMarginTop: 6,
       itemMarginBottom: 6,
       padding: 12,
     },
     xAxis: {
-      categories: rows.map(({ label }) => label),
-      visible: sheet.showXAxis && chart !== 'pie',
+      categories: chartRows.map(({ label }) => label),
+      visible: sheet.showXAxis && chart !== 'pie' && !isRadialCircularChart,
+      gridLineInterpolation: chart === 'radar' ? 'polygon' : 'circle',
+      tickmarkPlacement: chart === 'radar' ? 'on' : 'between',
       title: {
-        text: horizontal ? measureTitle : categoryTitle,
-        margin: 20,
+        text: chart === 'bar' ? '' : horizontal ? measureTitle : categoryTitle,
+        margin: ['bar', 'line', 'area'].includes(chart) ? 12 : 20,
         style: { color: '#1e293b', fontSize: '14px', fontWeight: '600' },
       },
       lineColor: border,
+      lineWidth: chart === 'bar' || chart === 'radar' ? 0 : 1,
       tickLength: 0,
+      gridLineWidth: ['line', 'area'].includes(chart) && sheet.showGrid ? 1 : 0,
+      gridLineColor: grid,
+      gridLineDashStyle: 'ShortDash',
+      crosshair: ['line', 'area'].includes(chart)
+        ? {
+            color: withOpacity(color, 0.72),
+            width: 1,
+            dashStyle: 'ShortDash',
+            snap: false,
+            zIndex: 10,
+          }
+        : undefined,
       labels: {
-        style: { color: muted, fontSize: '12px' },
-        distance: 12,
-        autoRotation: [-45, -90],
+        style: {
+          color: muted,
+          fontSize: ['bar', 'line', 'area'].includes(chart) ? '11px' : '12px',
+        },
+        distance: ['bar', 'line', 'area'].includes(chart) ? 5 : 12,
+        autoRotation:
+          dateDimension && ['line', 'area'].includes(chart) && chartRows.length <= 12
+            ? []
+            : ['bar', 'line', 'area'].includes(chart)
+              ? [-35]
+              : [-45],
+        step:
+          ['line', 'area'].includes(chart) && (dateDimension || chartRows.length > 10)
+            ? Math.ceil(chartRows.length / (dateDimension ? 8 : 10))
+            : chart === 'bar' && chartRows.length > 24
+              ? Math.ceil(chartRows.length / 16)
+              : 1,
+        formatter() {
+          if (!dateDimension) {
+            const label = String(this.value);
+            return ['bar', 'line', 'area'].includes(chart) && label.length > 13
+              ? `${label.slice(0, 12)}…`
+              : label;
+          }
+          const label = String(this.value).trim();
+          const normalized = label.replace(' ', 'T').replace(/\.(\d{3})\d+$/, '.$1');
+          const date = new Date(normalized);
+          return Number.isNaN(date.getTime()) ? label : dateAxisFormatter.format(date);
+        },
       },
     },
     yAxis: {
-      visible: sheet.showYAxis && chart !== 'pie',
-      min: chart === 'bar' && rows.every(({ value }) => value >= 0) ? 0 : undefined,
+      visible: sheet.showYAxis && chart !== 'pie' && !isRadialCircularChart,
+      min: isRadialCircularChart
+        ? 0
+        : ['bar', 'line', 'area'].includes(chart) && chartRows.every(({ value }) => value >= 0)
+          ? 0
+          : undefined,
+      max: isRadialCircularChart ? 100 : chart === 'bar' ? barAxisMax : undefined,
+      tickInterval: chart === 'bar' ? barAxisMax / 5 : undefined,
       title: {
-        text: horizontal ? categoryTitle : measureTitle,
+        text:
+          chart === 'bar' || chart === 'radar' || isRadialCircularChart
+            ? ''
+            : horizontal
+              ? categoryTitle
+              : measureTitle,
         margin: 24,
         style: { color: '#1e293b', fontSize: '14px', fontWeight: '600' },
       },
+      gridLineInterpolation: chart === 'radar' ? 'polygon' : 'circle',
       gridLineWidth: sheet.showGrid ? 1 : 0,
       gridLineColor: grid,
       gridLineDashStyle: 'ShortDash',
+      crosshair: ['line', 'area'].includes(chart)
+        ? {
+            color: withOpacity(color, 0.42),
+            width: 1,
+            dashStyle: 'ShortDash',
+            snap: false,
+            zIndex: 10,
+          }
+        : undefined,
+      lineColor: border,
+      lineWidth: chart === 'line' ? 1 : 0,
+      tickLength: 0,
       labels: {
-        style: { color: muted, fontSize: '12px' },
+        style: {
+          color: chart === 'bar' ? '#64748b' : muted,
+          fontSize: '12px',
+          fontWeight: chart === 'bar' ? '500' : undefined,
+        },
         distance: 12,
+        enabled: !isRadialCircularChart,
         formatter() {
           return new Intl.NumberFormat(locale, {
             notation: 'compact',
@@ -335,30 +680,110 @@ export const WorkbookResult = ({
     },
     tooltip: {
       enabled: sheet.showTooltip,
-      backgroundColor: surface,
-      borderColor: 'transparent',
+      shared: ['bar', 'line', 'area'].includes(chart),
+      followPointer: chart === 'bar',
+      backgroundColor: '#ffffff',
+      borderColor: '#dce6f4',
+      borderWidth: 1,
       borderRadius: 12,
+      style: { backdropFilter: 'blur(14px)', color: '#17243a' },
       shadow: true,
       formatter() {
-        return `${this.key}: ${formatExactValue(this.y, locale)}`;
+        const point = this.points?.[0] ?? this;
+        const category = point.category ?? point.name ?? point.key;
+        if (isRadialCircularChart) {
+          return `${category}: ${percentageFormat.format(Number(point.y ?? 0) / 100)}`;
+        }
+        return `${category}: ${formatExactValue(point.y, locale)}`;
       },
     },
     plotOptions: {
       series: {
         animation: false,
+        states: { hover: { brightness: 0.12 }, inactive: { opacity: 0.48 } },
+        point: {
+          events: {
+            click() {
+              if (!['pie', 'donut'].includes(chart))
+                onSelectValue?.(String(this.name ?? this.category ?? ''));
+            },
+          },
+        },
         dataLabels: {
-          enabled: sheet.showValues,
+          enabled: sheet.showValues && chart !== 'bar',
           formatter() {
             return formatExactValue(this.y, locale);
           },
         },
       },
-      column: { color, borderWidth: 0, borderRadius: sheet.barRadius, maxPointWidth: 42 },
-      bar: { color, borderWidth: 0, borderRadius: sheet.barRadius, maxPointWidth: 42 },
+      column: {
+        color,
+        borderWidth: 0,
+        borderRadius: { radius: Math.max(8, sheet.barRadius), where: 'all' },
+        maxPointWidth: 58,
+        pointPadding: 0.06,
+        groupPadding: 0.08,
+        states: { inactive: { opacity: 1 } },
+      },
+      bar: {
+        color,
+        borderWidth: 0,
+        borderRadius: { radius: Math.max(8, sheet.barRadius), where: 'all' },
+        maxPointWidth: 58,
+        pointPadding: 0.06,
+        groupPadding: 0.08,
+        states: { inactive: { opacity: 1 } },
+      },
       line: {
         color,
         lineWidth: sheet.lineWidth,
-        marker: { enabled: true, radius: sheet.pointRadius },
+        marker: {
+          enabled: sheet.pointRadius > 0,
+          radius: sheet.pointRadius,
+          symbol: 'circle',
+          fillColor: color,
+          lineColor: surface,
+          lineWidth: 2,
+          states: { hover: { radius: sheet.pointRadius + 2 } },
+        },
+      },
+      area: {
+        color,
+        lineColor: color,
+        lineWidth: sheet.lineWidth,
+        fillColor: withOpacity(color, chart === 'radar' ? 0.2 : 0.22),
+        marker: {
+          enabled: sheet.pointRadius > 0,
+          radius: sheet.pointRadius,
+          symbol: 'circle',
+          fillColor: color,
+          lineColor: surface,
+          lineWidth: 2,
+        },
+        pointPlacement: chart === 'radar' ? 'on' : undefined,
+      },
+      areaspline: {
+        color,
+        lineColor: color,
+        lineWidth: sheet.lineWidth,
+        fillColor: {
+          linearGradient: { x1: 0, y1: 0, x2: 0, y2: 1 },
+          stops: [
+            [0, withOpacity(color, 0.34)],
+            [1, withOpacity(color, 0.015)],
+          ],
+        },
+        marker: {
+          enabled: sheet.pointRadius > 0,
+          radius: sheet.pointRadius,
+          symbol: 'circle',
+          fillColor: color,
+          lineColor: surface,
+          lineWidth: 2,
+          states: { hover: { radius: Math.max(6, sheet.pointRadius + 3) } },
+        },
+        threshold: 0,
+        states: { hover: { lineWidth: sheet.lineWidth + 0.5 } },
       },
       scatter: {
         marker: {
@@ -369,87 +794,423 @@ export const WorkbookResult = ({
       },
       pie: {
         innerSize: chart === 'donut' ? '62%' : '0%',
-        borderColor: surface,
-        borderWidth: 3,
+        borderColor: 'rgba(255, 255, 255, 0.88)',
+        borderWidth: 2,
         borderRadius: 5,
+        shadow: {
+          color: 'rgba(33, 55, 88, 0.16)',
+          offsetX: 0,
+          offsetY: 2,
+          opacity: 0.16,
+          width: 7,
+        },
+        dataLabels: {
+          enabled: sheet.showValues,
+          distance: 18,
+          formatter() {
+            const percentage = new Intl.NumberFormat(locale, {
+              style: 'percent',
+              maximumFractionDigits: 0,
+            }).format((this.percentage ?? 0) / 100);
+            return `${this.name}: ${percentage}`;
+          },
+          style: { color: '#17243a', fontSize: '9px', fontWeight: '600', textOutline: '2px #fff' },
+        },
+        point: {
+          events: {
+            click() {
+              onEdit?.({ selectedPieSlice: this.name });
+              onSelectValue?.(String(this.name ?? this.category ?? ''));
+            },
+          },
+        },
+      },
+      solidgauge: {
+        rounded: true,
+        linecap: 'round',
+        dataLabels: { enabled: false },
+        stickyTracking: false,
       },
     },
-    series:
-      chart === 'heatmap'
-        ? [
+    series: isRadialCircularChart
+      ? chartRows.map(({ label, value }, index) => {
+          const ringCount = Math.max(chartRows.length, 1);
+          const outerRadius = 100 - (index / ringCount) * 100;
+          const innerRadius = 100 - ((index + radialRingThickness) / ringCount) * 100;
+          const sliceColor =
+            sheet.pieSliceColors[label] ?? categoryColors[index % categoryColors.length];
+          return {
+            type: 'solidgauge' as const,
+            name: label,
+            data: [
+              {
+                name: label,
+                y: pieTotal > 0 ? (Math.max(0, value) / pieTotal) * 100 : 0,
+                color: glassColor(sliceColor),
+                radius: `${outerRadius}%`,
+                innerRadius: `${innerRadius}%`,
+              },
+            ],
+            showInLegend: false,
+          };
+        })
+      : chart === 'bar'
+        ? ([
             {
-              type: 'heatmap',
-              name: valueLabel,
-              data: rows.map(({ value }, index) => [index, 0, value]),
-              borderWidth: 2,
-              borderColor: surface,
+              type: seriesType as 'bar' | 'column',
+              name: '',
+              zIndex: 0,
+              grouping: false,
+              enableMouseTracking: false,
+              showInLegend: false,
+              borderWidth: 0,
+              borderRadius: { radius: Math.max(8, sheet.barRadius), where: 'all' },
+              dataLabels: { enabled: false },
+              data: barTrackData,
             },
-          ]
-        : ([
             {
-              type: seriesType,
+              type: seriesType as 'bar' | 'column',
               name: valueLabel,
               color,
-              data: rows.map(({ label, value }, index) => ({
-                name: label,
-                y: value,
-                color:
-                  chart === 'pie' || chart === 'donut'
-                    ? categoryColors[index % categoryColors.length]
-                    : undefined,
-              })),
+              zIndex: 1,
+              enableMouseTracking: true,
+              grouping: false,
+              borderWidth: 0,
+              borderRadius: { radius: Math.max(8, sheet.barRadius), where: 'all' },
+              dataLabels: { enabled: false },
+              data: barValueData,
             },
-          ] as Highcharts.SeriesOptionsType[]),
+            ...(sheet.showMaxIndicator && selectedMaxBar
+              ? [
+                  {
+                    type: 'scatter' as const,
+                    name: '',
+                    data: [{ x: maxIndex, y: selectedMaxBar.value }],
+                    color,
+                    zIndex: 12,
+                    enableMouseTracking: false,
+                    showInLegend: false,
+                    marker: {
+                      radius: 7,
+                      fillColor: color,
+                      lineColor: '#ffffff',
+                      lineWidth: 3,
+                      symbol: 'circle',
+                    },
+                    dataLabels: {
+                      enabled: true,
+                      format: new Intl.NumberFormat(locale, {
+                        notation: 'compact',
+                        maximumFractionDigits: 1,
+                      }).format(selectedMaxBar.value),
+                      shape: 'callout',
+                      backgroundColor: '#ffffff',
+                      borderColor: '#dce6f4',
+                      borderWidth: 1,
+                      borderRadius: 8,
+                      padding: 8,
+                      y: -24,
+                      style: { color: '#17243a', fontWeight: '700', textOutline: 'none' },
+                      crop: false,
+                      overflow: 'allow',
+                    },
+                  },
+                ]
+              : []),
+          ] as Highcharts.SeriesOptionsType[])
+        : chart === 'heatmap'
+          ? [
+              {
+                type: 'heatmap',
+                name: valueLabel,
+                data: rows.map(({ value }, index) => [index, 0, value]),
+                borderWidth: 2,
+                borderColor: surface,
+              },
+            ]
+          : ([
+              {
+                type: seriesType,
+                name: valueLabel,
+                color,
+                ...(['line', 'area'].includes(chart) ? { dataLabels: lineValueDataLabels } : {}),
+                data: chartRows.map(({ label, value }, index) => ({
+                  name: label,
+                  y: value,
+                  color:
+                    chart === 'pie' || chart === 'donut'
+                      ? glassColor(
+                          sheet.pieSliceColors[label] ??
+                            categoryColors[index % categoryColors.length],
+                        )
+                      : undefined,
+                })),
+              },
+            ] as Highcharts.SeriesOptionsType[]),
   };
+  if (chart === 'line' || chart === 'area') {
+    const extremaSeries: Highcharts.SeriesOptionsType[] = [
+      ...(sheet.showMaxIndicator && Number.isFinite(maxValue)
+        ? [
+            {
+              type: 'scatter' as const,
+              name: '',
+              data: [{ x: maxIndex, y: maxValue }],
+              color,
+              zIndex: 5,
+              enableMouseTracking: false,
+              showInLegend: false,
+              dataLabels: { enabled: false },
+              marker: {
+                radius: 5,
+                fillColor: color,
+                lineColor: surface,
+                lineWidth: 2,
+                symbol: 'circle',
+              },
+            },
+          ]
+        : []),
+      ...(sheet.showMinIndicator && Number.isFinite(minValue)
+        ? [
+            {
+              type: 'scatter' as const,
+              name: '',
+              data: [{ x: minIndex, y: minValue }],
+              color: withOpacity(color, 0.52),
+              zIndex: 5,
+              enableMouseTracking: false,
+              showInLegend: false,
+              dataLabels: { enabled: false },
+              marker: {
+                radius: 5,
+                fillColor: withOpacity(color, 0.72),
+                lineColor: surface,
+                lineWidth: 2,
+                symbol: 'circle',
+              },
+            },
+          ]
+        : []),
+    ];
+    options.series = [...(options.series ?? []), ...extremaSeries];
+    options.yAxis = {
+      ...(options.yAxis as Highcharts.YAxisOptions),
+      plotLines: [
+        ...(sheet.showMaxIndicator && Number.isFinite(maxValue)
+          ? [
+              {
+                value: maxValue,
+                color: withOpacity(color, 0.48),
+                width: 1.5,
+                dashStyle: 'ShortDash' as const,
+                zIndex: 4,
+              },
+            ]
+          : []),
+        ...(sheet.showMinIndicator && Number.isFinite(minValue)
+          ? [
+              {
+                value: minValue,
+                color: withOpacity(color, 0.3),
+                width: 1.5,
+                dashStyle: 'ShortDash' as const,
+                zIndex: 4,
+              },
+            ]
+          : []),
+      ],
+    };
+  }
+  if (chart === 'bar') {
+    options.yAxis = {
+      ...(options.yAxis as Highcharts.YAxisOptions),
+      plotLines: buildBarReferenceLines(
+        sheet,
+        sheet.showMaxIndicator ? selectedMaxBar?.value : undefined,
+      ),
+    };
+  }
   if (chart === 'area' && options.plotOptions?.series) {
-    options.chart = { ...options.chart, type: 'area' };
+    options.chart = { ...options.chart, type: 'areaspline' };
     options.series = [
       {
-        type: 'area',
+        type: 'areaspline',
         name: valueLabel,
         color,
-        fillOpacity: 0.25,
-        data: rows.map(({ value }) => value),
+        lineColor: color,
+        lineWidth: sheet.lineWidth,
+        fillColor: {
+          linearGradient: { x1: 0, y1: 0, x2: 0, y2: 1 },
+          stops: [
+            [0, withOpacity(color, 0.34)],
+            [1, withOpacity(color, 0.015)],
+          ],
+        },
+        marker: {
+          enabled: sheet.pointRadius > 0,
+          radius: sheet.pointRadius,
+          symbol: 'circle',
+          fillColor: color,
+          lineColor: surface,
+          lineWidth: 2,
+          states: { hover: { radius: Math.max(6, sheet.pointRadius + 3) } },
+        },
+        dataLabels: lineValueDataLabels,
+        threshold: 0,
+        data: chartRows.map(({ value }) => value),
       },
+      ...(options.series ?? []).filter(
+        (series) => (series as Highcharts.SeriesOptionsType).type === 'scatter',
+      ),
     ];
   }
+  const resultTabs = (
+    <div className="nb-workbook-result-tabs" role="tablist" aria-label={t('chartPanelViews')}>
+      {(
+        [
+          { id: 'plot', label: 'plotTab', Icon: ChartNoAxesCombined },
+          { id: 'data', label: 'dataTab', Icon: Table2 },
+          { id: 'query', label: 'sqlTab', Icon: Code2 },
+        ] as const
+      ).map(({ id, label, Icon }) => (
+        <button
+          key={id}
+          id={`workbook-result-tab-${id}`}
+          type="button"
+          role="tab"
+          aria-selected={activeTab === id}
+          aria-label={t(label)}
+          title={t(label)}
+          aria-controls={`workbook-result-panel-${id}`}
+          disabled={id === 'query' && !resolvedResult?.query}
+          onClick={() => setActiveTab(id)}
+        >
+          <Icon size={15} aria-hidden />
+          <span className="sr-only">{t(label)}</span>
+        </button>
+      ))}
+    </div>
+  );
   return (
-    <div className="nb-workbook-result">
+    <div className={`nb-workbook-result${dashboard ? 'nb-workbook-result--dashboard' : ''}`}>
       {chart === 'pie' && rows.length > 5 && (
         <p className="nb-workbook-result-actions" role="status">
           {t('pieCategoryGuidance')}
         </p>
       )}
-      <div className="nb-workbook-result-actions">
-        <Button
-          variant="ghost"
-          size="auto"
-          type="button"
-          onClick={() => setShowData((value) => !value)}
+      {dashboard ? null : header ? (
+        <div className="nb-workbook-result-header">
+          {header}
+          {resultTabs}
+        </div>
+      ) : (
+        resultTabs
+      )}
+      {activeTab === 'query' ? (
+        <div
+          id="workbook-result-panel-query"
+          className="nb-workbook-tab-panel nb-workbook-query-panel"
+          role="tabpanel"
+          aria-labelledby="workbook-result-tab-query"
         >
-          {showData ? (
-            <ChartNoAxesCombined size={14} aria-hidden />
-          ) : (
-            <Table2 size={14} aria-hidden />
-          )}
-          {t(showData ? 'viewChart' : 'viewData')}
-        </Button>
-      </div>
-      {showData ? (
-        dataTable
+          <SqlEditorPanel query={resolvedResult?.query ?? ''} label={t('viewQuery')} />
+        </div>
+      ) : activeTab === 'data' ? (
+        <div
+          id="workbook-result-panel-data"
+          className="nb-workbook-tab-panel nb-workbook-data-panel"
+          role="tabpanel"
+          aria-labelledby="workbook-result-tab-data"
+        >
+          {dataTable}
+        </div>
       ) : (
         <div
-          className="nb-workbook-chart"
-          role="img"
+          id="workbook-result-panel-plot"
+          className="nb-workbook-chart nb-workbook-tab-panel"
+          role="tabpanel"
+          aria-labelledby="workbook-result-tab-plot"
           aria-label={chartLabel}
-          aria-describedby={sheet.showLegend && chart === 'pie' ? legendId : undefined}
+          aria-describedby={
+            sheet.showLegend && ['pie', 'donut'].includes(chart) ? legendId : undefined
+          }
         >
-          {chart === 'pie' && sheet.showLegend && (
-            <span id={legendId} className="sr-only">
-              {rows.map((row) => row.label).join(', ')}
-            </span>
+          {chart === 'text' ? (
+            <div className="nb-workbook-number-result" style={{ color: sheet.color }}>
+              {displayedValue}
+            </div>
+          ) : chart === 'table' ? (
+            dataTable
+          ) : pieHasInvalidValues ? (
+            <p className="nb-workbook-empty" role="status">
+              {t('pieRequiresPositiveValues')}
+            </p>
+          ) : (
+            <div
+              className={
+                ['pie', 'donut'].includes(chart)
+                  ? 'nb-workbook-pie-layout'
+                  : 'nb-workbook-chart-stage'
+              }
+            >
+              <div ref={chartCanvasRef} className="nb-workbook-chart-canvas">
+                <Chart key={`${chart}:${sheet.circularChartVariant}`} options={options} />
+              </div>
+              {sheet.showLegend && ['pie', 'donut'].includes(chart) && (
+                <ul
+                  id={legendId}
+                  className="nb-workbook-pie-legend"
+                  aria-label={t('showLegend')}
+                  dir={locale === 'fa' ? 'rtl' : 'ltr'}
+                >
+                  {rows.map((row, index) => (
+                    <li key={`${row.label}-${index}`}>
+                      {(() => {
+                        const share = pieTotal > 0 ? Math.max(0, row.value / pieTotal) : 0;
+                        const sliceColor =
+                          sheet.pieSliceColors[row.label] ??
+                          categoryColors[index % categoryColors.length];
+
+                        const percentage = percentageFormat.format(share);
+
+                        return (
+                          <button
+                            type="button"
+                            className="nb-workbook-pie-legend-item"
+                            dir="ltr"
+                            aria-pressed={sheet.selectedPieSlice === row.label}
+                            aria-label={`${row.label}: ${percentage}`}
+                            title={row.label}
+                            onClick={() => onEdit?.({ selectedPieSlice: row.label })}
+                          >
+                            <span className="nb-workbook-pie-legend-heading">
+                              <span
+                                className="nb-workbook-pie-legend-dot"
+                                style={{ backgroundColor: sliceColor }}
+                                aria-hidden="true"
+                              />
+                              <bdi className="nb-workbook-pie-legend-label">{row.label}</bdi>
+                              <span className="nb-workbook-pie-legend-percent">{percentage}</span>
+                            </span>
+                            <span className="nb-workbook-pie-legend-track" aria-hidden="true">
+                              <span
+                                className="nb-workbook-pie-legend-fill"
+                                style={{
+                                  width: `${share * 100}%`,
+                                  background: `linear-gradient(180deg, ${adjustColor(sliceColor, 0.2)}, ${sliceColor}, ${adjustColor(sliceColor, -0.05)})`,
+                                }}
+                              />
+                            </span>
+                          </button>
+                        );
+                      })()}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           )}
-          <Chart options={options} />
         </div>
       )}
     </div>

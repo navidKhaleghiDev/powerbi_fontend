@@ -42,7 +42,16 @@ export const WarehouseChart = ({
 }: Props) => {
   const locale = useLocale();
   const t = useTranslations('studio');
-  const tokens = chartTokens();
+  const tokens = dashboard
+    ? {
+        ...chartTokens(),
+        text: '#607394',
+        foreground: '#142a50',
+        grid: '#e5eaf1',
+        border: '#dce5f2',
+        surface: '#ffffff',
+      }
+    : chartTokens();
   const labels = rows.map((row) => String(row.label ?? t('allRows')));
   const values = rows.map((row) => {
     if (row.value === null || row.value === undefined || row.value === '') return null;
@@ -74,7 +83,7 @@ export const WarehouseChart = ({
     chart: {
       type: seriesType,
       polar: kind === 'radar',
-      backgroundColor: 'transparent',
+      backgroundColor: dashboard ? '#ffffff' : 'transparent',
       height: dashboard ? 280 : 360,
       spacing: [12, 12, 12, 12],
       animation: false,

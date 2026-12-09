@@ -133,7 +133,13 @@ const CatalogColumns = ({
   </ul>
 );
 
-export const WorkbookTableCatalog = ({ onColumnPick }: { onColumnPick?: ColumnPick }) => {
+export const WorkbookTableCatalog = ({
+  onColumnPick,
+  preferredSemanticModelId,
+}: {
+  onColumnPick?: ColumnPick;
+  preferredSemanticModelId?: number;
+}) => {
   const t = useTranslations('localWorkbook');
   const locale = useLocale();
   const [activeTab, setActiveTab] = useState<'marts' | 'semantic'>('semantic');
@@ -153,7 +159,9 @@ export const WorkbookTableCatalog = ({ onColumnPick }: { onColumnPick?: ColumnPi
   });
   const [modelSelection, setOpenedModel] = useState<number | null | undefined>(undefined);
   const openedModel =
-    modelSelection === undefined ? (models.data?.[0]?.id ?? null) : modelSelection;
+    modelSelection === undefined
+      ? (preferredSemanticModelId ?? models.data?.[0]?.id ?? null)
+      : modelSelection;
   const modelTables = useQuery({
     queryKey: ['semantic-model-tables', openedModel],
     queryFn: ({ signal }) => getSemanticModelTables(openedModel ?? 0, signal),

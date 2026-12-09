@@ -27,6 +27,18 @@ export const workbookAggregations = [
 export const dimensionGranularities = ['exact', 'day'] as const;
 export const defaultChartColor = '#3656c6';
 export type Chart = (typeof chartTypes)[number];
+export const circularChartVariants = ['standard', 'semicircle', 'multiRing'] as const;
+export type CircularChartVariant = (typeof circularChartVariants)[number];
+export const chartPickerTypes = [
+  'automatic',
+  'bar',
+  'line',
+  'area',
+  'text',
+  'pie',
+  'heatmap',
+  'radar',
+] as const satisfies readonly Chart[];
 
 export const workbookFilterOperators = [
   'eq',
@@ -70,12 +82,17 @@ export interface Sheet {
   transposed: boolean;
   chart: Chart;
   color: string;
+  circularChartVariant: CircularChartVariant;
+  pieSliceColors: Record<string, string>;
+  selectedPieSlice?: string;
   infoJson: string;
   xAxisTitle: string;
   yAxisTitle: string;
   showGrid: boolean;
   showLegend: boolean;
   showValues: boolean;
+  showMaxIndicator: boolean;
+  showMinIndicator: boolean;
   showTooltip: boolean;
   showXAxis: boolean;
   showYAxis: boolean;
@@ -83,6 +100,8 @@ export interface Sheet {
   pointRadius: number;
   lineWidth: number;
   barRadius: number;
+  barMinLine: string;
+  barMaxLine: string;
 }
 
 export interface Workbook {
@@ -118,19 +137,25 @@ export const blankSheet = (id: string, name: string): Sheet => ({
   transposed: false,
   chart: 'automatic',
   color: defaultChartColor,
+  circularChartVariant: 'standard',
+  pieSliceColors: {},
   infoJson: '{}',
   xAxisTitle: '',
   yAxisTitle: '',
   showGrid: true,
   showLegend: true,
   showValues: false,
+  showMaxIndicator: true,
+  showMinIndicator: true,
   showTooltip: true,
   showXAxis: true,
   showYAxis: true,
   lineTension: 0,
   pointRadius: 3,
   lineWidth: 2,
-  barRadius: 4,
+  barRadius: 14,
+  barMinLine: '',
+  barMaxLine: '',
 });
 
 export const defaultWorkbook = (sheetName: string): Workbook => ({

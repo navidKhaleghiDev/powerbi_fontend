@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from '@tanstack/react-router';
-import { ArrowLeft, Pencil, Save } from 'lucide-react';
+import { ArrowLeft, ChartNoAxesCombined, Save } from 'lucide-react';
 import { useEffect, useReducer, useRef, useState, type KeyboardEvent } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
@@ -45,6 +45,7 @@ import {
 } from '@/features/kpis/api/kpi-api';
 import { EmptyStateIllustration } from '@/shared/components/atoms/EmptyStateIllustration';
 import { createId } from '@/shared/lib/create-id';
+import { toast } from '@/shared/lib/toast';
 import { Button } from '@/shared/ui/atoms/button/button';
 
 import type { CatalogField } from '@/features/dashboards/lib/workbook-drag';
@@ -127,6 +128,7 @@ export const LocalWorkbookPage = ({
     onSuccess: (created, savedSheet) => {
       dispatch({ type: 'syncSavedChart', sheetId: savedSheet.id, chartId: created.id });
       setChartSaveMessage(t(savedSheet.savedChartId ? 'chartUpdated' : 'chartSaved'));
+      toast.success(t(savedSheet.savedChartId ? 'chartUpdated' : 'chartSaved'));
       if (!savedSheet.savedChartId)
         void navigate({
           to: '/$locale/reports/sheet/$sheetId',
@@ -138,7 +140,10 @@ export const LocalWorkbookPage = ({
       void queryClient.invalidateQueries({ queryKey: ['kpi-dashboards'] });
       void queryClient.invalidateQueries({ queryKey: ['kpi-chart', created.id] });
     },
-    onError: (error) => setChartSaveMessage(error.message),
+    onError: (error) => {
+      setChartSaveMessage(error.message);
+      toast.error(error.message || t('chartSaveFailed'));
+    },
   });
   const removeChart = useMutation({
     mutationFn: async ({ chartId }: { sheetId: string; chartId: number }) =>
@@ -146,11 +151,15 @@ export const LocalWorkbookPage = ({
     onSuccess: (_, { sheetId }) => {
       dispatch({ type: 'syncSavedChart', sheetId });
       setChartSaveMessage(t('chartDeleted'));
+      toast.success(t('chartDeleted'));
       void queryClient.invalidateQueries({ queryKey: ['kpi-charts'] });
       void queryClient.invalidateQueries({ queryKey: ['kpi-sheets'] });
       void queryClient.invalidateQueries({ queryKey: ['kpi-dashboards'] });
     },
-    onError: (error) => setChartSaveMessage(error.message),
+    onError: (error) => {
+      setChartSaveMessage(error.message);
+      toast.error(error.message || t('chartDeleteFailed'));
+    },
   });
   const findTable = (name: string) =>
     (name.startsWith('semantic:')
@@ -409,18 +418,17 @@ export const LocalWorkbookPage = ({
             {locale === 'fa' ? 'بازگشت' : 'Back'}
           </Button>
           {savedDashboard && (
-            <div className="grid min-w-0 flex-1 gap-[0.15rem] max-[720px]:order-3 max-[720px]:basis-full">
-              <h1
-                className="m-0 truncate text-[1.05rem] leading-[1.4] font-bold text-[#202d42]"
-                dir="auto"
-              >
-                {savedDashboard.title}
-              </h1>
-              {savedDashboard.description && (
-                <p className="m-0 truncate text-[0.8rem] leading-[1.5] text-slate-500" dir="auto">
-                  {savedDashboard.description}
-                </p>
-              )}
+            <div className="nb-workbook-dashboard-title">
+              <span className="nb-workbook-dashboard-title-mark" aria-hidden="true">
+                <ChartNoAxesCombined size={20} />
+              </span>
+              <div className="nb-workbook-dashboard-title-copy">
+                <span className="nb-workbook-dashboard-eyebrow">
+                  {locale === 'fa' ? 'داشبورد تحلیلی' : 'Analytics dashboard'}
+                </span>
+                <h1 dir="auto">{savedDashboard.title}</h1>
+                {savedDashboard.description && <p dir="auto">{savedDashboard.description}</p>}
+              </div>
             </div>
           )}
           {savedDashboard && (
@@ -430,18 +438,6 @@ export const LocalWorkbookPage = ({
                   {dashboardSaveMessage}
                 </span>
               )}
-              <Button
-                type="button"
-                variant={dashboardEditing ? 'default' : 'outline'}
-                className="nb-dashboard-edit-action"
-                size="icon-sm"
-                aria-label={t(dashboardEditing ? 'finishDashboardEditing' : 'editDashboard')}
-                title={t(dashboardEditing ? 'finishDashboardEditing' : 'editDashboard')}
-                aria-pressed={dashboardEditing}
-                onClick={() => setDashboardEditing((editing) => !editing)}
-              >
-                <Pencil size={16} aria-hidden />
-              </Button>
               {dashboardEditing && (
                 <Button
                   type="button"

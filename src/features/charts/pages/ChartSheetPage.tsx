@@ -36,6 +36,7 @@ import {
   type MartTableDetails,
 } from '@/features/kpis/api/kpi-api';
 import { createId } from '@/shared/lib/create-id';
+import { toast } from '@/shared/lib/toast';
 
 import type { CatalogField } from '@/features/dashboards/lib/workbook-drag';
 
@@ -118,6 +119,7 @@ export const ChartSheetPage = ({ chartId }: { chartId?: number }) => {
     onSuccess: (created, savedSheet) => {
       dispatch({ type: 'syncSavedChart', sheetId: savedSheet.id, chartId: created.id });
       setSaveMessage(t(savedSheet.savedChartId ? 'chartUpdated' : 'chartSaved'));
+      toast.success(t(savedSheet.savedChartId ? 'chartUpdated' : 'chartSaved'));
       if (!savedSheet.savedChartId)
         void navigate({
           to: '/$locale/reports/sheet/$sheetId',
@@ -129,19 +131,26 @@ export const ChartSheetPage = ({ chartId }: { chartId?: number }) => {
       void queryClient.invalidateQueries({ queryKey: ['kpi-dashboards'] });
       void queryClient.invalidateQueries({ queryKey: ['kpi-chart', created.id] });
     },
-    onError: (error) => setSaveMessage(error.message),
+    onError: (error) => {
+      setSaveMessage(error.message);
+      toast.error(error.message || t('chartSaveFailed'));
+    },
   });
   const removeChart = useMutation({
     mutationFn: (savedChartId: number) => deleteKpiChart(savedChartId),
     onSuccess: (_, savedChartId) => {
       if (sheet) dispatch({ type: 'syncSavedChart', sheetId: sheet.id });
       setSaveMessage(t('chartDeleted'));
+      toast.success(t('chartDeleted'));
       void queryClient.invalidateQueries({ queryKey: ['kpi-charts'] });
       void queryClient.invalidateQueries({ queryKey: ['kpi-sheets'] });
       void queryClient.invalidateQueries({ queryKey: ['kpi-dashboards'] });
       void queryClient.removeQueries({ queryKey: ['kpi-chart', savedChartId] });
     },
-    onError: (error) => setSaveMessage(error.message),
+    onError: (error) => {
+      setSaveMessage(error.message);
+      toast.error(error.message || t('chartDeleteFailed'));
+    },
   });
 
   useEffect(() => {
@@ -381,5 +390,9 @@ export const ChartSheetPage = ({ chartId }: { chartId?: number }) => {
 
 export const ChartSheetDetailPage = () => {
   const { sheetId } = useParams({ from: '/$locale/reports/sheet/$sheetId' });
-  return <ChartSheetPage key={sheetId} chartId={Number(sheetId)} />;
+  return (
+    <div>
+      <ChartSheetPage key={sheetId} chartId={Number(sheetId)} />
+    </div>
+  );
 };
