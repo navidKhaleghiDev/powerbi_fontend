@@ -234,7 +234,7 @@ export const WorkbookSheetSettings = ({
                       onEdit({
                         pieSliceColors: {
                           ...sheet.pieSliceColors,
-                          [sheet.selectedPieSlice!]: event.currentTarget.value,
+                          [sheet.selectedPieSlice ?? '']: event.currentTarget.value,
                         },
                       })
                     }

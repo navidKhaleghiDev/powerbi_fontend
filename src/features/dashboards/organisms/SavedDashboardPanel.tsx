@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChartNoAxesCombined, GripVertical, List, Plus, Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { toChartSheet } from '@/features/charts/lib/chart-mapping';
@@ -136,9 +136,9 @@ const SavedChartCard = ({
       </header>
       {result.isPending && <p role="status">{t('loading')}</p>}
       {result.isError && <p role="alert">{result.error.message}</p>}
-      {result.data && (
+      {result.data && sheet && (
         <WorkbookResult
-          sheet={sheet!}
+          sheet={sheet}
           refreshSeconds={refreshSeconds}
           dashboard
           queryResult={result.data.query}
@@ -178,7 +178,7 @@ export const SavedDashboardPanel = ({
   const dashboardId = selectedId;
   const [actionError, setActionError] = useState('');
   const [chooseExistingOpen, setChooseExistingOpen] = useState(false);
-  const [selectedExistingChartId, setSelectedExistingChartId] = useState<number | null>(null);
+  const [chosenChartId, setSelectedExistingChartId] = useState<number | null>(null);
   const availableSheets = useQuery({
     queryKey: ['kpi-charts'],
     queryFn: ({ signal }) => listKpiCharts(signal),
@@ -193,6 +193,9 @@ export const SavedDashboardPanel = ({
   const availableSheetsToAdd = (availableSheets.data ?? []).filter(
     (chart) => !dashboard.data?.charts.some((attachedChart) => attachedChart.id === chart.id),
   );
+  const selectedExistingChartId = availableSheetsToAdd.some((chart) => chart.id === chosenChartId)
+    ? chosenChartId
+    : (availableSheetsToAdd[0]?.id ?? null);
   const selectedExistingChart = useQuery({
     queryKey: ['kpi-chart', selectedExistingChartId, 'dashboard-picker-preview'],
     queryFn: ({ signal }) => getKpiChart(selectedExistingChartId ?? 0, signal),
@@ -214,18 +217,6 @@ export const SavedDashboardPanel = ({
       void client.invalidateQueries({ queryKey: ['kpi-sheets'] });
     },
   });
-  useEffect(() => {
-    if (!chooseExistingOpen || !availableSheets.data) return;
-    const firstAvailableId = availableSheets.data.find(
-      (chart) => !dashboard.data?.charts.some((attachedChart) => attachedChart.id === chart.id),
-    )?.id;
-    const selectionIsAvailable = availableSheets.data.some(
-      (chart) =>
-        chart.id === selectedExistingChartId &&
-        !dashboard.data?.charts.some((attachedChart) => attachedChart.id === chart.id),
-    );
-    if (!selectionIsAvailable) setSelectedExistingChartId(firstAvailableId ?? null);
-  }, [availableSheets.data, chooseExistingOpen, dashboard.data?.charts, selectedExistingChartId]);
   return (
     <>
       <section

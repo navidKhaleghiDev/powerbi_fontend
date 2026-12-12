@@ -83,7 +83,10 @@ const renderSql = (query: string) => {
   const tokens = query.split(
     /(\b(?:SELECT|DISTINCT|FROM|WHERE|AND|OR|NOT|AS|ON|JOIN|LEFT|RIGHT|INNER|OUTER|FULL|CROSS|GROUP|BY|ORDER|HAVING|LIMIT|OFFSET|UNION|ALL|CASE|WHEN|THEN|ELSE|END|IS|NULL|IN|LIKE|ASC|DESC|FINAL)\b|`[^`]*`|'(?:''|[^'])*'|\b\d+(?:\.\d+)?\b|--[^\n]*|\/\*[\s\S]*?\*\/)/gi,
   );
-  return tokens.map((token, index) => {
+  let tokenOffset = 0;
+  return tokens.map((token) => {
+    const key = tokenOffset;
+    tokenOffset += token.length;
     let className = '';
     if (
       /^(SELECT|DISTINCT|FROM|WHERE|AND|OR|NOT|AS|ON|JOIN|LEFT|RIGHT|INNER|OUTER|FULL|CROSS|GROUP|BY|ORDER|HAVING|LIMIT|OFFSET|UNION|ALL|CASE|WHEN|THEN|ELSE|END|IS|NULL|IN|LIKE|ASC|DESC|FINAL)$/i.test(
@@ -96,7 +99,7 @@ const renderSql = (query: string) => {
     else if (/^\d/.test(token)) className = 'is-number';
     else if (token.startsWith('--') || token.startsWith('/*')) className = 'is-comment';
     return className ? (
-      <span key={index} className={className}>
+      <span key={key} className={className}>
         {token}
       </span>
     ) : (
@@ -107,17 +110,21 @@ const renderSql = (query: string) => {
 
 const SqlEditorPanel = ({ query, label }: { query: string; label: string }) => {
   const lines = formatSql(query).split('\n');
+  const keyedLines = lines.map((line, index) => ({
+    line,
+    key: lines.slice(0, index).join('\n').length + index,
+  }));
   return (
     <div className="nb-workbook-sql-editor" role="region" aria-label={label} dir="ltr" tabIndex={0}>
       <div className="nb-workbook-sql-gutter" aria-hidden="true">
-        {lines.map((_, index) => (
-          <span key={index}>{index + 1}</span>
+        {keyedLines.map(({ key }, index) => (
+          <span key={key}>{index + 1}</span>
         ))}
       </div>
       <pre className="nb-workbook-query">
         <code>
-          {lines.map((line, index) => (
-            <span className="nb-workbook-sql-line" key={index}>
+          {keyedLines.map(({ line, key }) => (
+            <span className="nb-workbook-sql-line" key={key}>
               {renderSql(line)}
               {'\n'}
             </span>
@@ -127,8 +134,6 @@ const SqlEditorPanel = ({ query, label }: { query: string; label: string }) => {
     </div>
   );
 };
-
-type ChartRow = { label: string; value: number };
 
 const withOpacity = (hex: string, opacity: number) => {
   const normalized = /^#[\da-f]{6}$/i.test(hex) ? hex.slice(1) : '3656c6';
@@ -311,7 +316,7 @@ export const WorkbookResult = ({
             return Number.isFinite(number) ? [{ label: text, value: number }] : [];
           })
         : [],
-    [dimension, resolvedResult, sheet.dimension, t],
+    [resolvedResult, sheet.dimension, t],
   );
   const { maxValue, maxIndex, minValue, minIndex } = useMemo(
     () =>
@@ -1187,7 +1192,7 @@ export const WorkbookResult = ({
                   dir={locale === 'fa' ? 'rtl' : 'ltr'}
                 >
                   {rows.map((row, index) => (
-                    <li key={`${row.label}-${index}`}>
+                    <li key={`${row.label}-${row.value}`}>
                       {(() => {
                         const share = pieTotal > 0 ? Math.max(0, row.value / pieTotal) : 0;
                         const sliceColor =
