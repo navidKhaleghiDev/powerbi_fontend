@@ -55,6 +55,17 @@ const inputLabels = {
   slotName: 'Replication slot name',
   publicationName: 'Publication name',
 } as const;
+const sqlServerInputLabels = {
+  host: 'hostname',
+  port: 'port',
+  database: 'database.names',
+  username: 'database.user',
+  password: 'database.password',
+  connectorName: 'name',
+  topicPrefix: 'topic.prefix',
+  slotName: 'slot.name',
+  publicationName: 'publication.name',
+} as const;
 
 export const DataFlowPage = () => {
   const t = useTranslations('dataFlow');
@@ -74,8 +85,11 @@ export const DataFlowPage = () => {
   const [isLoadingColumns, setIsLoadingColumns] = useState(false);
   const [connectorName, setConnectorName] = useState('');
   const [topicPrefix, setTopicPrefix] = useState('');
+  const [tableIncludeList, setTableIncludeList] = useState('');
   const [slotName, setSlotName] = useState('');
   const [publicationName, setPublicationName] = useState('');
+  const [databaseEncrypt, setDatabaseEncrypt] = useState(true);
+  const [trustServerCertificate, setTrustServerCertificate] = useState(true);
   const typesQuery = useQuery({
     queryKey: ['database-types', { category, search, ordering, page }],
     queryFn: () => getDatabaseTypes({ category, search, ordering, page }),
@@ -87,6 +101,7 @@ export const DataFlowPage = () => {
     mutationFn: ({ table }: { table: string }) => getDatabaseColumns(connection, table),
   });
   const connectorMutation = useMutation({ mutationFn: createConnector });
+  const isSqlServer = connection.db_type.toLowerCase().includes('sqlserver');
   const activeIndex = steps.indexOf(step === 'complete' ? 'connector' : step);
   const canTestConnection = Boolean(
     connection.host.trim() &&
@@ -96,7 +111,10 @@ export const DataFlowPage = () => {
     connection.password,
   );
   const canCreateConnector = Boolean(
-    connectorName.trim() && topicPrefix.trim() && slotName.trim() && publicationName.trim(),
+    connectorName.trim() &&
+    topicPrefix.trim() &&
+    (!isSqlServer || tableIncludeList.trim()) &&
+    (isSqlServer || (slotName.trim() && publicationName.trim())),
   );
   const setConnectionValue = (field: keyof DatabaseCredentials, value: string) => {
     setConnection((current) => ({
@@ -108,7 +126,20 @@ export const DataFlowPage = () => {
 
   const selectSource = (databaseType: DatabaseType) => {
     setSource(databaseType);
-    setConnection({ ...emptyConnection, db_type: databaseType.db_type });
+    const isSqlServerType = databaseType.db_type.toLowerCase().includes('sqlserver');
+    setConnection({
+      ...emptyConnection,
+      db_type: databaseType.db_type,
+      host: isSqlServerType ? 'bi-mssql' : '',
+      port: isSqlServerType ? 1433 : emptyConnection.port,
+      database: isSqlServerType ? 'SepidarDev' : '',
+      username: isSqlServerType ? 'debezium' : '',
+    });
+    setConnectorName(isSqlServerType ? 'sepidar_cdc' : '');
+    setTopicPrefix(isSqlServerType ? 'sepidar' : '');
+    setTableIncludeList(isSqlServerType ? 'SLS.Invoice, SLS.InvoiceItem' : '');
+    setDatabaseEncrypt(true);
+    setTrustServerCertificate(true);
     setConnectionIsTested(false);
     setStep('connection');
   };
@@ -116,16 +147,27 @@ export const DataFlowPage = () => {
   const loadTables = async () => {
     const result = await tablesMutation.mutateAsync(connection);
     setTables(result);
+    if (isSqlServer) {
+      const defaultNames = new Set(['sls.invoice', 'sls.invoiceitem']);
+      const defaultTables = result.filter((table) =>
+        defaultNames.has(`${table.schema_name}.${table.table_name}`.toLowerCase()),
+      );
+      setSelectedTables(defaultTables);
+    }
     setStep('tables');
   };
 
   const toggleTable = (table: DatabaseTable) => {
     const qualifiedName = `${table.schema_name}.${table.table_name}`;
-    setSelectedTables((current) =>
-      current.some((item) => `${item.schema_name}.${item.table_name}` === qualifiedName)
-        ? current.filter((item) => `${item.schema_name}.${item.table_name}` !== qualifiedName)
-        : [...current, table],
-    );
+    const next = selectedTables.some(
+      (item) => `${item.schema_name}.${item.table_name}` === qualifiedName,
+    )
+      ? selectedTables.filter((item) => `${item.schema_name}.${item.table_name}` !== qualifiedName)
+      : [...selectedTables, table];
+    setSelectedTables(next);
+    if (isSqlServer) {
+      setTableIncludeList(next.map((item) => `${item.schema_name}.${item.table_name}`).join(', '));
+    }
   };
 
   const loadSelectedColumns = async () => {
@@ -145,8 +187,10 @@ export const DataFlowPage = () => {
       const base = `${connection.database}-${firstTable.table_name}`
         .toLowerCase()
         .replace(/[^a-z0-9_-]+/g, '-');
-      setConnectorName(`${base}-connector`);
-      setTopicPrefix(base);
+      if (!isSqlServer) {
+        setConnectorName(`${base}-connector`);
+        setTopicPrefix(base);
+      }
       setSlotName(`${firstTable.table_name}_slot`.toLowerCase().replace(/[^a-z0-9_]+/g, '_'));
       setPublicationName(
         `${firstTable.table_name}_publication`.toLowerCase().replace(/[^a-z0-9_]+/g, '_'),
@@ -159,6 +203,9 @@ export const DataFlowPage = () => {
 
   const createFlowConnector = async () => {
     if (!selectedTables.length) return;
+    const selectedTableNames = isSqlServer
+      ? tableIncludeList.trim()
+      : selectedTables.map((table) => `${table.schema_name}.${table.table_name}`).join(', ');
     await connectorMutation.mutateAsync({
       name: connectorName,
       db_type: connection.db_type,
@@ -167,13 +214,19 @@ export const DataFlowPage = () => {
         'database.port': connection.port,
         'database.user': connection.username,
         'database.password': connection.password,
-        'database.dbname': connection.database,
         'topic.prefix': topicPrefix,
-        'slot.name': slotName,
-        'publication.name': publicationName,
-        'table.include.list': selectedTables
-          .map((table) => `${table.schema_name}.${table.table_name}`)
-          .join(', '),
+        'table.include.list': selectedTableNames,
+        ...(isSqlServer
+          ? {
+              'database.names': connection.database,
+              'database.encrypt': databaseEncrypt,
+              'database.trustServerCertificate': trustServerCertificate,
+            }
+          : {
+              'database.dbname': connection.database,
+              'slot.name': slotName,
+              'publication.name': publicationName,
+            }),
       },
     });
     setStep('complete');
@@ -396,7 +449,7 @@ export const DataFlowPage = () => {
             <div className="grid gap-4 sm:grid-cols-2">
               {(['host', 'port', 'database', 'username', 'password'] as const).map((field) => (
                 <label key={field} className="space-y-1.5 text-sm font-medium text-slate-900">
-                  <span>{inputLabels[field]}</span>
+                  <span>{isSqlServer ? sqlServerInputLabels[field] : inputLabels[field]}</span>
                   <Input
                     className={inputClass}
                     type={field === 'password' ? 'password' : field === 'port' ? 'number' : 'text'}
@@ -409,6 +462,26 @@ export const DataFlowPage = () => {
                   />
                 </label>
               ))}
+              {isSqlServer ? (
+                <>
+                  <label className="flex items-center gap-2 text-sm font-medium text-slate-900">
+                    <input
+                      type="checkbox"
+                      checked={databaseEncrypt}
+                      onChange={(event) => setDatabaseEncrypt(event.target.checked)}
+                    />
+                    <span>database.encrypt</span>
+                  </label>
+                  <label className="flex items-center gap-2 text-sm font-medium text-slate-900">
+                    <input
+                      type="checkbox"
+                      checked={trustServerCertificate}
+                      onChange={(event) => setTrustServerCertificate(event.target.checked)}
+                    />
+                    <span>database.trustServerCertificate</span>
+                  </label>
+                </>
+              ) : null}
             </div>
             <div className="flex flex-wrap justify-between gap-3 border-t border-slate-200 pt-5">
               <Button type="button" variant="outline" onClick={() => setStep('source')}>
@@ -614,16 +687,20 @@ export const DataFlowPage = () => {
               </p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              {(
-                [
-                  ['connectorName', connectorName, setConnectorName],
-                  ['topicPrefix', topicPrefix, setTopicPrefix],
-                  ['slotName', slotName, setSlotName],
-                  ['publicationName', publicationName, setPublicationName],
-                ] as const
+              {(isSqlServer
+                ? ([
+                    ['connectorName', connectorName, setConnectorName],
+                    ['topicPrefix', topicPrefix, setTopicPrefix],
+                  ] as const)
+                : ([
+                    ['connectorName', connectorName, setConnectorName],
+                    ['topicPrefix', topicPrefix, setTopicPrefix],
+                    ['slotName', slotName, setSlotName],
+                    ['publicationName', publicationName, setPublicationName],
+                  ] as const)
               ).map(([field, value, setValue]) => (
                 <label key={field} className="space-y-1.5 text-sm font-medium text-slate-900">
-                  <span>{inputLabels[field]}</span>
+                  <span>{isSqlServer ? sqlServerInputLabels[field] : inputLabels[field]}</span>
                   <Input
                     className={inputClass}
                     required
@@ -632,6 +709,17 @@ export const DataFlowPage = () => {
                   />
                 </label>
               ))}
+              {isSqlServer ? (
+                <label className="space-y-1.5 text-sm font-medium text-slate-900 sm:col-span-2">
+                  <span>table.include.list</span>
+                  <Input
+                    className={inputClass}
+                    required
+                    value={tableIncludeList}
+                    onChange={(event) => setTableIncludeList(event.target.value)}
+                  />
+                </label>
+              ) : null}
             </div>
             <div className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
               <p>
@@ -642,7 +730,9 @@ export const DataFlowPage = () => {
                 <strong className="text-slate-900">{t('selectedTables')}:</strong>{' '}
                 {currentTableNames}
               </p>
-              <p className="mt-1 text-xs break-all">table.include.list: {currentTableNames}</p>
+              <p className="mt-1 text-xs break-all">
+                table.include.list: {isSqlServer ? tableIncludeList : currentTableNames}
+              </p>
               <p className="mt-3 text-xs">{t('connectorCredentialNotice')}</p>
             </div>
             <div className="flex justify-between gap-3 border-t border-slate-200 pt-5">
