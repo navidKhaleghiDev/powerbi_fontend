@@ -1,7 +1,7 @@
 import { Chart } from '@highcharts/react';
 import { useQuery } from '@tanstack/react-query';
 import { ChartNoAxesCombined, Code2, Table2 } from 'lucide-react';
-import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { accessibleCategoryColors, resolveChartType } from '@/features/charts/lib/chart-design';
@@ -186,24 +186,38 @@ export const WorkbookResult = ({
     retry: false,
   });
   const [activeTab, setActiveTab] = useState<'plot' | 'data' | 'query'>('plot');
-  const chartCanvasRef = useRef<HTMLDivElement>(null);
-  const [chartHeight, setChartHeight] = useState<number | null>(null);
-  useLayoutEffect(() => {
-    const canvas = chartCanvasRef.current;
-    if (!canvas) return;
-
+  const chartObserverRef = useRef<ResizeObserver | null>(null);
+  const [chartSize, setChartSize] = useState<{
+    element: HTMLDivElement;
+    width: number;
+    height: number;
+  } | null>(null);
+  const attachChartCanvas = useCallback((canvas: HTMLDivElement | null) => {
+    chartObserverRef.current?.disconnect();
+    chartObserverRef.current = null;
+    if (!canvas) {
+      setChartSize(null);
+      return;
+    }
     const measure = () => {
-      const nextHeight = Math.round(canvas.getBoundingClientRect().height);
-      if (nextHeight > 0) {
-        setChartHeight((current) => (current === nextHeight ? current : nextHeight));
+      const { width, height } = canvas.getBoundingClientRect();
+      const nextWidth = Math.round(width);
+      const nextHeight = Math.round(height);
+      if (nextWidth > 0 && nextHeight > 0) {
+        setChartSize((current) =>
+          current?.element === canvas &&
+          current.width === nextWidth &&
+          current.height === nextHeight
+            ? current
+            : { element: canvas, width: nextWidth, height: nextHeight },
+        );
       }
     };
-
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(canvas);
-    return () => observer.disconnect();
-  }, [activeTab]);
+    chartObserverRef.current = observer;
+  }, []);
   const legendId = useId();
   const martTable = useQuery({
     queryKey: ['workbook-mart-columns', sheet.table],
@@ -508,9 +522,8 @@ export const WorkbookResult = ({
       type: seriesType,
       inverted: horizontal && seriesType === 'line',
       backgroundColor: 'transparent',
-      // Use the measured canvas height so Highcharts' plot area fills the
-      // available result panel instead of keeping its default intrinsic height.
-      height: chartHeight,
+      width: chartSize?.width,
+      height: chartSize?.height,
       marginBottom:
         chart === 'bar'
           ? seriesType === 'bar'
@@ -1084,7 +1097,10 @@ export const WorkbookResult = ({
           title={t(label)}
           aria-controls={`workbook-result-panel-${id}`}
           disabled={id === 'query' && !resolvedResult?.query}
-          onClick={() => setActiveTab(id)}
+          onClick={() => {
+            if (id !== 'plot') setChartSize(null);
+            setActiveTab(id);
+          }}
         >
           <Icon size={15} aria-hidden />
           <span className="sr-only">{t(label)}</span>
@@ -1093,7 +1109,11 @@ export const WorkbookResult = ({
     </div>
   );
   return (
-    <div className={`nb-workbook-result${dashboard ? 'nb-workbook-result--dashboard' : ''}`}>
+    <div
+      className={
+        dashboard ? 'nb-workbook-result nb-workbook-result--dashboard' : 'nb-workbook-result'
+      }
+    >
       {chart === 'pie' && rows.length > 5 && (
         <p className="nb-workbook-result-actions" role="status">
           {t('pieCategoryGuidance')}
@@ -1154,8 +1174,10 @@ export const WorkbookResult = ({
                   : 'nb-workbook-chart-stage'
               }
             >
-              <div ref={chartCanvasRef} className="nb-workbook-chart-canvas">
-                <Chart key={`${chart}:${sheet.circularChartVariant}`} options={options} />
+              <div ref={attachChartCanvas} className="nb-workbook-chart-canvas">
+                {chartSize && (
+                  <Chart key={`${chart}:${sheet.circularChartVariant}`} options={options} />
+                )}
               </div>
               {sheet.showLegend && ['pie', 'donut'].includes(chart) && (
                 <ul

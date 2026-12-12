@@ -143,7 +143,6 @@ export const ChartEditorPage = ({
           className="nb-workbook-body nb-workbook-sheet"
           style={
             {
-              gridTemplateColumns: `${catalogWidth}px minmax(0, 1fr)`,
               '--catalog-resize-width': `${catalogWidth}px`,
             } as CSSProperties
           }

@@ -15731,6 +15731,7 @@ body.workspace-canvas:has(.workspace-editor-shell) {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  container-type: inline-size;
 }
 .nb-workbook-sheet .nb-workbook-chart-stage {
   display: flex;
@@ -15759,6 +15760,21 @@ body.workspace-canvas:has(.workspace-editor-shell) {
 }
 .nb-workbook-sheet .nb-workbook-chart svg.highcharts-root {
   width: 100% !important;
+}
+@container (max-width: 32rem) {
+  .nb-workbook-sheet .nb-workbook-pie-layout {
+    flex-direction: column;
+  }
+  .nb-workbook-sheet .nb-workbook-pie-layout > div:first-child {
+    width: 100%;
+    height: auto;
+  }
+  .nb-workbook-sheet .nb-workbook-pie-legend {
+    width: 100%;
+    max-width: none;
+    max-height: 8rem;
+    flex: none;
+  }
 }
 body.workspace-canvas .nb-chart-recommendation {
   background: #fff;
@@ -16138,8 +16154,30 @@ body.workspace-canvas
 
 /* Keep the plot viewport fixed; charts should fit their panel instead of
    creating a second scroll area around the chart and its tabs. */
+.nb-workbook-detail-view {
+  block-size: 100dvh;
+}
+.nb-workbook-detail-view .nb-workbook-sheet {
+  grid-template-columns: var(--catalog-resize-width, 240px) minmax(0, 1fr);
+}
 .nb-workbook-sheet .nb-workbook-plot {
   overflow: hidden;
+}
+@media (max-width: 680px) {
+  .nb-workbook-detail-view .nb-workbook-sheet {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    overflow: auto;
+  }
+  .nb-workbook-detail-view .nb-workbook-catalog {
+    height: 14rem;
+  }
+  .nb-workbook-detail-view .nb-workbook-content {
+    height: auto;
+  }
+  .nb-workbook-detail-view .nb-workbook-plot {
+    min-height: 22rem;
+  }
 }
 
 /* Give dashboard editors more breathing room and let each chart use the full
@@ -16430,6 +16468,7 @@ body.workspace-canvas
   flex-direction: column;
   overflow: hidden;
   background: transparent !important;
+  container-type: inline-size;
 }
 .nb-workbook-result--dashboard .nb-workbook-chart-stage,
 .nb-workbook-result--dashboard .nb-workbook-chart-canvas {
@@ -16459,4 +16498,23 @@ body.workspace-canvas
 .nb-workbook-result--dashboard .nb-workbook-chart-canvas {
   min-height: 20rem;
   overflow: hidden;
+}
+.nb-workbook-result--dashboard .nb-workbook-pie-layout .nb-workbook-chart-canvas {
+  min-height: 0;
+}
+@container (max-width: 32rem) {
+  .nb-workbook-result--dashboard .nb-workbook-pie-layout {
+    height: clamp(22rem, 65vw, 28rem);
+    flex-direction: column;
+  }
+  .nb-workbook-result--dashboard .nb-workbook-pie-layout > div:first-child {
+    width: 100%;
+    height: auto;
+  }
+  .nb-workbook-result--dashboard .nb-workbook-pie-legend {
+    width: 100%;
+    max-width: none;
+    max-height: 8rem;
+    flex: none;
+  }
 }
