@@ -13,9 +13,12 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as LocaleRouteRouteImport } from './routes/$locale/route'
 import { Route as LocaleIndexRouteImport } from './routes/$locale/index'
 import { Route as LocaleCdcRouteRouteImport } from './routes/$locale/cdc/route'
+import { Route as LocaleCdcConnectionsRouteRouteImport } from './routes/$locale/cdc-connections/route'
 import { Route as LocaleDatasourceRouteRouteImport } from './routes/$locale/datasource/route'
 import { Route as LocaleLoginRouteRouteImport } from './routes/$locale/login/route'
 import { Route as LocaleReportsRouteRouteImport } from './routes/$locale/reports/route'
+import { Route as LocaleCdcConnectionsIndexRouteImport } from './routes/$locale/cdc-connections/index'
+import { Route as LocaleCdcConnectionsNewRouteImport } from './routes/$locale/cdc-connections/new'
 import { Route as LocaleCdcConnectionRouteRouteImport } from './routes/$locale/cdc/connection/route'
 import { Route as LocaleDatasourceIndexRouteImport } from './routes/$locale/datasource/index'
 import { Route as LocaleDatasourceMartRouteRouteImport } from './routes/$locale/datasource/mart/route'
@@ -23,6 +26,7 @@ import { Route as LocaleDatasourceSemanticLayerRouteRouteImport } from './routes
 import { Route as LocaleReportsIndexRouteImport } from './routes/$locale/reports/index'
 import { Route as LocaleReportsDashboardRouteRouteImport } from './routes/$locale/reports/dashboard/route'
 import { Route as LocaleReportsSheetRouteRouteImport } from './routes/$locale/reports/sheet/route'
+import { Route as LocaleCdcConnectionsConnectorNameConsumerRouteImport } from './routes/$locale/cdc-connections/$connectorName/consumer'
 import { Route as LocaleCdcConnectorNameConsumerRouteRouteImport } from './routes/$locale/cdc/$connectorName/consumer/route'
 import { Route as LocaleDatasourceMartIndexRouteImport } from './routes/$locale/datasource/mart/index'
 import { Route as LocaleDatasourceMartMartIdRouteImport } from './routes/$locale/datasource/mart/$martId'
@@ -53,6 +57,12 @@ const LocaleCdcRouteRoute = LocaleCdcRouteRouteImport.update({
   path: '/cdc',
   getParentRoute: () => LocaleRouteRoute,
 } as any)
+const LocaleCdcConnectionsRouteRoute =
+  LocaleCdcConnectionsRouteRouteImport.update({
+    id: '/cdc-connections',
+    path: '/cdc-connections',
+    getParentRoute: () => LocaleRouteRoute,
+  } as any)
 const LocaleDatasourceRouteRoute = LocaleDatasourceRouteRouteImport.update({
   id: '/datasource',
   path: '/datasource',
@@ -67,6 +77,17 @@ const LocaleReportsRouteRoute = LocaleReportsRouteRouteImport.update({
   id: '/reports',
   path: '/reports',
   getParentRoute: () => LocaleRouteRoute,
+} as any)
+const LocaleCdcConnectionsIndexRoute =
+  LocaleCdcConnectionsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => LocaleCdcConnectionsRouteRoute,
+  } as any)
+const LocaleCdcConnectionsNewRoute = LocaleCdcConnectionsNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => LocaleCdcConnectionsRouteRoute,
 } as any)
 const LocaleCdcConnectionRouteRoute =
   LocaleCdcConnectionRouteRouteImport.update({
@@ -107,6 +128,12 @@ const LocaleReportsSheetRouteRoute = LocaleReportsSheetRouteRouteImport.update({
   path: '/sheet',
   getParentRoute: () => LocaleReportsRouteRoute,
 } as any)
+const LocaleCdcConnectionsConnectorNameConsumerRoute =
+  LocaleCdcConnectionsConnectorNameConsumerRouteImport.update({
+    id: '/$connectorName/consumer',
+    path: '/$connectorName/consumer',
+    getParentRoute: () => LocaleCdcConnectionsRouteRoute,
+  } as any)
 const LocaleCdcConnectorNameConsumerRouteRoute =
   LocaleCdcConnectorNameConsumerRouteRouteImport.update({
     id: '/$connectorName/consumer',
@@ -165,6 +192,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$locale': typeof LocaleRouteRouteWithChildren
   '/$locale/cdc': typeof LocaleCdcRouteRouteWithChildren
+  '/$locale/cdc-connections': typeof LocaleCdcConnectionsRouteRouteWithChildren
   '/$locale/datasource': typeof LocaleDatasourceRouteRouteWithChildren
   '/$locale/login': typeof LocaleLoginRouteRoute
   '/$locale/reports': typeof LocaleReportsRouteRouteWithChildren
@@ -174,9 +202,12 @@ export interface FileRoutesByFullPath {
   '/$locale/datasource/semantic-layer': typeof LocaleDatasourceSemanticLayerRouteRouteWithChildren
   '/$locale/reports/dashboard': typeof LocaleReportsDashboardRouteRouteWithChildren
   '/$locale/reports/sheet': typeof LocaleReportsSheetRouteRouteWithChildren
+  '/$locale/cdc-connections/new': typeof LocaleCdcConnectionsNewRoute
+  '/$locale/cdc-connections/': typeof LocaleCdcConnectionsIndexRoute
   '/$locale/datasource/': typeof LocaleDatasourceIndexRoute
   '/$locale/reports/': typeof LocaleReportsIndexRoute
   '/$locale/cdc/$connectorName/consumer': typeof LocaleCdcConnectorNameConsumerRouteRoute
+  '/$locale/cdc-connections/$connectorName/consumer': typeof LocaleCdcConnectionsConnectorNameConsumerRoute
   '/$locale/datasource/mart/$martId': typeof LocaleDatasourceMartMartIdRoute
   '/$locale/datasource/semantic-layer/$semanticModelId': typeof LocaleDatasourceSemanticLayerSemanticModelIdRoute
   '/$locale/reports/dashboard/$dashboardId': typeof LocaleReportsDashboardDashboardIdRoute
@@ -192,9 +223,12 @@ export interface FileRoutesByTo {
   '/$locale/login': typeof LocaleLoginRouteRoute
   '/$locale': typeof LocaleIndexRoute
   '/$locale/cdc/connection': typeof LocaleCdcConnectionRouteRoute
+  '/$locale/cdc-connections/new': typeof LocaleCdcConnectionsNewRoute
+  '/$locale/cdc-connections': typeof LocaleCdcConnectionsIndexRoute
   '/$locale/datasource': typeof LocaleDatasourceIndexRoute
   '/$locale/reports': typeof LocaleReportsIndexRoute
   '/$locale/cdc/$connectorName/consumer': typeof LocaleCdcConnectorNameConsumerRouteRoute
+  '/$locale/cdc-connections/$connectorName/consumer': typeof LocaleCdcConnectionsConnectorNameConsumerRoute
   '/$locale/datasource/mart/$martId': typeof LocaleDatasourceMartMartIdRoute
   '/$locale/datasource/semantic-layer/$semanticModelId': typeof LocaleDatasourceSemanticLayerSemanticModelIdRoute
   '/$locale/reports/dashboard/$dashboardId': typeof LocaleReportsDashboardDashboardIdRoute
@@ -209,6 +243,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$locale': typeof LocaleRouteRouteWithChildren
   '/$locale/cdc': typeof LocaleCdcRouteRouteWithChildren
+  '/$locale/cdc-connections': typeof LocaleCdcConnectionsRouteRouteWithChildren
   '/$locale/datasource': typeof LocaleDatasourceRouteRouteWithChildren
   '/$locale/login': typeof LocaleLoginRouteRoute
   '/$locale/reports': typeof LocaleReportsRouteRouteWithChildren
@@ -218,9 +253,12 @@ export interface FileRoutesById {
   '/$locale/datasource/semantic-layer': typeof LocaleDatasourceSemanticLayerRouteRouteWithChildren
   '/$locale/reports/dashboard': typeof LocaleReportsDashboardRouteRouteWithChildren
   '/$locale/reports/sheet': typeof LocaleReportsSheetRouteRouteWithChildren
+  '/$locale/cdc-connections/new': typeof LocaleCdcConnectionsNewRoute
+  '/$locale/cdc-connections/': typeof LocaleCdcConnectionsIndexRoute
   '/$locale/datasource/': typeof LocaleDatasourceIndexRoute
   '/$locale/reports/': typeof LocaleReportsIndexRoute
   '/$locale/cdc/$connectorName/consumer': typeof LocaleCdcConnectorNameConsumerRouteRoute
+  '/$locale/cdc-connections/$connectorName/consumer': typeof LocaleCdcConnectionsConnectorNameConsumerRoute
   '/$locale/datasource/mart/$martId': typeof LocaleDatasourceMartMartIdRoute
   '/$locale/datasource/semantic-layer/$semanticModelId': typeof LocaleDatasourceSemanticLayerSemanticModelIdRoute
   '/$locale/reports/dashboard/$dashboardId': typeof LocaleReportsDashboardDashboardIdRoute
@@ -236,6 +274,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$locale'
     | '/$locale/cdc'
+    | '/$locale/cdc-connections'
     | '/$locale/datasource'
     | '/$locale/login'
     | '/$locale/reports'
@@ -245,9 +284,12 @@ export interface FileRouteTypes {
     | '/$locale/datasource/semantic-layer'
     | '/$locale/reports/dashboard'
     | '/$locale/reports/sheet'
+    | '/$locale/cdc-connections/new'
+    | '/$locale/cdc-connections/'
     | '/$locale/datasource/'
     | '/$locale/reports/'
     | '/$locale/cdc/$connectorName/consumer'
+    | '/$locale/cdc-connections/$connectorName/consumer'
     | '/$locale/datasource/mart/$martId'
     | '/$locale/datasource/semantic-layer/$semanticModelId'
     | '/$locale/reports/dashboard/$dashboardId'
@@ -263,9 +305,12 @@ export interface FileRouteTypes {
     | '/$locale/login'
     | '/$locale'
     | '/$locale/cdc/connection'
+    | '/$locale/cdc-connections/new'
+    | '/$locale/cdc-connections'
     | '/$locale/datasource'
     | '/$locale/reports'
     | '/$locale/cdc/$connectorName/consumer'
+    | '/$locale/cdc-connections/$connectorName/consumer'
     | '/$locale/datasource/mart/$martId'
     | '/$locale/datasource/semantic-layer/$semanticModelId'
     | '/$locale/reports/dashboard/$dashboardId'
@@ -279,6 +324,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$locale'
     | '/$locale/cdc'
+    | '/$locale/cdc-connections'
     | '/$locale/datasource'
     | '/$locale/login'
     | '/$locale/reports'
@@ -288,9 +334,12 @@ export interface FileRouteTypes {
     | '/$locale/datasource/semantic-layer'
     | '/$locale/reports/dashboard'
     | '/$locale/reports/sheet'
+    | '/$locale/cdc-connections/new'
+    | '/$locale/cdc-connections/'
     | '/$locale/datasource/'
     | '/$locale/reports/'
     | '/$locale/cdc/$connectorName/consumer'
+    | '/$locale/cdc-connections/$connectorName/consumer'
     | '/$locale/datasource/mart/$martId'
     | '/$locale/datasource/semantic-layer/$semanticModelId'
     | '/$locale/reports/dashboard/$dashboardId'
@@ -336,6 +385,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleCdcRouteRouteImport
       parentRoute: typeof LocaleRouteRoute
     }
+    '/$locale/cdc-connections': {
+      id: '/$locale/cdc-connections'
+      path: '/cdc-connections'
+      fullPath: '/$locale/cdc-connections'
+      preLoaderRoute: typeof LocaleCdcConnectionsRouteRouteImport
+      parentRoute: typeof LocaleRouteRoute
+    }
     '/$locale/datasource': {
       id: '/$locale/datasource'
       path: '/datasource'
@@ -356,6 +412,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/$locale/reports'
       preLoaderRoute: typeof LocaleReportsRouteRouteImport
       parentRoute: typeof LocaleRouteRoute
+    }
+    '/$locale/cdc-connections/': {
+      id: '/$locale/cdc-connections/'
+      path: '/'
+      fullPath: '/$locale/cdc-connections/'
+      preLoaderRoute: typeof LocaleCdcConnectionsIndexRouteImport
+      parentRoute: typeof LocaleCdcConnectionsRouteRoute
+    }
+    '/$locale/cdc-connections/new': {
+      id: '/$locale/cdc-connections/new'
+      path: '/new'
+      fullPath: '/$locale/cdc-connections/new'
+      preLoaderRoute: typeof LocaleCdcConnectionsNewRouteImport
+      parentRoute: typeof LocaleCdcConnectionsRouteRoute
     }
     '/$locale/cdc/connection': {
       id: '/$locale/cdc/connection'
@@ -405,6 +475,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/$locale/reports/sheet'
       preLoaderRoute: typeof LocaleReportsSheetRouteRouteImport
       parentRoute: typeof LocaleReportsRouteRoute
+    }
+    '/$locale/cdc-connections/$connectorName/consumer': {
+      id: '/$locale/cdc-connections/$connectorName/consumer'
+      path: '/$connectorName/consumer'
+      fullPath: '/$locale/cdc-connections/$connectorName/consumer'
+      preLoaderRoute: typeof LocaleCdcConnectionsConnectorNameConsumerRouteImport
+      parentRoute: typeof LocaleCdcConnectionsRouteRoute
     }
     '/$locale/cdc/$connectorName/consumer': {
       id: '/$locale/cdc/$connectorName/consumer'
@@ -486,6 +563,25 @@ const LocaleCdcRouteRouteChildren: LocaleCdcRouteRouteChildren = {
 const LocaleCdcRouteRouteWithChildren = LocaleCdcRouteRoute._addFileChildren(
   LocaleCdcRouteRouteChildren,
 )
+
+interface LocaleCdcConnectionsRouteRouteChildren {
+  LocaleCdcConnectionsNewRoute: typeof LocaleCdcConnectionsNewRoute
+  LocaleCdcConnectionsIndexRoute: typeof LocaleCdcConnectionsIndexRoute
+  LocaleCdcConnectionsConnectorNameConsumerRoute: typeof LocaleCdcConnectionsConnectorNameConsumerRoute
+}
+
+const LocaleCdcConnectionsRouteRouteChildren: LocaleCdcConnectionsRouteRouteChildren =
+  {
+    LocaleCdcConnectionsNewRoute: LocaleCdcConnectionsNewRoute,
+    LocaleCdcConnectionsIndexRoute: LocaleCdcConnectionsIndexRoute,
+    LocaleCdcConnectionsConnectorNameConsumerRoute:
+      LocaleCdcConnectionsConnectorNameConsumerRoute,
+  }
+
+const LocaleCdcConnectionsRouteRouteWithChildren =
+  LocaleCdcConnectionsRouteRoute._addFileChildren(
+    LocaleCdcConnectionsRouteRouteChildren,
+  )
 
 interface LocaleDatasourceMartRouteRouteChildren {
   LocaleDatasourceMartMartIdRoute: typeof LocaleDatasourceMartMartIdRoute
@@ -590,6 +686,7 @@ const LocaleReportsRouteRouteWithChildren =
 
 interface LocaleRouteRouteChildren {
   LocaleCdcRouteRoute: typeof LocaleCdcRouteRouteWithChildren
+  LocaleCdcConnectionsRouteRoute: typeof LocaleCdcConnectionsRouteRouteWithChildren
   LocaleDatasourceRouteRoute: typeof LocaleDatasourceRouteRouteWithChildren
   LocaleLoginRouteRoute: typeof LocaleLoginRouteRoute
   LocaleReportsRouteRoute: typeof LocaleReportsRouteRouteWithChildren
@@ -598,6 +695,7 @@ interface LocaleRouteRouteChildren {
 
 const LocaleRouteRouteChildren: LocaleRouteRouteChildren = {
   LocaleCdcRouteRoute: LocaleCdcRouteRouteWithChildren,
+  LocaleCdcConnectionsRouteRoute: LocaleCdcConnectionsRouteRouteWithChildren,
   LocaleDatasourceRouteRoute: LocaleDatasourceRouteRouteWithChildren,
   LocaleLoginRouteRoute: LocaleLoginRouteRoute,
   LocaleReportsRouteRoute: LocaleReportsRouteRouteWithChildren,

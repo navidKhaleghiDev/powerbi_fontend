@@ -7,7 +7,6 @@ import {
   Plus,
   RefreshCw,
   Settings2,
-  SlidersHorizontal,
   Trash2,
 } from 'lucide-react';
 import { Fragment, useState } from 'react';
@@ -18,6 +17,7 @@ import {
   getCdcConnections,
   getConnectorConfig,
 } from '@/features/data-flows/api/data-flow-api';
+import { CreateConsumerAction } from '@/features/data-flows/molecules/CreateConsumerAction';
 import { IconTooltip } from '@/shared/components/molecules/icon-tooltip';
 import { Button, buttonVariants } from '@/shared/ui/atoms/button/button';
 import { Typography } from '@/shared/ui/atoms/typography/typography';
@@ -86,7 +86,7 @@ export const DataFlowsPage = () => {
             </Link>
           </IconTooltip>
           <Link
-            to="/$locale/cdc/connection"
+            to="/$locale/cdc-connections/new"
             params={{ locale }}
             className="inline-flex items-center gap-2 rounded-lg bg-zinc-700 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-600"
           >
@@ -116,7 +116,7 @@ export const DataFlowsPage = () => {
           </Typography>
           <p className="mx-auto mt-2 max-w-lg text-sm text-slate-600">{t('emptyHelp')}</p>
           <Link
-            to="/$locale/cdc/connection"
+            to="/$locale/cdc-connections/new"
             params={{ locale }}
             className="mt-5 inline-flex items-center gap-2 rounded-lg bg-zinc-700 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-600"
           >
@@ -192,16 +192,7 @@ export const DataFlowsPage = () => {
                         <td className="px-5 py-4">
                           {name ? (
                             <div className="flex flex-wrap items-center gap-2">
-                              <IconTooltip label={t('consumer.title')}>
-                                <Link
-                                  to="/$locale/cdc/$connectorName/consumer"
-                                  params={{ locale, connectorName: name }}
-                                  className={buttonVariants({ variant: 'outline', size: 'icon' })}
-                                  aria-label={t('consumer.title')}
-                                >
-                                  <SlidersHorizontal size={15} aria-hidden="true" />
-                                </Link>
-                              </IconTooltip>
+                              <CreateConsumerAction connectorName={name} />
                               <IconTooltip
                                 label={
                                   configMutation.isPending ? t('retrieving') : t('retrieveConfig')

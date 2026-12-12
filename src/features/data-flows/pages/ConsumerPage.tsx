@@ -468,7 +468,7 @@ const ConsumerTableEditor = ({
 };
 
 export const CreateConsumerPage = () => {
-  const { connectorName } = useParams({ from: '/$locale/cdc/$connectorName/consumer' });
+  const { connectorName } = useParams({ from: '/$locale/cdc-connections/$connectorName/consumer' });
   const locale = useLocale();
   const isPersian = locale === 'fa';
   const t = useTranslations('cdcConnections.consumer');
@@ -594,7 +594,7 @@ export const CreateConsumerPage = () => {
     >
       <header className="flex items-start gap-3">
         <Link
-          to="/$locale/cdc"
+          to="/$locale/cdc-connections"
           params={{ locale }}
           className="inline-flex size-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-50"
           aria-label={t('back')}

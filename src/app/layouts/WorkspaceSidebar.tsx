@@ -197,7 +197,7 @@ export const WorkspaceSidebar = () => {
           </section>
 
           <Link
-            to="/$locale/cdc"
+            to="/$locale/cdc-connections"
             params={{ locale }}
             activeOptions={{ exact: false, includeSearch: false }}
             className="workspace-sidebar-link"
