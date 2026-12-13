@@ -202,9 +202,15 @@ export function LocalWorkbookPage({
       const { chart } = await queryClient.fetchQuery({
         queryKey: ['kpi-chart', id],
         queryFn: ({ signal }) => getKpiChart(id, signal),
+        staleTime: 0,
       });
       const existing = workbook.sheets.find((item) => item.savedChartId === id);
       if (existing) {
+        const mapped = toChartSheet(chart, existing.id);
+        change((current) => ({
+          ...current,
+          sheets: current.sheets.map((item) => (item.id === existing.id ? mapped : item)),
+        }));
         setChartSaveMessage('');
         setView(existing.id);
         return;

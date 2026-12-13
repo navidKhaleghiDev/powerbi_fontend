@@ -518,13 +518,6 @@ export function WorkbookResult({
   const surface = dashboard ? '#fff' : styles.getPropertyValue('--chart-surface').trim() || '#fff';
   const grid = '#e2e8f0';
   const horizontal = sheet.transposed;
-  const dateAxisFormatter = new Intl.DateTimeFormat(locale, {
-    month: 'short',
-    day: 'numeric',
-    ...(chartRows.some(({ label }) => /\d{1,2}:\d{2}/.test(label))
-      ? { hour: '2-digit' as const, minute: '2-digit' as const }
-      : {}),
-  });
   const lineValueDataLabels: Highcharts.DataLabelsOptions = {
     enabled: sheet.showValues,
     allowOverlap: true,
@@ -682,10 +675,7 @@ export function WorkbookResult({
               ? `${label.slice(0, 12)}…`
               : label;
           }
-          const label = String(this.value).trim();
-          const normalized = label.replace(' ', 'T').replace(/\.(\d{3})\d+$/, '.$1');
-          const date = new Date(normalized);
-          return Number.isNaN(date.getTime()) ? label : dateAxisFormatter.format(date);
+          return String(this.value).trim();
         },
       },
     },

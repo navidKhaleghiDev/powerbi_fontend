@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChartNoAxesCombined, GripVertical, List, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
@@ -70,6 +70,7 @@ function SavedChartCard({
     queryKey: ['kpi-chart', chart.id, selections],
     queryFn: ({ signal }) => getKpiChart(chart.id, signal, selections),
     refetchInterval: refreshSeconds > 0 ? refreshSeconds * 1000 : false,
+    placeholderData: keepPreviousData,
   });
   const sheet = result.data ? toChartSheet(result.data.chart, `dashboard-chart-${chart.id}`) : null;
   return (
@@ -135,7 +136,15 @@ function SavedChartCard({
         )}
       </header>
       {result.isPending && <p role="status">{t('loading')}</p>}
-      {result.isError && <p role="alert">{result.error.message}</p>}
+      {result.isFetching && result.data && <span role="status">{t('loading')}</span>}
+      {result.isError && (
+        <div role="alert">
+          <p>{t('chartLoadError')}</p>
+          <Button type="button" variant="ghost" onClick={() => void result.refetch()}>
+            {t('retry')}
+          </Button>
+        </div>
+      )}
       {result.data && sheet && (
         <WorkbookResult
           sheet={sheet}

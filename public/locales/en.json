@@ -1678,6 +1678,8 @@
     "slotLimit": "This layout supports up to three components."
   },
   "kpis": {
+    "chartLoadError": "Could not load this chart.",
+    "retry": "Try again",
     "customInfoJson": "Additional widget info (JSON)",
     "customInfoJsonError": "Enter a valid JSON object.",
     "editorData": "Data and calculation",

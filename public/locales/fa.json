@@ -1678,6 +1678,8 @@
     "slotLimit": "این چیدمان حداکثر سه جزء را پشتیبانی می‌کند."
   },
   "kpis": {
+    "chartLoadError": "بارگذاری این نمودار انجام نشد.",
+    "retry": "تلاش دوباره",
     "customInfoJson": "اطلاعات تکمیلی ویجت (JSON)",
     "customInfoJsonError": "یک شیء JSON معتبر وارد کنید.",
     "editorData": "داده و محاسبه",
