@@ -253,7 +253,7 @@ export const getDatabaseColumns = async (
 export interface ConnectorConfig {
   name: string;
   db_type: string;
-  config: Record<string, string | number>;
+  config: Record<string, string | number | boolean>;
 }
 
 export interface ConsumerColumnMapping {

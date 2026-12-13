@@ -534,6 +534,9 @@ export const LocalWorkbookPage = ({
           onClearAxis={(field) =>
             editSheet(sheet.id, {
               [field]: '',
+              ...(field === 'dimension'
+                ? { additionalDimensions: [], dimensionGranularity: 'exact' as const }
+                : {}),
               ...(field === 'measure'
                 ? { aggregation: 'count', measureOperator: '', otherField: '' }
                 : {}),
@@ -639,8 +642,8 @@ export const LocalWorkbookPage = ({
                   editing={dashboardEditing}
                   onCreateSheet={
                     dashboardEditing
-                      ? undefined
-                      : () => void navigate({ to: '/$locale/reports/sheet', params: { locale } })
+                      ? () => void navigate({ to: '/$locale/reports/sheet', params: { locale } })
+                      : undefined
                   }
                   selectedId={savedDashboard.id}
                   layout={activeDashboardWorkbook}

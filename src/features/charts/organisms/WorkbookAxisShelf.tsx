@@ -9,6 +9,7 @@ import {
   semanticCatalogTable,
 } from '@/features/dashboards/api/saved-semantic-models';
 import {
+  isDateColumn,
   isNumericColumn,
   workbookAggregations,
   type AxisShelf,
@@ -60,7 +61,7 @@ export const WorkbookAxisShelf = ({
             await getSemanticModelTables(Number(semanticId), signal),
           ).columns
         : (await getMartColumns(sheet.table, signal)).columns,
-    enabled: kind === 'measure' && aggregation === 'sum' && Boolean(sheet.table),
+    enabled: Boolean(sheet.table) && (kind === 'dimension' || aggregation === 'sum'),
     retry: false,
     meta: { errorPresentation: 'inline' },
   });
@@ -293,12 +294,93 @@ export const WorkbookAxisShelf = ({
             className="nb-workbook-axis-remove"
             title={t('removeNamed', { name: value })}
             aria-label={t('removeNamed', { name: value })}
-            onClick={onClear}
+            onClick={() => {
+              if (kind === 'dimension' && sheet.additionalDimensions.length) {
+                const [next, ...rest] = sheet.additionalDimensions;
+                onEdit({
+                  dimension: next.column,
+                  dimensionGranularity: next.granularity,
+                  additionalDimensions: rest,
+                });
+              } else onClear();
+            }}
           >
             <X aria-hidden />
           </Button>
         </span>
       )}
+      {kind === 'dimension' &&
+        sheet.chart !== 'text' &&
+        sheet.additionalDimensions.map((item) => (
+          <span className="nb-workbook-axis-pill" data-kind="dimension" key={item.column}>
+            <bdi title={item.column}>{item.column}</bdi>
+            {fields.data?.some(
+              (field) => field.name === item.column && isDateColumn(field.type),
+            ) && (
+              <DropdownMenu.Root modal={false} dir={dir}>
+                <DropdownMenu.Trigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="auto"
+                    className="nb-workbook-axis-field-trigger"
+                    aria-label={`${item.column}: ${t(item.granularity === 'day' ? 'groupByDay' : 'groupByExactTime')}`}
+                  >
+                    {t(item.granularity === 'day' ? 'groupByDay' : 'groupByExactTime')}
+                    <ChevronDown size={12} aria-hidden />
+                  </Button>
+                </DropdownMenu.Trigger>
+                <DropdownMenu.Portal>
+                  <DropdownMenu.Content
+                    className="nb-workbook-aggregation-menu"
+                    align="start"
+                    sideOffset={4}
+                  >
+                    {(['exact', 'day'] as const).map((granularity) => (
+                      <DropdownMenu.Item
+                        key={granularity}
+                        className="nb-workbook-aggregation-option"
+                        onSelect={() =>
+                          onEdit({
+                            additionalDimensions: sheet.additionalDimensions.map((dimension) =>
+                              dimension.column === item.column
+                                ? { ...dimension, granularity }
+                                : dimension,
+                            ),
+                          })
+                        }
+                      >
+                        {item.granularity === granularity ? (
+                          <Check size={14} aria-hidden />
+                        ) : (
+                          <span />
+                        )}
+                        {t(granularity === 'day' ? 'groupByDay' : 'groupByExactTime')}
+                      </DropdownMenu.Item>
+                    ))}
+                  </DropdownMenu.Content>
+                </DropdownMenu.Portal>
+              </DropdownMenu.Root>
+            )}
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              className="nb-workbook-axis-remove"
+              title={t('removeNamed', { name: item.column })}
+              aria-label={t('removeNamed', { name: item.column })}
+              onClick={() =>
+                onEdit({
+                  additionalDimensions: sheet.additionalDimensions.filter(
+                    (dimension) => dimension.column !== item.column,
+                  ),
+                })
+              }
+            >
+              <X aria-hidden />
+            </Button>
+          </span>
+        ))}
     </div>
   );
 };

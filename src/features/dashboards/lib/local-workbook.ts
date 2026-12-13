@@ -27,6 +27,8 @@ export const workbookAggregations = [
 export const dimensionGranularities = ['exact', 'day'] as const;
 export const defaultChartColor = '#3656c6';
 export type Chart = (typeof chartTypes)[number];
+export const barChartVariants = ['standard', 'stacked', 'percent'] as const;
+export type BarChartVariant = (typeof barChartVariants)[number];
 export const circularChartVariants = ['standard', 'semicircle', 'multiRing'] as const;
 export type CircularChartVariant = (typeof circularChartVariants)[number];
 export const chartPickerTypes = [
@@ -74,6 +76,7 @@ export interface Sheet {
   semanticModelId?: number;
   dimension: string;
   dimensionGranularity: (typeof dimensionGranularities)[number];
+  additionalDimensions: { column: string; granularity: (typeof dimensionGranularities)[number] }[];
   measure: string;
   otherField: string;
   measureOperator: '' | '+' | '*';
@@ -99,6 +102,7 @@ export interface Sheet {
   lineTension: number;
   pointRadius: number;
   lineWidth: number;
+  barChartVariant: BarChartVariant;
   barRadius: number;
   barMinLine: string;
   barMaxLine: string;
@@ -129,6 +133,7 @@ export const blankSheet = (id: string, name: string): Sheet => ({
   table: '',
   dimension: '',
   dimensionGranularity: 'exact',
+  additionalDimensions: [],
   measure: '',
   otherField: '',
   measureOperator: '',
@@ -153,6 +158,7 @@ export const blankSheet = (id: string, name: string): Sheet => ({
   lineTension: 0,
   pointRadius: 3,
   lineWidth: 2,
+  barChartVariant: 'standard',
   barRadius: 14,
   barMinLine: '',
   barMaxLine: '',
@@ -244,14 +250,42 @@ export const placeAxisField = (
   const transposed = (shelf === 'columns') === (role === 'measure');
   const switchingTable = sheet.table !== table;
 
-  if (!switchingTable && sheet[role] === column.name && sheet.transposed === transposed)
+  if (
+    !switchingTable &&
+    sheet.transposed === transposed &&
+    (sheet[role] === column.name ||
+      (role === 'dimension' &&
+        sheet.additionalDimensions.some((item) => item.column === column.name)))
+  )
     return sheet;
+
+  if (
+    !switchingTable &&
+    role === 'dimension' &&
+    sheet.dimension &&
+    sheet.transposed === transposed &&
+    sheet.chart !== 'text'
+  ) {
+    return {
+      ...sheet,
+      chart: sheet.chart === 'automatic' ? 'bar' : sheet.chart,
+      additionalDimensions: [
+        ...sheet.additionalDimensions,
+        { column: column.name, granularity: 'exact' },
+      ],
+    };
+  }
 
   return {
     ...sheet,
     table,
     transposed,
     filters: switchingTable ? [] : sheet.filters,
+    additionalDimensions:
+      switchingTable || sheet.transposed !== transposed || role === 'dimension'
+        ? []
+        : sheet.additionalDimensions,
+    ...(role === 'dimension' ? { dimensionGranularity: 'exact' as const } : {}),
     ...(switchingTable ? { otherField: '', measureOperator: '' as const } : {}),
     [role]: column.name,
     [other]: switchingTable || sheet.transposed !== transposed ? '' : sheet[other],

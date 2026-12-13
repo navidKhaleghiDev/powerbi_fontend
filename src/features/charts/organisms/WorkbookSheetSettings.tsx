@@ -21,6 +21,7 @@ import { useTranslations } from 'use-intl';
 
 import { recommendChart } from '@/features/charts/lib/chart-design';
 import {
+  barChartVariants,
   chartPickerTypes,
   circularChartVariants,
   dimensionGranularities,
@@ -302,7 +303,7 @@ export const WorkbookSheetSettings = ({
             )}
             {supportsAxes && (
               <>
-                {isLineOrAreaChart && (
+                {(isLineOrAreaChart || (isBarChart && sheet.barChartVariant !== 'standard')) && (
                   <label className="nb-workbook-setting-check">
                     <Checkbox
                       checked={sheet.showValues}
@@ -364,13 +365,15 @@ export const WorkbookSheetSettings = ({
             )}
             {isBarChart && (
               <>
-                <label className="nb-workbook-setting-check">
-                  <Checkbox
-                    checked={sheet.showMaxIndicator}
-                    onCheckedChange={(checked) => onEdit({ showMaxIndicator: checked === true })}
-                  />
-                  <span>{t('showMaxIndicator')}</span>
-                </label>
+                {sheet.barChartVariant === 'standard' && (
+                  <label className="nb-workbook-setting-check">
+                    <Checkbox
+                      checked={sheet.showMaxIndicator}
+                      onCheckedChange={(checked) => onEdit({ showMaxIndicator: checked === true })}
+                    />
+                    <span>{t('showMaxIndicator')}</span>
+                  </label>
+                )}
                 <label>
                   {t('barRadius')}
                   <Input
@@ -382,22 +385,26 @@ export const WorkbookSheetSettings = ({
                     onChange={(event) => onEdit({ barRadius: event.currentTarget.valueAsNumber })}
                   />
                 </label>
-                <label>
-                  {t('barMinLine')}
-                  <Input
-                    type="number"
-                    value={sheet.barMinLine}
-                    onChange={(event) => onEdit({ barMinLine: event.currentTarget.value })}
-                  />
-                </label>
-                <label>
-                  {t('barMaxLine')}
-                  <Input
-                    type="number"
-                    value={sheet.barMaxLine}
-                    onChange={(event) => onEdit({ barMaxLine: event.currentTarget.value })}
-                  />
-                </label>
+                {sheet.barChartVariant === 'standard' && (
+                  <>
+                    <label>
+                      {t('barMinLine')}
+                      <Input
+                        type="number"
+                        value={sheet.barMinLine}
+                        onChange={(event) => onEdit({ barMinLine: event.currentTarget.value })}
+                      />
+                    </label>
+                    <label>
+                      {t('barMaxLine')}
+                      <Input
+                        type="number"
+                        value={sheet.barMaxLine}
+                        onChange={(event) => onEdit({ barMaxLine: event.currentTarget.value })}
+                      />
+                    </label>
+                  </>
+                )}
               </>
             )}
             {(isLineOrAreaChart || ['square', 'circle', 'shape'].includes(displayChart ?? '')) && (
@@ -439,6 +446,31 @@ export const WorkbookSheetSettings = ({
           </div>
         )}
       </fieldset>
+      {isBarChart && (
+        <fieldset
+          className="nb-workbook-appearance nb-workbook-chart-config nb-bar-layout"
+          disabled={appearanceDisabled}
+        >
+          <legend>{t('barLayout')}</legend>
+          <label>
+            {t('barLayoutStyle')}
+            <SelectField
+              value={sheet.barChartVariant}
+              onValueChange={(value) => {
+                const barChartVariant = barChartVariants.find((item) => item === value);
+                if (barChartVariant) onEdit({ barChartVariant });
+              }}
+            >
+              <SelectOption value="standard">{t('barLayoutStandard')}</SelectOption>
+              <SelectOption value="stacked">{t('barLayoutStacked')}</SelectOption>
+              <SelectOption value="percent">{t('barLayoutPercent')}</SelectOption>
+            </SelectField>
+          </label>
+          {sheet.barChartVariant !== 'standard' && (
+            <p className="nb-bar-layout-hint">{t('barLayoutHint')}</p>
+          )}
+        </fieldset>
+      )}
     </div>
   );
 };

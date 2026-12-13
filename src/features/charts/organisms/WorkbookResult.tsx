@@ -5,6 +5,7 @@ import { useCallback, useId, useMemo, useRef, useState, type ReactNode } from 'r
 import { useLocale, useTranslations } from 'use-intl';
 
 import { accessibleCategoryColors, resolveChartType } from '@/features/charts/lib/chart-design';
+import { pivotStackedBar } from '@/features/charts/lib/stacked-bar';
 import {
   getSemanticModelTables,
   querySemanticModel,
@@ -252,10 +253,21 @@ export const WorkbookResult = ({
   const dateDimension = Boolean(dimension && isDateColumn(dimension.type));
   const chart = resolveChartType(sheet.chart, sheet.dimension, dimension?.type);
   const textOnly = chart === 'text';
+  const selectedDimensions =
+    !textOnly && sheet.dimension
+      ? [
+          { column: sheet.dimension, granularity: sheet.dimensionGranularity },
+          ...sheet.additionalDimensions,
+        ]
+      : [];
+  const resolvedDimensions = selectedDimensions.map((item) => ({
+    ...item,
+    field: table?.columns.find(({ name }) => name === normalizeField(item.column)),
+  }));
   const request: KpiQuery | null =
     table &&
     (dimension || measure || textOnly) &&
-    (textOnly || !sheet.dimension || dimension) &&
+    (textOnly || resolvedDimensions.every(({ field }) => field)) &&
     (!sheet.measure || measure) &&
     (!sheet.measureOperator ||
       (sheet.aggregation === 'sum' &&
@@ -266,10 +278,18 @@ export const WorkbookResult = ({
     !missingFilterColumn
       ? {
           table_name: table.name,
-          dimension: textOnly ? '' : (dimension?.name ?? ''),
-          ...(!textOnly && dateDimension
-            ? { dimension_granularity: sheet.dimensionGranularity }
-            : {}),
+          dimensions: textOnly
+            ? []
+            : resolvedDimensions.flatMap(({ field, granularity }) =>
+                field
+                  ? [
+                      {
+                        column: field.name,
+                        granularity: isDateColumn(field.type) ? granularity : ('exact' as const),
+                      },
+                    ]
+                  : [],
+              ),
           ...(measure ? { measure: measure.name } : {}),
           ...(measure && sheet.aggregation === 'sum' && sheet.measureOperator && sheet.otherField
             ? { operator: sheet.measureOperator, other_field: normalizeField(sheet.otherField) }
@@ -284,16 +304,7 @@ export const WorkbookResult = ({
     queryFn: ({ signal }) => {
       if (!request) throw new Error('Missing worksheet query');
       return semanticId !== null
-        ? querySemanticModel(
-            semanticId,
-            {
-              ...sheet,
-              ...(textOnly ? { dimension: '' } : {}),
-              dimensionGranularity:
-                !textOnly && dateDimension ? sheet.dimensionGranularity : undefined,
-            },
-            signal,
-          )
+        ? querySemanticModel(semanticId, request, signal)
         : queryKpi(request, signal);
     },
     enabled: request !== null && queryResult === undefined,
@@ -308,15 +319,25 @@ export const WorkbookResult = ({
         ? resolvedResult.y.flatMap((raw, index) => {
             if (typeof raw !== 'number' && (typeof raw !== 'string' || !raw.trim())) return [];
             const number = Number(raw);
-            const label = sheet.dimension ? resolvedResult.x[index] : t('all');
-            const text =
-              typeof label === 'string' || typeof label === 'number' || typeof label === 'boolean'
-                ? String(label)
-                : t('blankValue');
-            return Number.isFinite(number) ? [{ label: text, value: number }] : [];
+            const label = !textOnly && sheet.dimension ? resolvedResult.x[index] : t('all');
+            const values = (Array.isArray(label) ? label : [label]).map((value) =>
+              typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
+                ? String(value)
+                : t('blankValue'),
+            );
+            return Number.isFinite(number)
+              ? [
+                  {
+                    id: `${index}:${JSON.stringify(values)}`,
+                    label: values.join(' / '),
+                    values,
+                    value: number,
+                  },
+                ]
+              : [];
           })
         : [],
-    [resolvedResult, sheet.dimension, t],
+    [resolvedResult, sheet.dimension, textOnly, t],
   );
   const { maxValue, maxIndex, minValue, minIndex } = useMemo(
     () =>
@@ -439,18 +460,34 @@ export const WorkbookResult = ({
       <table aria-label={sheet.name || t('value')}>
         <thead>
           <tr>
-            <th scope="col">{dimension?.name ?? t('group')}</th>
+            {selectedDimensions.length > 1 ? (
+              selectedDimensions.map(({ column }) => (
+                <th scope="col" key={column}>
+                  {column}
+                </th>
+              ))
+            ) : (
+              <th scope="col">{dimension?.name ?? t('group')}</th>
+            )}
             <th scope="col" className="nb-workbook-number">
               {valueLabel}
             </th>
           </tr>
         </thead>
         <tbody>
-          {rows.map(({ label, value: rowValue }) => (
-            <tr key={label}>
-              <td>
-                <bdi>{label}</bdi>
-              </td>
+          {rows.map(({ id, label, values, value: rowValue }) => (
+            <tr key={id}>
+              {selectedDimensions.length > 1 ? (
+                selectedDimensions.map((item, valueIndex) => (
+                  <td key={item.column}>
+                    <bdi>{values[valueIndex] ?? t('blankValue')}</bdi>
+                  </td>
+                ))
+              ) : (
+                <td>
+                  <bdi>{label}</bdi>
+                </td>
+              )}
               <td className="nb-workbook-number">{format.format(rowValue)}</td>
             </tr>
           ))}
@@ -463,8 +500,15 @@ export const WorkbookResult = ({
     (rows.some(({ value }) => value < 0) || !rows.some(({ value }) => value > 0));
   const { color } = sheet;
   const chartRows = rows;
+  const isStackedBar = chart === 'bar' && sheet.barChartVariant !== 'standard';
+  const isPercentBar = isStackedBar && sheet.barChartVariant === 'percent';
+  const stackedBar = isStackedBar ? pivotStackedBar(rows) : undefined;
+  const missingStackDimensions = isStackedBar && selectedDimensions.length < 2;
+  const invalidPercentValues = isPercentBar && rows.some(({ value }) => value < 0);
+  const categories = stackedBar?.categories ?? chartRows.map(({ label }) => label);
   const selectedMaxBar = chartRows[maxIndex];
-  const categoryTitle = sheet.xAxisTitle.trim() || dimension?.name || '';
+  const categoryTitle =
+    sheet.xAxisTitle.trim() || selectedDimensions.map(({ column }) => column).join(' / ');
   const measureTitle = sheet.yAxisTitle.trim() || valueLabel;
   const styles = getComputedStyle(document.body);
   const muted = '#334155';
@@ -589,7 +633,7 @@ export const WorkbookResult = ({
       padding: 12,
     },
     xAxis: {
-      categories: chartRows.map(({ label }) => label),
+      categories,
       visible: sheet.showXAxis && chart !== 'pie' && !isRadialCircularChart,
       gridLineInterpolation: chart === 'radar' ? 'polygon' : 'circle',
       tickmarkPlacement: chart === 'radar' ? 'on' : 'between',
@@ -652,8 +696,17 @@ export const WorkbookResult = ({
         : ['bar', 'line', 'area'].includes(chart) && chartRows.every(({ value }) => value >= 0)
           ? 0
           : undefined,
-      max: isRadialCircularChart ? 100 : chart === 'bar' ? barAxisMax : undefined,
-      tickInterval: chart === 'bar' ? barAxisMax / 5 : undefined,
+      max:
+        isRadialCircularChart || isPercentBar
+          ? 100
+          : chart === 'bar' && !isStackedBar
+            ? barAxisMax
+            : undefined,
+      tickInterval: isPercentBar
+        ? 20
+        : chart === 'bar' && !isStackedBar
+          ? barAxisMax / 5
+          : undefined,
       title: {
         text:
           chart === 'bar' || chart === 'radar' || isRadialCircularChart
@@ -689,6 +742,7 @@ export const WorkbookResult = ({
         distance: 12,
         enabled: !isRadialCircularChart,
         formatter() {
+          if (isPercentBar) return percentageFormat.format(Number(this.value) / 100);
           return new Intl.NumberFormat(locale, {
             notation: 'compact',
             maximumFractionDigits: 1,
@@ -709,6 +763,16 @@ export const WorkbookResult = ({
       formatter() {
         const point = this.points?.[0] ?? this;
         const category = point.category ?? point.name ?? point.key;
+        if (isStackedBar) {
+          const entries = (this.points ?? [point]).map((item) => {
+            const percentage =
+              isPercentBar && item.percentage != null
+                ? ` (${percentageFormat.format(item.percentage / 100)})`
+                : '';
+            return `${item.series.name}: ${formatExactValue(item.y, locale)}${percentage}`;
+          });
+          return [String(category), ...entries].join('<br/>');
+        }
         if (isRadialCircularChart) {
           return `${category}: ${percentageFormat.format(Number(point.y ?? 0) / 100)}`;
         }
@@ -728,13 +792,15 @@ export const WorkbookResult = ({
           },
         },
         dataLabels: {
-          enabled: sheet.showValues && chart !== 'bar',
+          enabled: sheet.showValues && (chart !== 'bar' || isStackedBar),
           formatter() {
+            if (isPercentBar) return percentageFormat.format((this.percentage ?? 0) / 100);
             return formatExactValue(this.y, locale);
           },
         },
       },
       column: {
+        stacking: isStackedBar ? (isPercentBar ? 'percent' : 'normal') : undefined,
         color,
         borderWidth: 0,
         borderRadius: { radius: Math.max(8, sheet.barRadius), where: 'all' },
@@ -744,6 +810,7 @@ export const WorkbookResult = ({
         states: { inactive: { opacity: 1 } },
       },
       bar: {
+        stacking: isStackedBar ? (isPercentBar ? 'percent' : 'normal') : undefined,
         color,
         borderWidth: 0,
         borderRadius: { radius: Math.max(8, sheet.barRadius), where: 'all' },
@@ -872,99 +939,107 @@ export const WorkbookResult = ({
             showInLegend: false,
           };
         })
-      : chart === 'bar'
-        ? ([
-            {
-              type: seriesType as 'bar' | 'column',
-              name: '',
-              zIndex: 0,
-              grouping: false,
-              enableMouseTracking: false,
-              showInLegend: false,
-              borderWidth: 0,
-              borderRadius: { radius: Math.max(8, sheet.barRadius), where: 'all' },
-              dataLabels: { enabled: false },
-              data: barTrackData,
-            },
-            {
-              type: seriesType as 'bar' | 'column',
-              name: valueLabel,
-              color,
-              zIndex: 1,
-              enableMouseTracking: true,
-              grouping: false,
-              borderWidth: 0,
-              borderRadius: { radius: Math.max(8, sheet.barRadius), where: 'all' },
-              dataLabels: { enabled: false },
-              data: barValueData,
-            },
-            ...(sheet.showMaxIndicator && selectedMaxBar
-              ? [
-                  {
-                    type: 'scatter' as const,
-                    name: '',
-                    data: [{ x: maxIndex, y: selectedMaxBar.value }],
-                    color,
-                    zIndex: 12,
-                    enableMouseTracking: false,
-                    showInLegend: false,
-                    marker: {
-                      radius: 7,
-                      fillColor: color,
-                      lineColor: '#ffffff',
-                      lineWidth: 3,
-                      symbol: 'circle',
-                    },
-                    dataLabels: {
-                      enabled: true,
-                      format: new Intl.NumberFormat(locale, {
-                        notation: 'compact',
-                        maximumFractionDigits: 1,
-                      }).format(selectedMaxBar.value),
-                      shape: 'callout',
-                      backgroundColor: '#ffffff',
-                      borderColor: '#dce6f4',
-                      borderWidth: 1,
-                      borderRadius: 8,
-                      padding: 8,
-                      y: -24,
-                      style: { color: '#17243a', fontWeight: '700', textOutline: 'none' },
-                      crop: false,
-                      overflow: 'allow',
-                    },
-                  },
-                ]
-              : []),
-          ] as Highcharts.SeriesOptionsType[])
-        : chart === 'heatmap'
-          ? [
+      : chart === 'bar' && isStackedBar
+        ? (stackedBar?.series ?? []).map((item, index) => ({
+            type: seriesType as 'bar' | 'column',
+            name: item.name,
+            color: categoryColors[index % categoryColors.length],
+            data: item.data,
+            borderRadius: { radius: sheet.barRadius, where: 'end' as const },
+          }))
+        : chart === 'bar'
+          ? ([
               {
-                type: 'heatmap',
-                name: valueLabel,
-                data: rows.map(({ value }, index) => [index, 0, value]),
-                borderWidth: 2,
-                borderColor: surface,
+                type: seriesType as 'bar' | 'column',
+                name: '',
+                zIndex: 0,
+                grouping: false,
+                enableMouseTracking: false,
+                showInLegend: false,
+                borderWidth: 0,
+                borderRadius: { radius: Math.max(8, sheet.barRadius), where: 'all' },
+                dataLabels: { enabled: false },
+                data: barTrackData,
               },
-            ]
-          : ([
               {
-                type: seriesType,
+                type: seriesType as 'bar' | 'column',
                 name: valueLabel,
                 color,
-                ...(['line', 'area'].includes(chart) ? { dataLabels: lineValueDataLabels } : {}),
-                data: chartRows.map(({ label, value }, index) => ({
-                  name: label,
-                  y: value,
-                  color:
-                    chart === 'pie' || chart === 'donut'
-                      ? glassColor(
-                          sheet.pieSliceColors[label] ??
-                            categoryColors[index % categoryColors.length],
-                        )
-                      : undefined,
-                })),
+                zIndex: 1,
+                enableMouseTracking: true,
+                grouping: false,
+                borderWidth: 0,
+                borderRadius: { radius: Math.max(8, sheet.barRadius), where: 'all' },
+                dataLabels: { enabled: false },
+                data: barValueData,
               },
-            ] as Highcharts.SeriesOptionsType[]),
+              ...(sheet.showMaxIndicator && selectedMaxBar
+                ? [
+                    {
+                      type: 'scatter' as const,
+                      name: '',
+                      data: [{ x: maxIndex, y: selectedMaxBar.value }],
+                      color,
+                      zIndex: 12,
+                      enableMouseTracking: false,
+                      showInLegend: false,
+                      marker: {
+                        radius: 7,
+                        fillColor: color,
+                        lineColor: '#ffffff',
+                        lineWidth: 3,
+                        symbol: 'circle',
+                      },
+                      dataLabels: {
+                        enabled: true,
+                        format: new Intl.NumberFormat(locale, {
+                          notation: 'compact',
+                          maximumFractionDigits: 1,
+                        }).format(selectedMaxBar.value),
+                        shape: 'callout',
+                        backgroundColor: '#ffffff',
+                        borderColor: '#dce6f4',
+                        borderWidth: 1,
+                        borderRadius: 8,
+                        padding: 8,
+                        y: -24,
+                        style: { color: '#17243a', fontWeight: '700', textOutline: 'none' },
+                        crop: false,
+                        overflow: 'allow',
+                      },
+                    },
+                  ]
+                : []),
+            ] as Highcharts.SeriesOptionsType[])
+          : chart === 'heatmap'
+            ? [
+                {
+                  type: 'heatmap',
+                  name: valueLabel,
+                  data: rows.map(({ value }, index) => [index, 0, value]),
+                  borderWidth: 2,
+                  borderColor: surface,
+                },
+              ]
+            : ([
+                {
+                  type: seriesType,
+                  name: valueLabel,
+                  color,
+                  ...(['line', 'area'].includes(chart) ? { dataLabels: lineValueDataLabels } : {}),
+                  data: chartRows.map(({ label, value }, index) => ({
+                    name: label,
+                    y: value,
+                    color:
+                      chart === 'pie' || chart === 'donut'
+                        ? glassColor(
+                            sheet.pieSliceColors[label] ??
+                              categoryColors[index % categoryColors.length],
+                          )
+                        : undefined,
+                  })),
+                },
+              ] as Highcharts.SeriesOptionsType[]),
   };
   if (chart === 'line' || chart === 'area') {
     const extremaSeries: Highcharts.SeriesOptionsType[] = [
@@ -1040,7 +1115,7 @@ export const WorkbookResult = ({
       ],
     };
   }
-  if (chart === 'bar') {
+  if (chart === 'bar' && !isStackedBar) {
     options.yAxis = {
       ...(options.yAxis as Highcharts.YAxisOptions),
       plotLines: buildBarReferenceLines(
@@ -1167,6 +1242,14 @@ export const WorkbookResult = ({
             </div>
           ) : chart === 'table' ? (
             dataTable
+          ) : missingStackDimensions ? (
+            <p className="nb-workbook-empty" role="status">
+              {t('barStackNeedsDimensions')}
+            </p>
+          ) : invalidPercentValues ? (
+            <p className="nb-workbook-empty" role="status">
+              {t('barPercentRequiresNonNegative')}
+            </p>
           ) : pieHasInvalidValues ? (
             <p className="nb-workbook-empty" role="status">
               {t('pieRequiresPositiveValues')}
@@ -1181,7 +1264,10 @@ export const WorkbookResult = ({
             >
               <div ref={attachChartCanvas} className="nb-workbook-chart-canvas">
                 {chartSize && (
-                  <Chart key={`${chart}:${sheet.circularChartVariant}`} options={options} />
+                  <Chart
+                    key={`${chart}:${sheet.circularChartVariant}:${sheet.barChartVariant}`}
+                    options={options}
+                  />
                 )}
               </div>
               {sheet.showLegend && ['pie', 'donut'].includes(chart) && (

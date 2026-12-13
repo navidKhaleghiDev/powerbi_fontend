@@ -186,10 +186,13 @@ export interface KpiFilter {
   operator: KpiFilterOperator;
   value?: string | number | boolean | (string | number | boolean)[];
 }
+export interface KpiDimension {
+  column: string;
+  granularity: 'exact' | 'day';
+}
 export interface KpiQuery {
   table_name: string;
-  dimension: string;
-  dimension_granularity?: 'exact' | 'day';
+  dimensions: KpiDimension[];
   measure?: string;
   other_field?: string;
   operator?: '+' | '*';
@@ -214,6 +217,8 @@ export interface KpiChartCreate extends KpiQuery {
 export type KpiChartUpdate = Omit<KpiChartCreate, 'table_name'>;
 export interface KpiChart extends KpiChartCreate {
   id: number;
+  dimension?: string;
+  dimension_granularity?: 'exact' | 'day';
   semantic_model?: number | null;
   dashboards?: { id: number; title: string }[];
   chart_filters?: KpiChartFilter[];
@@ -244,7 +249,7 @@ type KpiDashboardChart = Partial<KpiChart> &
 
 const hasChartQuery = (chart: KpiDashboardChart): chart is KpiDashboardChart & KpiChart =>
   typeof chart.table_name === 'string' &&
-  typeof chart.dimension === 'string' &&
+  (Array.isArray(chart.dimensions) || typeof chart.dimension === 'string') &&
   typeof chart.aggregation === 'string';
 
 export interface KpiResult {

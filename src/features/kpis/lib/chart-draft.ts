@@ -91,7 +91,7 @@ export const toKpiChart = (chart: ChartDraft, _position: number): KpiChartCreate
     y_label: chart.y_label.trim(),
   },
   table_name: chart.table_name,
-  dimension: chart.dimension,
+  dimensions: chart.dimension ? [{ column: chart.dimension, granularity: 'exact' }] : [],
   aggregation: chart.aggregation,
   limit: chart.limit,
   ...(chart.aggregation === 'count' && !chart.measure ? {} : { measure: chart.measure }),

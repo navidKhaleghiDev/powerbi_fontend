@@ -13,7 +13,11 @@ export const toDashboardWidget = (widget: KpiSheetWidget): DashboardWidget => {
     query: null,
     kpiQuery: {
       table_name: widget.table_name,
-      dimension: widget.dimension ?? '',
+      dimensions:
+        widget.dimensions ??
+        (widget.dimension
+          ? [{ column: widget.dimension, granularity: widget.dimension_granularity ?? 'exact' }]
+          : []),
       measure: widget.measure ?? undefined,
       aggregation: widget.aggregation,
       join_table_name: undefined,

@@ -20,7 +20,6 @@ import {
   listKpiCharts,
   listKpiDashboards,
 } from '@/features/kpis/api/kpi-api';
-import { CreateKpiDashboardForm } from '@/features/kpis/organisms/CreateKpiDashboardForm';
 import { IconTooltip } from '@/shared/components/molecules/icon-tooltip';
 import { useOutsideClick } from '@/shared/hooks/useOutsideClick';
 import { Button } from '@/shared/ui/atoms/button/button';
@@ -58,7 +57,6 @@ export const DashboardOverview = ({
   const [deleting, setDeleting] = useState<{ id: number; title: string } | null>(null);
   const [deletingChart, setDeletingChart] = useState<{ id: number; title: string } | null>(null);
   const [createMenuOpen, setCreateMenuOpen] = useState(false);
-  const [createDashboardOpen, setCreateDashboardOpen] = useState(false);
   const createMenuRef = useRef<HTMLDivElement>(null);
   useOutsideClick(createMenuRef, () => setCreateMenuOpen(false), createMenuOpen);
   const dashboards = useQuery({
@@ -122,7 +120,10 @@ export const DashboardOverview = ({
                   variant="ghost"
                   onClick={() => {
                     setCreateMenuOpen(false);
-                    setCreateDashboardOpen(true);
+                    void navigate({
+                      to: '/$locale/reports/dashboard',
+                      params: { locale },
+                    });
                   }}
                 >
                   <LayoutDashboard size={16} aria-hidden />
@@ -388,25 +389,6 @@ export const DashboardOverview = ({
             ) : null}
           </section>
         )}
-        <Dialog
-          open={createDashboardOpen}
-          onClose={() => setCreateDashboardOpen(false)}
-          className="nb-workbook-create-dashboard-dialog"
-        >
-          <header>
-            <DialogTitle>{t('createDashboard')}</DialogTitle>
-          </header>
-          <CreateKpiDashboardForm
-            onCancel={() => setCreateDashboardOpen(false)}
-            onCreated={(dashboardId) => {
-              setCreateDashboardOpen(false);
-              void navigate({
-                to: '/$locale/reports/dashboard/$dashboardId',
-                params: { locale, dashboardId: String(dashboardId) },
-              });
-            }}
-          />
-        </Dialog>
         <Dialog open={Boolean(deletingChart)} onClose={() => setDeletingChart(null)}>
           <header>
             <DialogTitle>

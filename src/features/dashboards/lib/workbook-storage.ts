@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import {
   blankSheet,
+  barChartVariants,
   chartTypes,
   circularChartVariants,
   defaultChartColor,
@@ -40,6 +41,9 @@ const sheetSchema = sheetIdentity.extend({
   semanticModelId: z.number().int().positive().optional(),
   dimension: z.string(),
   dimensionGranularity: z.enum(dimensionGranularities).default('exact'),
+  additionalDimensions: z
+    .array(z.object({ column: z.string().min(1), granularity: z.enum(dimensionGranularities) }))
+    .default([]),
   measure: z.string(),
   otherField: z.string().default(''),
   measureOperator: z.enum(['', '+', '*']).default(''),
@@ -75,6 +79,7 @@ const sheetSchema = sheetIdentity.extend({
   lineTension: z.number().min(0).max(0.5).default(0),
   pointRadius: z.number().int().min(0).max(12).default(3),
   lineWidth: z.number().min(1).max(5).default(2),
+  barChartVariant: z.enum(barChartVariants).default('standard'),
   barRadius: z.number().int().min(0).max(24).default(14),
   barMinLine: z.string().default(''),
   barMaxLine: z.string().default(''),

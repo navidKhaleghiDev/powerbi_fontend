@@ -1,5 +1,6 @@
 import {
   blankSheet,
+  barChartVariants,
   circularChartVariants,
   chartTypes,
   isDateColumn,
@@ -29,13 +30,21 @@ export const toKpiChartCreate = (sheet: Sheet, dimensionType?: string): KpiChart
             : 'bar';
   const textOnly = resolvedChart === 'text';
   const dateDimension = sheet.dimension && dimensionType && isDateColumn(dimensionType);
+  const dimensions = sheet.dimension
+    ? [
+        {
+          column: sheet.dimension,
+          granularity: dateDimension ? sheet.dimensionGranularity : ('exact' as const),
+        },
+      ]
+    : [];
+  if (sheet.dimension) dimensions.push(...sheet.additionalDimensions);
 
   return {
     title: (sheet.widgetTitle || sheet.name).trim(),
     description: sheet.description.trim(),
     table_name: sheet.table,
-    dimension: textOnly ? '' : sheet.dimension,
-    ...(!textOnly && dateDimension ? { dimension_granularity: sheet.dimensionGranularity } : {}),
+    dimensions: textOnly ? [] : dimensions,
     ...(sheet.measure ? { measure: sheet.measure } : {}),
     ...(sheet.measure && sheet.aggregation === 'sum' && sheet.measureOperator && sheet.otherField
       ? { operator: sheet.measureOperator, other_field: sheet.otherField }
@@ -60,6 +69,7 @@ export const toKpiChartCreate = (sheet: Sheet, dimensionType?: string): KpiChart
       show_tooltip: sheet.showTooltip,
       show_x_axis: sheet.showXAxis,
       show_y_axis: sheet.showYAxis,
+      bar_chart_variant: sheet.barChartVariant,
       bar_radius: sheet.barRadius,
       bar_min_line: sheet.barMinLine,
       bar_max_line: sheet.barMaxLine,
@@ -99,8 +109,10 @@ export const toChartSheet = (chart: KpiChart, id: string): Sheet => {
     widgetTitle: chart.title,
     description: chart.description ?? '',
     table: chart.semantic_model ? `semantic:${chart.semantic_model}` : (chart.table_name ?? ''),
-    dimension: chart.dimension ?? '',
-    dimensionGranularity: chart.dimension_granularity ?? 'exact',
+    dimension: chart.dimensions?.[0]?.column ?? chart.dimension ?? '',
+    dimensionGranularity:
+      chart.dimensions?.[0]?.granularity ?? chart.dimension_granularity ?? 'exact',
+    additionalDimensions: chart.dimensions?.slice(1) ?? [],
     measure: chart.measure ?? '',
     otherField: chart.other_field ?? '',
     measureOperator: chart.operator ?? '',
@@ -131,6 +143,8 @@ export const toChartSheet = (chart: KpiChart, id: string): Sheet => {
     showTooltip: typeof info.show_tooltip === 'boolean' ? info.show_tooltip : true,
     showXAxis: typeof info.show_x_axis === 'boolean' ? info.show_x_axis : true,
     showYAxis: typeof info.show_y_axis === 'boolean' ? info.show_y_axis : true,
+    barChartVariant:
+      barChartVariants.find((variant) => variant === info.bar_chart_variant) ?? 'standard',
     barRadius: numberSetting('bar_radius', 14, 0, 24),
     barMinLine: typeof info.bar_min_line === 'string' ? info.bar_min_line : '',
     barMaxLine: typeof info.bar_max_line === 'string' ? info.bar_max_line : '',

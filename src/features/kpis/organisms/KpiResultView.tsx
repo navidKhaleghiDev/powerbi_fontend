@@ -7,11 +7,13 @@ import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 import type { KpiChartType, KpiResult } from '@/features/kpis/api/kpi-api';
 
 const display = (value: unknown): string =>
-  value === null || value === undefined
-    ? '—'
-    : typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
-      ? String(value)
-      : JSON.stringify(value);
+  Array.isArray(value)
+    ? value.map(display).join(' / ')
+    : value === null || value === undefined
+      ? '—'
+      : typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
+        ? String(value)
+        : JSON.stringify(value);
 
 const WarehouseChart = lazy(() =>
   import('@/shared/components/organisms/WarehouseChart').then((module) => ({
@@ -36,6 +38,7 @@ export const KpiResultView = ({
   const locale = useLocale();
   const gradientId = useId();
   if (!result.x.length) return <p role="status">{t('noResults')}</p>;
+  const selectValue = result.x.some(Array.isArray) ? undefined : onSelectValue;
   const rows = result.x.map((x, index) => ({
     label: display(x),
     value: typeof result.y[index] === 'number' ? result.y[index] : Number(result.y[index]),
@@ -118,7 +121,7 @@ export const KpiResultView = ({
           title={title}
           rows={rows}
           dashboard={dashboard}
-          onSelectValue={onSelectValue}
+          onSelectValue={selectValue}
         />
       </Suspense>
     );
@@ -136,7 +139,7 @@ export const KpiResultView = ({
             <tr
               key={`${display(x)}-${display(result.y[index])}`}
               className="border-t border-slate-200"
-              onClick={() => onSelectValue?.(display(x))}
+              onClick={() => selectValue?.(display(x))}
             >
               <td className="p-2">{display(x)}</td>
               <td className="p-2">{display(result.y[index])}</td>

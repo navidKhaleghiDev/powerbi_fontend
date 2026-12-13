@@ -8,8 +8,13 @@ import {
 } from '@/shared/network/endpoints';
 import { http } from '@/shared/network/http/http';
 
-import type { Sheet } from '@/features/dashboards/lib/local-workbook';
-import type { KpiChart, KpiChartCreate, KpiResult, KpiTable } from '@/features/kpis/api/kpi-api';
+import type {
+  KpiChart,
+  KpiChartCreate,
+  KpiQuery,
+  KpiResult,
+  KpiTable,
+} from '@/features/kpis/api/kpi-api';
 
 export type SavedSemanticModel = { id: number; title: string; description?: string };
 
@@ -54,31 +59,26 @@ export const semanticCatalogTable = (id: number, tables: KpiTable[]): KpiTable =
 
 export const querySemanticModel = async (
   id: number,
-  query: Pick<
-    Sheet,
-    'dimension' | 'measure' | 'aggregation' | 'filters' | 'otherField' | 'measureOperator'
-  > & {
-    dimensionGranularity?: Sheet['dimensionGranularity'];
-  },
+  query: Omit<KpiQuery, 'table_name'>,
   signal?: AbortSignal,
 ): Promise<KpiResult> => {
   const result = await http.post<KpiResult>(
     API_KPIS_SEMANTIC_MODELS_ID_QUERY(id),
     {
-      dimension: query.dimension ? semanticFieldName(query.dimension, 0) : '',
-      ...(query.dimension && query.dimensionGranularity
-        ? { dimension_granularity: query.dimensionGranularity }
-        : {}),
+      dimensions: query.dimensions.map((dimension) => ({
+        ...dimension,
+        column: semanticFieldName(dimension.column, 0),
+      })),
       ...(query.measure ? { measure: semanticFieldName(query.measure, 0) } : {}),
-      ...(query.measure && query.aggregation === 'sum' && query.measureOperator && query.otherField
-        ? { operator: query.measureOperator, other_field: semanticFieldName(query.otherField, 0) }
+      ...(query.measure && query.aggregation === 'sum' && query.operator && query.other_field
+        ? { operator: query.operator, other_field: semanticFieldName(query.other_field, 0) }
         : {}),
       aggregation: query.measure ? query.aggregation : 'count',
-      filters: query.filters.map((filter) => ({
+      filters: (query.filters ?? []).map((filter) => ({
         ...filter,
         column: semanticFieldName(filter.column, 0),
       })),
-      limit: 100,
+      limit: query.limit ?? 100,
     },
     { signal },
   );

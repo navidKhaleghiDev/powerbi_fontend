@@ -46,6 +46,8 @@ export const WorkbookDashboard = ({
     const item = workbook.sheets.find((candidate) => candidate.id === id);
     return item ? [item] : [];
   });
+  const hasDashboardContent =
+    widgets.length > 0 || workbook.dashboardNotes.length > 0 || !!serverCharts;
   return (
     <div
       className={[
@@ -69,7 +71,7 @@ export const WorkbookDashboard = ({
         className={[
           'nb-workbook-content',
           'nb-workbook-dashboard',
-          widgets.length || workbook.dashboardNotes.length ? '' : 'nb-workbook-dashboard--empty',
+          hasDashboardContent ? '' : 'nb-workbook-dashboard--empty',
         ]
           .filter(Boolean)
           .join(' ')}

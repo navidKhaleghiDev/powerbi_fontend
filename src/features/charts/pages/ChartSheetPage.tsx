@@ -359,6 +359,9 @@ export const ChartSheetPage = ({ chartId }: { chartId?: number }) => {
           onClearAxis={(field) =>
             editSheet({
               [field]: '',
+              ...(field === 'dimension'
+                ? { additionalDimensions: [], dimensionGranularity: 'exact' as const }
+                : {}),
               ...(field === 'measure'
                 ? { aggregation: 'count', measureOperator: '', otherField: '' }
                 : {}),

@@ -142,7 +142,11 @@ const SavedChartCard = ({
           refreshSeconds={refreshSeconds}
           dashboard
           queryResult={result.data.query}
-          onSelectValue={(value) => chart.dimension && onSelectValue(chart.dimension, value)}
+          onSelectValue={(value) => {
+            const dimensions =
+              chart.dimensions ?? (chart.dimension ? [{ column: chart.dimension }] : []);
+            if (dimensions.length === 1) onSelectValue(dimensions[0].column, value);
+          }}
         />
       )}
     </section>

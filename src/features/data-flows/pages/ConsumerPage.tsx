@@ -1,7 +1,17 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, useParams } from '@tanstack/react-router';
-import { ArrowLeft, ArrowRight, Check, LoaderCircle, Plus, Trash2, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  LoaderCircle,
+  Plus,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { createContext, useContext, useId, useMemo, useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocale, useTranslations } from 'use-intl';
@@ -236,19 +246,21 @@ const targetTableNames = (sources: string[]): Map<string, string> => {
   );
 };
 
+interface ConsumerTableEditorProps {
+  table: EditableTable;
+  tableNames: string[];
+  connectorName: string;
+  onChange: (next: EditableTable) => void;
+  onRemove: () => void;
+}
+
 const ConsumerTableEditor = ({
   table,
   tableNames,
   connectorName,
   onChange,
   onRemove,
-}: {
-  table: EditableTable;
-  tableNames: string[];
-  connectorName: string;
-  onChange: (next: EditableTable) => void;
-  onRemove: () => void;
-}) => {
+}: ConsumerTableEditorProps) => {
   const t = useTranslations('cdcConnections.consumer');
   const typeListId = useId();
   const { credentials, revision, requestCredentials } = useColumnCredentials();
@@ -467,6 +479,29 @@ const ConsumerTableEditor = ({
   );
 };
 
+const CompactConsumerTable = (props: ConsumerTableEditorProps) => {
+  const t = useTranslations('cdcConnections.consumer');
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <div className="consumer-compact-table">
+      <Button
+        type="button"
+        variant="outline"
+        className="consumer-compact-toggle"
+        aria-expanded={expanded}
+        onClick={() => setExpanded((current) => !current)}
+      >
+        <span>
+          <bdi>{props.table.source_table}</bdi> → <bdi>{props.table.target_table}</bdi>
+        </span>
+        <span>{t('mappedColumnsCount', { count: props.table.columns.length })}</span>
+        {expanded ? <ChevronUp size={16} aria-hidden /> : <ChevronDown size={16} aria-hidden />}
+      </Button>
+      {expanded && <ConsumerTableEditor {...props} />}
+    </div>
+  );
+};
+
 export const CreateConsumerPage = () => {
   const { connectorName } = useParams({ from: '/$locale/cdc-connections/$connectorName/consumer' });
   const locale = useLocale();
@@ -489,6 +524,14 @@ export const CreateConsumerPage = () => {
     retry: false,
   });
   const connectorDetails = useMemo(() => getConnectorDetails(configQuery.data), [configQuery.data]);
+  const TableEditor = tables.length > 10 ? CompactConsumerTable : ConsumerTableEditor;
+  const reviewTypes = tables.reduce(
+    (count, table) => count + table.columns.filter((column) => !column.type.trim()).length,
+    0,
+  );
+  const reviewKeys = tables.filter(
+    (table) => table.columns.length > 0 && table.order_by.length === 0,
+  ).length;
   const createMutation = useMutation({ mutationFn: createConsumer });
   const [bulkProgress, setBulkProgress] = useState(0);
   const bulkMapping = useMutation({
@@ -499,12 +542,12 @@ export const CreateConsumerPage = () => {
       setBulkProgress(0);
       for (const source of sources) {
         const { columns } = await getDatabaseColumns(credentials, source);
-        const id = columns.find((column) => column.column_name === 'id');
-        if (!id || !clickHouseType(id) || /^Nullable\(/i.test(clickHouseType(id)))
-          throw new Error(t('bulkIdRequired', { table: source }));
-        const missingType = columns.find((column) => !clickHouseType(column));
-        if (missingType)
-          throw new Error(t('bulkTypeMissing', { table: source, column: missingType.column_name }));
+        const primaryKeys = columns.filter(
+          (column) =>
+            column.is_primary &&
+            clickHouseType(column) &&
+            !/^Nullable\(/i.test(clickHouseType(column)),
+        );
         mapped.push({
           id: createId(),
           source_table: source,
@@ -516,7 +559,7 @@ export const CreateConsumerPage = () => {
             type: clickHouseType(column),
             ...columnRelationship(column),
           })),
-          order_by: ['id'],
+          order_by: primaryKeys.map((column) => column.column_name),
         });
         setBulkProgress(mapped.length);
       }
@@ -655,8 +698,13 @@ export const CreateConsumerPage = () => {
                   )}
                 </label>
               </div>
+              {(reviewTypes > 0 || reviewKeys > 0) && (
+                <p className="consumer-note" role="status">
+                  {t('mappingReview', { columns: reviewTypes, tables: reviewKeys })}
+                </p>
+              )}
               {tables.map((table) => (
-                <ConsumerTableEditor
+                <TableEditor
                   key={table.id}
                   table={table}
                   tableNames={connectorDetails.tableNames}
