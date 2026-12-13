@@ -13,7 +13,7 @@ import {
 import { useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
-import { useUserProfile } from '@/features/auth/lib/use-user-profile';
+import { useGetUserProfile } from '@/features/auth/api/profile-api';
 import {
   deleteKpiChart,
   deleteKpiDashboard,
@@ -51,7 +51,7 @@ export function DashboardOverview({
   const analytics = useTranslations('analytics');
   const datasets = useTranslations('datasetsLanding');
   const locale = useLocale();
-  const profile = useUserProfile();
+  const profile = useGetUserProfile();
   const client = useQueryClient();
   const navigate = useNavigate();
   const [deleting, setDeleting] = useState<{ id: number; title: string } | null>(null);

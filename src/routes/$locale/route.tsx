@@ -1,7 +1,7 @@
 import { createFileRoute, notFound, redirect } from '@tanstack/react-router';
 
 import { LocaleWorkspace, NotFound } from '@/app/App';
-import { hasAccessToken } from '@/features/auth/api/auth-api';
+import { TOKEN_CONFIG } from '@/shared/network/config';
 
 export const Route = createFileRoute('/$locale')({
   beforeLoad: ({ location, params }) => {
@@ -13,7 +13,7 @@ export const Route = createFileRoute('/$locale')({
 
     const pathname = location.pathname.replace(/\/+$/, '') || '/';
     const isPublicRoute = pathname === `/${params.locale}/login`;
-    if (!isPublicRoute && !hasAccessToken()) {
+    if (!isPublicRoute && !localStorage.getItem(TOKEN_CONFIG.accessTokenKey)) {
       // TanStack Router uses this thrown value to redirect to the public login route.
       // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw redirect({

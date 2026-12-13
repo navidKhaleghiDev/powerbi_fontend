@@ -5,9 +5,9 @@ import { useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { setWorkspaceLocale } from '@/app/locale';
-import { clearAuthTokens } from '@/features/auth/api/auth-api';
-import { useUserProfile } from '@/features/auth/lib/use-user-profile';
+import { useGetUserProfile } from '@/features/auth/api/profile-api';
 import { useOutsideClick } from '@/shared/hooks/useOutsideClick';
+import { TOKEN_CONFIG } from '@/shared/network/config';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
@@ -21,7 +21,7 @@ export function WorkspaceHeader() {
   const profileRef = useRef<HTMLDivElement>(null);
   useOutsideClick(profileRef, () => setProfileOpen(false), profileOpen);
   const [logoutOpen, setLogoutOpen] = useState(false);
-  const profile = useUserProfile();
+  const profile = useGetUserProfile();
   const name =
     [profile.data?.first_name, profile.data?.last_name].filter(Boolean).join(' ').trim() ||
     profile.data?.username ||
@@ -111,7 +111,9 @@ export function WorkspaceHeader() {
           <Button
             type="button"
             onClick={() => {
-              clearAuthTokens();
+              localStorage.removeItem(TOKEN_CONFIG.refreshTokenKey);
+              localStorage.removeItem(TOKEN_CONFIG.accessTokenKey);
+              window.dispatchEvent(new Event('control-center:session-change'));
               queryClient.clear();
               void navigate({
                 to: '/$locale/login',

@@ -6,14 +6,7 @@ import {
   type InternalAxiosRequestConfig,
 } from 'axios';
 
-import {
-  clearAuthTokens,
-  getAccessToken,
-  getRefreshToken,
-  saveAccessToken,
-} from '@/features/auth/api/auth-session';
-
-import { API_CONFIG, AUTHORIZATION_HEADER, BEARER_PREFIX } from '../config';
+import { API_CONFIG, AUTHORIZATION_HEADER, BEARER_PREFIX, TOKEN_CONFIG } from '../config';
 import { API_TOKEN_REFRESH } from '../endpoints';
 import { messageFromErrorBody } from '../utils/error-body';
 import { ApiRequestError, normalizeError } from '../utils/normalize-error';
@@ -84,9 +77,9 @@ export class Http {
   }
 
   private async refreshAccessToken(): Promise<string | null> {
-    const refresh = getRefreshToken();
+    const refresh = localStorage.getItem(TOKEN_CONFIG.refreshTokenKey);
     if (!refresh) {
-      if (getAccessToken()) clearAuthTokens();
+      if (this.readAccessToken()) this.removeAuthTokens();
       return null;
     }
 
@@ -94,21 +87,23 @@ export class Http {
     try {
       result = await this.post<unknown>(API_TOKEN_REFRESH, { refresh }, { skipAuthRefresh: true });
     } catch (error) {
-      if (getRefreshToken() !== refresh) return getAccessToken();
-      if (error instanceof ApiRequestError && error.status === 401) clearAuthTokens();
+      if (localStorage.getItem(TOKEN_CONFIG.refreshTokenKey) !== refresh)
+        return this.readAccessToken();
+      if (error instanceof ApiRequestError && error.status === 401) this.removeAuthTokens();
       throw error;
     }
-    if (getRefreshToken() !== refresh) return getAccessToken();
+    if (localStorage.getItem(TOKEN_CONFIG.refreshTokenKey) !== refresh)
+      return this.readAccessToken();
     if (
       !result ||
       typeof result !== 'object' ||
       !('access' in result) ||
       typeof result.access !== 'string'
     ) {
-      clearAuthTokens();
+      this.removeAuthTokens();
       throw new Error('The token refresh response did not contain a valid access token');
     }
-    saveAccessToken(result.access);
+    localStorage.setItem(TOKEN_CONFIG.accessTokenKey, result.access);
     return result.access;
   }
 
@@ -136,12 +131,14 @@ export class Http {
   }
 
   public readAccessToken(): string | null {
-    return getAccessToken();
+    return localStorage.getItem(TOKEN_CONFIG.accessTokenKey);
   }
 
   /** Clear the access and refresh tokens together, as logout and failed refresh already do. */
   public removeAuthTokens(): void {
-    clearAuthTokens();
+    localStorage.removeItem(TOKEN_CONFIG.refreshTokenKey);
+    localStorage.removeItem(TOKEN_CONFIG.accessTokenKey);
+    window.dispatchEvent(new Event('control-center:session-change'));
   }
 
   private async axiosResponse<T>(

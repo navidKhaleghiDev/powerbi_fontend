@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';
 
-import { hasAccessToken } from '@/features/auth/api/auth-api';
 import { getKpiAvailableTables } from '@/features/kpis/api/kpi-api';
+import { TOKEN_CONFIG } from '@/shared/network/config';
 
 const subscribeToSession = (listener: () => void) => {
   window.addEventListener('control-center:session-change', listener);
@@ -14,7 +14,13 @@ const subscribeToSession = (listener: () => void) => {
 };
 
 export const useWorkbookCatalog = ({ enabled = true }: { enabled?: boolean } = {}) => {
-  const signedIn = useSyncExternalStore(subscribeToSession, hasAccessToken, () => false);
+  const signedIn = Boolean(
+    useSyncExternalStore(
+      subscribeToSession,
+      () => localStorage.getItem(TOKEN_CONFIG.accessTokenKey),
+      () => null,
+    ),
+  );
   const catalog = useQuery({
     queryKey: ['workbook-table-catalog'],
     queryFn: ({ signal }) => getKpiAvailableTables(signal),

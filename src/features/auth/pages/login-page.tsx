@@ -4,7 +4,7 @@ import { LoaderCircle } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { useLocale, useTranslations } from 'use-intl';
 
-import { usePostLogin } from '@/features/auth/api/auth-api';
+import { usePostLogin } from '@/features/auth/api/login-api';
 import { createLoginSchema, type LoginValues } from '@/features/auth/lib/login-schema';
 import { toast } from '@/shared/lib/toast';
 import { Button } from '@/shared/ui/atoms/button/button';
@@ -29,7 +29,7 @@ export function LoginPage() {
     defaultValues: { username: '', password: '' },
   });
 
-  function onSubmit({ username, password }: LoginValues) {
+  const onSubmit = ({ username, password }: LoginValues) => {
     mutate(
       { username, password },
       {
@@ -40,7 +40,7 @@ export function LoginPage() {
         },
       },
     );
-  }
+  };
 
   return (
     <main className="flex min-h-svh items-center justify-center px-4 py-8">

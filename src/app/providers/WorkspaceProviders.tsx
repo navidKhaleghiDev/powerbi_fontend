@@ -4,14 +4,14 @@ import { useEffect, type ReactNode } from 'react';
 import { useLocale } from 'use-intl';
 
 import { queryClient } from '@/app/query-client';
-import { hasAccessToken } from '@/features/auth/api/auth-api';
-import { useUserProfile } from '@/features/auth/lib/use-user-profile';
+import { useGetUserProfile } from '@/features/auth/api/profile-api';
 import { ToastViewport } from '@/shared/components/organisms/ToastViewport';
+import { TOKEN_CONFIG } from '@/shared/network/config';
 
 function ProfileLoader({ children }: { children: ReactNode }) {
   const pathname = useLocation().pathname;
   const routePath = pathname.replace(/^\/(?:en|fa)(?=\/|$)/, '').replace(/\/+$/, '') || '/';
-  useUserProfile(routePath !== '/login');
+  useGetUserProfile(routePath !== '/login');
   return children;
 }
 
@@ -22,7 +22,7 @@ export function WorkspaceProviders({ children }: { children: ReactNode }) {
   useEffect(() => {
     const handleSessionChange = () => {
       queryClient.clear();
-      if (!hasAccessToken()) {
+      if (!localStorage.getItem(TOKEN_CONFIG.accessTokenKey)) {
         void navigate({
           to: '/$locale/login',
           params: { locale },
@@ -31,7 +31,7 @@ export function WorkspaceProviders({ children }: { children: ReactNode }) {
       }
     };
     const handleStorageChange = (event: StorageEvent) => {
-      if (event.key === null || event.key === 'control-center.access-token') {
+      if (event.key === null || event.key === TOKEN_CONFIG.accessTokenKey) {
         handleSessionChange();
       }
     };
