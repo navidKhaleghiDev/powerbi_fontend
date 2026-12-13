@@ -2,7 +2,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { LoaderCircle } from 'lucide-react';
-import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocale, useTranslations } from 'use-intl';
 
@@ -15,29 +14,7 @@ import { ControlledInput } from '@/shared/ui/atoms/input/controlled-input';
 import { ControlledPasswordInput } from '@/shared/ui/atoms/password-input/controlled-password-input';
 import { Typography } from '@/shared/ui/atoms/typography/typography';
 
-const descriptionSteps = ['description', 'loop.dataFlows', 'loop.dashboards', 'loop.kpis'] as const;
-
-export const LoginPage = () => {
-  const [descriptionIndex, setDescriptionIndex] = useState(0);
-  const [reducedMotion, setReducedMotion] = useState(false);
-
-  useEffect(() => {
-    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const updatePreference = () => setReducedMotion(preference.matches);
-    updatePreference();
-    preference.addEventListener('change', updatePreference);
-    return () => preference.removeEventListener('change', updatePreference);
-  }, []);
-
-  useEffect(() => {
-    if (reducedMotion) return;
-    const interval = window.setInterval(
-      () => setDescriptionIndex((current) => (current + 1) % descriptionSteps.length),
-      3600,
-    );
-    return () => window.clearInterval(interval);
-  }, [reducedMotion]);
-
+export function LoginPage() {
   const t = useTranslations('login');
   const locale = useLocale();
   const navigate = useNavigate();
@@ -54,38 +31,14 @@ export const LoginPage = () => {
   });
 
   return (
-    <main
-      id="workspace-content"
-      className="relative isolate grid min-h-dvh place-items-center overflow-hidden bg-[radial-gradient(ellipse_55%_50%_at_50%_45%,#242427_0%,#141416_55%,#0b0b0c_100%)] px-5 py-8 text-[#f5f5f5] [color-scheme:dark] max-sm:p-[18px]"
-    >
+    <main>
       <BackgroundRippleEffect />
-      <section
-        className="relative z-10 w-full max-w-[620px] border-0 bg-transparent p-[clamp(28px,5vw,44px)] shadow-none max-sm:px-[22px] max-sm:py-7"
-        aria-labelledby="login-title"
-        dir={locale === 'fa' ? 'rtl' : 'ltr'}
-      >
+      <section className="relative z-10 w-full max-w-[620px] border-0 bg-transparent p-[clamp(28px,5vw,44px)] shadow-none max-sm:px-[22px] max-sm:py-7">
         <div className="w-full text-center">
           <header className="mb-8">
-            <Typography
-              as="h1"
-              variant={null}
-              id="login-title"
-              className="m-0 !text-[clamp(34px,5.5vw,52px)] !leading-[1.3] !font-bold !tracking-[-0.03em] whitespace-nowrap text-white"
-            >
+            <Typography as="h1" variant={null} id="login-title" className="m-0">
               {t('welcome')}
             </Typography>
-            <p className="sr-only">{t('description')}</p>
-            <div
-              className="mt-2 grid min-h-[94px] items-start justify-items-center overflow-hidden text-sm leading-[1.7] font-medium text-[#d4d4d8]"
-              aria-hidden="true"
-            >
-              <span
-                key={`${locale}-${descriptionIndex}`}
-                className="block w-full max-w-[500px] [text-wrap:balance]"
-              >
-                {t(descriptionSteps[descriptionIndex])}
-              </span>
-            </div>
           </header>
           <form
             className="mx-auto grid w-full max-w-[400px] gap-5"
@@ -151,4 +104,4 @@ export const LoginPage = () => {
       </section>
     </main>
   );
-};
+}

@@ -4,11 +4,6 @@ import { typographyVariants } from './style';
 
 import type { TypographyProps } from './type';
 
-export const Typography = ({
-  as: Component = 'p',
-  variant,
-  className,
-  ...props
-}: TypographyProps) => (
-  <Component className={cn(typographyVariants({ variant }), className)} {...props} />
-);
+export function Typography({ as: Component = 'p', variant, className, ...props }: TypographyProps) {
+  return <Component className={cn(typographyVariants({ variant }), className)} {...props} />;
+}

@@ -23,7 +23,7 @@ import { Button } from '@/shared/ui/atoms/button/button';
 
 import type { DashboardWidget } from '@/features/dashboards/lib/dashboard';
 
-export const KpiWidgetEditor = ({
+export function KpiWidgetEditor({
   widget,
   sheetId,
   onApply,
@@ -33,7 +33,7 @@ export const KpiWidgetEditor = ({
   sheetId: number;
   onApply: (widget: DashboardWidget) => void;
   onCancel: () => void;
-}) => {
+}) {
   const t = useTranslations('kpis');
   const a = useTranslations('analytics');
   const [chart, setChart] = useState<ChartDraft>(() => ({
@@ -108,4 +108,4 @@ export const KpiWidgetEditor = ({
       />
     </form>
   );
-};
+}

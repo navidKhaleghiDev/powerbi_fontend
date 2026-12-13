@@ -46,7 +46,7 @@ interface Props {
   onRemoveFilter: (condition: WorkbookFilter) => void;
 }
 
-export const ChartEditorPage = ({
+export function ChartEditorPage({
   sheet,
   dimensionType,
   filterEditor,
@@ -68,7 +68,7 @@ export const ChartEditorPage = ({
   onApplyFilterRange,
   onCancelFilter,
   onRemoveFilter,
-}: Props) => {
+}: Props) {
   const t = useTranslations('localWorkbook');
   const locale = useLocale();
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -282,4 +282,4 @@ export const ChartEditorPage = ({
       </Dialog>
     </>
   );
-};
+}

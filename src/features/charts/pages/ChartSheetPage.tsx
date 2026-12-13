@@ -46,7 +46,7 @@ const nextSheetName = (sheets: Sheet[], format: (number: number) => string) => {
   return format(number);
 };
 
-export const ChartSheetPage = ({ chartId }: { chartId?: number }) => {
+export function ChartSheetPage({ chartId }: { chartId?: number }) {
   const t = useTranslations('localWorkbook');
   const locale = useLocale();
   const navigate = useNavigate();
@@ -389,13 +389,13 @@ export const ChartSheetPage = ({ chartId }: { chartId?: number }) => {
       )}
     </div>
   );
-};
+}
 
-export const ChartSheetDetailPage = () => {
+export function ChartSheetDetailPage() {
   const { sheetId } = useParams({ from: '/$locale/reports/sheet/$sheetId' });
   return (
     <div>
       <ChartSheetPage key={sheetId} chartId={Number(sheetId)} />
     </div>
   );
-};
+}

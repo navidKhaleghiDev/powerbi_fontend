@@ -61,7 +61,7 @@ export type FilterEditorState = {
   error?: string;
 };
 
-export const WorkbookSheetSettings = ({
+export function WorkbookSheetSettings({
   sheet,
   dimensionType,
   onEdit,
@@ -69,7 +69,7 @@ export const WorkbookSheetSettings = ({
   sheet: Sheet;
   dimensionType?: string;
   onEdit: (patch: Partial<Sheet>) => void;
-}) => {
+}) {
   const t = useTranslations('localWorkbook');
   const [dismissedRecommendation, setDismissedRecommendation] = useState('');
   const appearanceDisabled =
@@ -473,4 +473,4 @@ export const WorkbookSheetSettings = ({
       )}
     </div>
   );
-};
+}

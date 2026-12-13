@@ -4,7 +4,7 @@ import { useTranslations } from 'use-intl';
 import { toast, useToasts } from '@/shared/lib/toast';
 import { Button } from '@/shared/ui/atoms/button/button';
 
-export const ToastViewport = () => {
+export function ToastViewport() {
   const t = useTranslations('notifications');
   const items = useToasts();
 
@@ -59,4 +59,4 @@ export const ToastViewport = () => {
       })}
     </div>
   );
-};
+}

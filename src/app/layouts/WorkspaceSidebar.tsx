@@ -3,7 +3,7 @@ import { ChevronDown, Database, House, LayoutGrid, Workflow } from 'lucide-react
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'use-intl';
 
-export const WorkspaceSidebar = () => {
+export function WorkspaceSidebar() {
   const studio = useTranslations('studio');
   const nav = useTranslations('sidebar');
   const { pathname } = useLocation();
@@ -212,4 +212,4 @@ export const WorkspaceSidebar = () => {
       </div>
     </aside>
   );
-};
+}

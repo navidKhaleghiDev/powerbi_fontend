@@ -55,7 +55,7 @@ const columnType = (type: string) => {
   return 'other';
 };
 
-const CatalogColumnIcon = ({ type, measure }: { type: string; measure: boolean }) => {
+function CatalogColumnIcon({ type, measure }: { type: string; measure: boolean }) {
   const kind = columnType(type);
   const glyph = kind === 'text' ? 'Abc' : kind === 'boolean' ? 'T/F' : null;
   const Icon = kind === 'text' || kind === 'boolean' ? null : columnTypeIcons[kind];
@@ -71,75 +71,80 @@ const CatalogColumnIcon = ({ type, measure }: { type: string; measure: boolean }
       {Icon ? <Icon className="size-3.5" /> : glyph}
     </span>
   );
-};
+}
 
-const CatalogColumns = ({
+function CatalogColumns({
   tableName,
   columns,
   onColumnPick,
-}: Pick<KpiTable, 'columns'> & { tableName: string; onColumnPick?: ColumnPick }) => (
-  <ul className="nb-workbook-catalog-columns">
-    {columns.map((column) => {
-      const field = { table: tableName, column: column.name };
-      const measure = columnRole(column) === 'measure';
-      const preferred = measure ? 'rows' : 'columns';
-      const content = (
-        <>
-          <CatalogColumnIcon type={column.type} measure={measure} />
-          <bdi className="nb-workbook-catalog-name" dir="auto">
-            {column.name}
-          </bdi>
-        </>
-      );
-      return (
-        <li key={column.name} title={column.type ? `${column.name} · ${column.type}` : column.name}>
-          {onColumnPick ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="auto"
-              className="nb-workbook-catalog-field"
-              aria-description={column.type || undefined}
-              aria-keyshortcuts="Alt+Enter"
-              draggable
-              onKeyDown={(event) => {
-                if (event.altKey && event.key === 'Enter') {
-                  event.preventDefault();
-                  onColumnPick(field, 'filters');
+}: Pick<KpiTable, 'columns'> & { tableName: string; onColumnPick?: ColumnPick }) {
+  return (
+    <ul className="nb-workbook-catalog-columns">
+      {columns.map((column) => {
+        const field = { table: tableName, column: column.name };
+        const measure = columnRole(column) === 'measure';
+        const preferred = measure ? 'rows' : 'columns';
+        const content = (
+          <>
+            <CatalogColumnIcon type={column.type} measure={measure} />
+            <bdi className="nb-workbook-catalog-name" dir="auto">
+              {column.name}
+            </bdi>
+          </>
+        );
+        return (
+          <li
+            key={column.name}
+            title={column.type ? `${column.name} · ${column.type}` : column.name}
+          >
+            {onColumnPick ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="auto"
+                className="nb-workbook-catalog-field"
+                aria-description={column.type || undefined}
+                aria-keyshortcuts="Alt+Enter"
+                draggable
+                onKeyDown={(event) => {
+                  if (event.altKey && event.key === 'Enter') {
+                    event.preventDefault();
+                    onColumnPick(field, 'filters');
+                  }
+                }}
+                onDragStart={(event) => beginDrag(event, fieldType, JSON.stringify(field))}
+                onClick={(event) =>
+                  onColumnPick(
+                    field,
+                    event.altKey
+                      ? 'filters'
+                      : event.shiftKey
+                        ? preferred === 'rows'
+                          ? 'columns'
+                          : 'rows'
+                        : preferred,
+                  )
                 }
-              }}
-              onDragStart={(event) => beginDrag(event, fieldType, JSON.stringify(field))}
-              onClick={(event) =>
-                onColumnPick(
-                  field,
-                  event.altKey
-                    ? 'filters'
-                    : event.shiftKey
-                      ? preferred === 'rows'
-                        ? 'columns'
-                        : 'rows'
-                      : preferred,
-                )
-              }
-            >
-              {content}
-            </Button>
-          ) : (
-            <>{content}</>
-          )}
-        </li>
-      );
-    })}
-  </ul>
-);
+              >
+                {content}
+              </Button>
+            ) : (
+              <>{content}</>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
-export const WorkbookTableCatalog = ({
+export function WorkbookTableCatalog({
   onColumnPick,
   preferredSemanticModelId,
 }: {
   onColumnPick?: ColumnPick;
   preferredSemanticModelId?: number;
-}) => {
+}) {
   const t = useTranslations('localWorkbook');
   const locale = useLocale();
   const [activeTab, setActiveTab] = useState<'marts' | 'semantic'>('semantic');
@@ -467,4 +472,4 @@ export const WorkbookTableCatalog = ({
       )}
     </aside>
   );
-};
+}

@@ -42,7 +42,7 @@ const WarehouseChart = lazy(() =>
     default: module.WarehouseChart,
   })),
 );
-export const AnalyticsWidgetCard = ({
+export function AnalyticsWidgetCard({
   widget,
   datasets,
   filters,
@@ -64,7 +64,7 @@ export const AnalyticsWidgetCard = ({
   sharedSelections: KpiChartFilterSelection[];
   onSharedSelectionsChange: (selections: KpiChartFilterSelection[]) => void;
   onDuplicate: () => void;
-}) => {
+}) {
   const t = useTranslations('analytics');
   const m = useTranslations('chartManagement');
   const trendGradientId = useId();
@@ -550,4 +550,4 @@ export const AnalyticsWidgetCard = ({
       </AppDialog>
     </article>
   );
-};
+}

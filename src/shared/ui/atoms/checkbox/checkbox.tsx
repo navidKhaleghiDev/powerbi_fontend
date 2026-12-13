@@ -7,15 +7,17 @@ import { checkboxVariants } from './style';
 
 import type { CheckboxProps } from './type';
 
-export const Checkbox = ({ className, ...props }: CheckboxProps) => (
-  <CheckboxPrimitive.Root
-    data-slot="checkbox"
-    className={cn(checkboxVariants(), className)}
-    {...props}
-  >
-    <CheckboxPrimitive.Indicator className="group flex items-center justify-center">
-      <Check className="size-3 text-white group-data-[state=indeterminate]:hidden" />
-      <Minus className="hidden size-3 text-white group-data-[state=indeterminate]:block" />
-    </CheckboxPrimitive.Indicator>
-  </CheckboxPrimitive.Root>
-);
+export function Checkbox({ className, ...props }: CheckboxProps) {
+  return (
+    <CheckboxPrimitive.Root
+      data-slot="checkbox"
+      className={cn(checkboxVariants(), className)}
+      {...props}
+    >
+      <CheckboxPrimitive.Indicator className="group flex items-center justify-center">
+        <Check className="size-3 text-white group-data-[state=indeterminate]:hidden" />
+        <Minus className="hidden size-3 text-white group-data-[state=indeterminate]:block" />
+      </CheckboxPrimitive.Indicator>
+    </CheckboxPrimitive.Root>
+  );
+}

@@ -18,7 +18,7 @@ import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
 export const dashboardChartDragType = 'netbi/dashboard-chart';
 
-export const DashboardChartManager = ({
+export function DashboardChartManager({
   dashboardId,
   charts,
   onChanged,
@@ -28,7 +28,7 @@ export const DashboardChartManager = ({
   charts: KpiChart[];
   onChanged: (action: 'attach' | 'filter') => void;
   onCreateSheet?: () => void;
-}) => {
+}) {
   const t = useTranslations('chartManagement');
   const overview = useTranslations('overviewHome');
   const local = useTranslations('localWorkbook');
@@ -229,4 +229,4 @@ export const DashboardChartManager = ({
       </Dialog>
     </section>
   );
-};
+}

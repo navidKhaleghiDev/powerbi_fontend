@@ -2,6 +2,8 @@
 
 This is an independent Power BI/Data Platform project, not the CRM. Read the colocated rule.md files before changing domain behavior. Keep TypeScript strict, named component exports, use-intl English/Persian parity, and TanStack Query for server state. Preserve the extracted shared loading skeleton without edits. Never represent demo fixtures as live PBRS/SSAS/LDAP integration. This is a frontend-only React/Vite SPA with React Router; do not add Next.js files or backend implementations. Run check-types and build after structural changes.
 
+Use named function declarations for React components, custom hooks, and utility functions (for example, `export function ComponentName() {}`, `export function useSomething() {}`, and `export function formatDate() {}`). Arrow functions are appropriate for callbacks and event handlers. Apply these conventions consistently across the codebase.
+
 Define frontend API routes as individually exported `API_*` constants or parameterized functions in `src/shared/network/endpoints.ts`. Import them directly from that file. Name each export from its URL path (for example, `API_LOGIN` and `API_DATABASES_TABLES` for `/database/tables/`). Reuse existing route constants and builders for shared prefixes or duplicate URLs; do not create endpoint objects or repeat route literals in feature modules.
 
 Before adding a new frontend API call, define its endpoint in `src/shared/network/endpoints.ts` under the appropriate category. Every feature API action must use the exported endpoint constant or builder instead of constructing its route path locally.

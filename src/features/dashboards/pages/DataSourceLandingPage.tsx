@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { Database, Layers3 } from 'lucide-react';
 import { useLocale, useTranslations } from 'use-intl';
 
-export const DataSourceLandingPage = () => {
+export function DataSourceLandingPage() {
   const t = useTranslations('datasetsLanding');
   const locale = useLocale();
 
@@ -28,4 +28,4 @@ export const DataSourceLandingPage = () => {
       </div>
     </main>
   );
-};
+}

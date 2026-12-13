@@ -13,14 +13,14 @@ type Props = {
   emptyText: string;
 };
 
-export const LocalColumnCombobox = ({
+export function LocalColumnCombobox({
   value,
   options,
   onChange,
   label,
   placeholder,
   emptyText,
-}: Props) => {
+}: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const controlRef = useRef<HTMLDivElement>(null);
@@ -172,4 +172,4 @@ export const LocalColumnCombobox = ({
         )}
     </div>
   );
-};
+}

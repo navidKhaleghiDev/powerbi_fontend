@@ -22,13 +22,13 @@ const columnIcon = (value: string) => {
   return <Type size={14} aria-hidden />;
 };
 
-export const SemanticRelationshipGraph = ({
+export function SemanticRelationshipGraph({
   relations,
   tables,
 }: {
   relations: SemanticRelation[];
   tables: { name: string; columns: { name: string; type: string }[] }[];
-}) => {
+}) {
   const fa = useLocale() === 'fa';
   const [selectedEdge, setSelectedEdge] = useState<number | null>(null);
   const [selectedTable, setSelectedTable] = useState('');
@@ -138,4 +138,4 @@ export const SemanticRelationshipGraph = ({
       </section>
     </div>
   );
-};
+}

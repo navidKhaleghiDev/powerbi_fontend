@@ -11,13 +11,13 @@ import { Typography } from '@/shared/ui/atoms/typography/typography';
 import en from '../../public/locales/en.json';
 import fa from '../../public/locales/fa.json';
 
-export const Workspace = ({
+export function Workspace({
   children,
   locale,
 }: {
   children: React.ReactNode;
   locale: 'en' | 'fa';
-}) => {
+}) {
   const { pathname } = useLocation();
   const routePath = pathname.replace(/^\/(?:en|fa)(?=\/|$)/, '') || '/';
   const login = routePath === '/login';
@@ -50,9 +50,9 @@ export const Workspace = ({
       </WorkspaceProviders>
     </IntlProvider>
   );
-};
+}
 
-export const LocaleWorkspace = () => {
+export function LocaleWorkspace() {
   const { locale } = useParams({ from: '/$locale' });
 
   useEffect(() => {
@@ -64,20 +64,22 @@ export const LocaleWorkspace = () => {
       <Outlet />
     </Workspace>
   );
-};
+}
 
-export const NotFound = () => (
-  <main className="app-not-found p-8">
-    <EmptyStateIllustration />
-    <Typography as="h1" variant={null}>
-      404
-    </Typography>
-    <Link to="/$locale" params={{ locale: 'en' }}>
-      {en.workspace.title}
-    </Link>
-    {' · '}
-    <Link to="/$locale" params={{ locale: 'fa' }}>
-      {fa.workspace.title}
-    </Link>
-  </main>
-);
+export function NotFound() {
+  return (
+    <main className="app-not-found p-8">
+      <EmptyStateIllustration />
+      <Typography as="h1" variant={null}>
+        404
+      </Typography>
+      <Link to="/$locale" params={{ locale: 'en' }}>
+        {en.workspace.title}
+      </Link>
+      {' · '}
+      <Link to="/$locale" params={{ locale: 'fa' }}>
+        {fa.workspace.title}
+      </Link>
+    </main>
+  );
+}

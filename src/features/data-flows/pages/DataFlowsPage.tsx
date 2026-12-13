@@ -22,7 +22,7 @@ import { IconTooltip } from '@/shared/components/molecules/icon-tooltip';
 import { Button, buttonVariants } from '@/shared/ui/atoms/button/button';
 import { Typography } from '@/shared/ui/atoms/typography/typography';
 
-export const DataFlowsPage = () => {
+export function DataFlowsPage() {
   const t = useTranslations('cdcConnections');
   const nav = useTranslations('sidebar');
   const locale = useLocale();
@@ -244,4 +244,4 @@ export const DataFlowsPage = () => {
       )}
     </section>
   );
-};
+}

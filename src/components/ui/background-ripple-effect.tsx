@@ -3,7 +3,7 @@ import React, { useMemo, useRef, useState } from 'react';
 
 import { cn } from '@/shared/lib/utils';
 
-export const BackgroundRippleEffect = ({
+export function BackgroundRippleEffect({
   rows = 8,
   cols = 27,
   cellSize = 56,
@@ -11,7 +11,7 @@ export const BackgroundRippleEffect = ({
   rows?: number;
   cols?: number;
   cellSize?: number;
-}) => {
+}) {
   const [clickedCell, setClickedCell] = useState<{
     row: number;
     col: number;
@@ -48,7 +48,7 @@ export const BackgroundRippleEffect = ({
       </div>
     </div>
   );
-};
+}
 
 type DivGridProps = {
   className?: string;
@@ -67,7 +67,7 @@ type CellStyle = React.CSSProperties & {
   ['--duration']?: string;
 };
 
-const DivGrid = ({
+function DivGrid({
   className,
   rows = 7,
   cols = 30,
@@ -77,7 +77,7 @@ const DivGrid = ({
   clickedCell = null,
   onCellClick = () => {},
   interactive = true,
-}: DivGridProps) => {
+}: DivGridProps) {
   const cells = useMemo(() => Array.from({ length: rows * cols }, (_, idx) => idx), [rows, cols]);
 
   const gridStyle: React.CSSProperties = {
@@ -126,4 +126,4 @@ const DivGrid = ({
       })}
     </div>
   );
-};
+}

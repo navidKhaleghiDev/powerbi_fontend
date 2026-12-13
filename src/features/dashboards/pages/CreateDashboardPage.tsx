@@ -26,7 +26,7 @@ import { Button } from '@/shared/ui/atoms/button/button';
 import { Input } from '@/shared/ui/atoms/input/input';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
-export const CreateDashboardPage = () => {
+export function CreateDashboardPage() {
   const t = useTranslations('localWorkbook');
   const kpi = useTranslations('kpis');
   const builder = useTranslations('dashboardBuilder');
@@ -384,4 +384,4 @@ export const CreateDashboardPage = () => {
       </Dialog>
     </div>
   );
-};
+}

@@ -16,7 +16,7 @@ import { EmptyStateIllustration } from '@/shared/components/atoms/EmptyStateIllu
 
 import type { PreviewFormat } from '@/features/dashboards/api/semantic-preview';
 
-export const SemanticCodeView = ({
+export function SemanticCodeView({
   value,
   format,
   emptyMessage,
@@ -26,7 +26,7 @@ export const SemanticCodeView = ({
   format: PreviewFormat;
   emptyMessage?: string;
   showEmptyIllustration?: boolean;
-}) => {
+}) {
   const host = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
   const fa = useLocale() === 'fa';
@@ -81,4 +81,4 @@ export const SemanticCodeView = ({
       )}
     </div>
   );
-};
+}

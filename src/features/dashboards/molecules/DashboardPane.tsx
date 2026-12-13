@@ -5,7 +5,7 @@ import { useTranslations } from 'use-intl';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Typography } from '@/shared/ui/atoms/typography/typography';
 
-export const DashboardPane = ({
+export function DashboardPane({
   title,
   className,
   actions,
@@ -17,7 +17,7 @@ export const DashboardPane = ({
   actions?: ReactNode;
   defaultCollapsed?: boolean;
   children: ReactNode;
-}) => {
+}) {
   const t = useTranslations('dashboard');
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const id = useId();
@@ -74,4 +74,4 @@ export const DashboardPane = ({
       </div>
     </aside>
   );
-};
+}

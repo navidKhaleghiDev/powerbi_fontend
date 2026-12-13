@@ -39,32 +39,34 @@ type MartEdge = Edge<
   'martJoin'
 >;
 
-const MartTable = ({ id, data }: NodeProps<MartNode>) => (
-  <div className="nb-mart-flow-node" data-selected={data.selected}>
-    <Handle type="target" position={Position.Left} isConnectable={false} />
-    <button
-      type="button"
-      className="nb-mart-flow-node-title"
-      onClick={() => data.onSelect(id)}
-      title={id}
-    >
-      <Table2 size={14} aria-hidden />
-      <bdi>{data.label}</bdi>
-    </button>
-    <button
-      type="button"
-      className="nb-mart-flow-node-remove"
-      onClick={() => data.onRemove(id)}
-      aria-label={`Remove ${id}`}
-      title={`Remove ${id}`}
-    >
-      <X size={13} aria-hidden />
-    </button>
-    <Handle type="source" position={Position.Right} isConnectable={false} />
-  </div>
-);
+function MartTable({ id, data }: NodeProps<MartNode>) {
+  return (
+    <div className="nb-mart-flow-node" data-selected={data.selected}>
+      <Handle type="target" position={Position.Left} isConnectable={false} />
+      <button
+        type="button"
+        className="nb-mart-flow-node-title"
+        onClick={() => data.onSelect(id)}
+        title={id}
+      >
+        <Table2 size={14} aria-hidden />
+        <bdi>{data.label}</bdi>
+      </button>
+      <button
+        type="button"
+        className="nb-mart-flow-node-remove"
+        onClick={() => data.onRemove(id)}
+        aria-label={`Remove ${id}`}
+        title={`Remove ${id}`}
+      >
+        <X size={13} aria-hidden />
+      </button>
+      <Handle type="source" position={Position.Right} isConnectable={false} />
+    </div>
+  );
+}
 
-const MartJoin = ({
+function MartJoin({
   id,
   data,
   sourceX,
@@ -73,7 +75,7 @@ const MartJoin = ({
   targetY,
   sourcePosition,
   targetPosition,
-}: EdgeProps<MartEdge>) => {
+}: EdgeProps<MartEdge>) {
   const [path, x, y] = getBezierPath({
     sourceX,
     sourceY,
@@ -105,7 +107,7 @@ const MartJoin = ({
       </EdgeLabelRenderer>
     </>
   );
-};
+}
 
 const nodeTypes = { martTable: MartTable };
 const edgeTypes = { martJoin: MartJoin };
@@ -133,7 +135,7 @@ const layout = (base: string, joins: Join[]): Map<string, XYPosition> => {
   return positions;
 };
 
-const MartFlowInner = ({
+function MartFlowInner({
   base,
   joins,
   selected,
@@ -155,7 +157,7 @@ const MartFlowInner = ({
   onSelectTable: (name: string) => void;
   onSelectJoin: (name: string) => void;
   onRemove: (name: string) => void;
-}) => {
+}) {
   const fa = useLocale() === 'fa';
   const { screenToFlowPosition } = useReactFlow<MartNode, MartEdge>();
   const [moved, setMoved] = useState<Record<string, XYPosition>>({});
@@ -253,10 +255,12 @@ const MartFlowInner = ({
       )}
     </div>
   );
-};
+}
 
-export const MartFlowCanvas = (props: Parameters<typeof MartFlowInner>[0]) => (
-  <ReactFlowProvider>
-    <MartFlowInner {...props} />
-  </ReactFlowProvider>
-);
+export function MartFlowCanvas(props: Parameters<typeof MartFlowInner>[0]) {
+  return (
+    <ReactFlowProvider>
+      <MartFlowInner {...props} />
+    </ReactFlowProvider>
+  );
+}

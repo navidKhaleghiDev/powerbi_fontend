@@ -7,7 +7,7 @@ import { Button } from '@/shared/ui/atoms/button/button';
 
 import type { ComponentProps, ReactNode } from 'react';
 
-export const ActionMenu = ({ label, children }: { label: string; children: ReactNode }) => {
+export function ActionMenu({ label, children }: { label: string; children: ReactNode }) {
   const dir = useLocale() === 'fa' ? 'rtl' : 'ltr';
   return (
     <DropdownMenu.Root modal={false} dir={dir}>
@@ -36,18 +36,17 @@ export const ActionMenu = ({ label, children }: { label: string; children: React
       </DropdownMenu.Portal>
     </DropdownMenu.Root>
   );
-};
+}
 
-export const ActionMenuItem = ({
-  className,
-  ...props
-}: ComponentProps<typeof DropdownMenu.Item>) => (
-  <DropdownMenu.Item
-    data-slot="dropdown-menu-item"
-    className={cn(
-      'flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-zinc-800 [&_svg]:size-4 [&_svg]:shrink-0',
-      className,
-    )}
-    {...props}
-  />
-);
+export function ActionMenuItem({ className, ...props }: ComponentProps<typeof DropdownMenu.Item>) {
+  return (
+    <DropdownMenu.Item
+      data-slot="dropdown-menu-item"
+      className={cn(
+        'flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-zinc-800 [&_svg]:size-4 [&_svg]:shrink-0',
+        className,
+      )}
+      {...props}
+    />
+  );
+}

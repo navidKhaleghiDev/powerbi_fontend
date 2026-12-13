@@ -69,7 +69,7 @@ const parseRelations = (response: unknown): SemanticRelation[] => {
   });
 };
 
-export const WorkbookSemanticLayer = ({
+export function WorkbookSemanticLayer({
   modelId,
   onSelectModel,
   onCreateNew,
@@ -77,7 +77,7 @@ export const WorkbookSemanticLayer = ({
   modelId?: number;
   onSelectModel?: (id: number) => void;
   onCreateNew?: () => void;
-}) => {
+}) {
   const fa = useLocale() === 'fa';
   const { signedIn, catalog } = useWorkbookCatalog();
   const [query, setQuery] = useState('');
@@ -628,4 +628,4 @@ export const WorkbookSemanticLayer = ({
       </main>
     </div>
   );
-};
+}

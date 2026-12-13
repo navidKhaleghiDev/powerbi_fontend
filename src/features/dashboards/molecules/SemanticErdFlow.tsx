@@ -36,45 +36,47 @@ const FIELD_HEIGHT = 30;
 const ROW_GAP = 62;
 const COLUMN_GAP = 140;
 
-const Entity = ({ data }: NodeProps<EntityNode>) => (
-  <div className="nb-erd-entity" data-focus={data.focus} data-muted={data.muted}>
-    <div className="nb-erd-entity-title">
-      <Table2 size={15} aria-hidden />
-      <bdi title={data.label}>{data.label}</bdi>
-    </div>
-    {data.fields.map((field, index) => (
-      <div className="nb-erd-entity-field" key={field.name}>
-        <Handle
-          type="target"
-          position={Position.Left}
-          id={`in:${field.name}`}
-          isConnectable={false}
-          style={{ top: HEADER_HEIGHT + index * FIELD_HEIGHT + FIELD_HEIGHT / 2 }}
-        />
-        <span className="nb-erd-field-role">
-          {field.foreign ? (
-            'FK'
-          ) : field.referenced ? (
-            <KeyRound size={12} aria-label="Referenced key" />
-          ) : (
-            ''
-          )}
-        </span>
-        <bdi title={field.name}>{field.name}</bdi>
-        {data.showTypes && <small title={field.type}>{field.type}</small>}
-        <Handle
-          type="source"
-          position={Position.Right}
-          id={`out:${field.name}`}
-          isConnectable={false}
-          style={{ top: HEADER_HEIGHT + index * FIELD_HEIGHT + FIELD_HEIGHT / 2 }}
-        />
+function Entity({ data }: NodeProps<EntityNode>) {
+  return (
+    <div className="nb-erd-entity" data-focus={data.focus} data-muted={data.muted}>
+      <div className="nb-erd-entity-title">
+        <Table2 size={15} aria-hidden />
+        <bdi title={data.label}>{data.label}</bdi>
       </div>
-    ))}
-  </div>
-);
+      {data.fields.map((field, index) => (
+        <div className="nb-erd-entity-field" key={field.name}>
+          <Handle
+            type="target"
+            position={Position.Left}
+            id={`in:${field.name}`}
+            isConnectable={false}
+            style={{ top: HEADER_HEIGHT + index * FIELD_HEIGHT + FIELD_HEIGHT / 2 }}
+          />
+          <span className="nb-erd-field-role">
+            {field.foreign ? (
+              'FK'
+            ) : field.referenced ? (
+              <KeyRound size={12} aria-label="Referenced key" />
+            ) : (
+              ''
+            )}
+          </span>
+          <bdi title={field.name}>{field.name}</bdi>
+          {data.showTypes && <small title={field.type}>{field.type}</small>}
+          <Handle
+            type="source"
+            position={Position.Right}
+            id={`out:${field.name}`}
+            isConnectable={false}
+            style={{ top: HEADER_HEIGHT + index * FIELD_HEIGHT + FIELD_HEIGHT / 2 }}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
 
-const Relation = ({
+function Relation({
   id,
   data,
   sourceX,
@@ -83,7 +85,7 @@ const Relation = ({
   targetY,
   sourcePosition,
   targetPosition,
-}: EdgeProps<RelationEdge>) => {
+}: EdgeProps<RelationEdge>) {
   const self = data?.relation.from === data?.relation.to;
   const [normalPath, labelX, labelY] = getBezierPath({
     sourceX,
@@ -119,7 +121,7 @@ const Relation = ({
       )}
     </g>
   );
-};
+}
 
 const nodeTypes = { entity: Entity };
 const edgeTypes = { relation: Relation };
@@ -227,7 +229,7 @@ const buildGraph = (relations: SemanticRelation[], tables: TableInfo[]) => {
   return { nodes, edges };
 };
 
-export const SemanticErdFlow = ({
+export function SemanticErdFlow({
   relations,
   tables,
   selectedEdge,
@@ -241,7 +243,7 @@ export const SemanticErdFlow = ({
   selectedTable: string;
   onSelectEdge: (index: number) => void;
   onSelectTable: (name: string) => void;
-}) => {
+}) {
   const fa = useLocale() === 'fa';
   const graph = useMemo(() => buildGraph(relations, tables), [relations, tables]);
   const [nodes, , onNodesChange] = useNodesState<EntityNode>(graph.nodes);
@@ -297,4 +299,4 @@ export const SemanticErdFlow = ({
       </ReactFlow>
     </div>
   );
-};
+}

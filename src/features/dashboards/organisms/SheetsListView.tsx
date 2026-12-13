@@ -9,7 +9,7 @@ import { EmptyStateIllustration } from '@/shared/components/atoms/EmptyStateIllu
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
-export const SheetsListView = ({
+export function SheetsListView({
   onOpen,
   onCreate,
   openError,
@@ -17,7 +17,7 @@ export const SheetsListView = ({
   onOpen: (id: number) => void;
   onCreate: () => void;
   openError?: string;
-}) => {
+}) {
   const locale = useLocale();
   const listing = useTranslations('dashboardListing');
   const overview = useTranslations('overviewHome');
@@ -128,4 +128,4 @@ export const SheetsListView = ({
       </div>
     </div>
   );
-};
+}

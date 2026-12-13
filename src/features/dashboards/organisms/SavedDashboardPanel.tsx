@@ -25,7 +25,7 @@ import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
 import type { Workbook } from '@/features/dashboards/lib/local-workbook';
 
-const SavedChartCard = ({
+function SavedChartCard({
   chart,
   refreshSeconds,
   size,
@@ -51,7 +51,7 @@ const SavedChartCard = ({
   sharedSelection: { column: string; value: string } | null;
   onSelectValue: (column: string, value: string) => void;
   editing: boolean;
-}) => {
+}) {
   const t = useTranslations('kpis');
   const management = useTranslations('chartManagement');
   const matchingFilter = chart.chart_filters?.find(
@@ -151,9 +151,9 @@ const SavedChartCard = ({
       )}
     </section>
   );
-};
+}
 
-export const SavedDashboardPanel = ({
+export function SavedDashboardPanel({
   layout,
   change,
   selectedId,
@@ -167,7 +167,7 @@ export const SavedDashboardPanel = ({
   mode?: 'controls' | 'charts';
   onCreateSheet?: () => void;
   editing?: boolean;
-}) => {
+}) {
   const t = useTranslations('kpis');
   const management = useTranslations('chartManagement');
   const local = useTranslations('localWorkbook');
@@ -520,4 +520,4 @@ export const SavedDashboardPanel = ({
       </Dialog>
     </>
   );
-};
+}

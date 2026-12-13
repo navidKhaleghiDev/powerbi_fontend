@@ -19,7 +19,7 @@ interface Props {
   change: (update: (current: Workbook) => Workbook) => void;
 }
 
-export const WorkbookDashboard = ({
+export function WorkbookDashboard({
   workbook,
   serverControls,
   serverCharts,
@@ -27,7 +27,7 @@ export const WorkbookDashboard = ({
   openSheet,
   addWidget,
   change,
-}: Props) => {
+}: Props) {
   const t = useTranslations('localWorkbook');
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const resize = (id: string, key: 'width' | 'height', value: number) =>
@@ -283,4 +283,4 @@ export const WorkbookDashboard = ({
       </div>
     </div>
   );
-};
+}

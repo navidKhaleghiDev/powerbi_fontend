@@ -24,7 +24,7 @@ import { getMartColumns, type KpiAggregation } from '@/features/kpis/api/kpi-api
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Input } from '@/shared/ui/atoms/input/input';
 
-export const WorkbookAxisShelf = ({
+export function WorkbookAxisShelf({
   shelf,
   value,
   kind,
@@ -46,7 +46,7 @@ export const WorkbookAxisShelf = ({
   onAggregationChange: (aggregation: KpiAggregation) => void;
   onClear: () => void;
   onSwap: () => void;
-}) => {
+}) {
   const t = useTranslations('localWorkbook');
   const dir = useLocale() === 'fa' ? 'rtl' : 'ltr';
   const [active, setActive] = useState(false);
@@ -383,4 +383,4 @@ export const WorkbookAxisShelf = ({
         ))}
     </div>
   );
-};
+}

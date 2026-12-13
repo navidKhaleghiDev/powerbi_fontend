@@ -11,13 +11,13 @@ import {
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Input } from '@/shared/ui/atoms/input/input';
 
-export const CreateKpiDashboardForm = ({
+export function CreateKpiDashboardForm({
   onCreated,
   onCancel,
 }: {
   onCreated: (id: number) => void;
   onCancel: () => void;
-}) => {
+}) {
   const t = useTranslations('kpis');
   const analytics = useTranslations('analytics');
   const client = useQueryClient();
@@ -85,4 +85,4 @@ export const CreateKpiDashboardForm = ({
       {create.isError && <p role="alert">{create.error.message}</p>}
     </form>
   );
-};
+}

@@ -70,7 +70,7 @@ const fieldTypeIcon = (value: string) => {
   return <Type size={15} aria-hidden />;
 };
 
-export const WorkbookSource = ({
+export function WorkbookSource({
   martId,
   onSelectMart,
   onCreateNew,
@@ -78,7 +78,7 @@ export const WorkbookSource = ({
   martId?: string;
   onSelectMart?: (id: string) => void;
   onCreateNew?: () => void;
-}) => {
+}) {
   const fa = useLocale() === 'fa';
   const { signedIn, catalog } = useWorkbookCatalog();
   const queryClient = useQueryClient();
@@ -1125,4 +1125,4 @@ export const WorkbookSource = ({
       </Dialog>
     </div>
   );
-};
+}

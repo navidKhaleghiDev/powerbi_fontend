@@ -45,7 +45,7 @@ const operators: KpiFilterOperator[] = [
   'is_not_null',
 ];
 
-export const KpiChartEditor = ({
+export function KpiChartEditor({
   chart,
   tables,
   onChange,
@@ -57,7 +57,7 @@ export const KpiChartEditor = ({
   onChange: (chart: ChartDraft) => void;
   onRemove?: () => void;
   embedded?: boolean;
-}) => {
+}) {
   const t = useTranslations('kpis');
   const a = useTranslations('analytics');
   const id = useId();
@@ -571,4 +571,4 @@ export const KpiChartEditor = ({
       {!embedded && previewSection}
     </section>
   );
-};
+}

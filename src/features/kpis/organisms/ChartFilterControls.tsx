@@ -19,7 +19,7 @@ interface FilterProps {
   onChange: (selection: KpiChartFilterSelection | null) => void;
 }
 
-const DateFilter = ({ filter, selection, onChange }: FilterProps) => {
+function DateFilter({ filter, selection, onChange }: FilterProps) {
   const t = useTranslations('chartManagement');
   const selectedFrom = selection && 'from_date' in selection ? selection.from_date : '';
   const selectedTo = selection && 'to_date' in selection ? selection.to_date : '';
@@ -56,9 +56,9 @@ const DateFilter = ({ filter, selection, onChange }: FilterProps) => {
       />
     </div>
   );
-};
+}
 
-const ValueFilter = ({ chartId, filter, selection, onChange }: FilterProps) => {
+function ValueFilter({ chartId, filter, selection, onChange }: FilterProps) {
   const t = useTranslations('chartManagement');
   const [offset, setOffset] = useState(0);
   const values = useQuery({
@@ -117,13 +117,19 @@ const ValueFilter = ({ chartId, filter, selection, onChange }: FilterProps) => {
       )}
     </div>
   );
-};
+}
 
-const BooleanFilter = (props: FilterProps) => <ValueFilter {...props} />;
-const TextFilter = (props: FilterProps) => <ValueFilter {...props} />;
-const NumberFilter = (props: FilterProps) => <ValueFilter {...props} />;
+function BooleanFilter(props: FilterProps) {
+  return <ValueFilter {...props} />;
+}
+function TextFilter(props: FilterProps) {
+  return <ValueFilter {...props} />;
+}
+function NumberFilter(props: FilterProps) {
+  return <ValueFilter {...props} />;
+}
 
-const FilterControl = (props: FilterProps) => {
+function FilterControl(props: FilterProps) {
   const t = useTranslations('chartManagement');
   const { filter, selection, onChange } = props;
   const Component = {
@@ -148,9 +154,9 @@ const FilterControl = (props: FilterProps) => {
       )}
     </div>
   );
-};
+}
 
-export const ChartFilterControls = ({
+export function ChartFilterControls({
   chartId,
   filters,
   selections,
@@ -160,8 +166,8 @@ export const ChartFilterControls = ({
   filters: KpiChartFilter[];
   selections: KpiChartFilterSelection[];
   onChange: (selections: KpiChartFilterSelection[]) => void;
-}) =>
-  filters.length ? (
+}) {
+  return filters.length ? (
     <div className="grid gap-2">
       {filters.map((filter) => (
         <FilterControl
@@ -179,8 +185,9 @@ export const ChartFilterControls = ({
       ))}
     </div>
   ) : null;
+}
 
-export const DashboardFilterControls = ({
+export function DashboardFilterControls({
   charts,
   selections,
   onChange,
@@ -188,7 +195,7 @@ export const DashboardFilterControls = ({
   charts: KpiChart[];
   selections: KpiChartFilterSelection[];
   onChange: (selections: KpiChartFilterSelection[]) => void;
-}) => {
+}) {
   const filters = new Map<number, { chartId: number; filter: KpiChartFilter }>();
   for (const chart of charts) {
     for (const filter of chart.chart_filters ?? []) {
@@ -218,4 +225,4 @@ export const DashboardFilterControls = ({
       ))}
     </div>
   );
-};
+}

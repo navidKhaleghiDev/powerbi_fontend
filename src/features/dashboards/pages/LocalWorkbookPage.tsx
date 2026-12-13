@@ -50,7 +50,7 @@ import { Button } from '@/shared/ui/atoms/button/button';
 
 import type { CatalogField } from '@/features/dashboards/lib/workbook-drag';
 
-export const LocalWorkbookPage = ({
+export function LocalWorkbookPage({
   initialView = 'dashboard',
   reportsTab = 'dashboards',
   semanticModelId,
@@ -60,7 +60,7 @@ export const LocalWorkbookPage = ({
   reportsTab?: 'dashboards' | 'sheets';
   semanticModelId?: number;
   martId?: string;
-}) => {
+}) {
   const t = useTranslations('localWorkbook');
   const locale = useLocale();
   const navigate = useNavigate();
@@ -666,4 +666,4 @@ export const LocalWorkbookPage = ({
       )}
     </div>
   );
-};
+}

@@ -15,13 +15,13 @@ interface SegmentedTabsProps<T extends string> {
   onValueChange: (value: T) => void;
 }
 
-export const SegmentedTabs = <T extends string>({
+export function SegmentedTabs<T extends string>({
   ariaLabel,
   idPrefix,
   tabs,
   value,
   onValueChange,
-}: SegmentedTabsProps<T>) => {
+}: SegmentedTabsProps<T>) {
   const focusTab = (nextValue: T) => {
     onValueChange(nextValue);
     document.getElementById(`${idPrefix}-${nextValue}-tab`)?.focus();
@@ -67,4 +67,4 @@ export const SegmentedTabs = <T extends string>({
       ))}
     </div>
   );
-};
+}

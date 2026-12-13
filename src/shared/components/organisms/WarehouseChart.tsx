@@ -30,7 +30,7 @@ const chartTokens = () => {
   };
 };
 
-export const WarehouseChart = ({
+export function WarehouseChart({
   kind,
   title,
   rows,
@@ -39,7 +39,7 @@ export const WarehouseChart = ({
   chartColor,
   categoryColors,
   onSelectValue,
-}: Props) => {
+}: Props) {
   const locale = useLocale();
   const t = useTranslations('studio');
   const tokens = dashboard
@@ -258,4 +258,4 @@ export const WarehouseChart = ({
       )}
     </div>
   );
-};
+}

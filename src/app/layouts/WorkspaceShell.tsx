@@ -7,7 +7,7 @@ interface Props {
   children: ReactNode;
   editor?: boolean;
 }
-export const WorkspaceShell = ({ children, editor = false }: Props) => {
+export function WorkspaceShell({ children, editor = false }: Props) {
   return (
     <div className={editor ? 'workspace-editor-shell' : 'workspace-stage'}>
       <WorkspaceHeader />
@@ -25,4 +25,4 @@ export const WorkspaceShell = ({ children, editor = false }: Props) => {
       <WorkspaceSidebar />
     </div>
   );
-};
+}

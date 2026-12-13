@@ -8,14 +8,14 @@ import { hasAccessToken } from '@/features/auth/api/auth-api';
 import { useUserProfile } from '@/features/auth/lib/use-user-profile';
 import { ToastViewport } from '@/shared/components/organisms/ToastViewport';
 
-const ProfileLoader = ({ children }: { children: ReactNode }) => {
+function ProfileLoader({ children }: { children: ReactNode }) {
   const pathname = useLocation().pathname;
   const routePath = pathname.replace(/^\/(?:en|fa)(?=\/|$)/, '').replace(/\/+$/, '') || '/';
   useUserProfile(routePath !== '/login');
   return children;
-};
+}
 
-export const WorkspaceProviders = ({ children }: { children: ReactNode }) => {
+export function WorkspaceProviders({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const locale = useLocale();
 
@@ -49,4 +49,4 @@ export const WorkspaceProviders = ({ children }: { children: ReactNode }) => {
       <ToastViewport />
     </QueryClientProvider>
   );
-};
+}

@@ -110,13 +110,13 @@ const getConnectorDetails = (
   return { databaseName, tableNames, connection };
 };
 
-const ColumnCredentialsProvider = ({
+function ColumnCredentialsProvider({
   connection,
   children,
 }: {
   connection: DatabaseConnection;
   children: (context: ColumnCredentialsContextValue) => ReactNode;
-}) => {
+}) {
   const t = useTranslations('cdcConnections.consumer');
   const [open, setOpen] = useState(false);
   const {
@@ -194,7 +194,7 @@ const ColumnCredentialsProvider = ({
       </AppDialog>
     </ColumnCredentialsContext.Provider>
   );
-};
+}
 
 const newMapping = (): EditableMapping => ({
   id: createId(),
@@ -254,13 +254,13 @@ interface ConsumerTableEditorProps {
   onRemove: () => void;
 }
 
-const ConsumerTableEditor = ({
+function ConsumerTableEditor({
   table,
   tableNames,
   connectorName,
   onChange,
   onRemove,
-}: ConsumerTableEditorProps) => {
+}: ConsumerTableEditorProps) {
   const t = useTranslations('cdcConnections.consumer');
   const typeListId = useId();
   const { credentials, revision, requestCredentials } = useColumnCredentials();
@@ -477,9 +477,9 @@ const ConsumerTableEditor = ({
       )}
     </section>
   );
-};
+}
 
-const CompactConsumerTable = (props: ConsumerTableEditorProps) => {
+function CompactConsumerTable(props: ConsumerTableEditorProps) {
   const t = useTranslations('cdcConnections.consumer');
   const [expanded, setExpanded] = useState(false);
   return (
@@ -500,9 +500,9 @@ const CompactConsumerTable = (props: ConsumerTableEditorProps) => {
       {expanded && <ConsumerTableEditor {...props} />}
     </div>
   );
-};
+}
 
-export const CreateConsumerPage = () => {
+export function CreateConsumerPage() {
   const { connectorName } = useParams({ from: '/$locale/cdc-connections/$connectorName/consumer' });
   const locale = useLocale();
   const isPersian = locale === 'fa';
@@ -780,4 +780,4 @@ export const CreateConsumerPage = () => {
       )}
     </section>
   );
-};
+}

@@ -21,7 +21,7 @@ const WarehouseChart = lazy(() =>
   })),
 );
 
-export const KpiResultView = ({
+export function KpiResultView({
   result,
   title,
   kind,
@@ -33,7 +33,7 @@ export const KpiResultView = ({
   kind: KpiChartType;
   onSelectValue?: (value: string) => void;
   dashboard?: boolean;
-}) => {
+}) {
   const t = useTranslations('kpis');
   const locale = useLocale();
   const gradientId = useId();
@@ -149,9 +149,9 @@ export const KpiResultView = ({
       </table>
     </div>
   );
-};
+}
 
-export const DashboardChartPreview = (props: ComponentProps<typeof KpiResultView>) => {
+export function DashboardChartPreview(props: ComponentProps<typeof KpiResultView>) {
   const locale = useLocale();
   const [open, setOpen] = useState(false);
 
@@ -181,4 +181,4 @@ export const DashboardChartPreview = (props: ComponentProps<typeof KpiResultView
       </Dialog>
     </>
   );
-};
+}

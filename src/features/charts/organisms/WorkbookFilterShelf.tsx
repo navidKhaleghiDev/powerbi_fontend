@@ -37,7 +37,7 @@ const operatorSymbols: Record<WorkbookFilter['operator'], string> = {
   is_not_null: '≠∅',
 };
 
-const FilterEditor = ({
+function FilterEditor({
   column,
   table,
   type,
@@ -51,7 +51,7 @@ const FilterEditor = ({
   filter?: WorkbookFilter;
   onApply: (filter: WorkbookFilter) => void;
   onCancel: () => void;
-}) => {
+}) {
   const t = useTranslations('localWorkbook');
   const [operator, setOperator] = useState<WorkbookFilter['operator']>(filter?.operator ?? 'eq');
   const [selected, setSelected] = useState<string[]>(
@@ -243,9 +243,9 @@ const FilterEditor = ({
       </div>
     </form>
   );
-};
+}
 
-export const WorkbookFilterShelf = ({
+export function WorkbookFilterShelf({
   filters,
   editor,
   onPick,
@@ -262,7 +262,7 @@ export const WorkbookFilterShelf = ({
   onCancel: () => void;
   onRemove: (condition: WorkbookFilter) => void;
   onConfigure: (condition: WorkbookFilter) => void;
-}) => {
+}) {
   const t = useTranslations('localWorkbook');
   const [dragOver, setDragOver] = useState(false);
   const drop = receiveDrag(fieldType, (value) => {
@@ -387,4 +387,4 @@ export const WorkbookFilterShelf = ({
       )}
     </div>
   );
-};
+}

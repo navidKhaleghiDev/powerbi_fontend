@@ -7,7 +7,7 @@ interface Props {
   children: ReactElement<{ 'aria-label'?: string; title?: string; disabled?: boolean }>;
 }
 
-export const IconTooltip = ({ label, children }: Props) => {
+export function IconTooltip({ label, children }: Props) {
   const locale = useLocale();
   const button = cloneElement(children, {
     'aria-label': children.props['aria-label'] ?? label,
@@ -41,4 +41,4 @@ export const IconTooltip = ({ label, children }: Props) => {
       </Tooltip.Root>
     </Tooltip.Provider>
   );
-};
+}

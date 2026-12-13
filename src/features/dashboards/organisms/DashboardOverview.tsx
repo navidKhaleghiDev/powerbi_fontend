@@ -26,7 +26,7 @@ import { Button } from '@/shared/ui/atoms/button/button';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 import { SegmentedTabs } from '@/shared/ui/molecules/segmented-tabs/segmented-tabs';
 
-export const DashboardOverview = ({
+export function DashboardOverview({
   mode = 'overview',
   initialTab = 'dashboards',
   onOpen,
@@ -44,7 +44,7 @@ export const DashboardOverview = ({
   onCreateSheet: () => void;
   onOpenSemanticLayer: () => void;
   onOpenMarts: () => void;
-}) => {
+}) {
   const t = useTranslations('kpis');
   const workbook = useTranslations('localWorkbook');
   const overview = useTranslations('overviewHome');
@@ -437,4 +437,4 @@ export const DashboardOverview = ({
       </div>
     </div>
   );
-};
+}

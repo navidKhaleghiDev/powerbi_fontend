@@ -109,7 +109,7 @@ const renderSql = (query: string) => {
   });
 };
 
-const SqlEditorPanel = ({ query, label }: { query: string; label: string }) => {
+function SqlEditorPanel({ query, label }: { query: string; label: string }) {
   const lines = formatSql(query).split('\n');
   const keyedLines = lines.map((line, index) => ({
     line,
@@ -134,7 +134,7 @@ const SqlEditorPanel = ({ query, label }: { query: string; label: string }) => {
       </pre>
     </div>
   );
-};
+}
 
 const withOpacity = (hex: string, opacity: number) => {
   const normalized = /^#[\da-f]{6}$/i.test(hex) ? hex.slice(1) : '3656c6';
@@ -164,7 +164,7 @@ const glassColor = (hex: string): Highcharts.GradientColorObject => ({
   ],
 });
 
-export const WorkbookResult = ({
+export function WorkbookResult({
   sheet,
   refreshSeconds = 0,
   header,
@@ -180,7 +180,7 @@ export const WorkbookResult = ({
   dashboard?: boolean;
   queryResult?: KpiResult;
   onSelectValue?: (value: string) => void;
-}) => {
+}) {
   const t = useTranslations('localWorkbook');
   const locale = useLocale();
   const { signedIn, catalog } = useWorkbookCatalog({ enabled: Boolean(sheet.table) });
@@ -1328,4 +1328,4 @@ export const WorkbookResult = ({
       )}
     </div>
   );
-};
+}

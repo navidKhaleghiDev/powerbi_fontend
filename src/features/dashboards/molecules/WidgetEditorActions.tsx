@@ -2,7 +2,7 @@ import { useTranslations } from 'use-intl';
 
 import { Button } from '@/shared/ui/atoms/button/button';
 
-export const WidgetEditorActions = ({
+export function WidgetEditorActions({
   onCancel,
   disabled,
   pending = false,
@@ -10,7 +10,7 @@ export const WidgetEditorActions = ({
   onCancel: () => void;
   disabled: boolean;
   pending?: boolean;
-}) => {
+}) {
   const t = useTranslations('analytics');
 
   return (
@@ -23,4 +23,4 @@ export const WidgetEditorActions = ({
       </Button>
     </footer>
   );
-};
+}

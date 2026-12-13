@@ -11,7 +11,7 @@ import { useOutsideClick } from '@/shared/hooks/useOutsideClick';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
-export const WorkspaceHeader = () => {
+export function WorkspaceHeader() {
   const t = useTranslations('workspaceHeader');
   const studio = useTranslations('studio');
   const locale = useLocale();
@@ -126,4 +126,4 @@ export const WorkspaceHeader = () => {
       </Dialog>
     </header>
   );
-};
+}

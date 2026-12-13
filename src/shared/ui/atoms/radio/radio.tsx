@@ -7,17 +7,19 @@ import { radioVariants } from './style';
 
 import type { RadioGroupProps, RadioProps } from './type';
 
-export const RadioGroup = (props: RadioGroupProps) => {
+export function RadioGroup(props: RadioGroupProps) {
   const dir = useLocale() === 'fa' ? 'rtl' : 'ltr';
   return <RadioGroupPrimitive.Root data-slot="radio-group" dir={dir} {...props} />;
-};
+}
 
-export const Radio = ({ className, ...props }: RadioProps) => (
-  <RadioGroupPrimitive.Item
-    data-slot="radio-group-item"
-    className={cn(radioVariants(), className)}
-    {...props}
-  >
-    <RadioGroupPrimitive.Indicator className="size-2 rounded-full bg-indigo-500" />
-  </RadioGroupPrimitive.Item>
-);
+export function Radio({ className, ...props }: RadioProps) {
+  return (
+    <RadioGroupPrimitive.Item
+      data-slot="radio-group-item"
+      className={cn(radioVariants(), className)}
+      {...props}
+    >
+      <RadioGroupPrimitive.Indicator className="size-2 rounded-full bg-indigo-500" />
+    </RadioGroupPrimitive.Item>
+  );
+}

@@ -2,7 +2,7 @@ import { useSearch } from '@tanstack/react-router';
 
 import { LocalWorkbookPage } from '@/features/dashboards/pages/LocalWorkbookPage';
 
-export const ReportsPage = () => {
+export function ReportsPage() {
   const { tab } = useSearch({ from: '/$locale/reports/' });
   return (
     <LocalWorkbookPage
@@ -10,4 +10,4 @@ export const ReportsPage = () => {
       reportsTab={tab === 'sheets' ? 'sheets' : 'dashboards'}
     />
   );
-};
+}

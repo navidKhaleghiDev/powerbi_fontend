@@ -7,7 +7,7 @@ import { Button } from '@/shared/ui/atoms/button/button';
 
 import type { AnalyticsFilters, Dataset, Metric } from '@/features/datasets/api/analytics';
 
-export const AnalyticsRecords = ({
+export function AnalyticsRecords({
   dataset,
   metric,
   filters,
@@ -15,7 +15,7 @@ export const AnalyticsRecords = ({
   dataset: Dataset;
   metric: Metric;
   filters: AnalyticsFilters;
-}) => {
+}) {
   const t = useTranslations('analytics');
   const [cursors, setCursors] = useState<string[]>(['']);
   const cursor = cursors[cursors.length - 1];
@@ -84,4 +84,4 @@ export const AnalyticsRecords = ({
       </div>
     </div>
   );
-};
+}

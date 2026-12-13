@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { PlusCircle } from 'lucide-react';
 import { useLocale, useTranslations } from 'use-intl';
 
-export const CreateConsumerAction = ({ connectorName }: { connectorName: string }) => {
+export function CreateConsumerAction({ connectorName }: { connectorName: string }) {
   const locale = useLocale();
   const t = useTranslations('cdcConnections.consumer');
   return (
@@ -16,4 +16,4 @@ export const CreateConsumerAction = ({ connectorName }: { connectorName: string 
       <PlusCircle aria-hidden="true" className="size-4" />
     </Link>
   );
-};
+}

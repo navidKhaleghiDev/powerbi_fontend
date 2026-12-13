@@ -9,13 +9,13 @@ import { EmptyStateIllustration } from '@/shared/components/atoms/EmptyStateIllu
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
-export const DashboardListView = ({
+export function DashboardListView({
   onOpen,
   onCreate,
 }: {
   onOpen: (id: number) => void;
   onCreate: () => void;
-}) => {
+}) {
   const locale = useLocale();
   const t = useTranslations('kpis');
   const listing = useTranslations('dashboardListing');
@@ -138,4 +138,4 @@ export const DashboardListView = ({
       </div>
     </div>
   );
-};
+}

@@ -67,7 +67,7 @@ const sqlServerInputLabels = {
   publicationName: 'publication.name',
 } as const;
 
-export const DataFlowPage = () => {
+export function DataFlowPage() {
   const t = useTranslations('dataFlow');
   const locale = useLocale();
   const isPersian = locale === 'fa';
@@ -787,4 +787,4 @@ export const DataFlowPage = () => {
       <p className="text-xs text-slate-600">{t('secureCredentials')}</p>
     </section>
   );
-};
+}
