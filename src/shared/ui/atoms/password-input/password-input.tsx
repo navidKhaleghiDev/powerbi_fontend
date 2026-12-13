@@ -24,6 +24,7 @@ function PasswordInput({
           type="button"
           variant="ghost"
           size="icon-sm"
+          className="absolute inset-y-0 end-2 my-auto text-zinc-400 hover:text-zinc-100"
           disabled={disabled}
           onClick={() => setVisible((value) => !value)}
           aria-label={visible ? hidePasswordLabel : showPasswordLabel}

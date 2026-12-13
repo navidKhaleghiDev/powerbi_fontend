@@ -30,7 +30,7 @@ function Input({
       aria-describedby={
         error ? [ariaDescribedBy, errorId].filter(Boolean).join(' ') : ariaDescribedBy
       }
-      className={cn(inputVariants(), className)}
+      className={cn(inputVariants(), endAdornment && 'pe-12', className)}
       {...props}
     />
   );
