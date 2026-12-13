@@ -45,19 +45,21 @@ const operators: KpiFilterOperator[] = [
   'is_not_null',
 ];
 
+interface KpiChartEditorProps {
+  chart: ChartDraft;
+  tables: KpiTable[];
+  onChange: (chart: ChartDraft) => void;
+  onRemove?: () => void;
+  embedded?: boolean;
+}
+
 export function KpiChartEditor({
   chart,
   tables,
   onChange,
   onRemove,
   embedded = false,
-}: {
-  chart: ChartDraft;
-  tables: KpiTable[];
-  onChange: (chart: ChartDraft) => void;
-  onRemove?: () => void;
-  embedded?: boolean;
-}) {
+}: KpiChartEditorProps) {
   const t = useTranslations('kpis');
   const a = useTranslations('analytics');
   const id = useId();

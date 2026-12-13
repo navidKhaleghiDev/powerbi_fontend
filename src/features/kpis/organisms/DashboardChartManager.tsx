@@ -11,6 +11,7 @@ import {
   listMarts,
   type KpiChart,
 } from '@/features/kpis/api/kpi-api';
+import { KEY_KPI_CHART, KEY_KPI_CHARTS } from '@/features/kpis/api/query-keys';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Input } from '@/shared/ui/atoms/input/input';
 import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
@@ -18,17 +19,19 @@ import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
 export const dashboardChartDragType = 'netbi/dashboard-chart';
 
+interface DashboardChartManagerProps {
+  dashboardId: number;
+  charts: KpiChart[];
+  onChanged: (action: 'attach' | 'filter') => void;
+  onCreateSheet?: () => void;
+}
+
 export function DashboardChartManager({
   dashboardId,
   charts,
   onChanged,
   onCreateSheet,
-}: {
-  dashboardId: number;
-  charts: KpiChart[];
-  onChanged: (action: 'attach' | 'filter') => void;
-  onCreateSheet?: () => void;
-}) {
+}: DashboardChartManagerProps) {
   const t = useTranslations('chartManagement');
   const overview = useTranslations('overviewHome');
   const local = useTranslations('localWorkbook');
@@ -40,7 +43,7 @@ export function DashboardChartManager({
   const [column, setColumn] = useState('');
   const [search, setSearch] = useState('');
   const catalog = useQuery({
-    queryKey: ['kpi-charts'],
+    queryKey: [...KEY_KPI_CHARTS],
     queryFn: ({ signal }) => listKpiCharts(signal),
   });
   const marts = useQuery({
@@ -58,14 +61,14 @@ export function DashboardChartManager({
     mutationFn: (chartId: number) => attachKpiChart(dashboardId, chartId),
     onSuccess: () => {
       onChanged('attach');
-      void client.invalidateQueries({ queryKey: ['kpi-charts'] });
+      void client.invalidateQueries({ queryKey: [...KEY_KPI_CHARTS] });
     },
   });
   const createFilter = useMutation({
     mutationFn: () => createKpiChartFilter({ charts: selected, title: title.trim(), column }),
     onSuccess: () => {
       onChanged('filter');
-      void client.invalidateQueries({ queryKey: ['kpi-chart'] });
+      void client.invalidateQueries({ queryKey: [...KEY_KPI_CHART] });
       setDialogOpen(false);
       setSelected([]);
       setTitle('');

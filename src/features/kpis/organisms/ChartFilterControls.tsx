@@ -156,17 +156,19 @@ function FilterControl(props: FilterProps) {
   );
 }
 
+interface ChartFilterControlsProps {
+  chartId: number;
+  filters: KpiChartFilter[];
+  selections: KpiChartFilterSelection[];
+  onChange: (selections: KpiChartFilterSelection[]) => void;
+}
+
 export function ChartFilterControls({
   chartId,
   filters,
   selections,
   onChange,
-}: {
-  chartId: number;
-  filters: KpiChartFilter[];
-  selections: KpiChartFilterSelection[];
-  onChange: (selections: KpiChartFilterSelection[]) => void;
-}) {
+}: ChartFilterControlsProps) {
   return filters.length ? (
     <div className="grid gap-2">
       {filters.map((filter) => (

@@ -33,6 +33,7 @@ import {
   type MartColumn,
   type MartJoin,
 } from '@/features/kpis/api/kpi-api';
+import { KEY_WORKBOOK_MART_COLUMNS } from '@/features/kpis/api/query-keys';
 import { toast } from '@/shared/lib/toast';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Input } from '@/shared/ui/atoms/input/input';
@@ -116,7 +117,7 @@ export function WorkbookSource({
     retry: false,
   });
   const martColumns = useQuery({
-    queryKey: ['workbook-mart-columns', openedMart],
+    queryKey: [...KEY_WORKBOOK_MART_COLUMNS, openedMart],
     queryFn: ({ signal }) => getMartColumns(openedMart, signal),
     enabled: signedIn && !!openedMart,
     retry: false,
@@ -1104,7 +1105,9 @@ export function WorkbookSource({
                 .then(() => {
                   toast.success(fa ? 'مارت حذف شد.' : 'Mart deleted.');
                   void queryClient.invalidateQueries({ queryKey: ['workbook-marts'] });
-                  void queryClient.removeQueries({ queryKey: ['workbook-mart-columns', name] });
+                  void queryClient.removeQueries({
+                    queryKey: [...KEY_WORKBOOK_MART_COLUMNS, name],
+                  });
                   if (openedMart === name) {
                     setOpenedMart('');
                     setBase('');

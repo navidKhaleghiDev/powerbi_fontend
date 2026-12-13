@@ -135,6 +135,19 @@ const layout = (base: string, joins: Join[]): Map<string, XYPosition> => {
   return positions;
 };
 
+interface MartFlowInnerProps {
+  base: string;
+  joins: Join[];
+  selected: string;
+  names: Record<string, string>;
+  invalid: boolean[];
+  descriptions: string[];
+  onAdd: (name: string, source?: string) => void;
+  onSelectTable: (name: string) => void;
+  onSelectJoin: (name: string) => void;
+  onRemove: (name: string) => void;
+}
+
 function MartFlowInner({
   base,
   joins,
@@ -146,18 +159,7 @@ function MartFlowInner({
   onSelectTable,
   onSelectJoin,
   onRemove,
-}: {
-  base: string;
-  joins: Join[];
-  selected: string;
-  names: Record<string, string>;
-  invalid: boolean[];
-  descriptions: string[];
-  onAdd: (name: string, source?: string) => void;
-  onSelectTable: (name: string) => void;
-  onSelectJoin: (name: string) => void;
-  onRemove: (name: string) => void;
-}) {
+}: MartFlowInnerProps) {
   const fa = useLocale() === 'fa';
   const { screenToFlowPosition } = useReactFlow<MartNode, MartEdge>();
   const [moved, setMoved] = useState<Record<string, XYPosition>>({});

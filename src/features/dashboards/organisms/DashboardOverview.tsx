@@ -6,7 +6,6 @@ import {
   Database,
   Layers3,
   LayoutDashboard,
-  Plus,
   PanelsTopLeft,
   Trash2,
 } from 'lucide-react';
@@ -20,11 +19,23 @@ import {
   listKpiCharts,
   listKpiDashboards,
 } from '@/features/kpis/api/kpi-api';
+import { KEY_KPI_CHART, KEY_KPI_CHARTS, KEY_KPI_DASHBOARDS } from '@/features/kpis/api/query-keys';
 import { IconTooltip } from '@/shared/components/molecules/icon-tooltip';
 import { useOutsideClick } from '@/shared/hooks/useOutsideClick';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 import { SegmentedTabs } from '@/shared/ui/molecules/segmented-tabs/segmented-tabs';
+
+interface DashboardOverviewProps {
+  mode?: 'overview' | 'reports';
+  initialTab?: 'dashboards' | 'sheets';
+  onOpen: (id: number) => void;
+  onOpenChart: (id: number) => void;
+  chartOpenError?: string;
+  onCreateSheet: () => void;
+  onOpenSemanticLayer: () => void;
+  onOpenMarts: () => void;
+}
 
 export function DashboardOverview({
   mode = 'overview',
@@ -35,16 +46,7 @@ export function DashboardOverview({
   onCreateSheet,
   onOpenSemanticLayer,
   onOpenMarts,
-}: {
-  mode?: 'overview' | 'reports';
-  initialTab?: 'dashboards' | 'sheets';
-  onOpen: (id: number) => void;
-  onOpenChart: (id: number) => void;
-  chartOpenError?: string;
-  onCreateSheet: () => void;
-  onOpenSemanticLayer: () => void;
-  onOpenMarts: () => void;
-}) {
+}: DashboardOverviewProps) {
   const t = useTranslations('kpis');
   const workbook = useTranslations('localWorkbook');
   const overview = useTranslations('overviewHome');
@@ -60,11 +62,11 @@ export function DashboardOverview({
   const createMenuRef = useRef<HTMLDivElement>(null);
   useOutsideClick(createMenuRef, () => setCreateMenuOpen(false), createMenuOpen);
   const dashboards = useQuery({
-    queryKey: ['kpi-dashboards'],
+    queryKey: [...KEY_KPI_DASHBOARDS],
     queryFn: ({ signal }) => listKpiDashboards(signal),
   });
   const charts = useQuery({
-    queryKey: ['kpi-charts'],
+    queryKey: [...KEY_KPI_CHARTS],
     queryFn: ({ signal }) => listKpiCharts(signal),
     meta: { errorPresentation: 'inline' },
   });
@@ -76,14 +78,14 @@ export function DashboardOverview({
   const formatCount = (value: number) => new Intl.NumberFormat(locale).format(value);
   const remove = useMutation({
     mutationFn: deleteKpiDashboard,
-    onSuccess: () => void client.invalidateQueries({ queryKey: ['kpi-dashboards'] }),
+    onSuccess: () => void client.invalidateQueries({ queryKey: [...KEY_KPI_DASHBOARDS] }),
   });
   const removeChart = useMutation({
     mutationFn: deleteKpiChart,
     onSuccess: (_, id) => {
-      void client.invalidateQueries({ queryKey: ['kpi-charts'] });
-      void client.invalidateQueries({ queryKey: ['kpi-chart', id] });
-      void client.invalidateQueries({ queryKey: ['kpi-dashboards'] });
+      void client.invalidateQueries({ queryKey: [...KEY_KPI_CHARTS] });
+      void client.invalidateQueries({ queryKey: [...KEY_KPI_CHART, id] });
+      void client.invalidateQueries({ queryKey: [...KEY_KPI_DASHBOARDS] });
       setDeletingChart(null);
     },
   });
@@ -109,7 +111,6 @@ export function DashboardOverview({
               aria-expanded={createMenuOpen}
               onClick={() => setCreateMenuOpen((open) => !open)}
             >
-              <Plus size={18} aria-hidden />
               {overview('create')}
               <ChevronDown size={15} aria-hidden />
             </Button>

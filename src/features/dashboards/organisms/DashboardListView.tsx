@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { deleteKpiDashboard, listKpiDashboards } from '@/features/kpis/api/kpi-api';
+import { KEY_KPI_DASHBOARDS } from '@/features/kpis/api/query-keys';
 import { EmptyStateIllustration } from '@/shared/components/atoms/EmptyStateIllustration';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
@@ -25,12 +26,12 @@ export function DashboardListView({
   const remove = useMutation({
     mutationFn: deleteKpiDashboard,
     onSuccess: () => {
-      void client.invalidateQueries({ queryKey: ['kpi-dashboards'] });
+      void client.invalidateQueries({ queryKey: [...KEY_KPI_DASHBOARDS] });
       setDeleting(null);
     },
   });
   const dashboards = useQuery({
-    queryKey: ['kpi-dashboards'],
+    queryKey: [...KEY_KPI_DASHBOARDS],
     queryFn: ({ signal }) => listKpiDashboards(signal),
     meta: { errorPresentation: 'inline' },
   });

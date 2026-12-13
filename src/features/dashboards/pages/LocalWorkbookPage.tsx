@@ -1,19 +1,20 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from '@tanstack/react-router';
-import { ArrowLeft, ChartNoAxesCombined, Save } from 'lucide-react';
 import { useEffect, useReducer, useRef, useState, type KeyboardEvent } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { isSheetReadyToSave } from '@/features/charts/lib/chart-design';
-import {
-  toChartSheet,
-  toKpiChartCreate,
-  toKpiChartUpdate,
-} from '@/features/charts/lib/chart-mapping';
+import { toChartSheet } from '@/features/charts/lib/chart-mapping';
 import { ChartEditorPage } from '@/features/charts/pages/ChartEditorPage';
 import {
-  createSemanticChart,
-  getSemanticModelTables,
+  savedWorkbookChartQuery,
+  useDeleteWorkbookChart,
+  useGetWorkbookDashboards,
+  useGetWorkbookSemanticTables,
+  useSaveWorkbookChart,
+} from '@/features/dashboards/api/local-workbook-api';
+import {
+  type getSemanticModelTables,
   semanticCatalogTable,
 } from '@/features/dashboards/api/saved-semantic-models';
 import {
@@ -30,37 +31,32 @@ import {
 } from '@/features/dashboards/lib/local-workbook';
 import { useWorkbookCatalog } from '@/features/dashboards/lib/use-workbook-catalog';
 import { readWorkbook, saveWorkbook } from '@/features/dashboards/lib/workbook-storage';
-import { DashboardOverview } from '@/features/dashboards/organisms/DashboardOverview';
-import { SavedDashboardPanel } from '@/features/dashboards/organisms/SavedDashboardPanel';
-import { WorkbookDashboard } from '@/features/dashboards/organisms/WorkbookDashboard';
-import { WorkbookSemanticLayer } from '@/features/dashboards/organisms/WorkbookSemanticLayer';
-import { WorkbookSource } from '@/features/dashboards/organisms/WorkbookSource';
+import { WorkbookPageBackbar } from '@/features/dashboards/organisms/WorkbookPageBackbar';
+import { WorkbookPageStage } from '@/features/dashboards/organisms/WorkbookPageStage';
 import {
-  createKpiChart,
-  deleteKpiChart,
-  getKpiChart,
-  updateKpiChart,
-  listKpiDashboards,
-  type MartTableDetails,
-} from '@/features/kpis/api/kpi-api';
+  KEY_SEMANTIC_MODEL_TABLES,
+  KEY_WORKBOOK_MART_COLUMNS,
+} from '@/features/kpis/api/query-keys';
 import { EmptyStateIllustration } from '@/shared/components/atoms/EmptyStateIllustration';
 import { createId } from '@/shared/lib/create-id';
 import { toast } from '@/shared/lib/toast';
-import { Button } from '@/shared/ui/atoms/button/button';
 
 import type { CatalogField } from '@/features/dashboards/lib/workbook-drag';
+import type { MartTableDetails } from '@/features/kpis/api/kpi-api';
+
+interface LocalWorkbookPageProps {
+  initialView?: string;
+  reportsTab?: 'dashboards' | 'sheets';
+  semanticModelId?: number;
+  martId?: string;
+}
 
 export function LocalWorkbookPage({
   initialView = 'dashboard',
   reportsTab = 'dashboards',
   semanticModelId,
   martId,
-}: {
-  initialView?: string;
-  reportsTab?: 'dashboards' | 'sheets';
-  semanticModelId?: number;
-  martId?: string;
-}) {
+}: LocalWorkbookPageProps) {
   const t = useTranslations('localWorkbook');
   const locale = useLocale();
   const navigate = useNavigate();
@@ -84,10 +80,7 @@ export function LocalWorkbookPage({
         ? 'loading-sheet'
         : initialView,
   );
-  const dashboards = useQuery({
-    queryKey: ['kpi-dashboards'],
-    queryFn: ({ signal }) => listKpiDashboards(signal),
-  });
+  const dashboards = useGetWorkbookDashboards();
   const savedDashboardId = selectedView.startsWith('saved-dashboard:')
     ? Number(selectedView.slice(16))
     : null;
@@ -104,63 +97,15 @@ export function LocalWorkbookPage({
   const sheet = workbook.sheets.find(({ id }) => id === selectedView);
   const { signedIn, catalog } = useWorkbookCatalog({ enabled: Boolean(sheet?.table) });
   const semanticId = sheet?.table.startsWith('semantic:') ? Number(sheet.table.slice(9)) : null;
-  const semanticTables = useQuery({
-    queryKey: ['semantic-model-tables', semanticId],
-    queryFn: ({ signal }) => getSemanticModelTables(semanticId ?? 0, signal),
-    enabled: signedIn && semanticId !== null,
-    retry: false,
-  });
+  const semanticTables = useGetWorkbookSemanticTables(semanticId, signedIn);
   const queryClient = useQueryClient();
   const [chartSaveMessage, setChartSaveMessage] = useState('');
   const [dashboardSaveMessage, setDashboardSaveMessage] = useState('');
   const [dashboardEditing] = useState(false);
   const [chartOpenError, setChartOpenError] = useState('');
   const canSaveChart = isSheetReadyToSave(sheet);
-  const saveChart = useMutation({
-    mutationFn: async (sheet: Sheet) => {
-      if (!canSaveChart) throw new Error(t('chartSaveIncomplete'));
-      if (sheet.savedChartId)
-        return updateKpiChart(sheet.savedChartId, toKpiChartUpdate(sheet, dimension?.type));
-      const chart = toKpiChartCreate(sheet, dimension?.type);
-      const id = /^semantic:(\d+)$/.exec(sheet.table)?.[1];
-      return id ? createSemanticChart(Number(id), chart) : createKpiChart(chart);
-    },
-    onSuccess: (created, savedSheet) => {
-      dispatch({ type: 'syncSavedChart', sheetId: savedSheet.id, chartId: created.id });
-      setChartSaveMessage(t(savedSheet.savedChartId ? 'chartUpdated' : 'chartSaved'));
-      toast.success(t(savedSheet.savedChartId ? 'chartUpdated' : 'chartSaved'));
-      if (!savedSheet.savedChartId)
-        void navigate({
-          to: '/$locale/reports/sheet/$sheetId',
-          params: { locale, sheetId: String(created.id) },
-          replace: true,
-        });
-      void queryClient.invalidateQueries({ queryKey: ['kpi-charts'] });
-      void queryClient.invalidateQueries({ queryKey: ['kpi-sheets'] });
-      void queryClient.invalidateQueries({ queryKey: ['kpi-dashboards'] });
-      void queryClient.invalidateQueries({ queryKey: ['kpi-chart', created.id] });
-    },
-    onError: (error) => {
-      setChartSaveMessage(error.message);
-      toast.error(error.message || t('chartSaveFailed'));
-    },
-  });
-  const removeChart = useMutation({
-    mutationFn: async ({ chartId }: { sheetId: string; chartId: number }) =>
-      deleteKpiChart(chartId),
-    onSuccess: (_, { sheetId }) => {
-      dispatch({ type: 'syncSavedChart', sheetId });
-      setChartSaveMessage(t('chartDeleted'));
-      toast.success(t('chartDeleted'));
-      void queryClient.invalidateQueries({ queryKey: ['kpi-charts'] });
-      void queryClient.invalidateQueries({ queryKey: ['kpi-sheets'] });
-      void queryClient.invalidateQueries({ queryKey: ['kpi-dashboards'] });
-    },
-    onError: (error) => {
-      setChartSaveMessage(error.message);
-      toast.error(error.message || t('chartDeleteFailed'));
-    },
-  });
+  const saveChart = useSaveWorkbookChart();
+  const removeChart = useDeleteWorkbookChart();
   const findTable = (name: string) =>
     (name.startsWith('semantic:')
       ? (() => {
@@ -169,13 +114,13 @@ export function LocalWorkbookPage({
             id === semanticId
               ? semanticTables.data
               : queryClient.getQueryData<Awaited<ReturnType<typeof getSemanticModelTables>>>([
-                  'semantic-model-tables',
+                  ...KEY_SEMANTIC_MODEL_TABLES,
                   id,
                 ]);
           return tables ? semanticCatalogTable(id, tables) : undefined;
         })()
       : catalog.data?.find(({ name: tableName }) => tableName === name)) ??
-    queryClient.getQueryData<MartTableDetails>(['workbook-mart-columns', name]);
+    queryClient.getQueryData<MartTableDetails>([...KEY_WORKBOOK_MART_COLUMNS, name]);
   const dimension = signedIn
     ? findTable(sheet?.table ?? '')?.columns.find(({ name }) => name === sheet?.dimension)
     : undefined;
@@ -199,11 +144,7 @@ export function LocalWorkbookPage({
   const openSavedChart = async (id: number) => {
     setChartOpenError('');
     try {
-      const { chart } = await queryClient.fetchQuery({
-        queryKey: ['kpi-chart', id],
-        queryFn: ({ signal }) => getKpiChart(id, signal),
-        staleTime: 0,
-      });
+      const { chart } = await queryClient.fetchQuery(savedWorkbookChartQuery(id));
       const existing = workbook.sheets.find((item) => item.savedChartId === id);
       if (existing) {
         const mapped = toChartSheet(chart, existing.id);
@@ -406,73 +347,29 @@ export function LocalWorkbookPage({
       onKeyDown={handleShortcuts}
     >
       {!sheet && (savedDashboardId !== null || view === 'semantic' || view === 'source') && (
-        <div className="nb-workbook-backbar">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => {
-              if (routePath === '/datasource') {
-                void navigate({ to: '/$locale', params: { locale } });
-              } else if (routePath.startsWith('/datasource/')) {
-                void navigate({ to: '/$locale/datasource', params: { locale } });
-              } else {
-                void navigate({ to: '/$locale/reports', params: { locale } });
-              }
-            }}
-          >
-            <ArrowLeft size={18} aria-hidden />
-            {locale === 'fa' ? 'بازگشت' : 'Back'}
-          </Button>
-          {savedDashboard && (
-            <div className="nb-workbook-dashboard-title">
-              <span className="nb-workbook-dashboard-title-mark" aria-hidden="true">
-                <ChartNoAxesCombined size={20} />
-              </span>
-              <div className="nb-workbook-dashboard-title-copy">
-                <span className="nb-workbook-dashboard-eyebrow">
-                  {locale === 'fa' ? 'داشبورد تحلیلی' : 'Analytics dashboard'}
-                </span>
-                <h1 dir="auto">{savedDashboard.title}</h1>
-                {savedDashboard.description && <p dir="auto">{savedDashboard.description}</p>}
-              </div>
-            </div>
-          )}
-          {savedDashboard && (
-            <div className="nb-workbook-backbar-actions">
-              {dashboardSaveMessage && (
-                <span role="status" className="nb-workbook-save-message">
-                  {dashboardSaveMessage}
-                </span>
-              )}
-              {dashboardEditing && (
-                <Button
-                  type="button"
-                  className="nb-sheet-save-action"
-                  onClick={() => {
-                    try {
-                      saveWorkbook(workbook);
-                      persistedWorkbook.current = workbook;
-                      setDashboardSaveMessage(
-                        locale === 'fa'
-                          ? 'چیدمان در این مرورگر ذخیره شد.'
-                          : 'Layout saved in this browser.',
-                      );
-                    } catch {
-                      setDashboardSaveMessage(
-                        locale === 'fa'
-                          ? 'ذخیره چیدمان در مرورگر انجام نشد.'
-                          : 'Could not save the layout in this browser.',
-                      );
-                    }
-                  }}
-                >
-                  <Save size={16} aria-hidden />
-                  {locale === 'fa' ? 'ذخیره چیدمان' : 'Save layout'}
-                </Button>
-              )}
-            </div>
-          )}
-        </div>
+        <WorkbookPageBackbar
+          routePath={routePath}
+          savedDashboard={savedDashboard}
+          dashboardSaveMessage={dashboardSaveMessage}
+          dashboardEditing={dashboardEditing}
+          onSaveLayout={() => {
+            try {
+              saveWorkbook(workbook);
+              persistedWorkbook.current = workbook;
+              setDashboardSaveMessage(
+                locale === 'fa'
+                  ? 'چیدمان در این مرورگر ذخیره شد.'
+                  : 'Layout saved in this browser.',
+              );
+            } catch {
+              setDashboardSaveMessage(
+                locale === 'fa'
+                  ? 'ذخیره چیدمان در مرورگر انجام نشد.'
+                  : 'Could not save the layout in this browser.',
+              );
+            }
+          }}
+        />
       )}
       {savedDashboardId !== null && dashboards.isPending && (
         <p role="status" className="p-6">
@@ -512,12 +409,50 @@ export function LocalWorkbookPage({
           onBack={() => void navigate({ to: '/$locale/reports', params: { locale } })}
           onSave={() => {
             setChartSaveMessage('');
-            saveChart.mutate(sheet);
+            saveChart.mutate(
+              {
+                sheet,
+                dimensionType: dimension?.type,
+                incompleteMessage: t('chartSaveIncomplete'),
+              },
+              {
+                onSuccess: (created) => {
+                  dispatch({ type: 'syncSavedChart', sheetId: sheet.id, chartId: created.id });
+                  const message = t(sheet.savedChartId ? 'chartUpdated' : 'chartSaved');
+                  setChartSaveMessage(message);
+                  toast.success(message);
+                  if (!sheet.savedChartId)
+                    void navigate({
+                      to: '/$locale/reports/sheet/$sheetId',
+                      params: { locale, sheetId: String(created.id) },
+                      replace: true,
+                    });
+                },
+                onError: (error) => {
+                  setChartSaveMessage(error.message);
+                  toast.error(error.message || t('chartSaveFailed'));
+                },
+              },
+            );
           }}
           onDelete={(onSuccess) => {
             if (!sheet.savedChartId) return;
             setChartSaveMessage('');
-            removeChart.mutate({ sheetId: sheet.id, chartId: sheet.savedChartId }, { onSuccess });
+            removeChart.mutate(
+              { sheetId: sheet.id, chartId: sheet.savedChartId },
+              {
+                onSuccess: () => {
+                  dispatch({ type: 'syncSavedChart', sheetId: sheet.id });
+                  setChartSaveMessage(t('chartDeleted'));
+                  toast.success(t('chartDeleted'));
+                  onSuccess();
+                },
+                onError: (error) => {
+                  setChartSaveMessage(error.message);
+                  toast.error(error.message || t('chartDeleteFailed'));
+                },
+              },
+            );
           }}
           onAssignColumn={assignColumn}
           onAggregationChange={(field, aggregation) =>
@@ -567,108 +502,18 @@ export function LocalWorkbookPage({
           }}
         />
       ) : view === 'dashboard-not-found' ? null : (
-        <div className="nb-workbook-stage">
-          {view === 'source' && (
-            <WorkbookSource
-              martId={martId}
-              onSelectMart={(id) =>
-                void navigate({
-                  to: '/$locale/datasource/mart/$martId',
-                  params: { locale, martId: id },
-                })
-              }
-              onCreateNew={() =>
-                void navigate({ to: '/$locale/datasource/mart', params: { locale } })
-              }
-            />
-          )}
-          {view === 'semantic' && (
-            <WorkbookSemanticLayer
-              modelId={semanticModelId}
-              onSelectModel={(id) =>
-                void navigate({
-                  to: '/$locale/datasource/semantic-layer/$semanticModelId',
-                  params: { locale, semanticModelId: String(id) },
-                })
-              }
-              onCreateNew={() =>
-                void navigate({ to: '/$locale/datasource/semantic-layer', params: { locale } })
-              }
-            />
-          )}
-          {(view === 'dashboard' || view === 'reports') && (
-            <DashboardOverview
-              mode={view === 'reports' ? 'reports' : 'overview'}
-              initialTab={reportsTab}
-              onOpen={(id) =>
-                void navigate({
-                  to: '/$locale/reports/dashboard/$dashboardId',
-                  params: { locale, dashboardId: String(id) },
-                })
-              }
-              onOpenChart={(id) =>
-                void navigate({
-                  to: '/$locale/reports/sheet/$sheetId',
-                  params: { locale, sheetId: String(id) },
-                })
-              }
-              chartOpenError={chartOpenError}
-              onCreateSheet={() =>
-                void navigate({ to: '/$locale/reports/sheet', params: { locale } })
-              }
-              onOpenSemanticLayer={() =>
-                void navigate({ to: '/$locale/datasource/semantic-layer', params: { locale } })
-              }
-              onOpenMarts={() =>
-                void navigate({ to: '/$locale/datasource/mart', params: { locale } })
-              }
-            />
-          )}
-          {savedDashboard && (
-            <WorkbookDashboard
-              key={savedDashboard.id}
-              workbook={activeDashboardWorkbook}
-              serverControls={
-                <>
-                  <SavedDashboardPanel
-                    mode="controls"
-                    editing={dashboardEditing}
-                    onCreateSheet={() =>
-                      void navigate({ to: '/$locale/reports/sheet', params: { locale } })
-                    }
-                    selectedId={savedDashboard.id}
-                    layout={activeDashboardWorkbook}
-                    change={(update) => changeDashboard(savedDashboard.id, update)}
-                  />
-                </>
-              }
-              serverCharts={
-                <SavedDashboardPanel
-                  mode="charts"
-                  editing={dashboardEditing}
-                  onCreateSheet={
-                    dashboardEditing
-                      ? () => void navigate({ to: '/$locale/reports/sheet', params: { locale } })
-                      : undefined
-                  }
-                  selectedId={savedDashboard.id}
-                  layout={activeDashboardWorkbook}
-                  change={(update) => changeDashboard(savedDashboard.id, update)}
-                />
-              }
-              openSheet={setView}
-              editing={dashboardEditing}
-              addWidget={(id) =>
-                changeDashboard(savedDashboard.id, (current) =>
-                  current.dashboard.includes(id)
-                    ? current
-                    : { ...current, dashboard: [...current.dashboard, id] },
-                )
-              }
-              change={(update) => changeDashboard(savedDashboard.id, update)}
-            />
-          )}
-        </div>
+        <WorkbookPageStage
+          view={view}
+          reportsTab={reportsTab}
+          martId={martId}
+          semanticModelId={semanticModelId}
+          chartOpenError={chartOpenError}
+          savedDashboard={savedDashboard}
+          activeDashboardWorkbook={activeDashboardWorkbook}
+          dashboardEditing={dashboardEditing}
+          changeDashboard={changeDashboard}
+          openSheet={setView}
+        />
       )}
     </div>
   );

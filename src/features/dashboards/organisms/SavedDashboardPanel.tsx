@@ -14,6 +14,7 @@ import {
   type KpiChart,
   type KpiChartFilterSelection,
 } from '@/features/kpis/api/kpi-api';
+import { KEY_KPI_CHART, KEY_KPI_CHARTS, KEY_KPI_SHEETS } from '@/features/kpis/api/query-keys';
 import { DashboardFilterControls } from '@/features/kpis/organisms/ChartFilterControls';
 import {
   dashboardChartDragType,
@@ -24,6 +25,21 @@ import { Button } from '@/shared/ui/atoms/button/button';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
 import type { Workbook } from '@/features/dashboards/lib/local-workbook';
+
+interface SavedChartCardProps {
+  chart: KpiChart;
+  refreshSeconds: number;
+  size: { width: number; height: number };
+  onResize: (field: 'width' | 'height', value: number) => void;
+  onDragStart: () => void;
+  onDrop: () => void;
+  onDetach: () => void;
+  detaching: boolean;
+  filterSelections: KpiChartFilterSelection[];
+  sharedSelection: { column: string; value: string } | null;
+  onSelectValue: (column: string, value: string) => void;
+  editing: boolean;
+}
 
 function SavedChartCard({
   chart,
@@ -38,20 +54,7 @@ function SavedChartCard({
   sharedSelection,
   onSelectValue,
   editing,
-}: {
-  chart: KpiChart;
-  refreshSeconds: number;
-  size: { width: number; height: number };
-  onResize: (field: 'width' | 'height', value: number) => void;
-  onDragStart: () => void;
-  onDrop: () => void;
-  onDetach: () => void;
-  detaching: boolean;
-  filterSelections: KpiChartFilterSelection[];
-  sharedSelection: { column: string; value: string } | null;
-  onSelectValue: (column: string, value: string) => void;
-  editing: boolean;
-}) {
+}: SavedChartCardProps) {
   const t = useTranslations('kpis');
   const management = useTranslations('chartManagement');
   const matchingFilter = chart.chart_filters?.find(
@@ -67,7 +70,7 @@ function SavedChartCard({
     selections.push({ filter_id: matchingFilter.id, value: [sharedSelection.value] });
   }
   const result = useQuery({
-    queryKey: ['kpi-chart', chart.id, selections],
+    queryKey: [...KEY_KPI_CHART, chart.id, selections],
     queryFn: ({ signal }) => getKpiChart(chart.id, signal, selections),
     refetchInterval: refreshSeconds > 0 ? refreshSeconds * 1000 : false,
     placeholderData: keepPreviousData,
@@ -162,6 +165,15 @@ function SavedChartCard({
   );
 }
 
+interface SavedDashboardPanelProps {
+  layout: Workbook;
+  change: (update: (current: Workbook) => Workbook) => void;
+  selectedId: number | null;
+  mode?: 'controls' | 'charts';
+  onCreateSheet?: () => void;
+  editing?: boolean;
+}
+
 export function SavedDashboardPanel({
   layout,
   change,
@@ -169,14 +181,7 @@ export function SavedDashboardPanel({
   mode = 'charts',
   onCreateSheet,
   editing = false,
-}: {
-  layout: Workbook;
-  change: (update: (current: Workbook) => Workbook) => void;
-  selectedId: number | null;
-  mode?: 'controls' | 'charts';
-  onCreateSheet?: () => void;
-  editing?: boolean;
-}) {
+}: SavedDashboardPanelProps) {
   const t = useTranslations('kpis');
   const management = useTranslations('chartManagement');
   const local = useTranslations('localWorkbook');
@@ -193,7 +198,7 @@ export function SavedDashboardPanel({
   const [chooseExistingOpen, setChooseExistingOpen] = useState(false);
   const [chosenChartId, setSelectedExistingChartId] = useState<number | null>(null);
   const availableSheets = useQuery({
-    queryKey: ['kpi-charts'],
+    queryKey: [...KEY_KPI_CHARTS],
     queryFn: ({ signal }) => listKpiCharts(signal),
     enabled: chooseExistingOpen,
     meta: { errorPresentation: 'inline' },
@@ -210,7 +215,7 @@ export function SavedDashboardPanel({
     ? chosenChartId
     : (availableSheetsToAdd[0]?.id ?? null);
   const selectedExistingChart = useQuery({
-    queryKey: ['kpi-chart', selectedExistingChartId, 'dashboard-picker-preview'],
+    queryKey: [...KEY_KPI_CHART, selectedExistingChartId, 'dashboard-picker-preview'],
     queryFn: ({ signal }) => getKpiChart(selectedExistingChartId ?? 0, signal),
     enabled: chooseExistingOpen && selectedExistingChartId !== null,
     meta: { errorPresentation: 'inline' },
@@ -219,7 +224,7 @@ export function SavedDashboardPanel({
     mutationFn: (chartId: number) => attachKpiChart(dashboardId ?? 0, chartId),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ['kpi-dashboard', dashboardId] });
-      void client.invalidateQueries({ queryKey: ['kpi-sheets'] });
+      void client.invalidateQueries({ queryKey: [...KEY_KPI_SHEETS] });
       setChooseExistingOpen(false);
     },
   });
@@ -227,7 +232,7 @@ export function SavedDashboardPanel({
     mutationFn: (chartId: number) => detachKpiChart(dashboardId ?? 0, chartId),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ['kpi-dashboard', dashboardId] });
-      void client.invalidateQueries({ queryKey: ['kpi-sheets'] });
+      void client.invalidateQueries({ queryKey: [...KEY_KPI_SHEETS] });
     },
   });
   return (
@@ -275,8 +280,8 @@ export function SavedDashboardPanel({
                       charts={dashboard.data.charts}
                       onChanged={() => {
                         void client.invalidateQueries({ queryKey: ['kpi-dashboard', dashboardId] });
-                        void client.invalidateQueries({ queryKey: ['kpi-sheets'] });
-                        void client.invalidateQueries({ queryKey: ['kpi-chart'] });
+                        void client.invalidateQueries({ queryKey: [...KEY_KPI_SHEETS] });
+                        void client.invalidateQueries({ queryKey: [...KEY_KPI_CHART] });
                       }}
                     />
                   </>

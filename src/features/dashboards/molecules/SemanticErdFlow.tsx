@@ -229,6 +229,15 @@ const buildGraph = (relations: SemanticRelation[], tables: TableInfo[]) => {
   return { nodes, edges };
 };
 
+interface SemanticErdFlowProps {
+  relations: SemanticRelation[];
+  tables: TableInfo[];
+  selectedEdge: number | null;
+  selectedTable: string;
+  onSelectEdge: (index: number) => void;
+  onSelectTable: (name: string) => void;
+}
+
 export function SemanticErdFlow({
   relations,
   tables,
@@ -236,14 +245,7 @@ export function SemanticErdFlow({
   selectedTable,
   onSelectEdge,
   onSelectTable,
-}: {
-  relations: SemanticRelation[];
-  tables: TableInfo[];
-  selectedEdge: number | null;
-  selectedTable: string;
-  onSelectEdge: (index: number) => void;
-  onSelectTable: (name: string) => void;
-}) {
+}: SemanticErdFlowProps) {
   const fa = useLocale() === 'fa';
   const graph = useMemo(() => buildGraph(relations, tables), [relations, tables]);
   const [nodes, , onNodesChange] = useNodesState<EntityNode>(graph.nodes);

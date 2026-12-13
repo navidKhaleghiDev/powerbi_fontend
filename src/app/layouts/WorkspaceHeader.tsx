@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { Bell, ChevronDown, Languages, LayoutGrid, LogOut, Moon } from 'lucide-react';
+import { Bell, ChevronDown, Languages, LogOut, Moon } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
@@ -82,14 +82,6 @@ export function WorkspaceHeader() {
         >
           <Languages size={18} aria-hidden="true" />
         </button>
-      </div>
-      <div className="workspace-product-identity">
-        <span>{t('productArea')}</span>
-        <span className="workspace-product-divider" aria-hidden="true" />
-        <strong>NETBI</strong>
-        <span className="workspace-product-mark" aria-hidden="true">
-          <LayoutGrid size={21} strokeWidth={2} />
-        </span>
       </div>
       <Dialog
         open={logoutOpen}

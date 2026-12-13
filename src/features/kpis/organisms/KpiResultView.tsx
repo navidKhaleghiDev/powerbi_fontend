@@ -21,19 +21,21 @@ const WarehouseChart = lazy(() =>
   })),
 );
 
+interface KpiResultViewProps {
+  result: KpiResult;
+  title: string;
+  kind: KpiChartType;
+  onSelectValue?: (value: string) => void;
+  dashboard?: boolean;
+}
+
 export function KpiResultView({
   result,
   title,
   kind,
   onSelectValue,
   dashboard = false,
-}: {
-  result: KpiResult;
-  title: string;
-  kind: KpiChartType;
-  onSelectValue?: (value: string) => void;
-  dashboard?: boolean;
-}) {
+}: KpiResultViewProps) {
   const t = useTranslations('kpis');
   const locale = useLocale();
   const gradientId = useId();

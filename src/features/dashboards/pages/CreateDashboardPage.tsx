@@ -21,6 +21,12 @@ import {
   getKpiChart,
   listKpiCharts,
 } from '@/features/kpis/api/kpi-api';
+import {
+  KEY_KPI_CHART,
+  KEY_KPI_CHARTS,
+  KEY_KPI_DASHBOARDS,
+  KEY_KPI_SHEETS,
+} from '@/features/kpis/api/query-keys';
 import { KpiResultView } from '@/features/kpis/organisms/KpiResultView';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Input } from '@/shared/ui/atoms/input/input';
@@ -42,19 +48,19 @@ export function CreateDashboardPage() {
   const [attachedIds, setAttachedIds] = useState<number[]>([]);
 
   const catalog = useQuery({
-    queryKey: ['kpi-charts'],
+    queryKey: [...KEY_KPI_CHARTS],
     queryFn: ({ signal }) => listKpiCharts(signal),
   });
   const selectedCharts = useQueries({
     queries: selectedIds.map((id) => ({
-      queryKey: ['kpi-chart', id],
+      queryKey: [...KEY_KPI_CHART, id],
       queryFn: ({ signal }: { signal: AbortSignal }) => getKpiChart(id, signal),
       staleTime: 60_000,
     })),
   });
   const indicatorCharts = useQueries({
     queries: (catalog.data ?? []).map((chart) => ({
-      queryKey: ['kpi-chart', chart.id],
+      queryKey: [...KEY_KPI_CHART, chart.id],
       queryFn: ({ signal }: { signal: AbortSignal }) => getKpiChart(chart.id, signal),
       enabled: activeTab === 'indicators',
       staleTime: 60_000,
@@ -89,10 +95,10 @@ export function CreateDashboardPage() {
       return dashboardId;
     },
     onSuccess: (dashboardId) => {
-      void client.invalidateQueries({ queryKey: ['kpi-dashboards'] });
+      void client.invalidateQueries({ queryKey: [...KEY_KPI_DASHBOARDS] });
       void client.invalidateQueries({ queryKey: ['kpi-dashboard', dashboardId] });
-      void client.invalidateQueries({ queryKey: ['kpi-charts'] });
-      void client.invalidateQueries({ queryKey: ['kpi-sheets'] });
+      void client.invalidateQueries({ queryKey: [...KEY_KPI_CHARTS] });
+      void client.invalidateQueries({ queryKey: [...KEY_KPI_SHEETS] });
       void navigate({
         to: '/$locale/reports/dashboard/$dashboardId',
         params: { locale, dashboardId: String(dashboardId) },

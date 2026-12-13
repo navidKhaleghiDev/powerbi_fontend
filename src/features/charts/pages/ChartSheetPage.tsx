@@ -35,6 +35,14 @@ import {
   updateKpiChart,
   type MartTableDetails,
 } from '@/features/kpis/api/kpi-api';
+import {
+  KEY_KPI_CHART,
+  KEY_KPI_CHARTS,
+  KEY_KPI_DASHBOARDS,
+  KEY_KPI_SHEETS,
+  KEY_SEMANTIC_MODEL_TABLES,
+  KEY_WORKBOOK_MART_COLUMNS,
+} from '@/features/kpis/api/query-keys';
 import { createId } from '@/shared/lib/create-id';
 import { toast } from '@/shared/lib/toast';
 
@@ -63,7 +71,7 @@ export function ChartSheetPage({ chartId }: { chartId?: number }) {
   }>();
   const persistedWorkbook = useRef(workbook);
   const savedChart = useQuery({
-    queryKey: ['kpi-chart', chartId],
+    queryKey: [...KEY_KPI_CHART, chartId],
     queryFn: ({ signal }) => getKpiChart(chartId ?? 0, signal),
     enabled: chartId !== undefined,
     retry: false,
@@ -80,7 +88,7 @@ export function ChartSheetPage({ chartId }: { chartId?: number }) {
   const { signedIn, catalog } = useWorkbookCatalog({ enabled: Boolean(sheet?.table) });
   const semanticId = sheet?.table.startsWith('semantic:') ? Number(sheet.table.slice(9)) : null;
   const semanticTables = useQuery({
-    queryKey: ['semantic-model-tables', semanticId],
+    queryKey: [...KEY_SEMANTIC_MODEL_TABLES, semanticId],
     queryFn: ({ signal }) => getSemanticModelTables(semanticId ?? 0, signal),
     enabled: signedIn && semanticId !== null,
     retry: false,
@@ -99,7 +107,7 @@ export function ChartSheetPage({ chartId }: { chartId?: number }) {
           return tables ? semanticCatalogTable(id, tables) : undefined;
         })()
       : catalog.data?.find(({ name: tableName }) => tableName === name)) ??
-    queryClient.getQueryData<MartTableDetails>(['workbook-mart-columns', name]);
+    queryClient.getQueryData<MartTableDetails>([...KEY_WORKBOOK_MART_COLUMNS, name]);
   const dimension = signedIn
     ? findTable(sheet?.table ?? '')?.columns.find(({ name }) => name === sheet?.dimension)
     : undefined;
@@ -126,10 +134,10 @@ export function ChartSheetPage({ chartId }: { chartId?: number }) {
           params: { locale, sheetId: String(created.id) },
           replace: true,
         });
-      void queryClient.invalidateQueries({ queryKey: ['kpi-charts'] });
-      void queryClient.invalidateQueries({ queryKey: ['kpi-sheets'] });
-      void queryClient.invalidateQueries({ queryKey: ['kpi-dashboards'] });
-      void queryClient.invalidateQueries({ queryKey: ['kpi-chart', created.id] });
+      void queryClient.invalidateQueries({ queryKey: [...KEY_KPI_CHARTS] });
+      void queryClient.invalidateQueries({ queryKey: [...KEY_KPI_SHEETS] });
+      void queryClient.invalidateQueries({ queryKey: [...KEY_KPI_DASHBOARDS] });
+      void queryClient.invalidateQueries({ queryKey: [...KEY_KPI_CHART, created.id] });
     },
     onError: (error) => {
       setSaveMessage(error.message);
@@ -142,10 +150,10 @@ export function ChartSheetPage({ chartId }: { chartId?: number }) {
       if (sheet) dispatch({ type: 'syncSavedChart', sheetId: sheet.id });
       setSaveMessage(t('chartDeleted'));
       toast.success(t('chartDeleted'));
-      void queryClient.invalidateQueries({ queryKey: ['kpi-charts'] });
-      void queryClient.invalidateQueries({ queryKey: ['kpi-sheets'] });
-      void queryClient.invalidateQueries({ queryKey: ['kpi-dashboards'] });
-      void queryClient.removeQueries({ queryKey: ['kpi-chart', savedChartId] });
+      void queryClient.invalidateQueries({ queryKey: [...KEY_KPI_CHARTS] });
+      void queryClient.invalidateQueries({ queryKey: [...KEY_KPI_SHEETS] });
+      void queryClient.invalidateQueries({ queryKey: [...KEY_KPI_DASHBOARDS] });
+      void queryClient.removeQueries({ queryKey: [...KEY_KPI_CHART, savedChartId] });
     },
     onError: (error) => {
       setSaveMessage(error.message);

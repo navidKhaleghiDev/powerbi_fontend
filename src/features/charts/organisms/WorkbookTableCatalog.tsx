@@ -28,6 +28,10 @@ import {
 import { useWorkbookCatalog } from '@/features/dashboards/lib/use-workbook-catalog';
 import { beginDrag, fieldType, type CatalogField } from '@/features/dashboards/lib/workbook-drag';
 import { getMartColumns, listMarts, type KpiTable } from '@/features/kpis/api/kpi-api';
+import {
+  KEY_SEMANTIC_MODEL_TABLES,
+  KEY_WORKBOOK_MART_COLUMNS,
+} from '@/features/kpis/api/query-keys';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Input } from '@/shared/ui/atoms/input/input';
 
@@ -168,14 +172,14 @@ export function WorkbookTableCatalog({
       ? (preferredSemanticModelId ?? models.data?.[0]?.id ?? null)
       : modelSelection;
   const modelTables = useQuery({
-    queryKey: ['semantic-model-tables', openedModel],
+    queryKey: [...KEY_SEMANTIC_MODEL_TABLES, openedModel],
     queryFn: ({ signal }) => getSemanticModelTables(openedModel ?? 0, signal),
     enabled: signedIn && openedModel !== null,
     retry: false,
   });
   const [openedMart, setOpenedMart] = useState('');
   const martColumns = useQuery({
-    queryKey: ['workbook-mart-columns', openedMart],
+    queryKey: [...KEY_WORKBOOK_MART_COLUMNS, openedMart],
     queryFn: ({ signal }) => getMartColumns(openedMart, signal),
     enabled: signedIn && !!openedMart,
     retry: false,
@@ -188,7 +192,7 @@ export function WorkbookTableCatalog({
   const matches = (name: string) => name.toLowerCase().includes(term);
   const martSearchResults = useQueries({
     queries: (marts.data?.marts ?? []).map((name) => ({
-      queryKey: ['workbook-mart-columns', name],
+      queryKey: [...KEY_WORKBOOK_MART_COLUMNS, name],
       queryFn: ({ signal }: { signal: AbortSignal }) => getMartColumns(name, signal),
       enabled: signedIn && activeTab === 'marts' && Boolean(term),
       retry: false,
@@ -327,7 +331,7 @@ export function WorkbookTableCatalog({
                         setOpenedMart(next);
                         if (next) {
                           void queryClient.fetchQuery({
-                            queryKey: ['workbook-mart-columns', next],
+                            queryKey: [...KEY_WORKBOOK_MART_COLUMNS, next],
                             queryFn: ({ signal }) => getMartColumns(next, signal),
                           });
                         }

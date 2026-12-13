@@ -16,17 +16,19 @@ import { EmptyStateIllustration } from '@/shared/components/atoms/EmptyStateIllu
 
 import type { PreviewFormat } from '@/features/dashboards/api/semantic-preview';
 
+interface SemanticCodeViewProps {
+  value: string;
+  format: PreviewFormat;
+  emptyMessage?: string;
+  showEmptyIllustration?: boolean;
+}
+
 export function SemanticCodeView({
   value,
   format,
   emptyMessage,
   showEmptyIllustration = false,
-}: {
-  value: string;
-  format: PreviewFormat;
-  emptyMessage?: string;
-  showEmptyIllustration?: boolean;
-}) {
+}: SemanticCodeViewProps) {
   const host = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
   const fa = useLocale() === 'fa';

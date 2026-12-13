@@ -25,6 +25,10 @@ import {
   type KpiQuery,
   type KpiResult,
 } from '@/features/kpis/api/kpi-api';
+import {
+  KEY_SEMANTIC_MODEL_TABLES,
+  KEY_WORKBOOK_MART_COLUMNS,
+} from '@/features/kpis/api/query-keys';
 import { EmptyStateIllustration } from '@/shared/components/atoms/EmptyStateIllustration';
 import { formatExactValue } from '@/shared/lib/format-exact-value';
 import { Button } from '@/shared/ui/atoms/button/button';
@@ -164,6 +168,16 @@ const glassColor = (hex: string): Highcharts.GradientColorObject => ({
   ],
 });
 
+interface WorkbookResultProps {
+  sheet: Sheet;
+  refreshSeconds?: number;
+  header?: ReactNode;
+  onEdit?: (patch: Partial<Sheet>) => void;
+  dashboard?: boolean;
+  queryResult?: KpiResult;
+  onSelectValue?: (value: string) => void;
+}
+
 export function WorkbookResult({
   sheet,
   refreshSeconds = 0,
@@ -172,21 +186,13 @@ export function WorkbookResult({
   dashboard = false,
   queryResult,
   onSelectValue,
-}: {
-  sheet: Sheet;
-  refreshSeconds?: number;
-  header?: ReactNode;
-  onEdit?: (patch: Partial<Sheet>) => void;
-  dashboard?: boolean;
-  queryResult?: KpiResult;
-  onSelectValue?: (value: string) => void;
-}) {
+}: WorkbookResultProps) {
   const t = useTranslations('localWorkbook');
   const locale = useLocale();
   const { signedIn, catalog } = useWorkbookCatalog({ enabled: Boolean(sheet.table) });
   const semanticId = sheet.table.startsWith('semantic:') ? Number(sheet.table.slice(9)) : null;
   const semanticTables = useQuery({
-    queryKey: ['semantic-model-tables', semanticId],
+    queryKey: [...KEY_SEMANTIC_MODEL_TABLES, semanticId],
     queryFn: ({ signal }) => getSemanticModelTables(semanticId ?? 0, signal),
     enabled: signedIn && semanticId !== null,
     retry: false,
@@ -226,7 +232,7 @@ export function WorkbookResult({
   }, []);
   const legendId = useId();
   const martTable = useQuery({
-    queryKey: ['workbook-mart-columns', sheet.table],
+    queryKey: [...KEY_WORKBOOK_MART_COLUMNS, sheet.table],
     queryFn: ({ signal }) => getMartColumns(sheet.table, signal),
     enabled:
       signedIn &&

@@ -26,6 +26,7 @@ import {
   type KpiChartFilter,
   type KpiChartFilterSelection,
 } from '@/features/kpis/api/kpi-api';
+import { KEY_KPI_CHART } from '@/features/kpis/api/query-keys';
 import { ChartFilterControls } from '@/features/kpis/organisms/ChartFilterControls';
 import { KpiResultView } from '@/features/kpis/organisms/KpiResultView';
 import { AppDialog } from '@/shared/components/molecules/app-dialog';
@@ -42,6 +43,19 @@ const WarehouseChart = lazy(() =>
     default: module.WarehouseChart,
   })),
 );
+interface AnalyticsWidgetCardProps {
+  widget: DashboardWidget;
+  datasets: Dataset[];
+  filters: AnalyticsFilters;
+  onEdit: () => void;
+  onRemove: () => void;
+  onDelete: () => void;
+  chartFilters: KpiChartFilter[];
+  sharedSelections: KpiChartFilterSelection[];
+  onSharedSelectionsChange: (selections: KpiChartFilterSelection[]) => void;
+  onDuplicate: () => void;
+}
+
 export function AnalyticsWidgetCard({
   widget,
   datasets,
@@ -53,18 +67,7 @@ export function AnalyticsWidgetCard({
   sharedSelections,
   onSharedSelectionsChange,
   onDuplicate,
-}: {
-  widget: DashboardWidget;
-  datasets: Dataset[];
-  filters: AnalyticsFilters;
-  onEdit: () => void;
-  onRemove: () => void;
-  onDelete: () => void;
-  chartFilters: KpiChartFilter[];
-  sharedSelections: KpiChartFilterSelection[];
-  onSharedSelectionsChange: (selections: KpiChartFilterSelection[]) => void;
-  onDuplicate: () => void;
-}) {
+}: AnalyticsWidgetCardProps) {
   const t = useTranslations('analytics');
   const m = useTranslations('chartManagement');
   const trendGradientId = useId();
@@ -146,7 +149,7 @@ export function AnalyticsWidgetCard({
     staleTime: 60_000,
   });
   const detail = useQuery({
-    queryKey: ['kpi-chart', widget.savedWidgetId, selections],
+    queryKey: [...KEY_KPI_CHART, widget.savedWidgetId, selections],
     queryFn: ({ signal }) => getKpiChart(widget.savedWidgetId ?? 0, signal, selections),
     enabled: widget.savedWidgetId !== undefined,
     retry: false,

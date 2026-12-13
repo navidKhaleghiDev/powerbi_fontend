@@ -1,0 +1,76 @@
+import { useNavigate } from '@tanstack/react-router';
+import { ArrowLeft, ChartNoAxesCombined, Save } from 'lucide-react';
+import { useLocale } from 'use-intl';
+
+import { Button } from '@/shared/ui/atoms/button/button';
+
+import type { KpiDashboard } from '@/features/kpis/api/kpi-api';
+
+interface WorkbookPageBackbarProps {
+  routePath: string;
+  savedDashboard?: Pick<KpiDashboard, 'id' | 'title' | 'description'>;
+  dashboardSaveMessage: string;
+  dashboardEditing: boolean;
+  onSaveLayout: () => void;
+}
+
+export function WorkbookPageBackbar({
+  routePath,
+  savedDashboard,
+  dashboardSaveMessage,
+  dashboardEditing,
+  onSaveLayout,
+}: WorkbookPageBackbarProps) {
+  const navigate = useNavigate();
+  const locale = useLocale();
+
+  return (
+    <div className="nb-workbook-backbar">
+      <Button
+        type="button"
+        variant="ghost"
+        onClick={() => {
+          if (routePath === '/datasource') {
+            void navigate({ to: '/$locale', params: { locale } });
+          } else if (routePath.startsWith('/datasource/')) {
+            void navigate({ to: '/$locale/datasource', params: { locale } });
+          } else {
+            void navigate({ to: '/$locale/reports', params: { locale } });
+          }
+        }}
+      >
+        <ArrowLeft size={18} aria-hidden />
+        {locale === 'fa' ? 'بازگشت' : 'Back'}
+      </Button>
+      {savedDashboard && (
+        <div className="nb-workbook-dashboard-title">
+          <span className="nb-workbook-dashboard-title-mark" aria-hidden="true">
+            <ChartNoAxesCombined size={20} />
+          </span>
+          <div className="nb-workbook-dashboard-title-copy">
+            <span className="nb-workbook-dashboard-eyebrow">
+              {locale === 'fa' ? 'داشبورد تحلیلی' : 'Analytics dashboard'}
+            </span>
+            <h1 dir="auto">{savedDashboard.title}</h1>
+            {savedDashboard.description && <p dir="auto">{savedDashboard.description}</p>}
+          </div>
+        </div>
+      )}
+      {savedDashboard && (
+        <div className="nb-workbook-backbar-actions">
+          {dashboardSaveMessage && (
+            <span role="status" className="nb-workbook-save-message">
+              {dashboardSaveMessage}
+            </span>
+          )}
+          {dashboardEditing && (
+            <Button type="button" className="nb-sheet-save-action" onClick={onSaveLayout}>
+              <Save size={16} aria-hidden />
+              {locale === 'fa' ? 'ذخیره چیدمان' : 'Save layout'}
+            </Button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

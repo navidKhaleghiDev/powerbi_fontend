@@ -4,6 +4,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 
 import { createKpiDashboard } from '@/features/kpis/api/kpi-api';
+import { KEY_KPI_CHARTS, KEY_KPI_DASHBOARDS, KEY_KPI_SHEETS } from '@/features/kpis/api/query-keys';
 import {
   createDashboardFormSchema,
   type DashboardFormValues,
@@ -40,9 +41,9 @@ export function CreateKpiDashboardForm({
       return dashboard;
     },
     onSuccess: (dashboard) => {
-      void client.invalidateQueries({ queryKey: ['kpi-dashboards'] });
-      void client.invalidateQueries({ queryKey: ['kpi-charts'] });
-      void client.invalidateQueries({ queryKey: ['kpi-sheets'] });
+      void client.invalidateQueries({ queryKey: [...KEY_KPI_DASHBOARDS] });
+      void client.invalidateQueries({ queryKey: [...KEY_KPI_CHARTS] });
+      void client.invalidateQueries({ queryKey: [...KEY_KPI_SHEETS] });
       onCreated(dashboard.id);
     },
   });

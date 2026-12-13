@@ -37,21 +37,16 @@ const operatorSymbols: Record<WorkbookFilter['operator'], string> = {
   is_not_null: '≠∅',
 };
 
-function FilterEditor({
-  column,
-  table,
-  type,
-  filter,
-  onApply,
-  onCancel,
-}: {
+interface FilterEditorProps {
   column: string;
   table: string;
   type: string;
   filter?: WorkbookFilter;
   onApply: (filter: WorkbookFilter) => void;
   onCancel: () => void;
-}) {
+}
+
+function FilterEditor({ column, table, type, filter, onApply, onCancel }: FilterEditorProps) {
   const t = useTranslations('localWorkbook');
   const [operator, setOperator] = useState<WorkbookFilter['operator']>(filter?.operator ?? 'eq');
   const [selected, setSelected] = useState<string[]>(
@@ -245,15 +240,7 @@ function FilterEditor({
   );
 }
 
-export function WorkbookFilterShelf({
-  filters,
-  editor,
-  onPick,
-  onApply,
-  onCancel,
-  onRemove,
-  onConfigure,
-}: {
+interface WorkbookFilterShelfProps {
   filters: WorkbookFilter[];
   editor?: { field: CatalogField; type: string; condition?: WorkbookFilter; error?: string };
   onPick: (field: CatalogField) => void;
@@ -262,7 +249,17 @@ export function WorkbookFilterShelf({
   onCancel: () => void;
   onRemove: (condition: WorkbookFilter) => void;
   onConfigure: (condition: WorkbookFilter) => void;
-}) {
+}
+
+export function WorkbookFilterShelf({
+  filters,
+  editor,
+  onPick,
+  onApply,
+  onCancel,
+  onRemove,
+  onConfigure,
+}: WorkbookFilterShelfProps) {
   const t = useTranslations('localWorkbook');
   const [dragOver, setDragOver] = useState(false);
   const drop = receiveDrag(fieldType, (value) => {
