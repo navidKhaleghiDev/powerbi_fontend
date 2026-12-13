@@ -86,21 +86,19 @@ function CatalogColumns({
     <ul className="nb-workbook-catalog-columns">
       {columns.map((column) => {
         const field = { table: tableName, column: column.name };
+        const label = column.display_name?.trim() || column.name;
         const measure = columnRole(column) === 'measure';
         const preferred = measure ? 'rows' : 'columns';
         const content = (
           <>
             <CatalogColumnIcon type={column.type} measure={measure} />
             <bdi className="nb-workbook-catalog-name" dir="auto">
-              {column.name}
+              {label}
             </bdi>
           </>
         );
         return (
-          <li
-            key={column.name}
-            title={column.type ? `${column.name} · ${column.type}` : column.name}
-          >
+          <li key={column.name} title={column.type ? `${label} · ${column.type}` : label}>
             {onColumnPick ? (
               <Button
                 type="button"
@@ -204,7 +202,7 @@ export function WorkbookTableCatalog({
     const tableMatches = matches(name);
     const columns =
       details?.columns.filter(
-        ({ name: columnName }) => !term || tableMatches || matches(columnName),
+        (column) => !term || tableMatches || matches(column.display_name?.trim() || column.name),
       ) ?? [];
     return !term || tableMatches || columns.length
       ? [{ name, details, columns, openForSearch: Boolean(term && columns.length) }]
@@ -441,7 +439,7 @@ export function WorkbookTableCatalog({
                                   !term ||
                                   matches(model.title) ||
                                   matches(table.name) ||
-                                  matches(column.name),
+                                  matches(column.display_name?.trim() || column.name),
                               )
                               .map((column) => ({
                                 ...column,

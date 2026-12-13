@@ -24,7 +24,6 @@ import { IconTooltip } from '@/shared/components/molecules/icon-tooltip';
 import { useOutsideClick } from '@/shared/hooks/useOutsideClick';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
-import { SegmentedTabs } from '@/shared/ui/molecules/segmented-tabs/segmented-tabs';
 
 interface DashboardOverviewProps {
   mode?: 'overview' | 'reports';
@@ -189,44 +188,11 @@ export function DashboardOverview({
             )}
           </div>
         </header>
-        {mode === 'reports' && (
-          <SegmentedTabs
-            ariaLabel={overview('reportsSections')}
-            idPrefix="reports"
-            value={initialTab}
-            onValueChange={(tab) => {
-              void navigate({
-                to: '/$locale/reports',
-                params: { locale },
-                search: { tab: tab === 'sheets' ? 'sheets' : undefined },
-                replace: true,
-              });
-            }}
-            tabs={[
-              {
-                value: 'dashboards',
-                label: overview('dashboards'),
-                icon: <LayoutDashboard size={17} aria-hidden />,
-                count: formatCount(dashboards.data?.length ?? 0),
-              },
-              {
-                value: 'sheets',
-                label: overview('sheets'),
-                icon: <BarChart3 size={17} aria-hidden />,
-                count: formatCount(charts.data?.length ?? 0),
-              },
-            ]}
-          />
-        )}
         {(mode !== 'reports' || initialTab === 'dashboards') && (
           <section
             id={mode === 'reports' ? 'reports-dashboards-panel' : undefined}
-            role={mode === 'reports' ? 'tabpanel' : undefined}
-            aria-labelledby={
-              mode === 'reports' ? 'reports-dashboards-tab' : 'overview-dashboards-heading'
-            }
+            aria-labelledby="overview-dashboards-heading"
             className="nb-dashboard-overview-section"
-            tabIndex={mode === 'reports' ? 0 : undefined}
           >
             <header className="nb-dashboard-overview-section-heading">
               <div>
@@ -318,10 +284,8 @@ export function DashboardOverview({
         {(mode !== 'reports' || initialTab === 'sheets') && (
           <section
             id={mode === 'reports' ? 'reports-sheets-panel' : undefined}
-            role={mode === 'reports' ? 'tabpanel' : undefined}
-            aria-labelledby={mode === 'reports' ? 'reports-sheets-tab' : 'overview-sheets-heading'}
+            aria-labelledby="overview-sheets-heading"
             className="nb-dashboard-overview-section"
-            tabIndex={mode === 'reports' ? 0 : undefined}
           >
             <header className="nb-dashboard-overview-section-heading">
               <div>

@@ -29,7 +29,7 @@ export type KpiFilterOperator =
 export interface KpiTable {
   name: string;
   engine: string;
-  columns: { name: string; type: string }[];
+  columns: { name: string; type: string; display_name?: string | null }[];
 }
 export interface MartColumn {
   column: string;
