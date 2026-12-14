@@ -81,21 +81,21 @@ export function ChartEditorPage({
 
   return (
     <>
-      <div className="nb-workbook-backbar">
+      <div className="flex min-h-14 items-center justify-between gap-3 border-b border-[#dce5ef] bg-[#f8fafc]! px-5 py-2 text-[#17243b]! max-[620px]:flex-wrap">
         <Button type="button" variant="ghost" onClick={onBack}>
-          <ArrowLeft size={18} aria-hidden />
+          <ArrowLeft size={18} className="rtl:scale-x-[-1]" aria-hidden />
           {locale === 'fa' ? 'بازگشت' : 'Back'}
         </Button>
-        <div className="nb-workbook-backbar-actions">
+        <div className="flex flex-wrap items-center justify-end gap-2.5 max-[620px]:gap-1.5">
           {attemptedSave && !canSave && !nameInvalid && (
-            <span role="alert" className="nb-workbook-save-message">
+            <span role="alert" className="max-w-96 text-xs text-[#52627a]">
               {t('chartSaveIncomplete')}
             </span>
           )}
           {saveMessage && (
             <span
               role={saveMessageIsError ? 'alert' : 'status'}
-              className="nb-workbook-save-message"
+              className="max-w-96 text-xs text-[#52627a]"
             >
               {saveMessage}
             </span>
@@ -103,7 +103,7 @@ export function ChartEditorPage({
           <Button
             type="button"
             variant="outline"
-            className="nb-sheet-delete-action"
+            className="rounded-lg! border-[#e4b7b7]! bg-white! px-3.5! py-2! text-[#b4233e]!"
             disabled={!sheet.savedChartId || saving || deleting}
             title={sheet.savedChartId ? t('deleteSavedChart') : t('noSavedChart')}
             onClick={() => setConfirmDelete(true)}
@@ -113,7 +113,7 @@ export function ChartEditorPage({
           </Button>
           <Button
             type="button"
-            className="nb-sheet-save-action"
+            className="rounded-lg! border-[#2647b1]! bg-[#2647b1]! px-3.5! py-2! text-white! hover:bg-[#1c3d9b]! disabled:opacity-60!"
             disabled={saving || deleting}
             title={
               sheet.savedChartId
@@ -232,7 +232,7 @@ export function ChartEditorPage({
                 sheet={sheet}
                 onEdit={onEdit}
                 header={
-                  <header className="nb-chart-preview-heading">
+                  <header className="flex min-w-0 flex-1 items-center border-0 p-0">
                     <input
                       ref={nameInput}
                       aria-label={t('chartName')}
@@ -243,12 +243,17 @@ export function ChartEditorPage({
                       required
                       maxLength={100}
                       dir={locale === 'fa' ? 'rtl' : 'ltr'}
+                      className="min-h-9 w-full max-w-110 rounded-md border border-transparent bg-transparent px-2 py-1 text-[19px] font-bold text-[#17243b] outline-none placeholder:font-normal placeholder:text-[#788aa3] hover:border-[#b7ccec] hover:bg-white focus-visible:border-[#b7ccec] focus-visible:bg-white aria-invalid:border-[#dc3545] aria-invalid:bg-[#fff7f7] aria-invalid:shadow-[0_0_0_1px_#dc3545]"
                       onChange={(event) =>
                         onEdit({ name: event.target.value, widgetTitle: event.target.value })
                       }
                     />
                     {nameInvalid && (
-                      <p id={nameErrorId} className="nb-chart-name-error" role="alert">
+                      <p
+                        id={nameErrorId}
+                        className="ms-2 mt-1.5 text-[13px] text-[#b42332]"
+                        role="alert"
+                      >
                         {t('chartNameRequired')}
                       </p>
                     )}

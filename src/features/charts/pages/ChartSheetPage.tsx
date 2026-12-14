@@ -1,9 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useEffect, useReducer, useRef, useState, type KeyboardEvent } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
-import { invalidateQueries } from '@/app/query-client';
+import { invalidateQueries, queryClient, removeQueries } from '@/app/query-client';
 import { KEY_DASHBOARD_CHARTS } from '@/features/charts/api/chart-api';
 import { isSheetReadyToSave } from '@/features/charts/lib/chart-design';
 import {
@@ -60,7 +60,6 @@ export function ChartSheetPage({ chartId }: { chartId?: number }) {
   const t = useTranslations('localWorkbook');
   const locale = useLocale();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const [history, dispatch] = useReducer(reduceWorkbook, null, () =>
     workbookHistory(readWorkbook() ?? defaultWorkbook(t('sheetNumber', { number: 1 }))),
   );
@@ -143,10 +142,11 @@ export function ChartSheetPage({ chartId }: { chartId?: number }) {
           params: { locale, sheetId: String(created.id) },
           replace: true,
         });
-      void queryClient.invalidateQueries({ queryKey: [...KEY_KPI_CHARTS] });
-      void queryClient.invalidateQueries({ queryKey: [...KEY_KPI_SHEETS] });
-      void queryClient.invalidateQueries({ queryKey: [...KEY_KPI_DASHBOARDS] });
-      void queryClient.invalidateQueries({ queryKey: [...KEY_KPI_CHART, created.id] });
+
+      void invalidateQueries(KEY_KPI_CHARTS);
+      void invalidateQueries(KEY_KPI_SHEETS);
+      void invalidateQueries(KEY_KPI_DASHBOARDS);
+      void invalidateQueries([...KEY_KPI_CHART, created.id]);
     },
     onError: (error) => {
       setSaveMessage(error.message);
@@ -160,10 +160,10 @@ export function ChartSheetPage({ chartId }: { chartId?: number }) {
       if (sheet) dispatch({ type: 'syncSavedChart', sheetId: sheet.id });
       setSaveMessage(t('chartDeleted'));
       toast.success(t('chartDeleted'));
-      void queryClient.invalidateQueries({ queryKey: [...KEY_KPI_CHARTS] });
-      void queryClient.invalidateQueries({ queryKey: [...KEY_KPI_SHEETS] });
-      void queryClient.invalidateQueries({ queryKey: [...KEY_KPI_DASHBOARDS] });
-      void queryClient.removeQueries({ queryKey: [...KEY_KPI_CHART, savedChartId] });
+      void invalidateQueries(KEY_KPI_CHARTS);
+      void invalidateQueries(KEY_KPI_SHEETS);
+      void invalidateQueries(KEY_KPI_DASHBOARDS);
+      removeQueries([...KEY_KPI_CHART, savedChartId]);
     },
     onError: (error) => {
       setSaveMessage(error.message);

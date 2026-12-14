@@ -10,8 +10,9 @@ export function DashboardsPage() {
   const locale = useLocale();
   const t = useTranslations();
   const navigate = useNavigate();
-  const { data: dashboards, isPending, isError, refetch } = useGetDashboards();
+  const { data: dashboards, isPending } = useGetDashboards();
 
+  // TODO : Refactor the style and the desgin that we have for this page in action i mean the styles that we have with the tailwind
   return (
     <main className="h-full overflow-auto bg-[#f4f7fa] p-6 text-[#111827] scheme-light">
       <div className="flex flex-col gap-6">
@@ -31,14 +32,7 @@ export function DashboardsPage() {
         </header>
         {isPending ? (
           <LoadingSkeleton isPending />
-        ) : isError ? (
-          <div className="flex flex-wrap items-center gap-3 text-[#991b1b]" role="alert">
-            <p className="m-0">{t('dashboardListing.unavailable')}</p>
-            <Button type="button" variant="outline" onClick={() => void refetch()}>
-              {t('dashboardListing.retry')}
-            </Button>
-          </div>
-        ) : dashboards.length === 0 ? (
+        ) : !dashboards?.length ? (
           <p className="m-0 text-sm text-[#374151]">{t('kpis.noDashboards')}</p>
         ) : (
           <div className="grid grid-cols-[minmax(0,442px)] gap-4 min-[621px]:grid-cols-[repeat(2,minmax(0,442px))] min-[901px]:grid-cols-[repeat(3,minmax(0,442px))]">

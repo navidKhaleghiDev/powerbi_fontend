@@ -25,7 +25,13 @@ export function WorkbookPageBackbar({
   const locale = useLocale();
 
   return (
-    <div className="nb-workbook-backbar">
+    <div
+      className={`flex items-center justify-between border-b border-[#dce5ef] bg-white max-[620px]:py-2 ${
+        savedDashboard
+          ? 'min-h-[4.75rem] gap-4 px-[clamp(1rem,2.5vw,2rem)] max-[720px]:flex-wrap max-[720px]:py-3'
+          : 'min-h-14 gap-3 px-5'
+      }`}
+    >
       <Button
         type="button"
         variant="ghost"
@@ -43,7 +49,7 @@ export function WorkbookPageBackbar({
           }
         }}
       >
-        <ArrowLeft size={18} aria-hidden />
+        <ArrowLeft size={18} className="rtl:scale-x-[-1]" aria-hidden />
         {locale === 'fa' ? 'بازگشت' : 'Back'}
       </Button>
       {savedDashboard && (
@@ -61,9 +67,9 @@ export function WorkbookPageBackbar({
         </div>
       )}
       {savedDashboard && (
-        <div className="nb-workbook-backbar-actions">
+        <div className="flex flex-wrap items-center justify-end gap-2 max-[720px]:order-2 max-[720px]:flex-none">
           {dashboardSaveMessage && (
-            <span role="status" className="nb-workbook-save-message">
+            <span role="status" className="max-w-96 text-xs text-[#52627a]">
               {dashboardSaveMessage}
             </span>
           )}
@@ -84,7 +90,11 @@ export function WorkbookPageBackbar({
             </Button>
           )}
           {dashboardEditing && (
-            <Button type="button" className="nb-sheet-save-action" onClick={onSaveLayout}>
+            <Button
+              type="button"
+              className="!rounded-lg !border-[#2647b1] !bg-[#2647b1] !px-3.5 !py-2 !text-white hover:!bg-[#1c3d9b] disabled:!opacity-60"
+              onClick={onSaveLayout}
+            >
               <Save size={16} aria-hidden />
               {locale === 'fa' ? 'ذخیره چیدمان' : 'Save layout'}
             </Button>

@@ -27,6 +27,8 @@ export const queryClient = new QueryClient({
 export const invalidateQueries = (queryKey: QueryKey): Promise<void> =>
   queryClient.invalidateQueries({ queryKey });
 
+export const removeQueries = (queryKey: QueryKey): void => queryClient.removeQueries({ queryKey });
+
 export const resetQueries = (queryKey: QueryKey): Promise<void> =>
   queryClient.resetQueries({ queryKey });
 
