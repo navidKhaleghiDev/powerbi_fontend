@@ -45,6 +45,7 @@ import type { CatalogField } from '@/features/dashboards/lib/workbook-drag';
 import type { MartTableDetails } from '@/features/kpis/api/kpi-api';
 
 interface LocalWorkbookPageProps {
+  initialDashboardEditing?: boolean;
   initialView?: string;
   reportsTab?: 'dashboards' | 'sheets';
   semanticModelId?: number;
@@ -52,6 +53,7 @@ interface LocalWorkbookPageProps {
 }
 
 export function LocalWorkbookPage({
+  initialDashboardEditing = false,
   initialView = 'dashboard',
   reportsTab = 'dashboards',
   semanticModelId,
@@ -101,7 +103,7 @@ export function LocalWorkbookPage({
   const queryClient = useQueryClient();
   const [chartSaveMessage, setChartSaveMessage] = useState('');
   const [dashboardSaveMessage, setDashboardSaveMessage] = useState('');
-  const [dashboardEditing] = useState(false);
+  const [dashboardEditing] = useState(initialDashboardEditing);
   const [chartOpenError, setChartOpenError] = useState('');
   const canSaveChart = isSheetReadyToSave(sheet);
   const saveChart = useSaveWorkbookChart();

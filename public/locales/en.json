@@ -1631,6 +1631,9 @@
     "retry": "Try again"
   },
   "overviewHome": {
+    "deleteCard": "Delete",
+    "editCard": "Edit",
+    "cardActions": "Card actions",
     "welcome": "Welcome!",
     "welcomeNamed": "Welcome, {name}!",
     "create": "Create",

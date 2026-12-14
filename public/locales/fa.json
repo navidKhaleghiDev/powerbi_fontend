@@ -1631,6 +1631,9 @@
     "retry": "تلاش دوباره"
   },
   "overviewHome": {
+    "deleteCard": "حذف",
+    "editCard": "ویرایش",
+    "cardActions": "عملیات کارت",
     "welcome": "خوش آمدید!",
     "welcomeNamed": "{name}، خوش آمدید!",
     "create": "ایجاد",
