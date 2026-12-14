@@ -17042,3 +17042,85 @@ body.workspace-canvas
 .workspace-editor-shell:has(.nb-dashboard-builder-page) > .workspace-sidebar {
   display: none;
 }
+
+/* Published dashboard: cards sit directly on the dashboard surface. */
+.nb-workbook-dashboard-detail
+  .nb-workbook-dashboard-body:not(.nb-workbook-dashboard-body--with-sidebar) {
+  padding: 0;
+  background: #f3f5fa;
+}
+.nb-workbook-dashboard-detail
+  .nb-workbook-dashboard-body:not(.nb-workbook-dashboard-body--with-sidebar)
+  .nb-workbook-dashboard {
+  width: 100%;
+  max-width: none;
+  padding: clamp(16px, 2vw, 28px);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.nb-workbook-dashboard-detail
+  .nb-workbook-dashboard-body:not(.nb-workbook-dashboard-body--with-sidebar)
+  .nb-workbook-saved-dashboards,
+.nb-workbook-dashboard-detail
+  .nb-workbook-dashboard-body:not(.nb-workbook-dashboard-body--with-sidebar)
+  .nb-workbook-dashboard--empty
+  > .nb-workbook-saved-dashboards {
+  display: block;
+  min-height: 0;
+}
+.nb-workbook-dashboard-detail
+  .nb-workbook-dashboard-body:not(.nb-workbook-dashboard-body--with-sidebar)
+  .nb-workbook-saved-chart-grid,
+.nb-workbook-dashboard-detail
+  .nb-workbook-dashboard-body:not(.nb-workbook-dashboard-body--with-sidebar)
+  .nb-workbook-dashboard--empty
+  .nb-workbook-saved-chart-grid {
+  grid-template-rows: none;
+  grid-auto-rows: auto;
+  align-content: start;
+  min-height: 0;
+  gap: 12px;
+}
+.nb-workbook-dashboard-detail
+  .nb-workbook-dashboard-body:not(.nb-workbook-dashboard-body--with-sidebar)
+  .nb-workbook-saved-chart {
+  border: 1px solid #dce3ef !important;
+  border-radius: 9px;
+  padding: 12px;
+  box-shadow: 0 1px 3px rgb(25 42 70 / 10%);
+}
+.nb-workbook-dashboard-detail
+  .nb-workbook-dashboard-body:not(.nb-workbook-dashboard-body--with-sidebar)
+  .nb-workbook-saved-chart
+  > header {
+  margin: -12px -12px 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #e1e6ef !important;
+}
+.nb-workbook-dashboard-detail
+  .nb-workbook-dashboard-body:not(.nb-workbook-dashboard-body--with-sidebar)
+  .nb-workbook-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.nb-workbook-dashboard-detail
+  .nb-workbook-dashboard-body:not(.nb-workbook-dashboard-body--with-sidebar)
+  .nb-workbook-grid
+  > * {
+  grid-column: span 2 !important;
+}
+@media (max-width: 900px) {
+  .nb-workbook-dashboard-detail
+    .nb-workbook-dashboard-body:not(.nb-workbook-dashboard-body--with-sidebar)
+    .nb-workbook-grid {
+    grid-template-columns: 1fr;
+  }
+  .nb-workbook-dashboard-detail
+    .nb-workbook-dashboard-body:not(.nb-workbook-dashboard-body--with-sidebar)
+    .nb-workbook-grid
+    > * {
+    grid-column: 1 / -1 !important;
+  }
+}

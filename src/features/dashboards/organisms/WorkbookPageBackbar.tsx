@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
-import { ArrowLeft, ChartNoAxesCombined, Save } from 'lucide-react';
+import { ArrowLeft, ChartNoAxesCombined, Pencil, Save } from 'lucide-react';
 import { useLocale } from 'use-intl';
 
 import { Button } from '@/shared/ui/atoms/button/button';
@@ -66,6 +66,22 @@ export function WorkbookPageBackbar({
             <span role="status" className="nb-workbook-save-message">
               {dashboardSaveMessage}
             </span>
+          )}
+          {!dashboardEditing && (
+            <Button
+              type="button"
+              className="nb-dashboard-edit-action"
+              onClick={() =>
+                void navigate({
+                  to: '/$locale/reports/dashboard/new',
+                  params: { locale },
+                  search: { dashboardId: savedDashboard.id },
+                })
+              }
+            >
+              <Pencil size={16} aria-hidden />
+              {locale === 'fa' ? 'ویرایش' : 'Edit'}
+            </Button>
           )}
           {dashboardEditing && (
             <Button type="button" className="nb-sheet-save-action" onClick={onSaveLayout}>
