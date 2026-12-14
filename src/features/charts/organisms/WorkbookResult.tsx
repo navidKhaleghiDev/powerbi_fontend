@@ -301,7 +301,7 @@ export function WorkbookResult({
             ? { operator: sheet.measureOperator, other_field: normalizeField(sheet.otherField) }
             : {}),
           aggregation: measure ? sheet.aggregation : 'count',
-          limit: textOnly ? 1 : 100,
+          limit: sheet.limit,
           filters: sheet.filters,
         }
       : null;
@@ -436,9 +436,12 @@ export function WorkbookResult({
         <EmptyStateIllustration />
         <span>{t(hint)}</span>
         {request && result.isError && !queryResult && (
-          <Button variant="ghost" size="auto" type="button" onClick={() => void result.refetch()}>
-            {t('catalogRetry')}
-          </Button>
+          <div role="alert">
+            <p>{result.error.message}</p>
+            <Button variant="ghost" size="auto" type="button" onClick={() => void result.refetch()}>
+              {t('catalogRetry')}
+            </Button>
+          </div>
         )}
       </div>
     );
@@ -461,6 +464,7 @@ export function WorkbookResult({
   const radialRingThickness = 0.4;
   const chartLabel = sheet.widgetTitle.trim() || sheet.name || t('value');
   const displayedValue = format.format(rows[0].value);
+  const rowKeyOccurrences = new Map<string, number>();
   const dataTable = (
     <div className="nb-workbook-table" role="region" aria-label={t('viewData')} tabIndex={0}>
       <table aria-label={sheet.name || t('value')}>
@@ -481,22 +485,36 @@ export function WorkbookResult({
           </tr>
         </thead>
         <tbody>
-          {rows.map(({ id, label, values, value: rowValue }) => (
-            <tr key={id}>
-              {selectedDimensions.length > 1 ? (
-                selectedDimensions.map((item, valueIndex) => (
-                  <td key={item.column}>
-                    <bdi>{values[valueIndex] ?? t('blankValue')}</bdi>
+          {resolvedResult?.y.map((rowValue, index) => {
+            const rawLabel = !textOnly && sheet.dimension ? resolvedResult.x[index] : t('all');
+            const values = (Array.isArray(rawLabel) ? rawLabel : [rawLabel]).map((value) =>
+              value == null ? t('blankValue') : String(value),
+            );
+            const number = rowValue == null || rowValue === '' ? null : Number(rowValue);
+            const rowIdentity = JSON.stringify([rawLabel, rowValue]);
+            const occurrence = rowKeyOccurrences.get(rowIdentity) ?? 0;
+            rowKeyOccurrences.set(rowIdentity, occurrence + 1);
+            return (
+              <tr key={`${rowIdentity}:${occurrence}`}>
+                {selectedDimensions.length > 1 ? (
+                  selectedDimensions.map((item, valueIndex) => (
+                    <td key={item.column}>
+                      <bdi>{values[valueIndex] ?? t('blankValue')}</bdi>
+                    </td>
+                  ))
+                ) : (
+                  <td>
+                    <bdi>{values[0]}</bdi>
                   </td>
-                ))
-              ) : (
-                <td>
-                  <bdi>{label}</bdi>
+                )}
+                <td className="nb-workbook-number">
+                  {number !== null && Number.isFinite(number)
+                    ? format.format(number)
+                    : t('blankValue')}
                 </td>
-              )}
-              <td className="nb-workbook-number">{format.format(rowValue)}</td>
-            </tr>
-          ))}
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
@@ -564,6 +582,9 @@ export function WorkbookResult({
     color,
     ...accessibleCategoryColors.filter((item) => item !== color),
   ].slice(0, 7);
+  const scrollableCategoryChart = !horizontal && ['bar', 'line', 'area'].includes(chart);
+  const minimumPlotWidth = scrollableCategoryChart ? categories.length * 72 + 120 : 0;
+  const scrollsHorizontally = Boolean(chartSize && minimumPlotWidth > chartSize.width);
   const options: Highcharts.Options = {
     colorAxis: chart === 'heatmap' ? { minColor: '#eef4ff', maxColor: color } : undefined,
     chart: {
@@ -572,6 +593,9 @@ export function WorkbookResult({
       backgroundColor: 'transparent',
       width: chartSize?.width,
       height: chartSize?.height,
+      scrollablePlotArea: scrollableCategoryChart
+        ? { minWidth: minimumPlotWidth, scrollPositionX: 0 }
+        : undefined,
       marginBottom:
         chart === 'bar'
           ? seriesType === 'bar'
@@ -668,8 +692,9 @@ export function WorkbookResult({
             : ['bar', 'line', 'area'].includes(chart)
               ? [-35]
               : [-45],
-        step:
-          ['line', 'area'].includes(chart) && (dateDimension || chartRows.length > 10)
+        step: scrollsHorizontally
+          ? 1
+          : ['line', 'area'].includes(chart) && (dateDimension || chartRows.length > 10)
             ? Math.ceil(chartRows.length / (dateDimension ? 8 : 10))
             : chart === 'bar' && chartRows.length > 24
               ? Math.ceil(chartRows.length / 16)

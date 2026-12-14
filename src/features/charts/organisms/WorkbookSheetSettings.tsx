@@ -25,6 +25,7 @@ import {
   chartPickerTypes,
   circularChartVariants,
   dimensionGranularities,
+  granularityLabels,
   isDateColumn,
   type Chart,
   type Sheet,
@@ -117,6 +118,27 @@ export function WorkbookSheetSettings({
           })}
         </div>
       </div>
+      {displayChart !== 'text' && dimensionType && isDateColumn(dimensionType) && (
+        <label>
+          {t('dateGrouping')}
+          <SelectField
+            value={sheet.dimensionGranularity}
+            onValueChange={(value) => {
+              const dimensionGranularity = dimensionGranularities.find((item) => item === value);
+              if (dimensionGranularity) onEdit({ dimensionGranularity });
+            }}
+          >
+            {dimensionGranularities.map((value) => (
+              <SelectOption key={value} value={value}>
+                {t(granularityLabels[value])}
+              </SelectOption>
+            ))}
+          </SelectField>
+          {['month', 'quarter', 'year'].includes(sheet.dimensionGranularity) && (
+            <small>{t('gregorianGroupingHint')}</small>
+          )}
+        </label>
+      )}
       <fieldset
         className="nb-workbook-appearance nb-workbook-chart-config"
         aria-label={t('chartAppearance')}
@@ -162,21 +184,6 @@ export function WorkbookSheetSettings({
             </div>,
             document.body,
           )}
-        {displayChart !== 'text' && dimensionType && isDateColumn(dimensionType) && (
-          <label>
-            {t('dateGrouping')}
-            <SelectField
-              value={sheet.dimensionGranularity}
-              onValueChange={(value) => {
-                const dimensionGranularity = dimensionGranularities.find((item) => item === value);
-                if (dimensionGranularity) onEdit({ dimensionGranularity });
-              }}
-            >
-              <SelectOption value="day">{t('groupByDay')}</SelectOption>
-              <SelectOption value="exact">{t('groupByExactTime')}</SelectOption>
-            </SelectField>
-          </label>
-        )}
         <div className="nb-chart-colors" role="group" aria-label={t('color')}>
           <span className="nb-chart-control-label">{t('color')}</span>
           <div className="nb-chart-color-list">

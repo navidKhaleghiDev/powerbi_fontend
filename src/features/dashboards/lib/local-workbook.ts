@@ -24,7 +24,16 @@ export const workbookAggregations = [
   'count',
   'uniqExact',
 ] as const satisfies readonly KpiAggregation[];
-export const dimensionGranularities = ['exact', 'day'] as const;
+export const dimensionGranularities = ['exact', 'day', 'week', 'month', 'quarter', 'year'] as const;
+export type DimensionGranularity = (typeof dimensionGranularities)[number];
+export const granularityLabels = {
+  exact: 'groupByExactTime',
+  day: 'groupByDay',
+  week: 'groupByWeek',
+  month: 'groupByMonth',
+  quarter: 'groupByQuarter',
+  year: 'groupByYear',
+} as const;
 export const defaultChartColor = '#3656c6';
 export type Chart = (typeof chartTypes)[number];
 export const barChartVariants = ['standard', 'stacked', 'percent'] as const;
@@ -75,6 +84,7 @@ export interface Sheet {
   table: string;
   semanticModelId?: number;
   dimension: string;
+  limit: number;
   dimensionGranularity: (typeof dimensionGranularities)[number];
   additionalDimensions: { column: string; granularity: (typeof dimensionGranularities)[number] }[];
   measure: string;
@@ -132,6 +142,7 @@ export const blankSheet = (id: string, name: string): Sheet => ({
   description: '',
   table: '',
   dimension: '',
+  limit: 100,
   dimensionGranularity: 'exact',
   additionalDimensions: [],
   measure: '',
@@ -226,7 +237,7 @@ export const isNumericColumn = (type: string) =>
   /^(?:(?:Nullable|LowCardinality)\()*(?:U?Int|Float|BFloat|Decimal)(?:\d|\()/i.test(type);
 
 export const isDateColumn = (type: string) =>
-  /^(?:(?:Nullable|LowCardinality)\(\s*)*Date(?:32|Time(?:64)?)?(?:\(|$)/i.test(type.trim());
+  /^(?:(?:Nullable|LowCardinality)\(\s*)*Date(?:32|Time(?:64)?)?(?:\(|\)|$)/i.test(type.trim());
 
 export type AxisShelf = 'columns' | 'rows';
 
@@ -249,13 +260,15 @@ export const placeAxisField = (
   const other = role === 'dimension' ? 'measure' : 'dimension';
   const transposed = (shelf === 'columns') === (role === 'measure');
   const switchingTable = sheet.table !== table;
+  const sameField = (left: string, right: string) =>
+    left.replace(/^source\./, '') === right.replace(/^source\./, '');
 
   if (
     !switchingTable &&
     sheet.transposed === transposed &&
-    (sheet[role] === column.name ||
+    (sameField(sheet[role], column.name) ||
       (role === 'dimension' &&
-        sheet.additionalDimensions.some((item) => item.column === column.name)))
+        sheet.additionalDimensions.some((item) => sameField(item.column, column.name))))
   )
     return sheet;
 

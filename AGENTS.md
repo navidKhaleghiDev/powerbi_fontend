@@ -4,7 +4,11 @@ This is an independent Power BI/Data Platform project, not the CRM. Read the col
 
 Use named function declarations for React components, custom hooks, and utility functions (for example, `export function ComponentName() {}`, `export function useSomething() {}`, and `export function formatDate() {}`). Arrow functions are appropriate for callbacks and event handlers. Apply these conventions consistently across the codebase.
 
+Order hooks within each component consistently: React built-in hooks first, third-party library hooks second, and application custom hooks last. Keep all hooks unconditional and at the component's top level.
+
 Name TanStack Query key constants with the `KEY_` prefix and uppercase snake case, for example `KEY_USER_PROFILE`. Reuse the same key constant wherever the query is accessed or invalidated.
+
+Use the application Query Client core in `src/app/query-client.ts` for shared cache operations. Import the provider client and exported `invalidateQueries`, `resetQueries`, `prefetchQuery`, or `clearAllCache` helpers instead of creating feature-local clients or calling `useQueryClient` for standard invalidation/reset/prefetch/clear work.
 
 Define frontend API routes as individually exported `API_*` constants or parameterized functions in `src/shared/network/endpoints.ts`. Import them directly from that file. Name each export from its URL path (for example, `API_LOGIN` and `API_DATABASES_TABLES` for `/database/tables/`). Reuse existing route constants and builders for shared prefixes or duplicate URLs; do not create endpoint objects or repeat route literals in feature modules.
 

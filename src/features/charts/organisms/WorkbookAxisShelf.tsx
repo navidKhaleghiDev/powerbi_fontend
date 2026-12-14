@@ -10,6 +10,8 @@ import {
 } from '@/features/dashboards/api/saved-semantic-models';
 import {
   isDateColumn,
+  dimensionGranularities,
+  granularityLabels,
   isNumericColumn,
   workbookAggregations,
   type AxisShelf,
@@ -326,9 +328,9 @@ export function WorkbookAxisShelf({
                     variant="ghost"
                     size="auto"
                     className="nb-workbook-axis-field-trigger"
-                    aria-label={`${item.column}: ${t(item.granularity === 'day' ? 'groupByDay' : 'groupByExactTime')}`}
+                    aria-label={`${item.column}: ${t(granularityLabels[item.granularity])}`}
                   >
-                    {t(item.granularity === 'day' ? 'groupByDay' : 'groupByExactTime')}
+                    {t(granularityLabels[item.granularity])}
                     <ChevronDown size={12} aria-hidden />
                   </Button>
                 </DropdownMenu.Trigger>
@@ -338,7 +340,7 @@ export function WorkbookAxisShelf({
                     align="start"
                     sideOffset={4}
                   >
-                    {(['exact', 'day'] as const).map((granularity) => (
+                    {dimensionGranularities.map((granularity) => (
                       <DropdownMenu.Item
                         key={granularity}
                         className="nb-workbook-aggregation-option"
@@ -357,7 +359,7 @@ export function WorkbookAxisShelf({
                         ) : (
                           <span />
                         )}
-                        {t(granularity === 'day' ? 'groupByDay' : 'groupByExactTime')}
+                        {t(granularityLabels[granularity])}
                       </DropdownMenu.Item>
                     ))}
                   </DropdownMenu.Content>

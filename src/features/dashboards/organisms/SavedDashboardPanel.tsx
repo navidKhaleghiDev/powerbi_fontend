@@ -82,7 +82,7 @@ function SavedChartCard({
       className="nb-workbook-saved-chart flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 p-4 shadow-sm transition duration-200 focus-within:border-slate-300 focus-within:shadow-md hover:border-slate-300 hover:shadow-md [&_.kpi-reference-copy>span]:hidden"
       style={{
         gridColumn: `span ${size.width}`,
-        minHeight: `${14 + size.height * 12}rem`,
+        height: `${14 + size.height * 12}rem`,
       }}
       onDragOver={(event) => {
         if (editing) event.preventDefault();

@@ -22,6 +22,8 @@ import {
 } from '@/shared/network/endpoints';
 import { http } from '@/shared/network/http/http';
 
+import type { DimensionGranularity } from '@/features/dashboards/lib/local-workbook';
+
 export type KpiAggregation = 'sum' | 'avg' | 'min' | 'max' | 'count' | 'uniqExact';
 export type KpiChartType = 'bar' | 'line' | 'pie' | 'table' | 'number';
 export type KpiFilterOperator =
@@ -188,7 +190,7 @@ export interface KpiFilter {
 }
 export interface KpiDimension {
   column: string;
-  granularity: 'exact' | 'day';
+  granularity: DimensionGranularity;
 }
 export interface KpiQuery {
   table_name: string;
@@ -218,7 +220,7 @@ export type KpiChartUpdate = Omit<KpiChartCreate, 'table_name'>;
 export interface KpiChart extends KpiChartCreate {
   id: number;
   dimension?: string;
-  dimension_granularity?: 'exact' | 'day';
+  dimension_granularity?: DimensionGranularity;
   semantic_model?: number | null;
   dashboards?: { id: number; title: string }[];
   chart_filters?: KpiChartFilter[];

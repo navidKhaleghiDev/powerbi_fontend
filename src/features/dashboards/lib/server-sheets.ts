@@ -1,5 +1,5 @@
 import type { DashboardWidget } from './dashboard';
-import type { KpiSheetWidget } from '@/features/kpis/api/kpi-api';
+import type { KpiDimension, KpiSheetWidget } from '@/features/kpis/api/kpi-api';
 
 export const toDashboardWidget = (widget: KpiSheetWidget): DashboardWidget => {
   const type = widget.info?.chart_type ?? widget.info?.type ?? 'bar';
@@ -14,9 +14,14 @@ export const toDashboardWidget = (widget: KpiSheetWidget): DashboardWidget => {
     kpiQuery: {
       table_name: widget.table_name,
       dimensions:
-        widget.dimensions ??
+        (widget.dimensions?.length ? widget.dimensions : undefined) ??
         (widget.dimension
-          ? [{ column: widget.dimension, granularity: widget.dimension_granularity ?? 'exact' }]
+          ? ([
+              {
+                column: widget.dimension,
+                granularity: widget.dimension_granularity ?? 'exact',
+              },
+            ] satisfies KpiDimension[])
           : []),
       measure: widget.measure ?? undefined,
       aggregation: widget.aggregation,

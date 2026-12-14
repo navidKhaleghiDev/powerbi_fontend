@@ -34,7 +34,8 @@ export const toKpiChartCreate = (sheet: Sheet, dimensionType?: string): KpiChart
     ? [
         {
           column: sheet.dimension,
-          granularity: dateDimension ? sheet.dimensionGranularity : ('exact' as const),
+          granularity:
+            dimensionType && !dateDimension ? ('exact' as const) : sheet.dimensionGranularity,
         },
       ]
     : [];
@@ -51,7 +52,7 @@ export const toKpiChartCreate = (sheet: Sheet, dimensionType?: string): KpiChart
       : {}),
     aggregation: sheet.measure ? sheet.aggregation : 'count',
     filters: sheet.filters,
-    limit: 100,
+    limit: sheet.limit,
     info: {
       ...info,
       chart_type: chartType,
@@ -109,6 +110,7 @@ export const toChartSheet = (chart: KpiChart, id: string): Sheet => {
     widgetTitle: chart.title,
     description: chart.description ?? '',
     table: chart.semantic_model ? `semantic:${chart.semantic_model}` : (chart.table_name ?? ''),
+    limit: chart.limit ?? 100,
     dimension: chart.dimensions?.[0]?.column ?? chart.dimension ?? '',
     dimensionGranularity:
       chart.dimensions?.[0]?.granularity ?? chart.dimension_granularity ?? 'exact',

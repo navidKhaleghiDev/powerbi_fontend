@@ -15459,7 +15459,7 @@ body.workspace-canvas:has(.workspace-editor-shell) {
   height: 100%;
   min-height: 0;
   min-width: 0;
-  overflow: hidden;
+  overflow: auto;
   display: flex;
   flex-direction: column;
   container-type: inline-size;
@@ -15477,7 +15477,9 @@ body.workspace-canvas:has(.workspace-editor-shell) {
 }
 .nb-workbook-sheet .nb-workbook-chart > div,
 .nb-workbook-sheet .nb-workbook-chart-canvas > div,
-.nb-workbook-sheet .nb-workbook-chart .highcharts-container {
+.nb-workbook-sheet
+  .nb-workbook-chart
+  .highcharts-container:not(.highcharts-scrolling .highcharts-container) {
   width: 100% !important;
   min-height: 0;
 }
@@ -15487,10 +15489,16 @@ body.workspace-canvas:has(.workspace-editor-shell) {
   min-width: 0;
   min-height: 0;
   flex-direction: column;
-  overflow: hidden;
+  overflow: auto;
 }
-.nb-workbook-sheet .nb-workbook-chart svg.highcharts-root {
+.nb-workbook-sheet
+  .nb-workbook-chart
+  svg.highcharts-root:not(.highcharts-scrolling svg.highcharts-root) {
   width: 100% !important;
+}
+.nb-workbook-sheet .nb-workbook-chart .highcharts-scrolling,
+.nb-workbook-result--dashboard .nb-workbook-chart .highcharts-scrolling {
+  direction: ltr;
 }
 @container (max-width: 32rem) {
   .nb-workbook-sheet .nb-workbook-pie-layout {
@@ -15878,6 +15886,7 @@ body.workspace-canvas .nb-workbook-filter-dialog .nb-workbook-filter-actions .nb
   flex-direction: column;
   gap: 16px;
   padding: 20px 24px 24px;
+  overflow: auto;
   background: #f4f7fa;
   color: #111827;
 }
@@ -16079,9 +16088,9 @@ body.workspace-canvas
 .nb-dashboard-builder-slots {
   display: grid;
   flex: 1;
-  min-height: 0;
+  min-height: 480px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: minmax(110px, 144px) minmax(220px, 1fr);
+  grid-template-rows: minmax(220px, 1fr) minmax(220px, 1fr);
   gap: 12px;
   padding: 12px;
   border: 1px solid #e5e7eb;
@@ -16138,6 +16147,10 @@ body.workspace-canvas
   font-weight: 600;
 }
 .nb-dashboard-builder-chart-heading p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   margin: 3px 0 0;
   color: #64748b;
   font-size: 12px;
@@ -16347,7 +16360,7 @@ body.workspace-canvas
   }
   .nb-dashboard-builder-slots {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: repeat(3, minmax(132px, auto));
+    grid-template-rows: repeat(3, 240px);
     min-height: 0;
   }
   .nb-dashboard-builder-slot-wide {
@@ -16686,6 +16699,12 @@ body.workspace-canvas
   background: transparent !important;
   container-type: inline-size;
 }
+.nb-workbook-result--dashboard .nb-workbook-table {
+  min-height: 0;
+  max-height: 100%;
+  flex: 1 1 0%;
+  overflow: auto;
+}
 .nb-workbook-result--dashboard .nb-workbook-chart-stage,
 .nb-workbook-result--dashboard .nb-workbook-chart-canvas {
   display: flex;
@@ -16703,11 +16722,15 @@ body.workspace-canvas
   overflow: hidden;
 }
 .nb-workbook-result--dashboard .nb-workbook-chart-canvas > div,
-.nb-workbook-result--dashboard .nb-workbook-chart .highcharts-container {
+.nb-workbook-result--dashboard
+  .nb-workbook-chart
+  .highcharts-container:not(.highcharts-scrolling .highcharts-container) {
   width: 100% !important;
   min-height: 0;
 }
-.nb-workbook-result--dashboard .nb-workbook-chart svg.highcharts-root {
+.nb-workbook-result--dashboard
+  .nb-workbook-chart
+  svg.highcharts-root:not(.highcharts-scrolling svg.highcharts-root) {
   width: 100% !important;
   background: transparent !important;
 }

@@ -40,6 +40,7 @@ const sheetSchema = sheetIdentity.extend({
   table: z.string(),
   semanticModelId: z.number().int().positive().optional(),
   dimension: z.string(),
+  limit: z.number().int().min(1).max(1000).default(100),
   dimensionGranularity: z.enum(dimensionGranularities).default('exact'),
   additionalDimensions: z
     .array(z.object({ column: z.string().min(1), granularity: z.enum(dimensionGranularities) }))
