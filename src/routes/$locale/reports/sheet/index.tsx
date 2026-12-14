@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { ChartSheetPage } from '@/features/charts/pages/ChartSheetPage';
+import { ChartsPage } from '@/features/charts/pages/ChartsPage';
 
 export const Route = createFileRoute('/$locale/reports/sheet/')({
-  component: ChartSheetPage,
+  component: ChartsPage,
 });

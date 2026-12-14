@@ -3,6 +3,8 @@ import { useNavigate, useParams } from '@tanstack/react-router';
 import { useEffect, useReducer, useRef, useState, type KeyboardEvent } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
+import { invalidateQueries } from '@/app/query-client';
+import { KEY_DASHBOARD_CHARTS } from '@/features/charts/api/chart-api';
 import { isSheetReadyToSave } from '@/features/charts/lib/chart-design';
 import {
   toChartSheet,
@@ -125,6 +127,7 @@ export function ChartSheetPage({ chartId }: { chartId?: number }) {
       return id ? createSemanticChart(Number(id), chart) : createKpiChart(chart);
     },
     onSuccess: (created, savedSheet) => {
+      void invalidateQueries(KEY_DASHBOARD_CHARTS);
       dispatch({ type: 'syncSavedChart', sheetId: savedSheet.id, chartId: created.id });
       setSaveMessage(t(savedSheet.savedChartId ? 'chartUpdated' : 'chartSaved'));
       toast.success(t(savedSheet.savedChartId ? 'chartUpdated' : 'chartSaved'));
@@ -147,6 +150,7 @@ export function ChartSheetPage({ chartId }: { chartId?: number }) {
   const removeChart = useMutation({
     mutationFn: (savedChartId: number) => deleteKpiChart(savedChartId),
     onSuccess: (_, savedChartId) => {
+      void invalidateQueries(KEY_DASHBOARD_CHARTS);
       if (sheet) dispatch({ type: 'syncSavedChart', sheetId: sheet.id });
       setSaveMessage(t('chartDeleted'));
       toast.success(t('chartDeleted'));
@@ -336,7 +340,7 @@ export function ChartSheetPage({ chartId }: { chartId?: number }) {
           saveMessage={saveMessage}
           saveMessageIsError={saveChart.isError || removeChart.isError}
           deleteError={removeChart.isError ? removeChart.error.message : undefined}
-          onBack={() => void navigate({ to: '/$locale/reports', params: { locale } })}
+          onBack={() => void navigate({ to: '/$locale/reports/sheet', params: { locale } })}
           onSave={() => {
             setSaveMessage('');
             saveChart.mutate(sheet);

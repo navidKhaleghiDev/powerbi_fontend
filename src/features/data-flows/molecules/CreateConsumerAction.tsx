@@ -10,10 +10,10 @@ export function CreateConsumerAction({ connectorName }: { connectorName: string 
       to="/$locale/cdc-connections/$connectorName/consumer"
       params={{ locale, connectorName }}
       aria-label={t('open')}
-      title={t('open')}
-      className="inline-flex size-8 items-center justify-center rounded-md bg-white text-slate-900 hover:bg-zinc-800"
+      className="inline-flex min-h-8 items-center gap-1.5 rounded-md bg-[#2647b1] px-3 text-xs font-semibold text-white transition hover:bg-[#1c3998]"
     >
-      <PlusCircle aria-hidden="true" className="size-4" />
+      <PlusCircle aria-hidden="true" className="size-3.5" />
+      {t('open')}
     </Link>
   );
 }

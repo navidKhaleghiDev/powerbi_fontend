@@ -1343,6 +1343,14 @@
     "emptyTitle": "هنوز اتصال CDC ندارید",
     "emptyHelp": "اولین اتصال CDC را از همین صفحه ایجاد کنید.",
     "count": "{count} اتصال",
+    "searchPlaceholder": "جست‌وجوی اتصال‌ها",
+    "clearSearch": "پاک کردن جست‌وجو",
+    "searchEmptyTitle": "اتصالی پیدا نشد",
+    "searchEmptyHelp": "نام یا جزئیات دیگری را جست‌وجو کنید.",
+    "configured": "پیکربندی‌شده",
+    "details": "جزئیات",
+    "hideConfig": "بستن پیکربندی",
+    "configTitle": "پیکربندی اتصال‌دهنده",
     "refresh": "بازآوری",
     "connectionNumber": "اتصال {number}",
     "valueNumber": "مقدار {number}",
@@ -1624,6 +1632,7 @@
     "aggregation": "محاسبه"
   },
   "dashboardListing": {
+    "addSheet": "افزودن برگه",
     "categories": "مرور محتوای فضای کار",
     "dashboards": "داشبوردها",
     "sheets": "برگه‌ها",

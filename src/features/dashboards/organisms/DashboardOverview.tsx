@@ -121,7 +121,7 @@ export function DashboardOverview({
                   onClick={() => {
                     setCreateMenuOpen(false);
                     void navigate({
-                      to: '/$locale/reports/dashboard',
+                      to: '/$locale/reports/dashboard/new',
                       params: { locale },
                     });
                   }}

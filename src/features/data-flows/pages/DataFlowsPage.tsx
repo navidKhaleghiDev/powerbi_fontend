@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import {
   ArrowRight,
@@ -6,29 +6,35 @@ import {
   LayoutDashboard,
   Plus,
   RefreshCw,
+  Search,
   Settings2,
   Trash2,
+  X,
 } from 'lucide-react';
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
+import { invalidateQueries } from '@/app/query-client';
 import {
   deleteConnector,
   getCdcConnections,
   getConnectorConfig,
 } from '@/features/data-flows/api/data-flow-api';
 import { CreateConsumerAction } from '@/features/data-flows/molecules/CreateConsumerAction';
-import { IconTooltip } from '@/shared/components/molecules/icon-tooltip';
-import { Button, buttonVariants } from '@/shared/ui/atoms/button/button';
+import { LoadingSkeleton } from '@/shared/components/molecules/LoadingSkeleton';
+import { Button } from '@/shared/ui/atoms/button/button';
 import { Typography } from '@/shared/ui/atoms/typography/typography';
+import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
 export function DataFlowsPage() {
   const t = useTranslations('cdcConnections');
   const nav = useTranslations('sidebar');
   const locale = useLocale();
   const isPersian = locale === 'fa';
-  const queryClient = useQueryClient();
   const [configs, setConfigs] = useState<Record<string, unknown>>({});
+  const [search, setSearch] = useState('');
+  const [expandedConfig, setExpandedConfig] = useState<string | null>(null);
+  const [deletingName, setDeletingName] = useState<string | null>(null);
   const connectionsQuery = useQuery({
     queryKey: ['cdc-connections'],
     queryFn: getCdcConnections,
@@ -37,58 +43,63 @@ export function DataFlowsPage() {
   const deleteMutation = useMutation({
     mutationFn: deleteConnector,
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['cdc-connections'] });
+      void invalidateQueries(['cdc-connections']);
+      setDeletingName(null);
+      setExpandedConfig(null);
     },
   });
 
   const retrieveConfig = async (source: string) => {
+    if (Object.prototype.hasOwnProperty.call(configs, source)) {
+      setExpandedConfig((current) => (current === source ? null : source));
+      return;
+    }
     const config = await configMutation.mutateAsync(source);
     setConfigs((current) => ({ ...current, [source]: config }));
+    setExpandedConfig(source);
   };
 
-  const removeConnection = (name: string) => {
-    // The destructive action requires an explicit, synchronous user confirmation.
-    // eslint-disable-next-line no-alert
-    if (!window.confirm(t('confirmDelete', { name }))) return;
-    void deleteMutation.mutateAsync(name).catch(() => undefined);
-  };
+  const term = search.trim().toLocaleLowerCase();
+  const visibleConnections = (connectionsQuery.data ?? []).filter((values) =>
+    values.join(' ').toLocaleLowerCase().includes(term),
+  );
 
   return (
     <section
-      className="cdc-connections-page flex w-full flex-col gap-5 p-5 md:p-8"
+      className="cdc-connections-page mx-auto flex w-full max-w-7xl flex-col gap-6 p-5 md:p-8"
       dir={isPersian ? 'rtl' : 'ltr'}
     >
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <span className="rounded-xl bg-blue-50 p-3 text-blue-700">
-            <Database size={22} aria-hidden="true" />
+      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-700">
+            <Database size={21} aria-hidden="true" />
           </span>
-          <div>
-            <p className="text-sm font-medium text-blue-700">{t('eyebrow')}</p>
+          <div className="min-w-0">
+            <p className="m-0 text-xs font-semibold text-blue-700">{t('eyebrow')}</p>
             <Typography
               as="h1"
               variant={null}
-              className="mt-1 text-lg font-semibold text-slate-900"
+              className="mt-1 text-2xl font-semibold text-slate-950"
             >
               {t('title')}
             </Typography>
-            <p className="mt-2 max-w-3xl text-sm text-slate-600">{t('description')}</p>
+            <p className="mt-1.5 max-w-2xl text-sm leading-6 text-slate-600">{t('description')}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <IconTooltip label={nav('home')}>
-            <Link
-              to="/$locale"
-              params={{ locale }}
-              className={buttonVariants({ variant: 'outline', size: 'icon' })}
-            >
-              <LayoutDashboard aria-hidden="true" />
-            </Link>
-          </IconTooltip>
+          <Link
+            to="/$locale"
+            params={{ locale }}
+            title={nav('home')}
+            aria-label={nav('home')}
+            className="grid size-10 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950"
+          >
+            <LayoutDashboard size={17} aria-hidden="true" />
+          </Link>
           <Link
             to="/$locale/cdc-connections/new"
             params={{ locale }}
-            className="inline-flex items-center gap-2 rounded-lg bg-zinc-700 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-600"
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#2647b1] px-4 text-sm font-semibold text-white transition hover:bg-[#1c3998]"
           >
             <Plus size={16} aria-hidden="true" />
             {t('create')}
@@ -97,28 +108,28 @@ export function DataFlowsPage() {
       </header>
 
       {connectionsQuery.isPending ? (
-        <div className="rounded-2xl border border-slate-200 bg-white/80 p-8 text-center text-sm text-slate-600">
-          {t('loading')}
-        </div>
+        <LoadingSkeleton isPending variant="grid" count={3} />
       ) : connectionsQuery.isError ? (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-red-300 bg-white/80 p-6">
-          <p className="text-sm text-red-700">{t('error')}</p>
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-red-200 bg-red-50 p-5">
+          <p className="m-0 text-sm text-red-700">{t('error')}</p>
           <Button type="button" variant="outline" onClick={() => void connectionsQuery.refetch()}>
             <RefreshCw size={16} aria-hidden="true" />
             {t('retry')}
           </Button>
         </div>
       ) : connectionsQuery.data.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white/80 px-6 py-14 text-center">
-          <Database className="mx-auto text-slate-600" size={34} aria-hidden="true" />
-          <Typography as="h2" variant={null} className="mt-4 text-lg font-semibold text-slate-900">
+        <div className="flex min-h-80 flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50/70 px-6 py-12 text-center">
+          <span className="grid size-14 place-items-center rounded-full border border-slate-200 bg-white text-slate-500">
+            <Database size={25} aria-hidden="true" />
+          </span>
+          <Typography as="h2" variant={null} className="mt-4 text-lg font-semibold text-slate-950">
             {t('emptyTitle')}
           </Typography>
-          <p className="mx-auto mt-2 max-w-lg text-sm text-slate-600">{t('emptyHelp')}</p>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">{t('emptyHelp')}</p>
           <Link
             to="/$locale/cdc-connections/new"
             params={{ locale }}
-            className="mt-5 inline-flex items-center gap-2 rounded-lg bg-zinc-700 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-600"
+            className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#2647b1] px-4 text-sm font-semibold text-white transition hover:bg-[#1c3998]"
           >
             {t('create')}
             {isPersian ? <ArrowRight className="rotate-180" size={16} /> : <ArrowRight size={16} />}
@@ -126,13 +137,38 @@ export function DataFlowsPage() {
         </div>
       ) : (
         <>
-          <div className="flex items-center justify-between gap-3 text-sm text-slate-600">
-            <p>{t('count', { count: connectionsQuery.data.length })}</p>
-            <IconTooltip label={t('refresh')}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="m-0 text-sm font-medium text-slate-600">
+              {t('count', { count: connectionsQuery.data.length })}
+            </p>
+            <div className="flex min-w-0 flex-1 items-center justify-end gap-2 sm:max-w-md">
+              <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-slate-500 transition focus-within:border-[#3267ed] focus-within:ring-2 focus-within:ring-[#3267ed]/15">
+                <Search size={16} aria-hidden="true" />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder={t('searchPlaceholder')}
+                  aria-label={t('searchPlaceholder')}
+                  className="w-full min-w-0 border-0 bg-transparent text-sm text-slate-950 outline-0 placeholder:text-slate-400"
+                />
+                {search ? (
+                  <button
+                    type="button"
+                    aria-label={t('clearSearch')}
+                    onClick={() => setSearch('')}
+                    className="grid size-6 shrink-0 place-items-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                  >
+                    <X size={14} aria-hidden="true" />
+                  </button>
+                ) : null}
+              </label>
               <Button
                 type="button"
                 variant="outline"
                 size="icon"
+                aria-label={t('refresh')}
+                title={t('refresh')}
                 disabled={connectionsQuery.isFetching}
                 onClick={() => void connectionsQuery.refetch()}
               >
@@ -142,106 +178,168 @@ export function DataFlowsPage() {
                   className={connectionsQuery.isFetching ? 'animate-spin' : ''}
                 />
               </Button>
-            </IconTooltip>
+            </div>
           </div>
-          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white/80 shadow-sm">
-            <table className="w-full min-w-[52rem] text-start text-sm">
-              <thead className="bg-slate-50 text-slate-600">
-                <tr>
-                  <th className="px-5 py-3 font-medium">{t('table.name')}</th>
-                  <th className="px-5 py-3 font-medium">{t('table.details')}</th>
-                  <th className="px-5 py-3 font-medium">{t('table.actions')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {connectionsQuery.data.map((values, index) => {
-                  const name = values[0];
-                  const hasConfig = Boolean(
-                    name && Object.prototype.hasOwnProperty.call(configs, name),
-                  );
 
-                  return (
-                    <Fragment key={values.join('|')}>
-                      <tr className="border-t border-slate-200 align-top">
-                        <td className="px-5 py-4">
-                          <div className="flex items-center gap-3">
-                            <span className="rounded-lg bg-blue-50 p-2 text-blue-700">
-                              <Database size={18} aria-hidden="true" />
+          {visibleConnections.length === 0 ? (
+            <div className="flex min-h-56 flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50/60 px-6 text-center">
+              <Search className="text-slate-400" size={24} aria-hidden="true" />
+              <Typography
+                as="h2"
+                variant={null}
+                className="mt-3 text-base font-semibold text-slate-950"
+              >
+                {t('searchEmptyTitle')}
+              </Typography>
+              <p className="mt-1 text-sm text-slate-600">{t('searchEmptyHelp')}</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
+              {visibleConnections.map((values, index) => {
+                const name = values[0];
+                const details = values.slice(1);
+                const hasConfig = Boolean(
+                  name && Object.prototype.hasOwnProperty.call(configs, name),
+                );
+
+                return (
+                  <article
+                    key={values.join('|')}
+                    className="min-w-0 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-[0_4px_18px_rgb(30_54_94/5%)]"
+                  >
+                    <div className="flex min-h-24 items-start justify-between gap-3 border-b border-slate-100 p-4">
+                      <div className="flex min-w-0 items-start gap-3">
+                        <span className="grid size-9 shrink-0 place-items-center rounded-md bg-[#edf8fe] text-[#0f766e]">
+                          <Database size={17} aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="m-0 text-xs font-medium text-slate-500">
+                            {t('connectionNumber', { number: index + 1 })}
+                          </p>
+                          <h2
+                            className="mt-1 mb-0 truncate text-base font-semibold text-slate-950"
+                            title={name}
+                          >
+                            {name || t('connectionNumber', { number: index + 1 })}
+                          </h2>
+                        </div>
+                      </div>
+                      <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700">
+                        {t('configured')}
+                      </span>
+                    </div>
+
+                    <div className="min-h-24 p-4">
+                      <p className="m-0 mb-2 text-xs font-semibold text-slate-500">
+                        {t('details')}
+                      </p>
+                      {details.length ? (
+                        <div className="flex flex-wrap gap-2">
+                          {details.map((value) => (
+                            <span
+                              key={value}
+                              className="max-w-full rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs break-all text-slate-700"
+                            >
+                              {value}
                             </span>
-                            <span className="font-semibold text-slate-900">
-                              {name || t('connectionNumber', { number: index + 1 })}
-                            </span>
-                          </div>
-                        </td>
-                        <td className="px-5 py-4">
-                          {values.length > 1 ? (
-                            <div className="flex max-w-xl flex-wrap gap-2">
-                              {values.slice(1).map((value) => (
-                                <span
-                                  key={value}
-                                  className="max-w-full rounded-md bg-slate-50 px-2.5 py-1 break-all text-slate-900"
-                                >
-                                  {value}
-                                </span>
-                              ))}
-                            </div>
-                          ) : (
-                            <span className="text-slate-600">{t('noAdditionalDetails')}</span>
-                          )}
-                        </td>
-                        <td className="px-5 py-4">
-                          {name ? (
-                            <div className="flex flex-wrap items-center gap-2">
-                              <CreateConsumerAction connectorName={name} />
-                              <IconTooltip
-                                label={
-                                  configMutation.isPending ? t('retrieving') : t('retrieveConfig')
-                                }
-                              >
-                                <Button
-                                  type="button"
-                                  variant="outline"
-                                  size="icon"
-                                  disabled={configMutation.isPending}
-                                  onClick={() => void retrieveConfig(name).catch(() => undefined)}
-                                >
-                                  <Settings2 size={15} aria-hidden="true" />
-                                </Button>
-                              </IconTooltip>
-                              <IconTooltip label={t('delete')}>
-                                <Button
-                                  type="button"
-                                  variant="destructive"
-                                  size="icon"
-                                  disabled={deleteMutation.isPending}
-                                  onClick={() => removeConnection(name)}
-                                >
-                                  <Trash2 size={15} aria-hidden="true" />
-                                </Button>
-                              </IconTooltip>
-                            </div>
-                          ) : (
-                            <span className="text-slate-600">—</span>
-                          )}
-                        </td>
-                      </tr>
-                      {name && hasConfig ? (
-                        <tr key={`${name}-config`} className="border-t border-slate-200">
-                          <td colSpan={3} className="px-5 py-4">
-                            <pre className="max-h-72 overflow-auto rounded-lg bg-slate-50 p-3 text-xs text-slate-900">
-                              {JSON.stringify(configs[name], null, 2)}
-                            </pre>
-                          </td>
-                        </tr>
-                      ) : null}
-                    </Fragment>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="m-0 text-sm text-slate-500">{t('noAdditionalDetails')}</p>
+                      )}
+                    </div>
+
+                    {name ? (
+                      <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 p-3">
+                        <CreateConsumerAction connectorName={name} />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={configMutation.isPending}
+                          onClick={() => void retrieveConfig(name).catch(() => undefined)}
+                        >
+                          <Settings2 size={15} aria-hidden="true" />
+                          {configMutation.isPending && configMutation.variables === name
+                            ? t('retrieving')
+                            : expandedConfig === name
+                              ? t('hideConfig')
+                              : t('retrieveConfig')}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="sm"
+                          disabled={deleteMutation.isPending}
+                          onClick={() => setDeletingName(name)}
+                        >
+                          <Trash2 size={15} aria-hidden="true" />
+                          {t('delete')}
+                        </Button>
+                      </div>
+                    ) : null}
+
+                    {name && hasConfig && expandedConfig === name ? (
+                      <div className="border-t border-slate-200 bg-slate-50 p-4">
+                        <div className="mb-2 flex items-center justify-between gap-3">
+                          <p className="m-0 text-xs font-semibold text-slate-700">
+                            {t('configTitle')}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => setExpandedConfig(null)}
+                            className="grid size-7 place-items-center rounded-md text-slate-500 transition hover:bg-slate-200 hover:text-slate-800"
+                            aria-label={t('hideConfig')}
+                          >
+                            <X size={14} aria-hidden="true" />
+                          </button>
+                        </div>
+                        <pre className="max-h-72 overflow-auto rounded-md border border-slate-200 bg-white p-3 text-xs leading-5 text-slate-800">
+                          {JSON.stringify(configs[name], null, 2)}
+                        </pre>
+                      </div>
+                    ) : null}
+                  </article>
+                );
+              })}
+            </div>
+          )}
         </>
       )}
+
+      <Dialog
+        open={Boolean(deletingName)}
+        onClose={() => setDeletingName(null)}
+        className="w-[min(28rem,calc(100vw-32px))]"
+      >
+        <header>
+          <DialogTitle>{t('delete')}</DialogTitle>
+        </header>
+        <p className="m-0 text-sm leading-6 text-slate-600">
+          {t('confirmDelete', { name: deletingName ?? '' })}
+        </p>
+        {deleteMutation.isError ? (
+          <p role="alert" className="mt-3 text-sm text-red-700">
+            {deleteMutation.error.message}
+          </p>
+        ) : null}
+        <footer className="mt-6 flex justify-end gap-2">
+          <Button type="button" variant="outline" onClick={() => setDeletingName(null)}>
+            {isPersian ? 'انصراف' : 'Cancel'}
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            disabled={deleteMutation.isPending}
+            onClick={() => {
+              if (deletingName)
+                void deleteMutation.mutateAsync(deletingName).catch(() => undefined);
+            }}
+          >
+            {t('delete')}
+          </Button>
+        </footer>
+      </Dialog>
     </section>
   );
 }

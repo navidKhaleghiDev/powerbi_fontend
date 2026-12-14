@@ -1,7 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router';
-
-import { DataSourceLandingPage } from '@/features/dashboards/pages/DataSourceLandingPage';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/$locale/datasource/')({
-  component: DataSourceLandingPage,
+  beforeLoad: ({ params }) => {
+    // eslint-disable-next-line @typescript-eslint/only-throw-error
+    throw redirect({ to: '/$locale', params: { locale: params.locale } });
+  },
 });

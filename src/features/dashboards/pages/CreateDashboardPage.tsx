@@ -15,6 +15,8 @@ import {
 import { useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
+import { invalidateQueries } from '@/app/query-client';
+import { KEY_DASHBOARDS } from '@/features/dashboards/api/dashboard-api';
 import {
   attachKpiChart,
   createKpiDashboard,
@@ -95,6 +97,7 @@ export function CreateDashboardPage() {
       return dashboardId;
     },
     onSuccess: (dashboardId) => {
+      void invalidateQueries(KEY_DASHBOARDS);
       void client.invalidateQueries({ queryKey: [...KEY_KPI_DASHBOARDS] });
       void client.invalidateQueries({ queryKey: ['kpi-dashboard', dashboardId] });
       void client.invalidateQueries({ queryKey: [...KEY_KPI_CHARTS] });

@@ -43,7 +43,7 @@ export function OverviewPage() {
               ) : (
                 <div
                   id="overview-dashboards-grid"
-                  className="grid grid-cols-1 gap-4 min-[621px]:grid-cols-2 min-[901px]:grid-cols-3"
+                  className="grid grid-cols-[minmax(0,442px)] gap-4 min-[621px]:grid-cols-[repeat(2,minmax(0,442px))] min-[901px]:grid-cols-[repeat(3,minmax(0,442px))]"
                 >
                   {dashboards?.map((dashboard) => (
                     <OverviewDashboardCard key={dashboard.id} dashboard={dashboard} />

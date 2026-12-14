@@ -83,7 +83,9 @@ export function WorkbookPageStage({
             })
           }
           chartOpenError={chartOpenError}
-          onCreateSheet={() => void navigate({ to: '/$locale/reports/sheet', params: { locale } })}
+          onCreateSheet={() =>
+            void navigate({ to: '/$locale/reports/sheet/new', params: { locale } })
+          }
           onOpenSemanticLayer={() =>
             void navigate({ to: '/$locale/datasource/semantic-layer', params: { locale } })
           }
@@ -100,7 +102,7 @@ export function WorkbookPageStage({
                 mode="controls"
                 editing={dashboardEditing}
                 onCreateSheet={() =>
-                  void navigate({ to: '/$locale/reports/sheet', params: { locale } })
+                  void navigate({ to: '/$locale/reports/sheet/new', params: { locale } })
                 }
                 selectedId={savedDashboard.id}
                 layout={activeDashboardWorkbook}
@@ -114,7 +116,7 @@ export function WorkbookPageStage({
               editing={dashboardEditing}
               onCreateSheet={
                 dashboardEditing
-                  ? () => void navigate({ to: '/$locale/reports/sheet', params: { locale } })
+                  ? () => void navigate({ to: '/$locale/reports/sheet/new', params: { locale } })
                   : undefined
               }
               selectedId={savedDashboard.id}

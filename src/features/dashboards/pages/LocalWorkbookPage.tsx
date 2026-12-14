@@ -408,7 +408,7 @@ export function LocalWorkbookPage({
           saveMessage={chartSaveMessage}
           saveMessageIsError={saveChart.isError || removeChart.isError}
           deleteError={removeChart.isError ? removeChart.error.message : undefined}
-          onBack={() => void navigate({ to: '/$locale/reports', params: { locale } })}
+          onBack={() => void navigate({ to: '/$locale/reports/sheet', params: { locale } })}
           onSave={() => {
             setChartSaveMessage('');
             saveChart.mutate(

@@ -41,7 +41,7 @@ export function DashboardListView({
       <div className="nb-workbook-content nb-dashboard-list-page">
         <nav className="nb-dashboard-list-tabs" aria-label={listing('categories')}>
           <span aria-current="page">{listing('dashboards')}</span>
-          <Link to="/$locale/reports" params={{ locale }} search={{ tab: 'sheets' }}>
+          <Link to="/$locale/reports/sheet" params={{ locale }}>
             {listing('sheets')}
           </Link>
         </nav>

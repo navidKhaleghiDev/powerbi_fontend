@@ -107,9 +107,8 @@ export function WorkspaceSidebar() {
               >
                 <div className="workspace-sidebar-subnav">
                   <Link
-                    to="/$locale/reports"
+                    to="/$locale/reports/sheet"
                     params={{ locale }}
-                    search={{ tab: 'sheets' }}
                     className="workspace-sidebar-sublink"
                     activeOptions={{ exact: true }}
                     activeProps={{
@@ -120,9 +119,8 @@ export function WorkspaceSidebar() {
                     {nav('sheets')}
                   </Link>
                   <Link
-                    to="/$locale/reports"
+                    to="/$locale/reports/dashboard"
                     params={{ locale }}
-                    search={{ tab: undefined }}
                     className="workspace-sidebar-sublink"
                     activeOptions={{ exact: true }}
                     activeProps={{

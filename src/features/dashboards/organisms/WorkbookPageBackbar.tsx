@@ -30,12 +30,16 @@ export function WorkbookPageBackbar({
         type="button"
         variant="ghost"
         onClick={() => {
-          if (routePath === '/datasource') {
+          if (routePath.startsWith('/datasource/semantic-layer/')) {
+            void navigate({ to: '/$locale/datasource/semantic-layer', params: { locale } });
+          } else if (routePath.startsWith('/datasource/mart/')) {
+            void navigate({ to: '/$locale/datasource/mart', params: { locale } });
+          } else if (routePath.startsWith('/datasource')) {
             void navigate({ to: '/$locale', params: { locale } });
-          } else if (routePath.startsWith('/datasource/')) {
-            void navigate({ to: '/$locale/datasource', params: { locale } });
+          } else if (routePath.startsWith('/reports/sheet')) {
+            void navigate({ to: '/$locale/reports/sheet', params: { locale } });
           } else {
-            void navigate({ to: '/$locale/reports', params: { locale } });
+            void navigate({ to: '/$locale/reports/dashboard', params: { locale } });
           }
         }}
       >

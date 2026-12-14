@@ -18,8 +18,8 @@ export function OverviewCreateMenu() {
 
   function navigateTo(
     to:
-      | '/$locale/reports/dashboard'
-      | '/$locale/reports/sheet'
+      | '/$locale/reports/dashboard/new'
+      | '/$locale/reports/sheet/new'
       | '/$locale/datasource/semantic-layer'
       | '/$locale/datasource/mart',
   ) {
@@ -49,7 +49,7 @@ export function OverviewCreateMenu() {
             variant="ghost"
             role="menuitem"
             className="h-10! w-full! justify-start! gap-2! rounded-lg! border-0! bg-transparent! px-3! text-sm! leading-[1.4]! font-normal! text-[#111827]! hover:bg-gray-200! hover:text-[#111827]!"
-            onClick={() => navigateTo('/$locale/reports/dashboard')}
+            onClick={() => navigateTo('/$locale/reports/dashboard/new')}
           >
             <LayoutGrid className="size-5 text-[#374151]" aria-hidden />
             {t('kpis.createDashboard')}
@@ -59,7 +59,7 @@ export function OverviewCreateMenu() {
             variant="ghost"
             role="menuitem"
             className="h-10! w-full! justify-start! gap-2! rounded-lg! border-0! bg-transparent! px-3! text-sm! leading-[1.4]! font-normal! text-[#111827]! hover:bg-gray-200! hover:text-[#111827]!"
-            onClick={() => navigateTo('/$locale/reports/sheet')}
+            onClick={() => navigateTo('/$locale/reports/sheet/new')}
           >
             <FilePlus2 className="size-5 text-[#374151]" aria-hidden />
             {t('localWorkbook.newSheet')}

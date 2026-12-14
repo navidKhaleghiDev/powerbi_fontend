@@ -1343,6 +1343,14 @@
     "emptyTitle": "No CDC connections yet",
     "emptyHelp": "Create your first CDC connection from this page.",
     "count": "{count} connections",
+    "searchPlaceholder": "Search connections",
+    "clearSearch": "Clear search",
+    "searchEmptyTitle": "No matching connections",
+    "searchEmptyHelp": "Try a different connection name or detail.",
+    "configured": "Configured",
+    "details": "Details",
+    "hideConfig": "Hide config",
+    "configTitle": "Connector configuration",
     "refresh": "Refresh",
     "connectionNumber": "Connection {number}",
     "valueNumber": "Value {number}",
@@ -1624,6 +1632,7 @@
     "aggregation": "Calculation"
   },
   "dashboardListing": {
+    "addSheet": "Add sheet",
     "categories": "Browse workspace content",
     "dashboards": "Dashboards",
     "sheets": "Sheets",

@@ -1,4 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
 import {
   ArrowLeft,
   ArrowRight,
@@ -6,6 +7,7 @@ import {
   Database,
   LoaderCircle,
   RefreshCw,
+  Search,
   Workflow,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -240,24 +242,36 @@ export function DataFlowPage() {
 
   return (
     <section
-      className="cdc-setup-page flex w-full flex-col gap-6 p-5 md:p-8"
+      className="cdc-setup-page mx-auto flex w-full max-w-7xl flex-col gap-6 p-5 md:p-8"
       dir={isPersian ? 'rtl' : 'ltr'}
     >
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <span className="rounded-xl bg-blue-50 p-3 text-blue-700">
-            <Workflow size={22} aria-hidden="true" />
+      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5">
+        <div className="flex min-w-0 items-start gap-3">
+          <Link
+            to="/$locale/cdc-connections"
+            params={{ locale }}
+            className="grid size-10 shrink-0 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950"
+            aria-label={t('back')}
+          >
+            {isPersian ? (
+              <ArrowRight size={17} aria-hidden="true" />
+            ) : (
+              <ArrowLeft size={17} aria-hidden="true" />
+            )}
+          </Link>
+          <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-700">
+            <Workflow size={21} aria-hidden="true" />
           </span>
-          <div>
-            <p className="text-sm font-medium text-blue-700">{t('eyebrow')}</p>
+          <div className="min-w-0">
+            <p className="m-0 text-xs font-semibold text-blue-700">{t('eyebrow')}</p>
             <Typography
               as="h1"
               variant={null}
-              className="mt-1 text-2xl font-semibold text-slate-900"
+              className="mt-1 text-2xl font-semibold text-slate-950"
             >
               {t('title')}
             </Typography>
-            <p className="mt-2 max-w-3xl text-sm text-slate-600">{t('description')}</p>
+            <p className="mt-1.5 max-w-2xl text-sm leading-6 text-slate-600">{t('description')}</p>
           </div>
         </div>
         {source ? (
@@ -268,16 +282,16 @@ export function DataFlowPage() {
         ) : null}
       </header>
 
-      <ol className="grid gap-2 sm:grid-cols-5" aria-label={t('steps')}>
+      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-5" aria-label={t('steps')}>
         {steps.map((item, index) => (
           <li
             key={item}
-            className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs sm:text-sm ${
+            className={`flex min-h-12 items-center gap-2.5 rounded-lg border px-3 py-2 text-xs transition sm:text-sm ${
               index === activeIndex
-                ? 'border-zinc-400 bg-blue-50 text-blue-700'
+                ? 'border-[#3267ed] bg-[#edf3ff] font-semibold text-[#2647b1]'
                 : index < activeIndex
-                  ? 'border-green-300 bg-white text-green-700'
-                  : 'border-slate-200 bg-white text-slate-600'
+                  ? 'border-emerald-200 bg-emerald-50/50 text-emerald-700'
+                  : 'border-slate-200 bg-white text-slate-500'
             }`}
             aria-current={index === activeIndex ? 'step' : undefined}
           >
@@ -289,7 +303,7 @@ export function DataFlowPage() {
         ))}
       </ol>
 
-      <div className="rounded-2xl border border-slate-200 bg-white/80 p-5 shadow-sm md:p-7">
+      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white p-5 shadow-[0_4px_18px_rgb(30_54_94/5%)] md:p-7">
         {step === 'source' ? (
           <div className="space-y-5">
             <div>
@@ -298,20 +312,25 @@ export function DataFlowPage() {
               </Typography>
               <p className="mt-1 text-sm text-slate-600">{t('sourceHelp')}</p>
             </div>
-            <div className="grid gap-3 md:grid-cols-[1fr_auto_auto]">
-              <label className="sr-only" htmlFor="database-type-search">
-                {t('search')}
+            <div className="grid gap-3 md:grid-cols-[minmax(14rem,1fr)_12rem_12rem]">
+              <label
+                className="flex h-10 min-w-0 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-slate-500 transition focus-within:border-[#3267ed] focus-within:ring-2 focus-within:ring-[#3267ed]/15"
+                htmlFor="database-type-search"
+              >
+                <Search size={16} aria-hidden="true" />
+                <input
+                  id="database-type-search"
+                  type="search"
+                  className="w-full min-w-0 border-0 bg-transparent text-sm text-slate-950 outline-0 placeholder:text-slate-400"
+                  value={search}
+                  placeholder={t('search')}
+                  aria-label={t('search')}
+                  onChange={(event) => {
+                    setSearch(event.target.value);
+                    setPage(1);
+                  }}
+                />
               </label>
-              <Input
-                id="database-type-search"
-                className={inputClass}
-                value={search}
-                placeholder={t('search')}
-                onChange={(event) => {
-                  setSearch(event.target.value);
-                  setPage(1);
-                }}
-              />
               <SelectField
                 className={inputClass}
                 aria-label={t('category')}
@@ -372,7 +391,7 @@ export function DataFlowPage() {
                       type="button"
                       key={databaseType.id}
                       onClick={() => selectSource(databaseType)}
-                      className="flex min-h-28 items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 text-start transition hover:border-zinc-400 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-300"
+                      className="flex min-h-28 items-center gap-4 rounded-lg border border-slate-200 bg-white p-4 text-start transition hover:border-[#3267ed] hover:bg-[#edf3ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3267ed]"
                     >
                       {databaseType.image ? (
                         <img
@@ -552,7 +571,7 @@ export function DataFlowPage() {
                         `${item.schema_name}.${item.table_name}` ===
                         `${table.schema_name}.${table.table_name}`,
                     )}
-                    className={`flex items-center justify-between gap-3 rounded-xl border p-4 text-start hover:border-zinc-400 hover:bg-blue-50 disabled:opacity-60 ${selectedTables.some((item) => `${item.schema_name}.${item.table_name}` === `${table.schema_name}.${table.table_name}`) ? 'border-zinc-400 bg-blue-50' : 'border-slate-200'}`}
+                    className={`flex min-h-20 items-center justify-between gap-3 rounded-lg border p-4 text-start transition hover:border-[#3267ed] hover:bg-[#edf3ff] disabled:opacity-60 ${selectedTables.some((item) => `${item.schema_name}.${item.table_name}` === `${table.schema_name}.${table.table_name}`) ? 'border-[#3267ed] bg-[#edf3ff]' : 'border-slate-200 bg-white'}`}
                   >
                     <span>
                       <strong className="block text-slate-900">{table.table_name}</strong>
@@ -620,7 +639,7 @@ export function DataFlowPage() {
                       {qualifiedName}
                     </Typography>
                     <div className="overflow-x-auto rounded-xl border border-slate-200">
-                      <table className="w-full min-w-[34rem] text-start text-sm">
+                      <table className="w-full min-w-136 text-start text-sm">
                         <thead className="bg-slate-50 text-slate-600">
                           <tr>
                             <th className="px-4 py-3">{t('columnName')}</th>
