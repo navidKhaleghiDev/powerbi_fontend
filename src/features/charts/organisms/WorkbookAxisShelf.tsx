@@ -31,6 +31,7 @@ interface WorkbookAxisShelfProps {
   value: string;
   kind: 'dimension' | 'measure';
   aggregation: KpiAggregation;
+  dimensionType?: string;
   sheet: Sheet;
   onEdit: (patch: Partial<Sheet>) => void;
   onAssign: (field: CatalogField, shelf: AxisShelf) => void;
@@ -44,6 +45,7 @@ export function WorkbookAxisShelf({
   value,
   kind,
   aggregation,
+  dimensionType,
   sheet,
   onEdit,
   onAssign,
@@ -70,6 +72,9 @@ export function WorkbookAxisShelf({
     meta: { errorPresentation: 'inline' },
   });
   const Icon = shelf === 'columns' ? Columns3 : Rows3;
+  const primaryDate =
+    kind === 'dimension' &&
+    isDateColumn(dimensionType ?? fields.data?.find((field) => field.name === value)?.type ?? '');
 
   return (
     <div
@@ -130,7 +135,11 @@ export function WorkbookAxisShelf({
                 variant="ghost"
                 size="auto"
                 className="nb-workbook-axis-field-trigger"
-                aria-label={t('fieldAggregation', { field: value })}
+                aria-label={
+                  primaryDate
+                    ? `${value}: ${t('dateGrouping')}`
+                    : t('fieldAggregation', { field: value })
+                }
               >
                 <bdi title={value}>{value}</bdi>
                 <ChevronDown size={12} aria-hidden />
@@ -145,23 +154,38 @@ export function WorkbookAxisShelf({
                 collisionPadding={8}
               >
                 <DropdownMenu.Label className="nb-workbook-aggregation-heading">
-                  {t('aggregate')}
+                  {t(primaryDate ? 'dateGrouping' : 'aggregate')}
                 </DropdownMenu.Label>
-                {workbookAggregations
-                  .filter((option) => kind === 'measure' || option === 'count')
-                  .map((option) => (
-                    <DropdownMenu.Item
-                      key={option}
-                      className="nb-workbook-aggregation-option"
-                      onSelect={() => onAggregationChange(option)}
-                    >
-                      {option === aggregation ? <Check size={14} aria-hidden /> : <span />}
-                      <span>{t(`aggregations.${option}`)}</span>
-                      {kind === 'dimension' && option === 'count' && (
-                        <small>{t('countRowsByDimension')}</small>
-                      )}
-                    </DropdownMenu.Item>
-                  ))}
+                {primaryDate
+                  ? dimensionGranularities.map((granularity) => (
+                      <DropdownMenu.Item
+                        key={granularity}
+                        className="nb-workbook-aggregation-option"
+                        onSelect={() => onEdit({ dimensionGranularity: granularity })}
+                      >
+                        {sheet.dimensionGranularity === granularity ? (
+                          <Check size={14} aria-hidden />
+                        ) : (
+                          <span />
+                        )}
+                        <span>{t(granularityLabels[granularity])}</span>
+                      </DropdownMenu.Item>
+                    ))
+                  : workbookAggregations
+                      .filter((option) => kind === 'measure' || option === 'count')
+                      .map((option) => (
+                        <DropdownMenu.Item
+                          key={option}
+                          className="nb-workbook-aggregation-option"
+                          onSelect={() => onAggregationChange(option)}
+                        >
+                          {option === aggregation ? <Check size={14} aria-hidden /> : <span />}
+                          <span>{t(`aggregations.${option}`)}</span>
+                          {kind === 'dimension' && option === 'count' && (
+                            <small>{t('countRowsByDimension')}</small>
+                          )}
+                        </DropdownMenu.Item>
+                      ))}
               </DropdownMenu.Content>
             </DropdownMenu.Portal>
           </DropdownMenu.Root>
@@ -318,54 +342,6 @@ export function WorkbookAxisShelf({
         sheet.additionalDimensions.map((item) => (
           <span className="nb-workbook-axis-pill" data-kind="dimension" key={item.column}>
             <bdi title={item.column}>{item.column}</bdi>
-            {fields.data?.some(
-              (field) => field.name === item.column && isDateColumn(field.type),
-            ) && (
-              <DropdownMenu.Root modal={false} dir={dir}>
-                <DropdownMenu.Trigger asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="auto"
-                    className="nb-workbook-axis-field-trigger"
-                    aria-label={`${item.column}: ${t(granularityLabels[item.granularity])}`}
-                  >
-                    {t(granularityLabels[item.granularity])}
-                    <ChevronDown size={12} aria-hidden />
-                  </Button>
-                </DropdownMenu.Trigger>
-                <DropdownMenu.Portal>
-                  <DropdownMenu.Content
-                    className="nb-workbook-aggregation-menu"
-                    align="start"
-                    sideOffset={4}
-                  >
-                    {dimensionGranularities.map((granularity) => (
-                      <DropdownMenu.Item
-                        key={granularity}
-                        className="nb-workbook-aggregation-option"
-                        onSelect={() =>
-                          onEdit({
-                            additionalDimensions: sheet.additionalDimensions.map((dimension) =>
-                              dimension.column === item.column
-                                ? { ...dimension, granularity }
-                                : dimension,
-                            ),
-                          })
-                        }
-                      >
-                        {item.granularity === granularity ? (
-                          <Check size={14} aria-hidden />
-                        ) : (
-                          <span />
-                        )}
-                        {t(granularityLabels[granularity])}
-                      </DropdownMenu.Item>
-                    ))}
-                  </DropdownMenu.Content>
-                </DropdownMenu.Portal>
-              </DropdownMenu.Root>
-            )}
             <Button
               type="button"
               variant="ghost"

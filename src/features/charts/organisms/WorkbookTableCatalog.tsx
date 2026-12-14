@@ -22,6 +22,9 @@ import {
 } from '@/features/dashboards/api/saved-semantic-models';
 import {
   columnRole,
+  dimensionGranularities,
+  granularityLabels,
+  isDateColumn,
   isNumericColumn,
   type AxisShelf,
 } from '@/features/dashboards/lib/local-workbook';
@@ -82,6 +85,8 @@ function CatalogColumns({
   columns,
   onColumnPick,
 }: Pick<KpiTable, 'columns'> & { tableName: string; onColumnPick?: ColumnPick }) {
+  const t = useTranslations('localWorkbook');
+  const [expandedDate, setExpandedDate] = useState<string | null>(null);
   return (
     <ul className="nb-workbook-catalog-columns">
       {columns.map((column) => {
@@ -89,6 +94,8 @@ function CatalogColumns({
         const label = column.display_name?.trim() || column.name;
         const measure = columnRole(column) === 'measure';
         const preferred = measure ? 'rows' : 'columns';
+        const dateField = isDateColumn(column.type);
+        const expanded = expandedDate === column.name;
         const content = (
           <>
             <CatalogColumnIcon type={column.type} measure={measure} />
@@ -105,6 +112,7 @@ function CatalogColumns({
                 variant="ghost"
                 size="auto"
                 className="nb-workbook-catalog-field"
+                aria-expanded={dateField ? expanded : undefined}
                 aria-description={column.type || undefined}
                 aria-keyshortcuts="Alt+Enter"
                 draggable
@@ -115,7 +123,11 @@ function CatalogColumns({
                   }
                 }}
                 onDragStart={(event) => beginDrag(event, fieldType, JSON.stringify(field))}
-                onClick={(event) =>
+                onClick={(event) => {
+                  if (dateField && !event.altKey && !event.shiftKey) {
+                    setExpandedDate(expanded ? null : column.name);
+                    return;
+                  }
                   onColumnPick(
                     field,
                     event.altKey
@@ -125,13 +137,37 @@ function CatalogColumns({
                           ? 'columns'
                           : 'rows'
                         : preferred,
-                  )
-                }
+                  );
+                }}
               >
                 {content}
+                {dateField && (
+                  <ChevronDown size={12} className="nb-workbook-date-chevron" aria-hidden />
+                )}
               </Button>
             ) : (
               <>{content}</>
+            )}
+            {dateField && expanded && onColumnPick && (
+              <ul
+                className="nb-workbook-date-granularities"
+                aria-label={`${label}: ${t('dateGrouping')}`}
+              >
+                {dimensionGranularities.map((granularity) => (
+                  <li key={granularity}>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="auto"
+                      className="nb-workbook-date-granularity"
+                      onClick={() => onColumnPick({ ...field, granularity }, 'columns')}
+                    >
+                      <Clock size={12} aria-hidden />
+                      <span>{t(granularityLabels[granularity])}</span>
+                    </Button>
+                  </li>
+                ))}
+              </ul>
             )}
           </li>
         );

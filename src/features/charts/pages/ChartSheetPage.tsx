@@ -117,12 +117,18 @@ export function ChartSheetPage({ chartId }: { chartId?: number }) {
   const saveChart = useMutation({
     mutationFn: (savedSheet: Sheet) => {
       if (!canSave) throw new Error(t('chartSaveIncomplete'));
+      const table = findTable(savedSheet.table);
+      const dimensionTypes = Object.fromEntries(
+        [savedSheet.dimension, ...savedSheet.additionalDimensions.map(({ column }) => column)]
+          .filter(Boolean)
+          .map((column) => [column, table?.columns.find((item) => item.name === column)?.type]),
+      );
       if (savedSheet.savedChartId)
         return updateKpiChart(
           savedSheet.savedChartId,
-          toKpiChartUpdate(savedSheet, dimension?.type),
+          toKpiChartUpdate(savedSheet, dimension?.type, dimensionTypes),
         );
-      const chart = toKpiChartCreate(savedSheet, dimension?.type);
+      const chart = toKpiChartCreate(savedSheet, dimension?.type, dimensionTypes);
       const id = /^semantic:(\d+)$/.exec(savedSheet.table)?.[1];
       return id ? createSemanticChart(Number(id), chart) : createKpiChart(chart);
     },
@@ -247,7 +253,7 @@ export function ChartSheetPage({ chartId }: { chartId?: number }) {
     }
     setFilterTarget(undefined);
     updateSheet((active) => ({
-      ...placeAxisField(active, table.name, column, shelf),
+      ...placeAxisField(active, table.name, column, shelf, field.granularity),
       semanticModelId: table.name.startsWith('semantic:') ? Number(table.name.slice(9)) : undefined,
     }));
   };

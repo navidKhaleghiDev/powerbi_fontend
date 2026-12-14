@@ -255,6 +255,7 @@ export const placeAxisField = (
   table: string,
   column: { name: string; type: string },
   shelf: AxisShelf,
+  granularity: DimensionGranularity = 'exact',
 ): Sheet => {
   const role = columnRole(column);
   const other = role === 'dimension' ? 'measure' : 'dimension';
@@ -263,14 +264,22 @@ export const placeAxisField = (
   const sameField = (left: string, right: string) =>
     left.replace(/^source\./, '') === right.replace(/^source\./, '');
 
-  if (
-    !switchingTable &&
-    sheet.transposed === transposed &&
-    (sameField(sheet[role], column.name) ||
-      (role === 'dimension' &&
-        sheet.additionalDimensions.some((item) => sameField(item.column, column.name))))
-  )
-    return sheet;
+  if (!switchingTable && sheet.transposed === transposed) {
+    if (sameField(sheet[role], column.name))
+      return role === 'dimension' && sheet.dimensionGranularity !== granularity
+        ? { ...sheet, dimensionGranularity: granularity }
+        : sheet;
+    if (
+      role === 'dimension' &&
+      sheet.additionalDimensions.some((item) => sameField(item.column, column.name))
+    )
+      return {
+        ...sheet,
+        additionalDimensions: sheet.additionalDimensions.map((item) =>
+          sameField(item.column, column.name) ? { ...item, granularity } : item,
+        ),
+      };
+  }
 
   if (
     !switchingTable &&
@@ -282,10 +291,7 @@ export const placeAxisField = (
     return {
       ...sheet,
       chart: sheet.chart === 'automatic' ? 'bar' : sheet.chart,
-      additionalDimensions: [
-        ...sheet.additionalDimensions,
-        { column: column.name, granularity: 'exact' },
-      ],
+      additionalDimensions: [...sheet.additionalDimensions, { column: column.name, granularity }],
     };
   }
 
@@ -298,7 +304,7 @@ export const placeAxisField = (
       switchingTable || sheet.transposed !== transposed || role === 'dimension'
         ? []
         : sheet.additionalDimensions,
-    ...(role === 'dimension' ? { dimensionGranularity: 'exact' as const } : {}),
+    ...(role === 'dimension' ? { dimensionGranularity: granularity } : {}),
     ...(switchingTable ? { otherField: '', measureOperator: '' as const } : {}),
     [role]: column.name,
     [other]: switchingTable || sheet.transposed !== transposed ? '' : sheet[other],

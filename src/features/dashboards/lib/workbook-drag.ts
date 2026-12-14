@@ -1,3 +1,5 @@
+import { dimensionGranularities, type DimensionGranularity } from './local-workbook';
+
 import type { DragEvent } from 'react';
 
 export const fieldType = 'netbi/field';
@@ -27,6 +29,7 @@ export const receiveDrag = (type: string, receive: (value: string) => void) => (
 export interface CatalogField {
   table: string;
   column: string;
+  granularity?: DimensionGranularity;
 }
 
 export const parseCatalogField = (value: string): CatalogField | null => {
@@ -41,7 +44,14 @@ export const parseCatalogField = (value: string): CatalogField | null => {
       typeof field.column !== 'string'
     )
       return null;
-    return { table: field.table, column: field.column };
+    return {
+      table: field.table,
+      column: field.column,
+      ...('granularity' in field &&
+      dimensionGranularities.some((value) => value === field.granularity)
+        ? { granularity: field.granularity as DimensionGranularity }
+        : {}),
+    };
   } catch {
     return null;
   }

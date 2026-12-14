@@ -50,17 +50,26 @@ export function savedWorkbookChartQuery(id: number) {
 interface SaveWorkbookChartInput {
   sheet: Sheet;
   dimensionType?: string;
+  dimensionTypes?: Record<string, string | undefined>;
   incompleteMessage: string;
 }
 
 export function useSaveWorkbookChart() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ sheet, dimensionType, incompleteMessage }: SaveWorkbookChartInput) => {
+    mutationFn: ({
+      sheet,
+      dimensionType,
+      dimensionTypes,
+      incompleteMessage,
+    }: SaveWorkbookChartInput) => {
       if (!isSheetReadyToSave(sheet)) throw new Error(incompleteMessage);
       if (sheet.savedChartId)
-        return updateKpiChart(sheet.savedChartId, toKpiChartUpdate(sheet, dimensionType));
-      const chart = toKpiChartCreate(sheet, dimensionType);
+        return updateKpiChart(
+          sheet.savedChartId,
+          toKpiChartUpdate(sheet, dimensionType, dimensionTypes),
+        );
+      const chart = toKpiChartCreate(sheet, dimensionType, dimensionTypes);
       const semanticId = /^semantic:(\d+)$/.exec(sheet.table)?.[1];
       return semanticId ? createSemanticChart(Number(semanticId), chart) : createKpiChart(chart);
     },

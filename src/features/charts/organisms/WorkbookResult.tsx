@@ -2,6 +2,9 @@ import { Chart } from '@highcharts/react';
 import { useQuery } from '@tanstack/react-query';
 import { ChartNoAxesCombined, Code2, Table2 } from 'lucide-react';
 import { useCallback, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import DateObject from 'react-date-object';
+import persian from 'react-date-object/calendars/persian';
+import persianEn from 'react-date-object/locales/persian_en';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { accessibleCategoryColors, resolveChartType } from '@/features/charts/lib/chart-design';
@@ -35,6 +38,60 @@ import { Button } from '@/shared/ui/atoms/button/button';
 import '@/shared/lib/highcharts';
 
 import type Highcharts from 'highcharts';
+
+function formatGroupedDate(
+  value: unknown,
+  granularity: string | undefined,
+  locale: string,
+): string {
+  const raw = String(value);
+  if (!granularity || granularity === 'exact' || granularity === 'day') return raw;
+  const normalized = raw.replace(/[۰-۹٠-٩]/g, (digit) =>
+    String(
+      '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit) >= 0 ? '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit) : '٠١٢٣٤٥٦٧٨٩'.indexOf(digit),
+    ),
+  );
+  const match = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[ T].*)?$/.exec(normalized);
+  if (!match) return raw;
+  const isSolar = Number(match[1]) < 1700;
+  const parsedDate = isSolar
+    ? new DateObject({
+        date: `${match[1]}/${match[2]}/${match[3]}`,
+        format: 'YYYY/MM/DD',
+        calendar: persian,
+        locale: persianEn,
+      }).toDate()
+    : new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12));
+  const date = isSolar
+    ? new Date(Date.UTC(parsedDate.getFullYear(), parsedDate.getMonth(), parsedDate.getDate(), 12))
+    : parsedDate;
+  if (Number.isNaN(date.getTime())) return raw;
+  const language = locale === 'fa' ? 'fa-IR' : 'en-US';
+  const options = { calendar: 'persian', timeZone: 'UTC' } as const;
+  const parts = new Intl.DateTimeFormat('en-US-u-ca-persian', {
+    ...options,
+    year: 'numeric',
+    month: 'numeric',
+  }).formatToParts(date);
+  const year = parts.find((part) => part.type === 'year')?.value;
+  const month = Number(parts.find((part) => part.type === 'month')?.value);
+  const localYear = year
+    ? new Intl.NumberFormat(language, { useGrouping: false }).format(Number(year))
+    : '';
+  if (granularity === 'year') return localYear || raw;
+  if (granularity === 'month')
+    return `${new Intl.DateTimeFormat(language, { ...options, month: 'long' }).format(date)} ${localYear}`;
+  if (granularity === 'quarter' && month >= 1 && month <= 12) {
+    const seasons =
+      locale === 'fa'
+        ? ['بهار', 'تابستان', 'پاییز', 'زمستان']
+        : ['Spring', 'Summer', 'Autumn', 'Winter'];
+    return `${seasons[Math.floor((month - 1) / 3)]} ${localYear}`;
+  }
+  if (granularity === 'week')
+    return new Intl.DateTimeFormat(language, { timeZone: 'UTC', weekday: 'long' }).format(date);
+  return raw;
+}
 
 const buildBarReferenceLines = (
   sheet: Sheet,
@@ -259,13 +316,16 @@ export function WorkbookResult({
   const dateDimension = Boolean(dimension && isDateColumn(dimension.type));
   const chart = resolveChartType(sheet.chart, sheet.dimension, dimension?.type);
   const textOnly = chart === 'text';
-  const selectedDimensions =
-    !textOnly && sheet.dimension
-      ? [
-          { column: sheet.dimension, granularity: sheet.dimensionGranularity },
-          ...sheet.additionalDimensions,
-        ]
-      : [];
+  const selectedDimensions = useMemo(
+    () =>
+      !textOnly && sheet.dimension
+        ? [
+            { column: sheet.dimension, granularity: sheet.dimensionGranularity },
+            ...sheet.additionalDimensions,
+          ]
+        : [],
+    [textOnly, sheet.dimension, sheet.dimensionGranularity, sheet.additionalDimensions],
+  );
   const resolvedDimensions = selectedDimensions.map((item) => ({
     ...item,
     field: table?.columns.find(({ name }) => name === normalizeField(item.column)),
@@ -291,7 +351,11 @@ export function WorkbookResult({
                   ? [
                       {
                         column: field.name,
-                        granularity: isDateColumn(field.type) ? granularity : ('exact' as const),
+                        granularity: isDateColumn(field.type)
+                          ? granularity === 'week'
+                            ? 'day'
+                            : granularity
+                          : ('exact' as const),
                       },
                     ]
                   : [],
@@ -326,9 +390,9 @@ export function WorkbookResult({
             if (typeof raw !== 'number' && (typeof raw !== 'string' || !raw.trim())) return [];
             const number = Number(raw);
             const label = !textOnly && sheet.dimension ? resolvedResult.x[index] : t('all');
-            const values = (Array.isArray(label) ? label : [label]).map((value) =>
+            const values = (Array.isArray(label) ? label : [label]).map((value, valueIndex) =>
               typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
-                ? String(value)
+                ? formatGroupedDate(value, selectedDimensions[valueIndex]?.granularity, locale)
                 : t('blankValue'),
             );
             return Number.isFinite(number)
@@ -343,7 +407,7 @@ export function WorkbookResult({
               : [];
           })
         : [],
-    [resolvedResult, sheet.dimension, textOnly, t],
+    [resolvedResult, sheet.dimension, selectedDimensions, textOnly, t, locale],
   );
   const { maxValue, maxIndex, minValue, minIndex } = useMemo(
     () =>
@@ -452,6 +516,13 @@ export function WorkbookResult({
         column: measure.name,
       })
     : t('countRows');
+  const selectRawValue = (label: string) => {
+    if (rows.filter((row) => row.label === label).length !== 1) return;
+    const index = rows.findIndex((row) => row.label === label);
+    const raw = index >= 0 ? resolvedResult?.x[Number(rows[index].id.split(':')[0])] : undefined;
+    if (typeof raw === 'string' || typeof raw === 'number' || typeof raw === 'boolean')
+      onSelectValue?.(String(raw));
+  };
   const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
   const percentageFormat = new Intl.NumberFormat(locale, {
     style: 'percent',
@@ -487,8 +558,11 @@ export function WorkbookResult({
         <tbody>
           {resolvedResult?.y.map((rowValue, index) => {
             const rawLabel = !textOnly && sheet.dimension ? resolvedResult.x[index] : t('all');
-            const values = (Array.isArray(rawLabel) ? rawLabel : [rawLabel]).map((value) =>
-              value == null ? t('blankValue') : String(value),
+            const values = (Array.isArray(rawLabel) ? rawLabel : [rawLabel]).map(
+              (value, valueIndex) =>
+                value == null
+                  ? t('blankValue')
+                  : formatGroupedDate(value, selectedDimensions[valueIndex]?.granularity, locale),
             );
             const number = rowValue == null || rowValue === '' ? null : Number(rowValue);
             const rowIdentity = JSON.stringify([rawLabel, rowValue]);
@@ -808,7 +882,7 @@ export function WorkbookResult({
           events: {
             click() {
               if (!['pie', 'donut'].includes(chart))
-                onSelectValue?.(String(this.name ?? this.category ?? ''));
+                selectRawValue(String(this.name ?? this.category ?? ''));
             },
           },
         },
@@ -926,7 +1000,7 @@ export function WorkbookResult({
           events: {
             click() {
               onEdit?.({ selectedPieSlice: this.name });
-              onSelectValue?.(String(this.name ?? this.category ?? ''));
+              selectRawValue(String(this.name ?? this.category ?? ''));
             },
           },
         },

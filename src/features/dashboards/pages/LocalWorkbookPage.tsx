@@ -234,7 +234,7 @@ export function LocalWorkbookPage({
     }
     setFilterTarget(undefined);
     updateSheetTable(sheet.id, (active) => ({
-      ...placeAxisField(active, table.name, column, shelf),
+      ...placeAxisField(active, table.name, column, shelf, field.granularity),
       semanticModelId: table.name.startsWith('semantic:') ? Number(table.name.slice(9)) : undefined,
     }));
   };
@@ -415,6 +415,14 @@ export function LocalWorkbookPage({
               {
                 sheet,
                 dimensionType: dimension?.type,
+                dimensionTypes: Object.fromEntries(
+                  [sheet.dimension, ...sheet.additionalDimensions.map(({ column }) => column)]
+                    .filter(Boolean)
+                    .map((column) => [
+                      column,
+                      findTable(sheet.table)?.columns.find((item) => item.name === column)?.type,
+                    ]),
+                ),
                 incompleteMessage: t('chartSaveIncomplete'),
               },
               {

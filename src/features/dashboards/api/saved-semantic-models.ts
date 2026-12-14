@@ -1,4 +1,13 @@
 import {
+  normalizeKpiDimensions,
+  toKpiQueryPayload,
+  type KpiChart,
+  type KpiChartCreate,
+  type KpiQuery,
+  type KpiResult,
+  type KpiTable,
+} from '@/features/kpis/api/kpi-api';
+import {
   API_KPIS_SEMANTIC_MODELS_ID_AVAILABLE_TABLES,
   API_KPIS_SEMANTIC_MODELS_ID_QUERY,
   API_KPIS_SEMANTIC_MODELS_ID_CREATE_CHART,
@@ -7,14 +16,6 @@ import {
   API_KPIS_SEMANTIC_MODELS_LIST,
 } from '@/shared/network/endpoints';
 import { http } from '@/shared/network/http/http';
-
-import type {
-  KpiChart,
-  KpiChartCreate,
-  KpiQuery,
-  KpiResult,
-  KpiTable,
-} from '@/features/kpis/api/kpi-api';
 
 export type SavedSemanticModel = { id: number; title: string; description?: string };
 
@@ -62,13 +63,18 @@ export const querySemanticModel = async (
   query: Omit<KpiQuery, 'table_name'>,
   signal?: AbortSignal,
 ): Promise<KpiResult> => {
+  const { dimensions } = toKpiQueryPayload(query);
   const result = await http.post<KpiResult>(
     API_KPIS_SEMANTIC_MODELS_ID_QUERY(id),
     {
-      dimensions: query.dimensions.map((dimension) => ({
-        ...dimension,
-        column: semanticFieldName(dimension.column, 0),
-      })),
+      ...(dimensions
+        ? {
+            dimensions: normalizeKpiDimensions(dimensions).map((dimension) => ({
+              ...dimension,
+              column: semanticFieldName(dimension.column, 0),
+            })),
+          }
+        : {}),
       ...(query.measure ? { measure: semanticFieldName(query.measure, 0) } : {}),
       ...(query.measure && query.aggregation === 'sum' && query.operator && query.other_field
         ? { operator: query.operator, other_field: semanticFieldName(query.other_field, 0) }

@@ -24,9 +24,6 @@ import {
   barChartVariants,
   chartPickerTypes,
   circularChartVariants,
-  dimensionGranularities,
-  granularityLabels,
-  isDateColumn,
   type Chart,
   type Sheet,
   type WorkbookFilter,
@@ -118,27 +115,6 @@ export function WorkbookSheetSettings({
           })}
         </div>
       </div>
-      {displayChart !== 'text' && dimensionType && isDateColumn(dimensionType) && (
-        <label>
-          {t('dateGrouping')}
-          <SelectField
-            value={sheet.dimensionGranularity}
-            onValueChange={(value) => {
-              const dimensionGranularity = dimensionGranularities.find((item) => item === value);
-              if (dimensionGranularity) onEdit({ dimensionGranularity });
-            }}
-          >
-            {dimensionGranularities.map((value) => (
-              <SelectOption key={value} value={value}>
-                {t(granularityLabels[value])}
-              </SelectOption>
-            ))}
-          </SelectField>
-          {['month', 'quarter', 'year'].includes(sheet.dimensionGranularity) && (
-            <small>{t('gregorianGroupingHint')}</small>
-          )}
-        </label>
-      )}
       <fieldset
         className="nb-workbook-appearance nb-workbook-chart-config"
         aria-label={t('chartAppearance')}

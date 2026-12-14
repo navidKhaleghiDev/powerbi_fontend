@@ -81,9 +81,9 @@ export function OverviewDashboardCard({ dashboard }: OverviewDashboardCardProps)
         }
         onEdit={() =>
           void navigate({
-            to: '/$locale/reports/dashboard/$dashboardId',
-            params: { locale, dashboardId: String(dashboard.id) },
-            search: { edit: true },
+            to: '/$locale/reports/dashboard/new',
+            params: { locale },
+            search: { dashboardId: dashboard.id },
           })
         }
         onDelete={() => setDeleteOpen(true)}

@@ -190,7 +190,7 @@ export interface KpiFilter {
 }
 export interface KpiDimension {
   column: string;
-  granularity: DimensionGranularity;
+  granularity?: DimensionGranularity;
 }
 export interface KpiQuery {
   table_name: string;
@@ -217,14 +217,15 @@ export interface KpiChartCreate extends KpiQuery {
   };
 }
 export type KpiChartUpdate = Omit<KpiChartCreate, 'table_name'>;
-export interface KpiChart extends KpiChartCreate {
+export type KpiChart = Omit<KpiChartCreate, 'dimensions'> & {
   id: number;
+  dimensions?: KpiDimension[];
   dimension?: string;
   dimension_granularity?: DimensionGranularity;
   semantic_model?: number | null;
   dashboards?: { id: number; title: string }[];
   chart_filters?: KpiChartFilter[];
-}
+};
 export interface KpiChartFilter {
   id: number;
   title: string;
@@ -264,6 +265,27 @@ export interface KpiResult {
 
 const postJson = <T>(endpoint: string, body: unknown, signal?: AbortSignal): Promise<T> =>
   http.post<T>(endpoint, body, { signal });
+export const normalizeKpiDimensions = (dimensions: KpiDimension[]): KpiDimension[] => {
+  const seenColumns = new Set<string>();
+  return dimensions.flatMap(({ column, granularity }) => {
+    if (!column || seenColumns.has(column)) return [];
+    seenColumns.add(column);
+    return [{ column, granularity: granularity ?? 'exact' }];
+  });
+};
+export const toKpiQueryPayload = <T extends { dimensions: KpiDimension[] }>(query: T) => {
+  const {
+    dimensions,
+    dimension: _legacyDimension,
+    dimension_granularity: _legacyGranularity,
+    ...fields
+  } = query as T & { dimension?: unknown; dimension_granularity?: unknown };
+  const normalizedDimensions = normalizeKpiDimensions(dimensions);
+  return {
+    ...fields,
+    ...(normalizedDimensions.length ? { dimensions: normalizedDimensions } : {}),
+  };
+};
 const assertKpiResult = (result: KpiResult): KpiResult => {
   if (!result.success) throw new Error(result.message || 'KPI query failed');
   if (!Array.isArray(result.x) || !Array.isArray(result.y))
@@ -296,7 +318,7 @@ export const getKpiAvailableTables = async (signal?: AbortSignal): Promise<KpiTa
   return payload.tables;
 };
 export const queryKpi = async (query: KpiQuery, signal?: AbortSignal): Promise<KpiResult> =>
-  assertKpiResult(await postJson<KpiResult>(API_KPIS_QUERY, query, signal));
+  assertKpiResult(await postJson<KpiResult>(API_KPIS_QUERY, toKpiQueryPayload(query), signal));
 export const getKpiChart = async (
   id: number,
   signal?: AbortSignal,
@@ -330,9 +352,9 @@ export const querySavedKpiChart = async (
   signal?: AbortSignal,
 ): Promise<KpiResult> => (await getKpiChart(id, signal)).query;
 export const createKpiChart = (chart: KpiChartCreate): Promise<KpiChart> =>
-  postJson(API_KPIS_CREATE_CHART, chart);
+  postJson(API_KPIS_CREATE_CHART, toKpiQueryPayload(chart));
 export const updateKpiChart = (id: number, chart: KpiChartUpdate): Promise<KpiChart> =>
-  http.put<KpiChart>(API_KPIS_CHARTS_ID_UPDATE(id), chart);
+  http.put<KpiChart>(API_KPIS_CHARTS_ID_UPDATE(id), toKpiQueryPayload(chart));
 export const listKpiCharts = async (
   signal?: AbortSignal,
 ): Promise<{ id: number; title: string; description: string | null; dashboards: number[] }[]> =>

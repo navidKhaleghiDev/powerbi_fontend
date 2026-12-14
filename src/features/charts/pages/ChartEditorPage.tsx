@@ -204,6 +204,7 @@ export function ChartEditorPage({
                   value={sheet[field]}
                   kind={field}
                   aggregation={sheet.aggregation}
+                  dimensionType={field === 'dimension' ? dimensionType : undefined}
                   sheet={sheet}
                   onEdit={onEdit}
                   onAssign={onAssignColumn}

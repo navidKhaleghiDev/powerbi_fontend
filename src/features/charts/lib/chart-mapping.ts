@@ -13,7 +13,11 @@ import { resolveChartType } from './chart-design';
 
 import type { KpiChart, KpiChartCreate, KpiChartUpdate } from '@/features/kpis/api/kpi-api';
 
-export const toKpiChartCreate = (sheet: Sheet, dimensionType?: string): KpiChartCreate => {
+export const toKpiChartCreate = (
+  sheet: Sheet,
+  dimensionType?: string,
+  dimensionTypes: Record<string, string | undefined> = {},
+): KpiChartCreate => {
   const info = parseChartInfo(sheet.infoJson);
   if (!info) throw new Error('Chart settings must contain valid JSON');
 
@@ -29,17 +33,21 @@ export const toKpiChartCreate = (sheet: Sheet, dimensionType?: string): KpiChart
             ? 'number'
             : 'bar';
   const textOnly = resolvedChart === 'text';
-  const dateDimension = sheet.dimension && dimensionType && isDateColumn(dimensionType);
-  const dimensions = sheet.dimension
-    ? [
-        {
-          column: sheet.dimension,
-          granularity:
-            dimensionType && !dateDimension ? ('exact' as const) : sheet.dimensionGranularity,
-        },
-      ]
-    : [];
-  if (sheet.dimension) dimensions.push(...sheet.additionalDimensions);
+  const dimensions = [
+    ...(sheet.dimension
+      ? [{ column: sheet.dimension, granularity: sheet.dimensionGranularity }]
+      : []),
+    ...(sheet.dimension ? sheet.additionalDimensions : []),
+  ].map((dimension) => {
+    const type =
+      dimension.column === sheet.dimension
+        ? (dimensionType ?? dimensionTypes[dimension.column])
+        : dimensionTypes[dimension.column];
+    return {
+      ...dimension,
+      granularity: type && !isDateColumn(type) ? ('exact' as const) : dimension.granularity,
+    };
+  });
 
   return {
     title: (sheet.widgetTitle || sheet.name).trim(),
@@ -81,8 +89,16 @@ export const toKpiChartCreate = (sheet: Sheet, dimensionType?: string): KpiChart
   };
 };
 
-export const toKpiChartUpdate = (sheet: Sheet, dimensionType?: string): KpiChartUpdate => {
-  const { table_name: _tableName, ...chart } = toKpiChartCreate(sheet, dimensionType);
+export const toKpiChartUpdate = (
+  sheet: Sheet,
+  dimensionType?: string,
+  dimensionTypes?: Record<string, string | undefined>,
+): KpiChartUpdate => {
+  const { table_name: _tableName, ...chart } = toKpiChartCreate(
+    sheet,
+    dimensionType,
+    dimensionTypes,
+  );
   return chart;
 };
 
@@ -114,7 +130,11 @@ export const toChartSheet = (chart: KpiChart, id: string): Sheet => {
     dimension: chart.dimensions?.[0]?.column ?? chart.dimension ?? '',
     dimensionGranularity:
       chart.dimensions?.[0]?.granularity ?? chart.dimension_granularity ?? 'exact',
-    additionalDimensions: chart.dimensions?.slice(1) ?? [],
+    additionalDimensions:
+      chart.dimensions?.slice(1).map((dimension) => ({
+        ...dimension,
+        granularity: dimension.granularity ?? 'exact',
+      })) ?? [],
     measure: chart.measure ?? '',
     otherField: chart.other_field ?? '',
     measureOperator: chart.operator ?? '',
