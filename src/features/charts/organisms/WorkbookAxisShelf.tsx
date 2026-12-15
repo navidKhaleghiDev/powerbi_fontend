@@ -26,6 +26,8 @@ import { getMartColumns, type KpiAggregation } from '@/features/kpis/api/kpi-api
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Input } from '@/shared/ui/atoms/input/input';
 
+import { getColumnDisplayName } from '../lib/column-display-name';
+
 interface WorkbookAxisShelfProps {
   shelf: AxisShelf;
   value: string;
@@ -67,7 +69,7 @@ export function WorkbookAxisShelf({
             await getSemanticModelTables(Number(semanticId), signal),
           ).columns
         : (await getMartColumns(sheet.table, signal)).columns,
-    enabled: Boolean(sheet.table) && (kind === 'dimension' || aggregation === 'sum'),
+    enabled: Boolean(sheet.table),
     retry: false,
     meta: { errorPresentation: 'inline' },
   });
@@ -75,6 +77,12 @@ export function WorkbookAxisShelf({
   const primaryDate =
     kind === 'dimension' &&
     isDateColumn(dimensionType ?? fields.data?.find((field) => field.name === value)?.type ?? '');
+
+  const columns = fields.data ?? [];
+
+  const displayName = getColumnDisplayName(value, columns);
+
+  const otherFieldDisplayName = getColumnDisplayName(sheet.otherField, columns);
 
   return (
     <div
@@ -137,11 +145,13 @@ export function WorkbookAxisShelf({
                 className="nb-workbook-axis-field-trigger"
                 aria-label={
                   primaryDate
-                    ? `${value}: ${t('dateGrouping')}`
-                    : t('fieldAggregation', { field: value })
+                    ? `${displayName}: ${t('dateGrouping')}`
+                    : t('fieldAggregation', {
+                        field: displayName,
+                      })
                 }
               >
-                <bdi title={value}>{value}</bdi>
+                <bdi title={value}>{displayName}</bdi>
                 <ChevronDown size={12} aria-hidden />
               </Button>
             </DropdownMenu.Trigger>
@@ -254,7 +264,7 @@ export function WorkbookAxisShelf({
                       className="nb-workbook-other-field-trigger"
                       aria-label={t('measureOtherField')}
                     >
-                      <bdi>{sheet.otherField || t('measureChooseField')}</bdi>
+                      <bdi>{otherFieldDisplayName || t('measureChooseField')}</bdi>
                       <ChevronDown size={12} aria-hidden />
                     </Button>
                   </DropdownMenu.Trigger>
@@ -304,7 +314,7 @@ export function WorkbookAxisShelf({
                             ) : (
                               <span />
                             )}
-                            <bdi>{column.name}</bdi>
+                            <bdi>{column.display_name?.trim() || column.name}</bdi>
                           </DropdownMenu.Item>
                         ))}
                       {fields.isError && <small role="alert">{t('catalogUnavailable')}</small>}
@@ -341,7 +351,9 @@ export function WorkbookAxisShelf({
         sheet.chart !== 'text' &&
         sheet.additionalDimensions.map((item) => (
           <span className="nb-workbook-axis-pill" data-kind="dimension" key={item.column}>
-            <bdi title={item.column}>{item.column}</bdi>
+            <bdi title={getColumnDisplayName(item.column, columns)}>
+              {getColumnDisplayName(item.column, columns)}
+            </bdi>
             <Button
               type="button"
               variant="ghost"

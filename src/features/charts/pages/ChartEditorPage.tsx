@@ -1,4 +1,3 @@
-import { ArrowLeft, Save, Trash2 } from 'lucide-react';
 import { useId, useRef, useState, type CSSProperties } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
@@ -16,8 +15,8 @@ import {
   type Sheet,
   type WorkbookFilter,
 } from '@/features/dashboards/lib/local-workbook';
-import { Button } from '@/shared/ui/atoms/button/button';
-import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
+
+import { ChartEditorHeader } from '../organisms/ChartEditorPageHeader';
 
 import type { CatalogField } from '@/features/dashboards/lib/workbook-drag';
 import type { KpiAggregation } from '@/features/kpis/api/kpi-api';
@@ -32,11 +31,15 @@ interface Props {
   saveMessage: string;
   saveMessageIsError: boolean;
   deleteError?: string;
+
   onBack: () => void;
   onSave: () => void;
   onDelete: (onSuccess: () => void) => void;
+
   onAssignColumn: (field: CatalogField, shelf: AxisShelf | 'filters') => void;
+
   onAggregationChange: (field: 'dimension' | 'measure', aggregation: KpiAggregation) => void;
+
   onClearAxis: (field: 'dimension' | 'measure') => void;
   onEdit: (patch: Partial<Sheet>) => void;
   onConfigureFilter: (condition: WorkbookFilter) => void;
@@ -71,73 +74,36 @@ export function ChartEditorPage({
 }: Props) {
   const t = useTranslations('localWorkbook');
   const locale = useLocale();
-  const [confirmDelete, setConfirmDelete] = useState(false);
+
   const [attemptedSave, setAttemptedSave] = useState(false);
+  const [catalogWidth, setCatalogWidth] = useState(240);
+
   const nameInput = useRef<HTMLInputElement>(null);
   const nameErrorId = useId();
-  const nameInvalid = attemptedSave && !sheet.widgetTitle.trim();
-  const [catalogWidth, setCatalogWidth] = useState(240);
+
+  const isNameEmpty = !sheet.widgetTitle.trim();
+  const nameInvalid = attemptedSave && isNameEmpty;
+
   const preferredSemanticModelId = /^semantic:(\d+)$/.exec(sheet.table)?.[1];
 
   return (
     <>
-      <div className="flex min-h-14 items-center justify-between gap-3 border-b border-[#dce5ef] bg-[#f8fafc]! px-5 py-2 text-[#17243b]! max-[620px]:flex-wrap">
-        <Button type="button" variant="ghost" onClick={onBack}>
-          <ArrowLeft size={18} className="rtl:scale-x-[-1]" aria-hidden />
-          {locale === 'fa' ? 'بازگشت' : 'Back'}
-        </Button>
-        <div className="flex flex-wrap items-center justify-end gap-2.5 max-[620px]:gap-1.5">
-          {attemptedSave && !canSave && !nameInvalid && (
-            <span role="alert" className="max-w-96 text-xs text-[#52627a]">
-              {t('chartSaveIncomplete')}
-            </span>
-          )}
-          {saveMessage && (
-            <span
-              role={saveMessageIsError ? 'alert' : 'status'}
-              className="max-w-96 text-xs text-[#52627a]"
-            >
-              {saveMessage}
-            </span>
-          )}
-          <Button
-            type="button"
-            variant="outline"
-            className="rounded-lg! border-[#e4b7b7]! bg-white! px-3.5! py-2! text-[#b4233e]!"
-            disabled={!sheet.savedChartId || saving || deleting}
-            title={sheet.savedChartId ? t('deleteSavedChart') : t('noSavedChart')}
-            onClick={() => setConfirmDelete(true)}
-          >
-            <Trash2 size={16} aria-hidden />
-            {t('deleteSavedChart')}
-          </Button>
-          <Button
-            type="button"
-            className="rounded-lg! border-[#2647b1]! bg-[#2647b1]! px-3.5! py-2! text-white! hover:bg-[#1c3d9b]! disabled:opacity-60!"
-            disabled={saving || deleting}
-            title={
-              sheet.savedChartId
-                ? t('updateChart')
-                : canSave
-                  ? t('saveChart')
-                  : !sheet.widgetTitle.trim()
-                    ? t('chartNameRequired')
-                    : t('chartSaveIncomplete')
-            }
-            onClick={() => {
-              setAttemptedSave(true);
-              if (!sheet.widgetTitle.trim()) {
-                nameInput.current?.focus();
-                return;
-              }
-              if (canSave) onSave();
-            }}
-          >
-            <Save size={16} aria-hidden />
-            {t(sheet.savedChartId ? 'updateChart' : 'saveChart')}
-          </Button>
-        </div>
-      </div>
+      <ChartEditorHeader
+        hasSavedChart={Boolean(sheet.savedChartId)}
+        canSave={canSave}
+        nameInvalid={isNameEmpty}
+        saving={saving}
+        deleting={deleting}
+        saveMessage={saveMessage}
+        saveMessageIsError={saveMessageIsError}
+        deleteError={deleteError}
+        onBack={onBack}
+        onSave={onSave}
+        onDelete={onDelete}
+        onValidate={() => setAttemptedSave(true)}
+        onFocusName={() => nameInput.current?.focus()}
+      />
+
       <div className="nb-workbook-stage">
         <div
           className="nb-workbook-body nb-workbook-sheet"
@@ -153,6 +119,7 @@ export function ChartEditorPage({
             }
             onColumnPick={onAssignColumn}
           />
+
           <div
             className="nb-catalog-resizer"
             role="separator"
@@ -165,7 +132,9 @@ export function ChartEditorPage({
             onKeyDown={(event) => {
               if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
                 event.preventDefault();
+
                 const direction = locale === 'fa' ? -1 : 1;
+
                 setCatalogWidth((width) =>
                   Math.max(
                     180,
@@ -176,27 +145,33 @@ export function ChartEditorPage({
             }}
             onPointerDown={(event) => {
               event.currentTarget.setPointerCapture(event.pointerId);
+
               const start = event.clientX;
               const width = catalogWidth;
               const direction = locale === 'fa' ? -1 : 1;
               const target = event.currentTarget;
+
               const move = (e: PointerEvent) =>
                 setCatalogWidth(
                   Math.max(180, Math.min(460, width + (e.clientX - start) * direction)),
                 );
+
               const stop = () => {
                 target.removeEventListener('pointermove', move);
                 target.removeEventListener('pointerup', stop);
                 target.removeEventListener('pointercancel', stop);
               };
+
               target.addEventListener('pointermove', move);
               target.addEventListener('pointerup', stop);
               target.addEventListener('pointercancel', stop);
             }}
           />
+
           <div className="nb-workbook-content">
             {(['columns', 'rows'] as const).map((shelf) => {
               const field = axisField(sheet, shelf);
+
               return (
                 <WorkbookAxisShelf
                   key={shelf}
@@ -210,10 +185,15 @@ export function ChartEditorPage({
                   onAssign={onAssignColumn}
                   onAggregationChange={(aggregation) => onAggregationChange(field, aggregation)}
                   onClear={() => onClearAxis(field)}
-                  onSwap={() => onEdit({ transposed: !sheet.transposed })}
+                  onSwap={() =>
+                    onEdit({
+                      transposed: !sheet.transposed,
+                    })
+                  }
                 />
               );
             })}
+
             <WorkbookFilterShelf
               key={sheet.id}
               filters={sheet.filters}
@@ -225,6 +205,7 @@ export function ChartEditorPage({
               onCancel={onCancelFilter}
               onRemove={onRemoveFilter}
             />
+
             <WorkbookSheetSettings sheet={sheet} dimensionType={dimensionType} onEdit={onEdit} />
             <div className="nb-workbook-plot">
               <WorkbookResult
@@ -245,9 +226,13 @@ export function ChartEditorPage({
                       dir={locale === 'fa' ? 'rtl' : 'ltr'}
                       className="min-h-9 w-full max-w-110 rounded-md border border-transparent bg-transparent px-2 py-1 text-[19px] font-bold text-[#17243b] outline-none placeholder:font-normal placeholder:text-[#788aa3] hover:border-[#b7ccec] hover:bg-white focus-visible:border-[#b7ccec] focus-visible:bg-white aria-invalid:border-[#dc3545] aria-invalid:bg-[#fff7f7] aria-invalid:shadow-[0_0_0_1px_#dc3545]"
                       onChange={(event) =>
-                        onEdit({ name: event.target.value, widgetTitle: event.target.value })
+                        onEdit({
+                          name: event.target.value,
+                          widgetTitle: event.target.value,
+                        })
                       }
                     />
+
                     {nameInvalid && (
                       <p
                         id={nameErrorId}
@@ -264,28 +249,6 @@ export function ChartEditorPage({
           </div>
         </div>
       </div>
-      <Dialog
-        open={confirmDelete && Boolean(sheet.savedChartId)}
-        onClose={() => setConfirmDelete(false)}
-      >
-        <header>
-          <DialogTitle>{t('deleteSavedChart')}</DialogTitle>
-        </header>
-        <p>{t('confirmDeleteSavedChart')}</p>
-        <footer className="app-confirm-actions">
-          <Button type="button" variant="outline" onClick={() => setConfirmDelete(false)}>
-            {locale === 'fa' ? 'انصراف' : 'Cancel'}
-          </Button>
-          <Button
-            type="button"
-            disabled={deleting}
-            onClick={() => onDelete(() => setConfirmDelete(false))}
-          >
-            {locale === 'fa' ? 'حذف' : 'Delete'}
-          </Button>
-        </footer>
-        {deleteError && <p role="alert">{deleteError}</p>}
-      </Dialog>
     </>
   );
 }
