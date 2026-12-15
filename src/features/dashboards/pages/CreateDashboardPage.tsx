@@ -16,6 +16,8 @@ import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { invalidateQueries } from '@/app/query-client';
+import { toChartSheet } from '@/features/charts/lib/chart-mapping';
+import { WorkbookResult } from '@/features/charts/organisms/WorkbookResult';
 import { KEY_DASHBOARDS } from '@/features/dashboards/api/dashboard-api';
 import { defaultWorkbook } from '@/features/dashboards/lib/local-workbook';
 import { readWorkbook, saveWorkbook } from '@/features/dashboards/lib/workbook-storage';
@@ -38,7 +40,6 @@ import {
   KEY_KPI_SHEETS,
 } from '@/features/kpis/api/query-keys';
 import { DashboardFilterControls } from '@/features/kpis/organisms/ChartFilterControls';
-import { KpiResultView } from '@/features/kpis/organisms/KpiResultView';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Input } from '@/shared/ui/atoms/input/input';
 import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
@@ -197,7 +198,13 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
               filters: chart.filters,
               title: edit.title.trim() || chart.title,
               description: chart.description ?? '',
-              info: { ...chart.info, chart_type: edit.type },
+              info: {
+                ...chart.info,
+                chart_type: edit.type,
+                ...(edit.type !== (chart.info?.chart_type ?? chart.info?.type ?? 'bar')
+                  ? { editor_chart_type: edit.type === 'number' ? 'text' : edit.type }
+                  : {}),
+              },
             });
             targetChartId = createdChart.id;
             dashboardChartIds[chartId] = targetChartId;
@@ -250,7 +257,13 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
               filters: chart.filters,
               title: edit.title.trim() || chart.title,
               description: chart.description ?? '',
-              info: { ...chart.info, chart_type: edit.type },
+              info: {
+                ...chart.info,
+                chart_type: edit.type,
+                ...(edit.type !== (chart.info?.chart_type ?? chart.info?.type ?? 'bar')
+                  ? { editor_chart_type: edit.type === 'number' ? 'text' : edit.type }
+                  : {}),
+              },
             });
             dashboardChartId = createdChart.id;
             dashboardChartIds[chartId] = dashboardChartId;
@@ -351,7 +364,7 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
   const activeWidgetEdit = activeWidgetChart
     ? (draftWidgetEdits[activeWidgetChart.id] ?? {
         title: activeWidgetChart.title,
-        type: activeWidgetChart.info?.chart_type ?? 'bar',
+        type: activeWidgetChart.info?.chart_type ?? activeWidgetChart.info?.type ?? 'bar',
       })
     : undefined;
   const chartTypeOptions: KpiChartType[] = ['bar', 'line', 'pie', 'table', 'number'];
@@ -454,7 +467,10 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
                     const visibleResult = filteredCharts[detailIndex]?.data?.query ?? result;
                     const chartTitle = chart ? (widgetEdits[chart.id]?.title ?? chart.title) : '';
                     const chartType = chart
-                      ? (widgetEdits[chart.id]?.type ?? chart.info?.chart_type ?? 'bar')
+                      ? (widgetEdits[chart.id]?.type ??
+                        chart.info?.chart_type ??
+                        chart.info?.type ??
+                        'bar')
                       : 'bar';
                     const size = chart ? widgetSizes[chart.id] : undefined;
                     const widgetWidth = size?.width ?? 2;
@@ -559,10 +575,16 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
                           </div>
                         </header>
                         <div className="nb-dashboard-builder-chart-preview">
-                          <KpiResultView
-                            result={visibleResult}
-                            title={chartTitle}
-                            kind={chartType}
+                          <WorkbookResult
+                            sheet={{
+                              ...toChartSheet(chart, `builder-chart-${chart.id}`),
+                              ...(widgetEdits[chart.id]?.type &&
+                              chartType !== (chart.info?.chart_type ?? chart.info?.type ?? 'bar')
+                                ? { chart: chartType === 'number' ? 'text' : chartType }
+                                : {}),
+                              widgetTitle: chartTitle,
+                            }}
+                            queryResult={visibleResult}
                             dashboard
                           />
                         </div>

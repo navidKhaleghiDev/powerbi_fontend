@@ -1,4 +1,5 @@
 import { Chart } from '@highcharts/react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { formatExactValue } from '@/shared/lib/format-exact-value';
@@ -40,6 +41,17 @@ export function WarehouseChart({
   categoryColors,
   onSelectValue,
 }: Props) {
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const [canvasHeight, setCanvasHeight] = useState(0);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!dashboard || !canvas) return;
+    const observer = new ResizeObserver(([entry]) => {
+      setCanvasHeight(Math.round(entry.contentRect.height));
+    });
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, [dashboard]);
   const locale = useLocale();
   const t = useTranslations('studio');
   const tokens = dashboard
@@ -84,7 +96,7 @@ export function WarehouseChart({
       type: seriesType,
       polar: kind === 'radar',
       backgroundColor: dashboard ? '#ffffff' : 'transparent',
-      height: dashboard ? 280 : 360,
+      height: dashboard ? canvasHeight || 180 : 360,
       spacing: [12, 12, 12, 12],
       animation: false,
       style: { fontFamily: 'inherit' },
@@ -157,8 +169,25 @@ export function WarehouseChart({
         borderWidth: 3,
         borderColor: tokens.surface,
         borderRadius: 5,
-        dataLabels: { enabled: dashboard, format: '{point.name}: {point.y}' },
+        dataLabels: {
+          enabled: dashboard,
+          formatter() {
+            return `${this.name}: ${compact.format(this.y ?? 0)}`;
+          },
+        },
       },
+    },
+    responsive: {
+      rules: [
+        {
+          condition: { maxWidth: 400 },
+          chartOptions: {
+            chart: { spacing: [8, 8, 8, 8] },
+            plotOptions: { pie: { dataLabels: { distance: 8, style: { fontSize: '9px' } } } },
+            xAxis: { labels: { autoRotation: [-45] } },
+          },
+        },
+      ],
     },
     series:
       kind === 'heatmap'
@@ -177,8 +206,9 @@ export function WarehouseChart({
   };
 
   return (
-    <div className="space-y-4">
+    <div className={dashboard ? 'dashboard-warehouse-chart' : 'space-y-4'}>
       <div
+        ref={canvasRef}
         className="workspace-chart-canvas relative w-full min-w-0"
         role="img"
         aria-label={title}

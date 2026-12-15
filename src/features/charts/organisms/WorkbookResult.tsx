@@ -618,9 +618,9 @@ export function WorkbookResult({
   const horizontal = sheet.transposed;
   const lineValueDataLabels: Highcharts.DataLabelsOptions = {
     enabled: sheet.showValues,
-    allowOverlap: true,
-    crop: false,
-    overflow: 'allow',
+    allowOverlap: !dashboard,
+    crop: dashboard,
+    overflow: dashboard ? 'justify' : 'allow',
     padding: 2,
     y: -8,
     style: {
@@ -630,7 +630,11 @@ export function WorkbookResult({
       textOutline: '2px #ffffff',
     },
     formatter() {
-      return formatExactValue(this.y, locale);
+      return dashboard && this.y != null
+        ? new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(
+            this.y,
+          )
+        : formatExactValue(this.y, locale);
     },
   };
   const seriesType = isRadialCircularChart
@@ -890,7 +894,12 @@ export function WorkbookResult({
           enabled: sheet.showValues && (chart !== 'bar' || isStackedBar),
           formatter() {
             if (isPercentBar) return percentageFormat.format((this.percentage ?? 0) / 100);
-            return formatExactValue(this.y, locale);
+            return dashboard && this.y != null
+              ? new Intl.NumberFormat(locale, {
+                  notation: 'compact',
+                  maximumFractionDigits: 1,
+                }).format(this.y)
+              : formatExactValue(this.y, locale);
           },
         },
       },
