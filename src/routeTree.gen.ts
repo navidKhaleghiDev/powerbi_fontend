@@ -15,6 +15,7 @@ import { Route as LocaleIndexRouteImport } from './routes/$locale/index'
 import { Route as LocaleCdcRouteRouteImport } from './routes/$locale/cdc/route'
 import { Route as LocaleCdcConnectionsRouteRouteImport } from './routes/$locale/cdc-connections/route'
 import { Route as LocaleDatasourceRouteRouteImport } from './routes/$locale/datasource/route'
+import { Route as LocaleKpiRouteRouteImport } from './routes/$locale/kpi/route'
 import { Route as LocaleLoginRouteRouteImport } from './routes/$locale/login/route'
 import { Route as LocaleReportsRouteRouteImport } from './routes/$locale/reports/route'
 import { Route as LocaleUsersRouteRouteImport } from './routes/$locale/users/route'
@@ -24,6 +25,9 @@ import { Route as LocaleCdcConnectionRouteRouteImport } from './routes/$locale/c
 import { Route as LocaleDatasourceIndexRouteImport } from './routes/$locale/datasource/index'
 import { Route as LocaleDatasourceMartRouteRouteImport } from './routes/$locale/datasource/mart/route'
 import { Route as LocaleDatasourceSemanticLayerRouteRouteImport } from './routes/$locale/datasource/semantic-layer/route'
+import { Route as LocaleKpiIndexRouteImport } from './routes/$locale/kpi/index'
+import { Route as LocaleKpiKpiIdRouteImport } from './routes/$locale/kpi/$kpiId'
+import { Route as LocaleKpiNewRouteRouteImport } from './routes/$locale/kpi/new/route'
 import { Route as LocaleReportsIndexRouteImport } from './routes/$locale/reports/index'
 import { Route as LocaleReportsDashboardRouteRouteImport } from './routes/$locale/reports/dashboard/route'
 import { Route as LocaleReportsDashboardsRouteImport } from './routes/$locale/reports/dashboards'
@@ -37,6 +41,9 @@ import { Route as LocaleDatasourceMartIndexRouteImport } from './routes/$locale/
 import { Route as LocaleDatasourceMartMartIdRouteImport } from './routes/$locale/datasource/mart/$martId'
 import { Route as LocaleDatasourceSemanticLayerIndexRouteImport } from './routes/$locale/datasource/semantic-layer/index'
 import { Route as LocaleDatasourceSemanticLayerSemanticModelIdRouteImport } from './routes/$locale/datasource/semantic-layer/$semanticModelId'
+import { Route as LocaleKpiNewIndexRouteImport } from './routes/$locale/kpi/new/index'
+import { Route as LocaleKpiNewDataRouteImport } from './routes/$locale/kpi/new/data'
+import { Route as LocaleKpiNewReviewRouteImport } from './routes/$locale/kpi/new/review'
 import { Route as LocaleReportsDashboardIndexRouteImport } from './routes/$locale/reports/dashboard/index'
 import { Route as LocaleReportsDashboardDashboardIdRouteImport } from './routes/$locale/reports/dashboard/$dashboardId'
 import { Route as LocaleReportsDashboardNewRouteImport } from './routes/$locale/reports/dashboard/new'
@@ -73,6 +80,11 @@ const LocaleCdcConnectionsRouteRoute =
 const LocaleDatasourceRouteRoute = LocaleDatasourceRouteRouteImport.update({
   id: '/datasource',
   path: '/datasource',
+  getParentRoute: () => LocaleRouteRoute,
+} as any)
+const LocaleKpiRouteRoute = LocaleKpiRouteRouteImport.update({
+  id: '/kpi',
+  path: '/kpi',
   getParentRoute: () => LocaleRouteRoute,
 } as any)
 const LocaleLoginRouteRoute = LocaleLoginRouteRouteImport.update({
@@ -124,6 +136,21 @@ const LocaleDatasourceSemanticLayerRouteRoute =
     path: '/semantic-layer',
     getParentRoute: () => LocaleDatasourceRouteRoute,
   } as any)
+const LocaleKpiIndexRoute = LocaleKpiIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LocaleKpiRouteRoute,
+} as any)
+const LocaleKpiKpiIdRoute = LocaleKpiKpiIdRouteImport.update({
+  id: '/$kpiId',
+  path: '/$kpiId',
+  getParentRoute: () => LocaleKpiRouteRoute,
+} as any)
+const LocaleKpiNewRouteRoute = LocaleKpiNewRouteRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => LocaleKpiRouteRoute,
+} as any)
 const LocaleReportsIndexRoute = LocaleReportsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -196,6 +223,21 @@ const LocaleDatasourceSemanticLayerSemanticModelIdRoute =
     path: '/$semanticModelId',
     getParentRoute: () => LocaleDatasourceSemanticLayerRouteRoute,
   } as any)
+const LocaleKpiNewIndexRoute = LocaleKpiNewIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LocaleKpiNewRouteRoute,
+} as any)
+const LocaleKpiNewDataRoute = LocaleKpiNewDataRouteImport.update({
+  id: '/data',
+  path: '/data',
+  getParentRoute: () => LocaleKpiNewRouteRoute,
+} as any)
+const LocaleKpiNewReviewRoute = LocaleKpiNewReviewRouteImport.update({
+  id: '/review',
+  path: '/review',
+  getParentRoute: () => LocaleKpiNewRouteRoute,
+} as any)
 const LocaleReportsDashboardIndexRoute =
   LocaleReportsDashboardIndexRouteImport.update({
     id: '/',
@@ -237,6 +279,7 @@ export interface FileRoutesByFullPath {
   '/$locale/cdc': typeof LocaleCdcRouteRouteWithChildren
   '/$locale/cdc-connections': typeof LocaleCdcConnectionsRouteRouteWithChildren
   '/$locale/datasource': typeof LocaleDatasourceRouteRouteWithChildren
+  '/$locale/kpi': typeof LocaleKpiRouteRouteWithChildren
   '/$locale/login': typeof LocaleLoginRouteRoute
   '/$locale/reports': typeof LocaleReportsRouteRouteWithChildren
   '/$locale/users': typeof LocaleUsersRouteRouteWithChildren
@@ -244,26 +287,32 @@ export interface FileRoutesByFullPath {
   '/$locale/cdc/connection': typeof LocaleCdcConnectionRouteRoute
   '/$locale/datasource/mart': typeof LocaleDatasourceMartRouteRouteWithChildren
   '/$locale/datasource/semantic-layer': typeof LocaleDatasourceSemanticLayerRouteRouteWithChildren
+  '/$locale/kpi/new': typeof LocaleKpiNewRouteRouteWithChildren
   '/$locale/reports/dashboard': typeof LocaleReportsDashboardRouteRouteWithChildren
   '/$locale/reports/sheet': typeof LocaleReportsSheetRouteRouteWithChildren
   '/$locale/cdc-connections/new': typeof LocaleCdcConnectionsNewRoute
+  '/$locale/kpi/$kpiId': typeof LocaleKpiKpiIdRoute
   '/$locale/reports/dashboards': typeof LocaleReportsDashboardsRoute
   '/$locale/users/$userId': typeof LocaleUsersUserIdRoute
   '/$locale/users/new': typeof LocaleUsersNewRoute
   '/$locale/cdc-connections/': typeof LocaleCdcConnectionsIndexRoute
   '/$locale/datasource/': typeof LocaleDatasourceIndexRoute
+  '/$locale/kpi/': typeof LocaleKpiIndexRoute
   '/$locale/reports/': typeof LocaleReportsIndexRoute
   '/$locale/users/': typeof LocaleUsersIndexRoute
   '/$locale/cdc/$connectorName/consumer': typeof LocaleCdcConnectorNameConsumerRouteRoute
   '/$locale/cdc-connections/$connectorName/consumer': typeof LocaleCdcConnectionsConnectorNameConsumerRoute
   '/$locale/datasource/mart/$martId': typeof LocaleDatasourceMartMartIdRoute
   '/$locale/datasource/semantic-layer/$semanticModelId': typeof LocaleDatasourceSemanticLayerSemanticModelIdRoute
+  '/$locale/kpi/new/data': typeof LocaleKpiNewDataRoute
+  '/$locale/kpi/new/review': typeof LocaleKpiNewReviewRoute
   '/$locale/reports/dashboard/$dashboardId': typeof LocaleReportsDashboardDashboardIdRoute
   '/$locale/reports/dashboard/new': typeof LocaleReportsDashboardNewRoute
   '/$locale/reports/sheet/$sheetId': typeof LocaleReportsSheetSheetIdRoute
   '/$locale/reports/sheet/new': typeof LocaleReportsSheetNewRoute
   '/$locale/datasource/mart/': typeof LocaleDatasourceMartIndexRoute
   '/$locale/datasource/semantic-layer/': typeof LocaleDatasourceSemanticLayerIndexRoute
+  '/$locale/kpi/new/': typeof LocaleKpiNewIndexRoute
   '/$locale/reports/dashboard/': typeof LocaleReportsDashboardIndexRoute
   '/$locale/reports/sheet/': typeof LocaleReportsSheetIndexRoute
 }
@@ -274,23 +323,28 @@ export interface FileRoutesByTo {
   '/$locale': typeof LocaleIndexRoute
   '/$locale/cdc/connection': typeof LocaleCdcConnectionRouteRoute
   '/$locale/cdc-connections/new': typeof LocaleCdcConnectionsNewRoute
+  '/$locale/kpi/$kpiId': typeof LocaleKpiKpiIdRoute
   '/$locale/reports/dashboards': typeof LocaleReportsDashboardsRoute
   '/$locale/users/$userId': typeof LocaleUsersUserIdRoute
   '/$locale/users/new': typeof LocaleUsersNewRoute
   '/$locale/cdc-connections': typeof LocaleCdcConnectionsIndexRoute
   '/$locale/datasource': typeof LocaleDatasourceIndexRoute
+  '/$locale/kpi': typeof LocaleKpiIndexRoute
   '/$locale/reports': typeof LocaleReportsIndexRoute
   '/$locale/users': typeof LocaleUsersIndexRoute
   '/$locale/cdc/$connectorName/consumer': typeof LocaleCdcConnectorNameConsumerRouteRoute
   '/$locale/cdc-connections/$connectorName/consumer': typeof LocaleCdcConnectionsConnectorNameConsumerRoute
   '/$locale/datasource/mart/$martId': typeof LocaleDatasourceMartMartIdRoute
   '/$locale/datasource/semantic-layer/$semanticModelId': typeof LocaleDatasourceSemanticLayerSemanticModelIdRoute
+  '/$locale/kpi/new/data': typeof LocaleKpiNewDataRoute
+  '/$locale/kpi/new/review': typeof LocaleKpiNewReviewRoute
   '/$locale/reports/dashboard/$dashboardId': typeof LocaleReportsDashboardDashboardIdRoute
   '/$locale/reports/dashboard/new': typeof LocaleReportsDashboardNewRoute
   '/$locale/reports/sheet/$sheetId': typeof LocaleReportsSheetSheetIdRoute
   '/$locale/reports/sheet/new': typeof LocaleReportsSheetNewRoute
   '/$locale/datasource/mart': typeof LocaleDatasourceMartIndexRoute
   '/$locale/datasource/semantic-layer': typeof LocaleDatasourceSemanticLayerIndexRoute
+  '/$locale/kpi/new': typeof LocaleKpiNewIndexRoute
   '/$locale/reports/dashboard': typeof LocaleReportsDashboardIndexRoute
   '/$locale/reports/sheet': typeof LocaleReportsSheetIndexRoute
 }
@@ -301,6 +355,7 @@ export interface FileRoutesById {
   '/$locale/cdc': typeof LocaleCdcRouteRouteWithChildren
   '/$locale/cdc-connections': typeof LocaleCdcConnectionsRouteRouteWithChildren
   '/$locale/datasource': typeof LocaleDatasourceRouteRouteWithChildren
+  '/$locale/kpi': typeof LocaleKpiRouteRouteWithChildren
   '/$locale/login': typeof LocaleLoginRouteRoute
   '/$locale/reports': typeof LocaleReportsRouteRouteWithChildren
   '/$locale/users': typeof LocaleUsersRouteRouteWithChildren
@@ -308,26 +363,32 @@ export interface FileRoutesById {
   '/$locale/cdc/connection': typeof LocaleCdcConnectionRouteRoute
   '/$locale/datasource/mart': typeof LocaleDatasourceMartRouteRouteWithChildren
   '/$locale/datasource/semantic-layer': typeof LocaleDatasourceSemanticLayerRouteRouteWithChildren
+  '/$locale/kpi/new': typeof LocaleKpiNewRouteRouteWithChildren
   '/$locale/reports/dashboard': typeof LocaleReportsDashboardRouteRouteWithChildren
   '/$locale/reports/sheet': typeof LocaleReportsSheetRouteRouteWithChildren
   '/$locale/cdc-connections/new': typeof LocaleCdcConnectionsNewRoute
+  '/$locale/kpi/$kpiId': typeof LocaleKpiKpiIdRoute
   '/$locale/reports/dashboards': typeof LocaleReportsDashboardsRoute
   '/$locale/users/$userId': typeof LocaleUsersUserIdRoute
   '/$locale/users/new': typeof LocaleUsersNewRoute
   '/$locale/cdc-connections/': typeof LocaleCdcConnectionsIndexRoute
   '/$locale/datasource/': typeof LocaleDatasourceIndexRoute
+  '/$locale/kpi/': typeof LocaleKpiIndexRoute
   '/$locale/reports/': typeof LocaleReportsIndexRoute
   '/$locale/users/': typeof LocaleUsersIndexRoute
   '/$locale/cdc/$connectorName/consumer': typeof LocaleCdcConnectorNameConsumerRouteRoute
   '/$locale/cdc-connections/$connectorName/consumer': typeof LocaleCdcConnectionsConnectorNameConsumerRoute
   '/$locale/datasource/mart/$martId': typeof LocaleDatasourceMartMartIdRoute
   '/$locale/datasource/semantic-layer/$semanticModelId': typeof LocaleDatasourceSemanticLayerSemanticModelIdRoute
+  '/$locale/kpi/new/data': typeof LocaleKpiNewDataRoute
+  '/$locale/kpi/new/review': typeof LocaleKpiNewReviewRoute
   '/$locale/reports/dashboard/$dashboardId': typeof LocaleReportsDashboardDashboardIdRoute
   '/$locale/reports/dashboard/new': typeof LocaleReportsDashboardNewRoute
   '/$locale/reports/sheet/$sheetId': typeof LocaleReportsSheetSheetIdRoute
   '/$locale/reports/sheet/new': typeof LocaleReportsSheetNewRoute
   '/$locale/datasource/mart/': typeof LocaleDatasourceMartIndexRoute
   '/$locale/datasource/semantic-layer/': typeof LocaleDatasourceSemanticLayerIndexRoute
+  '/$locale/kpi/new/': typeof LocaleKpiNewIndexRoute
   '/$locale/reports/dashboard/': typeof LocaleReportsDashboardIndexRoute
   '/$locale/reports/sheet/': typeof LocaleReportsSheetIndexRoute
 }
@@ -339,6 +400,7 @@ export interface FileRouteTypes {
     | '/$locale/cdc'
     | '/$locale/cdc-connections'
     | '/$locale/datasource'
+    | '/$locale/kpi'
     | '/$locale/login'
     | '/$locale/reports'
     | '/$locale/users'
@@ -346,26 +408,32 @@ export interface FileRouteTypes {
     | '/$locale/cdc/connection'
     | '/$locale/datasource/mart'
     | '/$locale/datasource/semantic-layer'
+    | '/$locale/kpi/new'
     | '/$locale/reports/dashboard'
     | '/$locale/reports/sheet'
     | '/$locale/cdc-connections/new'
+    | '/$locale/kpi/$kpiId'
     | '/$locale/reports/dashboards'
     | '/$locale/users/$userId'
     | '/$locale/users/new'
     | '/$locale/cdc-connections/'
     | '/$locale/datasource/'
+    | '/$locale/kpi/'
     | '/$locale/reports/'
     | '/$locale/users/'
     | '/$locale/cdc/$connectorName/consumer'
     | '/$locale/cdc-connections/$connectorName/consumer'
     | '/$locale/datasource/mart/$martId'
     | '/$locale/datasource/semantic-layer/$semanticModelId'
+    | '/$locale/kpi/new/data'
+    | '/$locale/kpi/new/review'
     | '/$locale/reports/dashboard/$dashboardId'
     | '/$locale/reports/dashboard/new'
     | '/$locale/reports/sheet/$sheetId'
     | '/$locale/reports/sheet/new'
     | '/$locale/datasource/mart/'
     | '/$locale/datasource/semantic-layer/'
+    | '/$locale/kpi/new/'
     | '/$locale/reports/dashboard/'
     | '/$locale/reports/sheet/'
   fileRoutesByTo: FileRoutesByTo
@@ -376,23 +444,28 @@ export interface FileRouteTypes {
     | '/$locale'
     | '/$locale/cdc/connection'
     | '/$locale/cdc-connections/new'
+    | '/$locale/kpi/$kpiId'
     | '/$locale/reports/dashboards'
     | '/$locale/users/$userId'
     | '/$locale/users/new'
     | '/$locale/cdc-connections'
     | '/$locale/datasource'
+    | '/$locale/kpi'
     | '/$locale/reports'
     | '/$locale/users'
     | '/$locale/cdc/$connectorName/consumer'
     | '/$locale/cdc-connections/$connectorName/consumer'
     | '/$locale/datasource/mart/$martId'
     | '/$locale/datasource/semantic-layer/$semanticModelId'
+    | '/$locale/kpi/new/data'
+    | '/$locale/kpi/new/review'
     | '/$locale/reports/dashboard/$dashboardId'
     | '/$locale/reports/dashboard/new'
     | '/$locale/reports/sheet/$sheetId'
     | '/$locale/reports/sheet/new'
     | '/$locale/datasource/mart'
     | '/$locale/datasource/semantic-layer'
+    | '/$locale/kpi/new'
     | '/$locale/reports/dashboard'
     | '/$locale/reports/sheet'
   id:
@@ -402,6 +475,7 @@ export interface FileRouteTypes {
     | '/$locale/cdc'
     | '/$locale/cdc-connections'
     | '/$locale/datasource'
+    | '/$locale/kpi'
     | '/$locale/login'
     | '/$locale/reports'
     | '/$locale/users'
@@ -409,26 +483,32 @@ export interface FileRouteTypes {
     | '/$locale/cdc/connection'
     | '/$locale/datasource/mart'
     | '/$locale/datasource/semantic-layer'
+    | '/$locale/kpi/new'
     | '/$locale/reports/dashboard'
     | '/$locale/reports/sheet'
     | '/$locale/cdc-connections/new'
+    | '/$locale/kpi/$kpiId'
     | '/$locale/reports/dashboards'
     | '/$locale/users/$userId'
     | '/$locale/users/new'
     | '/$locale/cdc-connections/'
     | '/$locale/datasource/'
+    | '/$locale/kpi/'
     | '/$locale/reports/'
     | '/$locale/users/'
     | '/$locale/cdc/$connectorName/consumer'
     | '/$locale/cdc-connections/$connectorName/consumer'
     | '/$locale/datasource/mart/$martId'
     | '/$locale/datasource/semantic-layer/$semanticModelId'
+    | '/$locale/kpi/new/data'
+    | '/$locale/kpi/new/review'
     | '/$locale/reports/dashboard/$dashboardId'
     | '/$locale/reports/dashboard/new'
     | '/$locale/reports/sheet/$sheetId'
     | '/$locale/reports/sheet/new'
     | '/$locale/datasource/mart/'
     | '/$locale/datasource/semantic-layer/'
+    | '/$locale/kpi/new/'
     | '/$locale/reports/dashboard/'
     | '/$locale/reports/sheet/'
   fileRoutesById: FileRoutesById
@@ -480,6 +560,13 @@ declare module '@tanstack/react-router' {
       path: '/datasource'
       fullPath: '/$locale/datasource'
       preLoaderRoute: typeof LocaleDatasourceRouteRouteImport
+      parentRoute: typeof LocaleRouteRoute
+    }
+    '/$locale/kpi': {
+      id: '/$locale/kpi'
+      path: '/kpi'
+      fullPath: '/$locale/kpi'
+      preLoaderRoute: typeof LocaleKpiRouteRouteImport
       parentRoute: typeof LocaleRouteRoute
     }
     '/$locale/login': {
@@ -544,6 +631,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/$locale/datasource/semantic-layer'
       preLoaderRoute: typeof LocaleDatasourceSemanticLayerRouteRouteImport
       parentRoute: typeof LocaleDatasourceRouteRoute
+    }
+    '/$locale/kpi/': {
+      id: '/$locale/kpi/'
+      path: '/'
+      fullPath: '/$locale/kpi/'
+      preLoaderRoute: typeof LocaleKpiIndexRouteImport
+      parentRoute: typeof LocaleKpiRouteRoute
+    }
+    '/$locale/kpi/$kpiId': {
+      id: '/$locale/kpi/$kpiId'
+      path: '/$kpiId'
+      fullPath: '/$locale/kpi/$kpiId'
+      preLoaderRoute: typeof LocaleKpiKpiIdRouteImport
+      parentRoute: typeof LocaleKpiRouteRoute
+    }
+    '/$locale/kpi/new': {
+      id: '/$locale/kpi/new'
+      path: '/new'
+      fullPath: '/$locale/kpi/new'
+      preLoaderRoute: typeof LocaleKpiNewRouteRouteImport
+      parentRoute: typeof LocaleKpiRouteRoute
     }
     '/$locale/reports/': {
       id: '/$locale/reports/'
@@ -635,6 +743,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/$locale/datasource/semantic-layer/$semanticModelId'
       preLoaderRoute: typeof LocaleDatasourceSemanticLayerSemanticModelIdRouteImport
       parentRoute: typeof LocaleDatasourceSemanticLayerRouteRoute
+    }
+    '/$locale/kpi/new/': {
+      id: '/$locale/kpi/new/'
+      path: '/'
+      fullPath: '/$locale/kpi/new/'
+      preLoaderRoute: typeof LocaleKpiNewIndexRouteImport
+      parentRoute: typeof LocaleKpiNewRouteRoute
+    }
+    '/$locale/kpi/new/data': {
+      id: '/$locale/kpi/new/data'
+      path: '/data'
+      fullPath: '/$locale/kpi/new/data'
+      preLoaderRoute: typeof LocaleKpiNewDataRouteImport
+      parentRoute: typeof LocaleKpiNewRouteRoute
+    }
+    '/$locale/kpi/new/review': {
+      id: '/$locale/kpi/new/review'
+      path: '/review'
+      fullPath: '/$locale/kpi/new/review'
+      preLoaderRoute: typeof LocaleKpiNewReviewRouteImport
+      parentRoute: typeof LocaleKpiNewRouteRoute
     }
     '/$locale/reports/dashboard/': {
       id: '/$locale/reports/dashboard/'
@@ -767,6 +896,37 @@ const LocaleDatasourceRouteRouteWithChildren =
     LocaleDatasourceRouteRouteChildren,
   )
 
+interface LocaleKpiNewRouteRouteChildren {
+  LocaleKpiNewDataRoute: typeof LocaleKpiNewDataRoute
+  LocaleKpiNewReviewRoute: typeof LocaleKpiNewReviewRoute
+  LocaleKpiNewIndexRoute: typeof LocaleKpiNewIndexRoute
+}
+
+const LocaleKpiNewRouteRouteChildren: LocaleKpiNewRouteRouteChildren = {
+  LocaleKpiNewDataRoute: LocaleKpiNewDataRoute,
+  LocaleKpiNewReviewRoute: LocaleKpiNewReviewRoute,
+  LocaleKpiNewIndexRoute: LocaleKpiNewIndexRoute,
+}
+
+const LocaleKpiNewRouteRouteWithChildren =
+  LocaleKpiNewRouteRoute._addFileChildren(LocaleKpiNewRouteRouteChildren)
+
+interface LocaleKpiRouteRouteChildren {
+  LocaleKpiNewRouteRoute: typeof LocaleKpiNewRouteRouteWithChildren
+  LocaleKpiKpiIdRoute: typeof LocaleKpiKpiIdRoute
+  LocaleKpiIndexRoute: typeof LocaleKpiIndexRoute
+}
+
+const LocaleKpiRouteRouteChildren: LocaleKpiRouteRouteChildren = {
+  LocaleKpiNewRouteRoute: LocaleKpiNewRouteRouteWithChildren,
+  LocaleKpiKpiIdRoute: LocaleKpiKpiIdRoute,
+  LocaleKpiIndexRoute: LocaleKpiIndexRoute,
+}
+
+const LocaleKpiRouteRouteWithChildren = LocaleKpiRouteRoute._addFileChildren(
+  LocaleKpiRouteRouteChildren,
+)
+
 interface LocaleReportsDashboardRouteRouteChildren {
   LocaleReportsDashboardDashboardIdRoute: typeof LocaleReportsDashboardDashboardIdRoute
   LocaleReportsDashboardNewRoute: typeof LocaleReportsDashboardNewRoute
@@ -841,6 +1001,7 @@ interface LocaleRouteRouteChildren {
   LocaleCdcRouteRoute: typeof LocaleCdcRouteRouteWithChildren
   LocaleCdcConnectionsRouteRoute: typeof LocaleCdcConnectionsRouteRouteWithChildren
   LocaleDatasourceRouteRoute: typeof LocaleDatasourceRouteRouteWithChildren
+  LocaleKpiRouteRoute: typeof LocaleKpiRouteRouteWithChildren
   LocaleLoginRouteRoute: typeof LocaleLoginRouteRoute
   LocaleReportsRouteRoute: typeof LocaleReportsRouteRouteWithChildren
   LocaleUsersRouteRoute: typeof LocaleUsersRouteRouteWithChildren
@@ -851,6 +1012,7 @@ const LocaleRouteRouteChildren: LocaleRouteRouteChildren = {
   LocaleCdcRouteRoute: LocaleCdcRouteRouteWithChildren,
   LocaleCdcConnectionsRouteRoute: LocaleCdcConnectionsRouteRouteWithChildren,
   LocaleDatasourceRouteRoute: LocaleDatasourceRouteRouteWithChildren,
+  LocaleKpiRouteRoute: LocaleKpiRouteRouteWithChildren,
   LocaleLoginRouteRoute: LocaleLoginRouteRoute,
   LocaleReportsRouteRoute: LocaleReportsRouteRouteWithChildren,
   LocaleUsersRouteRoute: LocaleUsersRouteRouteWithChildren,

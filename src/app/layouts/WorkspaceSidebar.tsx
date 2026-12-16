@@ -1,5 +1,5 @@
 import { Link, useParams } from '@tanstack/react-router';
-import { ChevronDown, Database, House, LayoutGrid, Users, Workflow } from 'lucide-react';
+import { ChevronDown, Database, House, LayoutGrid, BarChart3, Users, Workflow } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'use-intl';
 
@@ -202,6 +202,19 @@ export function WorkspaceSidebar() {
               </div>
             )}
           </section>
+
+          <Link
+            to="/$locale/kpi"
+            params={{ locale }}
+            activeOptions={{ exact: false }}
+            className="workspace-sidebar-link"
+            activeProps={{ className: 'is-active', 'aria-current': 'page' }}
+            title={collapsed ? nav('indicators') : undefined}
+            aria-label={nav('indicators')}
+          >
+            <BarChart3 size={16} strokeWidth={1.7} aria-hidden="true" />
+            <span>{nav('indicators')}</span>
+          </Link>
 
           <Link
             to="/$locale/users"

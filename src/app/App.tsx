@@ -28,6 +28,7 @@ export function Workspace({
     routePath === '/datasource' ||
     routePath.startsWith('/datasource/semantic-layer') ||
     routePath.startsWith('/datasource/mart');
+  const create = routePath.startsWith('/kpi/new');
   const messages = locale === 'en' ? en : fa;
 
   useEffect(() => {
@@ -46,7 +47,13 @@ export function Workspace({
         >
           {messages.studio.skipToContent}
         </a>
-        {login ? children : <WorkspaceShell editor={editor}>{children}</WorkspaceShell>}
+        {login ? (
+          children
+        ) : (
+          <WorkspaceShell editor={editor} create={create}>
+            {children}
+          </WorkspaceShell>
+        )}
       </WorkspaceProviders>
     </IntlProvider>
   );

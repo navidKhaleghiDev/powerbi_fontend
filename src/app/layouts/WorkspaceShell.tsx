@@ -6,10 +6,19 @@ import type { ReactNode } from 'react';
 interface Props {
   children: ReactNode;
   editor?: boolean;
+  create?: boolean;
 }
-export function WorkspaceShell({ children, editor = false }: Props) {
+export function WorkspaceShell({ children, editor = false, create = false }: Props) {
   return (
-    <div className={editor ? 'workspace-editor-shell' : 'workspace-stage'}>
+    <div
+      className={
+        editor
+          ? 'workspace-editor-shell'
+          : create
+            ? 'workspace-stage is-kpi-create'
+            : 'workspace-stage'
+      }
+    >
       <WorkspaceHeader />
       {editor ? (
         <main id="workspace-content" className="netbi-editor-main" tabIndex={-1}>

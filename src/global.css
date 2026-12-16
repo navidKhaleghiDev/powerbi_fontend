@@ -1,3 +1,4 @@
+@import './colors.css';
 @import 'tailwindcss' source('./');
 
 :root {
@@ -12627,6 +12628,9 @@ body
   grid-template-rows: 64px minmax(0, 1fr);
   gap: 0;
 }
+.workspace-stage.is-kpi-create {
+  direction: ltr;
+}
 html[data-sidebar-collapsed='true'] .workspace-stage,
 html[data-sidebar-collapsed='true'] .workspace-editor-shell {
   --app-sidebar-width: 68px;
@@ -13945,8 +13949,7 @@ body.workspace-canvas .nb-dashboard-overview-section .nb-dashboard-overview-empt
 }
 
 /* Dedicated dashboard and indicator listings. */
-.nb-dashboard-list-page,
-.kpi-list-page {
+.nb-dashboard-list-page {
   min-height: 100%;
   padding: 24px;
   background: #f4f7fa;
@@ -13973,20 +13976,17 @@ body.workspace-canvas .nb-dashboard-overview-section .nb-dashboard-overview-empt
   color: #111827;
   font-weight: 600;
 }
-.nb-dashboard-list-header,
-.kpi-list-header {
+.nb-dashboard-list-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
   margin: 32px 0 24px;
 }
-[dir='rtl'] .nb-dashboard-list-header,
-[dir='rtl'] .kpi-list-header {
+[dir='rtl'] .nb-dashboard-list-header {
   flex-direction: row-reverse;
 }
-.nb-dashboard-list-header > div,
-.kpi-list-header > div {
+.nb-dashboard-list-header > div {
   text-align: end;
 }
 [dir='rtl'] .nb-dashboard-list-header > div {
@@ -14029,20 +14029,17 @@ body.workspace-canvas .nb-dashboard-list-reference-card {
   opacity: 1;
   pointer-events: auto;
 }
-.nb-dashboard-list-header h1,
-.kpi-list-header h1 {
+.nb-dashboard-list-header h1 {
   margin: 0;
   font-size: 24px;
   font-weight: 600;
 }
-.nb-dashboard-list-header p,
-.kpi-list-header p {
+.nb-dashboard-list-header p {
   margin: 4px 0 0;
   color: #374151;
   font-size: 16px;
 }
-body.workspace-canvas .nb-dashboard-list-header > button,
-.kpi-list-create {
+body.workspace-canvas .nb-dashboard-list-header > button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -14061,14 +14058,12 @@ body.workspace-canvas .nb-dashboard-list-empty button {
   background: #2647b1 !important;
   color: #fff !important;
 }
-.nb-dashboard-list-grid,
-.kpi-list-grid {
+.nb-dashboard-list-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
-body.workspace-canvas .nb-dashboard-list-card,
-.kpi-list-card {
+body.workspace-canvas .nb-dashboard-list-card {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -14084,13 +14079,12 @@ body.workspace-canvas .nb-dashboard-list-card,
 body.workspace-canvas .nb-dashboard-list-card:hover {
   border-color: #3267ed !important;
 }
-.nb-dashboard-list-card strong,
-.kpi-list-card strong {
+.nb-dashboard-list-card strong {
   font-size: 20px;
   font-weight: 600;
 }
 .nb-dashboard-list-card > span:not(.nb-dashboard-list-preview),
-.kpi-list-card p {
+.nb-dashboard-list-card p {
   margin: 0;
   color: #374151;
   font-size: 12px;
@@ -14157,8 +14151,7 @@ body.workspace-canvas
 .nb-dashboard-list-preview-charts i {
   background: linear-gradient(0deg, #e1ebff 20%, #fff 20%);
 }
-.nb-dashboard-list-empty,
-.kpi-list-empty {
+.nb-dashboard-list-empty {
   display: grid;
   justify-items: center;
   gap: 10px;
@@ -14175,111 +14168,17 @@ body.workspace-canvas
   background: transparent;
   box-shadow: none;
 }
-.nb-dashboard-list-empty h2,
-.kpi-list-empty h2 {
+.nb-dashboard-list-empty h2 {
   margin: 0;
   font-size: 18px;
 }
-.nb-dashboard-list-empty p,
-.kpi-list-empty p {
+.nb-dashboard-list-empty p {
   margin: 0;
   color: #4b5563;
   font-size: 13px;
 }
-.kpi-list-card-icon {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 8px;
-  background: #edf8fe;
-  color: #2647b1;
-}
 .nb-sheets-list-grid {
   margin-top: 4px;
-}
-.kpi-list-page {
-  padding: 32px 40px;
-}
-.kpi-list-page .nb-dashboard-list-tabs {
-  margin-bottom: 32px;
-}
-.kpi-list-header {
-  margin: 0 0 24px;
-}
-.kpi-list-card {
-  min-height: 120px;
-  padding: 16px 20px !important;
-}
-.kpi-list-card-main {
-  display: flex;
-  direction: rtl;
-  align-items: flex-start;
-  width: 100%;
-  min-width: 0;
-  gap: 12px;
-}
-.kpi-list-card-icon {
-  flex: none;
-  width: 40px;
-  height: 40px;
-  background: #f4f7fa;
-  color: #334155;
-}
-.kpi-list-card-copy {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-  gap: 4px;
-  text-align: right;
-}
-.kpi-list-card-copy > span,
-.kpi-list-card-copy > small {
-  overflow: hidden;
-  color: #52627a;
-  font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.kpi-list-card-copy strong {
-  overflow: hidden;
-  font-size: 18px;
-  font-weight: 650;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.kpi-list-card-details {
-  order: 2;
-  flex: none;
-  max-width: 45%;
-  color: #2647b1;
-  font-size: 14px;
-}
-.kpi-list-card-details summary {
-  cursor: pointer;
-  list-style: none;
-  font-weight: 650;
-}
-.kpi-list-card-details summary::-webkit-details-marker {
-  display: none;
-}
-.kpi-list-card-details dl {
-  display: grid;
-  gap: 5px;
-  margin: 12px 0 0;
-  color: #334155;
-  font-size: 12px;
-}
-.kpi-list-card-details dl div {
-  display: flex;
-  gap: 8px;
-}
-.kpi-list-card-details dt {
-  color: #64748b;
-}
-.kpi-list-card-details dd {
-  margin: 0;
-  overflow-wrap: anywhere;
 }
 .app-empty-illustration {
   display: block;
@@ -14288,8 +14187,7 @@ body.workspace-canvas
   margin-inline: auto;
   object-fit: contain;
 }
-.nb-dashboard-list-empty .app-empty-illustration,
-.kpi-list-empty .app-empty-illustration {
+.nb-dashboard-list-empty .app-empty-illustration {
   width: min(100%, 170px);
   margin-bottom: 4px;
 }
@@ -14573,26 +14471,7 @@ body.workspace-canvas .app-dialog.workspace-logout-dialog .app-confirm-actions b
   padding-inline-start: 0;
 }
 @media (max-width: 620px) {
-  .kpi-list-page {
-    padding: 20px;
-  }
-  .kpi-list-card-main {
-    flex-wrap: wrap;
-  }
-  .kpi-list-card-details {
-    max-width: 100%;
-    width: 100%;
-  }
-}
-@media (max-width: 900px) {
-  .nb-dashboard-list-grid,
-  .kpi-list-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 620px) {
-  .nb-dashboard-list-grid,
-  .kpi-list-grid {
+  .nb-dashboard-list-grid {
     grid-template-columns: 1fr;
   }
   .nb-dashboard-list-tabs > :is(a, span) {
