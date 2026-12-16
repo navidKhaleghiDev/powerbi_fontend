@@ -8,8 +8,8 @@ import { WorkspaceProviders } from '@/app/providers/WorkspaceProviders';
 import { EmptyStateIllustration } from '@/shared/components/atoms/EmptyStateIllustration';
 import { Typography } from '@/shared/ui/atoms/typography/typography';
 
-import en from '../../public/locales/en.json';
-import fa from '../../public/locales/fa.json';
+import en from '../locales/en.json';
+import fa from '../locales/fa.json';
 
 export function Workspace({
   children,

@@ -29,7 +29,49 @@
     },
     "KpiSummaryCard": {
       "moreDetails": "جزئیات بیشتر",
-      "detailsFor": "جزئیات بیشتر درباره"
+      "detailsFor": "جزئیات بیشتر درباره {title}",
+      "valueWithUnit": "{value} {unit}"
+    },
+    "createKpi": {
+      "title": "افزودن شاخص",
+      "steps": {
+        "information": "اطلاعات شاخص",
+        "calculation": "معیار محاسبه",
+        "target": "زمان و هدف",
+        "preview": "پیش‌نمایش"
+      },
+      "information": {
+        "title": "اطلاعات شاخص",
+        "subtitle": "نام، مسئول و واحد نمایش شاخص",
+        "name": "نام شاخص",
+        "namePlaceholder": "نام شاخص را وارد کنید",
+        "displayUnit": "واحد نمایش",
+        "currency": "واحد ارز",
+        "description": "توضیح",
+        "descriptionPlaceholder": "توضیحات شاخص را وارد کنید",
+        "units": {
+          "currency": "پولی",
+          "number": "عددی",
+          "percentage": "درصدی"
+        },
+        "currencies": {
+          "IRR": "ریال ایران - IRR",
+          "USD": "دلار آمریکا - USD",
+          "EUR": "یورو - EUR"
+        }
+      },
+      "summary": {
+        "title": "خلاصه شاخص",
+        "draft": "پیش‌نویس",
+        "creator": "سازنده",
+        "empty": "—"
+      },
+      "actions": {
+        "next": "ادامه",
+        "previous": "مرحله قبل",
+        "cancel": "انصراف",
+        "submit": "ثبت شاخص"
+      }
     },
     "automaticChartHint": "حالت خودکار برای فیلدهای انتخاب‌شده از همین نمودار استفاده می‌کند.",
     "useRecommendedChart": "استفاده از نمودار پیشنهادی",

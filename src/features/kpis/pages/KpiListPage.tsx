@@ -18,7 +18,7 @@ export function KpiListPage() {
         <Link
           to="/$locale/kpi/new"
           params={{ locale }}
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#2647B1] px-5 text-base font-semibold text-button-primary-text-default no-underline transition-colors hover:bg-button-primary-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-brand"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#2647B1] px-5 text-base font-semibold text-button-primary-text-default no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-brand"
         >
           {listing('addIndicator')}
         </Link>

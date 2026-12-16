@@ -75,3 +75,6 @@ export const API_ANALYTICS = '/analytics/';
 export const API_USERS = '/users/';
 export const API_USERS_PROFILE = `${API_USERS}profile/`;
 export const API_USERS_ID = (id: number): string => `${API_USERS}${id}/`;
+
+//Indicators
+export const API_CREATE_KPI = '/kpis/indicators/create-indictor/';

@@ -31,6 +31,47 @@
       "moreDetails": "جزئیات بیشتر",
       "detailsFor": "جزئیات بیشتر درباره"
     },
+    "createKpi": {
+      "title": "Add KPI",
+      "steps": {
+        "information": "KPI Information",
+        "calculation": "Calculation Metric",
+        "target": "Time and Target",
+        "preview": "Preview"
+      },
+      "information": {
+        "title": "KPI Information",
+        "subtitle": "KPI name, owner and display unit",
+        "name": "KPI Name",
+        "namePlaceholder": "Enter KPI name",
+        "displayUnit": "Display Unit",
+        "currency": "Currency",
+        "description": "Description",
+        "descriptionPlaceholder": "Enter KPI description",
+        "units": {
+          "currency": "Currency",
+          "number": "Number",
+          "percentage": "Percentage"
+        },
+        "currencies": {
+          "IRR": "Iranian Rial - IRR",
+          "USD": "US Dollar - USD",
+          "EUR": "Euro - EUR"
+        }
+      },
+      "summary": {
+        "title": "KPI Summary",
+        "draft": "Draft",
+        "creator": "Created By",
+        "empty": "—"
+      },
+      "actions": {
+        "next": "Continue",
+        "previous": "Previous Step",
+        "cancel": "Cancel",
+        "submit": "Create KPI"
+      }
+    },
     "automaticChartHint": "Automatic uses this chart for the selected fields.",
     "useRecommendedChart": "Use recommended chart",
     "pieCategoryGuidance": "Pie charts are clearest with five categories or fewer. Consider a bar chart for this data.",

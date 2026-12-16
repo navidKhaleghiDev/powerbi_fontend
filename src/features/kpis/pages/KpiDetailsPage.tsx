@@ -1,102 +1,138 @@
-import { Link, useNavigate, useParams } from '@tanstack/react-router';
-import { ArrowLeft } from 'lucide-react';
+import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
+import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 
-import { KpiCreateHeader } from '@/features/kpis/components/KpiCreateHeader';
-import { useKpiCreate } from '@/features/kpis/context/useKpiCreate';
-import { KpiStepper } from '@/features/kpis/molecules/KpiStepper';
-import { Button } from '@/shared/ui/atoms/button/button';
-import { Input } from '@/shared/ui/atoms/input/input';
-import { Textarea } from '@/shared/ui/atoms/textarea/textarea';
+import { ContentLayout } from '@/shared/ui/templates/content-layout/ContentLayout';
+
+import { usePostCreateKpi } from '../lib/create-kpi';
+import { mapCreateKpiRequest } from '../lib/create-kpi.mapper';
+import {
+  DEFAULT_KPI_FORM_VALUES,
+  KPI_CREATION_STEPS,
+  type CreateKpiFormValues,
+  type KpiCreationStep,
+} from '../lib/types';
+import { KpiCreationFooter } from '../organisms/KpiCreateionFooter';
+import { KpiCreationStepper } from '../organisms/KpiCreationStepper';
+import { KpiInformationStep } from '../organisms/KpiInformation';
+import { KpiPreviewSidebar } from '../organisms/KpiPreviewSidebar';
 
 export function KpiDetailsPage() {
+  const [activeStep, setActiveStep] = useState<KpiCreationStep>('information');
+
   const { locale } = useParams({ from: '/$locale' });
   const navigate = useNavigate();
-  const { draft, updateDraft } = useKpiCreate();
-  const t = useTranslations('kpiCreate');
-  const [error, setError] = useState<string | null>(null);
+  const t = useTranslations('createKpi');
 
-  const continueToData = () => {
-    if (!draft.name.trim()) {
-      setError(t('validationName'));
+  const methods = useForm<CreateKpiFormValues>({
+    defaultValues: DEFAULT_KPI_FORM_VALUES,
+    shouldUnregister: false,
+  });
+
+  const createKpiMutation = usePostCreateKpi();
+
+  const { handleSubmit } = methods;
+
+  const activeStepIndex = KPI_CREATION_STEPS.indexOf(activeStep);
+
+  const isFirstStep = activeStepIndex === 0;
+
+  const isLastStep = activeStepIndex === KPI_CREATION_STEPS.length - 1;
+
+  const handleNext = () => {
+    const nextStep = KPI_CREATION_STEPS[activeStepIndex + 1];
+
+    if (nextStep) {
+      setActiveStep(nextStep);
+    }
+  };
+
+  const handlePrevious = () => {
+    const previousStep = KPI_CREATION_STEPS[activeStepIndex - 1];
+
+    if (previousStep) {
+      setActiveStep(previousStep);
+    }
+  };
+
+  const handleCancel = () => {
+    void navigate({
+      to: '/$locale/kpi',
+      params: { locale },
+    });
+  };
+
+  const handleFormSubmit = (values: CreateKpiFormValues) => {
+    if (createKpiMutation.isPending) {
       return;
     }
-    void navigate({ to: '/$locale/kpi/new/data', params: { locale } });
+
+    if (!isLastStep) {
+      handleNext();
+      return;
+    }
+
+    const payload = mapCreateKpiRequest(values);
+
+    createKpiMutation.mutate(payload, {
+      onSuccess: () => {
+        void navigate({
+          to: '/$locale/kpi',
+          params: { locale },
+        });
+      },
+    });
   };
 
   return (
-    <section className="min-h-[100%] bg-[var(--surface-muted)] p-6 text-[var(--text-primary)] sm:p-8 lg:p-10">
-      <Link
-        to="/$locale/kpi"
-        params={{ locale }}
-        className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-[var(--icon-info)] hover:underline"
+    <FormProvider {...methods}>
+      <form
+        noValidate
+        className="flex min-h-full flex-col gap-4 p-3 text-text-primary sm:p-4 lg:p-6"
+        onSubmit={handleSubmit(handleFormSubmit)}
       >
-        <ArrowLeft size={16} aria-hidden="true" />
-        {t('backToIndicators')}
-      </Link>
+        <ContentLayout className="flex-1">
+          <ContentLayout.Stepper>
+            <KpiCreationStepper activeStep={activeStep} />
+          </ContentLayout.Stepper>
 
-      <KpiStepper current={1} />
+          <ContentLayout.MainContent>
+            <ContentLayout.MainContent.Body className="lg:min-h-120">
+              {activeStep === 'information' && <KpiInformationStep />}
 
-      <KpiCreateHeader description={t('detailsDescription')} />
+              {activeStep === 'calculation' && (
+                <h2 className="text-lg font-semibold">{t('steps.calculation')}</h2>
+              )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <form
-          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-default)] p-5 sm:p-6"
-          onSubmit={(event) => {
-            event.preventDefault();
-            continueToData();
-          }}
-        >
-          <div className="grid gap-5">
-            <Input
-              label={t('indicatorName')}
-              placeholder={t('namePlaceholder')}
-              value={draft.name}
-              error={error ?? undefined}
-              onChange={(event) => {
-                updateDraft({ name: event.target.value });
-                if (error) setError(null);
-              }}
-            />
+              {activeStep === 'target' && (
+                <h2 className="text-lg font-semibold">{t('steps.target')}</h2>
+              )}
 
-            <div className="grid gap-2">
-              <label htmlFor="kpi-description">{t('indicatorDescription')}</label>
-              <Textarea
-                id="kpi-description"
-                rows={4}
-                placeholder={t('descriptionPlaceholder')}
-                value={draft.description}
-                onChange={(event) => updateDraft({ description: event.target.value })}
-              />
-            </div>
+              {activeStep === 'preview' && (
+                <h2 className="text-lg font-semibold">{t('steps.preview')}</h2>
+              )}
+            </ContentLayout.MainContent.Body>
+          </ContentLayout.MainContent>
 
-            <div>
-              <Button type="submit">{t('continue')}</Button>
-            </div>
-          </div>
-        </form>
+          <KpiPreviewSidebar />
+        </ContentLayout>
 
-        <aside className="h-fit rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-default)] p-5">
-          <h2 className="m-0 text-sm font-semibold text-[var(--text-primary)]">
-            {t('summaryTitle')}
-          </h2>
-          <dl className="mt-4 grid gap-3 text-sm">
-            <div>
-              <dt className="text-xs text-[var(--text-tertiary)]">{t('summaryName')}</dt>
-              <dd className="m-0 mt-1 font-medium text-[var(--text-primary)]">
-                {draft.name || '—'}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-[var(--text-tertiary)]">{t('summaryDescription')}</dt>
-              <dd className="m-0 mt-1 whitespace-pre-wrap text-[var(--text-secondary)]">
-                {draft.description || '—'}
-              </dd>
-            </div>
-          </dl>
-        </aside>
-      </div>
-    </section>
+        {createKpiMutation.isError && (
+          <p role="alert" className="text-sm text-text-primary">
+            {t('errors.createFailed')}
+          </p>
+        )}
+
+        <KpiCreationFooter
+          isFirstStep={isFirstStep}
+          isLastStep={isLastStep}
+          isSubmitting={createKpiMutation.isPending}
+          onNext={handleNext}
+          onPrevious={handlePrevious}
+          onCancel={handleCancel}
+        />
+      </form>
+    </FormProvider>
   );
 }
