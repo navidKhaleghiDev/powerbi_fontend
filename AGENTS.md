@@ -21,3 +21,5 @@ Use the shared `Http` instance in `src/shared/network/http/http.ts` for frontend
 Use the configured Axios instance in `src/shared/network/http/http.ts` as the application's HTTP transport, including public authentication calls. Keep transport configuration and request headers centralized there; feature modules should use the shared `Http` methods instead of importing Axios directly.
 
 Define shared Axios configuration in `API_CONFIG` in `src/shared/network/config.ts`, and have the shared `Http` instance apply it. Add or change network-wide defaults there instead of duplicating configuration in feature modules. Keep request-specific options and dynamic headers in the shared HTTP layer.
+
+// for making the new desgin and archtiruer use the tokens.css and based on them use the tailwind for the project

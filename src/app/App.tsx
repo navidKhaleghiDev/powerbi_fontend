@@ -11,13 +11,12 @@ import { Typography } from '@/shared/ui/atoms/typography/typography';
 import en from '../locales/en.json';
 import fa from '../locales/fa.json';
 
-export function Workspace({
-  children,
-  locale,
-}: {
+interface Props {
   children: React.ReactNode;
   locale: 'en' | 'fa';
-}) {
+}
+
+export function Workspace({ children, locale }: Props) {
   const { pathname } = useLocation();
   const routePath = pathname.replace(/^\/(?:en|fa)(?=\/|$)/, '') || '/';
   const login = routePath === '/login';
@@ -41,12 +40,6 @@ export function Workspace({
   return (
     <IntlProvider locale={locale} messages={messages} timeZone="Asia/Tehran">
       <WorkspaceProviders>
-        <a
-          href="#workspace-content"
-          className="sr-only rounded-xl bg-white px-4 py-3 text-blue-700 shadow-lg focus:not-sr-only focus:fixed focus:inset-s-4 focus:top-4 focus:z-50"
-        >
-          {messages.studio.skipToContent}
-        </a>
         {login ? (
           children
         ) : (
@@ -75,11 +68,12 @@ export function LocaleWorkspace() {
 
 export function NotFound() {
   return (
-    <main className="app-not-found p-8">
+    <main className="grid min-h-[calc(100dvh-64px)] content-center justify-items-center gap-3 p-8 text-center [&_.app-empty-illustration]:w-[min(100%,240px)]">
       <EmptyStateIllustration />
       <Typography as="h1" variant={null}>
         404
       </Typography>
+
       <Link to="/$locale" params={{ locale: 'en' }}>
         {en.workspace.title}
       </Link>

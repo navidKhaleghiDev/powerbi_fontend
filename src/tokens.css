@@ -1,80 +1,59 @@
 /* CRM / Semantic — Figma node 34487:97564. See rule.md for coverage. */
+/* Semantic-first tokens. Apply .dark to the root HTML element. */
 :root {
-  --notice-card-warning-background: var(--surface-warning-subtle);
-  --notice-card-warning-border: var(--border-warning);
-  --dropdown-border-disabled: #e5e7eb;
-  --dropdown-border-fill: #d1d5db;
-  --dropdown-border-hover: #9ca3af;
-  --dropdown-border-selected: #14b8a6;
-  --dropdown-focus-ring: #14b8a6;
-  --dropdown-icon-default: #374151;
-  --dropdown-icon-disable: #9ca3af;
-  --dropdown-icon-focus: #0f766e;
-  --dropdown-icon-hover: #111827;
-  --dropdown-item-bg-default: #00000000;
-  --dropdown-item-bg-hover: #0000000a;
-  --dropdown-item-bg-pressed: #f0fdfa;
-  --dropdown-text-disabled: #9ca3af;
-  --dropdown-text-primary: #111827;
-  --dropdown-text-secondary: #374151;
-
-  --modal-bg: #ffffff;
-  --action-brand-default: rgb(20 184 166);
-  --action-danger-default: rgb(239 68 68);
-  --action-danger-hover: rgb(220 38 38);
-  --action-danger-pressed: rgb(185 28 28);
-  --background-canvas: rgb(244 247 250);
-  --border-brand: rgb(13 148 136);
-  --border-danger: rgb(239 68 68);
-  --border-default: rgb(209 213 219);
-  --border-disabled: rgb(229 231 235);
-  --border-info: rgb(59 130 246);
-  --border-strong: rgb(156 163 175);
-  --border-subtle: rgb(229 231 235);
-  --border-success: rgb(22 163 74);
-  --border-warning: rgb(202 138 4);
-  --divider-default: rgb(209 213 219);
-  --icon-brand: rgb(15 118 110);
-  --icon-danger: rgb(220 38 38);
-  --icon-disabled: rgb(156 163 175);
-  --icon-info: rgb(37 99 235);
-  --icon-inverse: rgb(255 255 255);
-  --icon-secondary: rgb(55 65 81);
-  --icon-success: rgb(21 128 61);
-  --icon-tertiary: rgb(75 85 99);
-  --surface-danger-hover: rgb(254 202 202);
-  --surface-danger-subtle: rgb(254 226 226);
-  --surface-default: rgb(255 255 255);
-  --surface-info-hover: rgb(191 219 254);
-  --surface-info-pressed: rgb(147 197 253);
-  --surface-info-subtle: rgb(219 234 254);
-  --surface-muted: rgb(244 247 250);
-  --surface-neutral-hover: rgb(229 231 235);
-  --surface-neutral-pressed: rgb(209 213 219);
-  --surface-overlay: rgb(255 255 255);
-  --surface-raised: rgb(243 244 246);
-  --surface-subtle: rgb(249 250 251);
-  --surface-success-hover: rgb(187 247 208);
-  --surface-success-subtle: rgb(220 252 231);
-  --surface-warning-hover: rgb(254 240 138);
-  --surface-warning-subtle: rgb(254 249 195);
-  --text-danger: rgb(220 38 38);
-  --text-disabled: rgb(156 163 175);
-  --text-info: rgb(37 99 235);
-  --text-link: rgb(29 78 216);
-  --text-on-brand: rgb(255 255 255);
-  --text-primary: rgb(17 24 39);
-  --text-primary-color: rgb(15 118 110);
-  --text-secondary: rgb(55 65 81);
-  --text-success: rgb(21 128 61);
-  --text-tertiary: rgb(75 85 99);
-  --text-warning: rgb(133 77 14);
-
-  /* Avatar and badge tokens from the supplied Figma screenshot. */
+  /* Semantic tokens */
+  --action-brand-default: #14b8a6;
+  --action-danger-default: #ef4444;
+  --action-danger-hover: #dc2626;
+  --action-danger-pressed: #b91c1c;
+  --background-canvas: #f4f7fa;
+  --border-brand: #0d9488;
+  --border-danger: #ef4444;
+  --border-default: #d1d5db;
+  --border-disabled: #e5e7eb;
+  --border-info: #3b82f6;
+  --border-strong: #9ca3af;
+  --border-subtle: #e5e7eb;
+  --border-success: #16a34a;
+  --border-warning: #ca8a04;
+  --divider-default: #d1d5db;
+  --icon-brand: #0f766e;
+  --icon-danger: #dc2626;
+  --icon-disabled: #9ca3af;
+  --icon-info: #2563eb;
+  --icon-inverse: #ffffff;
+  --icon-secondary: #374151;
+  --icon-success: #15803d;
+  --icon-tertiary: #4b5563;
+  --surface-danger-hover: #fecaca;
+  --surface-danger-subtle: #fee2e2;
+  --surface-default: #ffffff;
+  --surface-info-hover: #bfdbfe;
+  --surface-info-pressed: #93c5fd;
+  --surface-info-subtle: #dbeafe;
+  --surface-muted: #f4f7fa;
+  --surface-neutral-hover: #e5e7eb;
+  --surface-neutral-pressed: #d1d5db;
+  --surface-overlay: #ffffff;
+  --surface-raised: #f3f4f6;
+  --surface-subtle: #f9fafb;
+  --surface-success-hover: #bbf7d0;
+  --surface-success-subtle: #dcfce7;
+  --surface-warning-hover: #fef08a;
+  --surface-warning-subtle: #fef9c3;
+  --text-danger: #dc2626;
+  --text-disabled: #9ca3af;
+  --text-info: #2563eb;
+  --text-link: #1d4ed8;
+  --text-on-brand: #ffffff;
+  --text-primary: #111827;
+  --text-primary-color: #0f766e;
+  --text-secondary: #374151;
+  --text-success: #15803d;
+  --text-tertiary: #4b5563;
+  --text-warning: #854d0e;
+  /* Component-specific tokens */
   --avatar-bg: #f3f4f6;
-  --avatar-border: #d1d5db;
-  --avatar-status-online: #15803d;
-  --avatar-text: #374151;
   --badge-brand-bg-default: #ccfbf1;
   --badge-brand-border-default: #a1ffeb;
   --badge-brand-text-default: #134e4a;
@@ -99,8 +78,6 @@
   --badge-neutral-bg-pressed: #9ca3af;
   --badge-neutral-border-default: #d1d5db;
   --badge-neutral-border-disabled: #e5e7eb;
-
-  /* Additional badge, breadcrumb, and danger-button screenshot tokens. */
   --badge-neutral-text-default: #374151;
   --badge-neutral-text-disabled: #9ca3af;
   --badge-neutral-text-hover: #374151;
@@ -120,10 +97,7 @@
   --breadcrumb-text-default: #6b7280;
   --breadcrumb-text-disabled: #9ca3af;
   --breadcrumb-text-select: #115e59;
-  --button-danger-bg-default: #ef4444;
   --button-danger-bg-disabled: #d1d5db;
-  --button-danger-bg-hover: #dc2626;
-  --button-danger-bg-pressed: #b91c1c;
   --button-danger-border-pressed: #ef4444;
   --button-danger-icon-default: #ffffff;
   --button-danger-icon-disabled: #9ca3af;
@@ -131,8 +105,6 @@
   --button-danger-icon-pressed: #ffffff;
   --button-danger-text-default: #ffffff;
   --button-danger-text-disabled: #9ca3af;
-
-  /* Button, checkbox, control, counter, and dropdown screenshot tokens. */
   --button-danger-text-hover: #ffffff;
   --button-danger-text-pressed: #ffffff;
   --button-primary-bg-default: #14b8a6;
@@ -140,14 +112,8 @@
   --button-primary-bg-hover: #0d9488;
   --button-primary-bg-pressed: #0f766e;
   --button-primary-border-pressed: #0d9488;
-  --button-primary-icon-default: #ffffff;
   --button-primary-icon-disabled: #6b7280;
-  --button-primary-icon-hover: #ffffff;
-  --button-primary-icon-pressed: #ffffff;
-  --button-primary-text-default: #ffffff;
   --button-primary-text-disabled: #6b7280;
-  --button-primary-text-hover: #ffffff;
-  --button-primary-text-pressed: #ffffff;
   --button-secondary-bg-disabled: #0000000a;
   --button-secondary-bg-hover: #0000000a;
   --button-secondary-border-default: #0d9488;
@@ -171,14 +137,10 @@
   --button-tertiary-text-disabled: #6b7280;
   --button-tertiary-text-hover: #0f766e;
   --button-tertiary-text-pressed: #0f766e;
-  --checkbox-border-default: #d1d5db;
   --control-bg-default: #f4f7fa;
   --control-bg-disabled: #e5e7eb;
   --control-bg-selected: #14b8a6;
-  --control-border-default: #d1d5db;
-  --control-border-disabled: #e5e7eb;
   --control-border-hover: #9ca3af;
-  --control-icon-disabled: #9ca3af;
   --control-icon-selected: #ffffff;
   --control-label-default: #4b5563;
   --control-label-disabled: #9ca3af;
@@ -188,87 +150,76 @@
   --counter-control-icon-off: #4b5563;
   --counter-control-icon-on: #0f766e;
   --counter-divider: #e5e7eb;
-  --counter-text: #111827;
   --dropdown-bg-default: #f9fafb;
   --dropdown-border-default: #d1d5db;
+  --dropdown-border-disabled: #e5e7eb;
+  --dropdown-border-fill: #d1d5db;
+  --dropdown-border-hover: #9ca3af;
+  --dropdown-border-selected: #14b8a6;
+  --dropdown-focus-ring: #14b8a6;
+  --dropdown-icon-default: #374151;
+  --dropdown-icon-focus: #0f766e;
+  --dropdown-icon-hover: #111827;
+  --dropdown-item-bg-default: #00000000;
+  --dropdown-item-bg-hover: #0000000a;
+  --dropdown-item-bg-pressed: #f0fdfa;
+  --dropdown-text-secondary: #374151;
 }
 
 .dark {
-  --notice-card-warning-background: var(--surface-warning-subtle);
-  --notice-card-warning-border: var(--border-warning);
-  --dropdown-border-disabled: #4b5563;
-  --dropdown-border-fill: #f3f4f6;
-  --dropdown-border-hover: #9ca3af;
-  --dropdown-border-selected: #5eead4;
-  --dropdown-focus-ring: #2dd4bf;
-  --dropdown-icon-default: #9ca3af;
-  --dropdown-icon-disable: #6b7280;
-  --dropdown-icon-focus: #d1d5db;
-  --dropdown-icon-hover: #d1d5db;
-  --dropdown-item-bg-default: #111827;
-  --dropdown-item-bg-hover: #374151;
-  --dropdown-item-bg-pressed: #134e4a80;
-  --dropdown-text-disabled: #6b7280;
-  --dropdown-text-primary: #f3f4f6;
-  --dropdown-text-secondary: #9ca3af;
-
-  --modal-bg: #111827;
-  --action-brand-default: rgb(45 212 191);
-  --action-danger-default: rgb(248 113 113);
-  --action-danger-hover: rgb(252 165 165);
-  --action-danger-pressed: rgb(254 202 202);
-  --background-canvas: rgb(17 24 39);
-  --border-brand: rgb(45 212 191);
-  --border-danger: rgb(248 113 113);
-  --border-default: rgb(55 65 81);
-  --border-disabled: rgb(55 65 81);
-  --border-info: rgb(96 165 250);
-  --border-strong: rgb(75 85 99);
-  --border-subtle: rgb(31 41 55);
-  --border-success: rgb(74 222 128);
-  --border-warning: rgb(250 204 21);
-  --divider-default: rgb(55 65 81);
-  --icon-brand: rgb(94 234 212);
-  --icon-danger: rgb(252 165 165);
-  --icon-disabled: rgb(107 114 128);
-  --icon-info: rgb(147 197 253);
-  --icon-inverse: rgb(17 24 39);
-  --icon-secondary: rgb(209 213 219);
-  --icon-success: rgb(134 239 172);
-  --icon-tertiary: rgb(156 163 175);
-  --surface-danger-hover: rgb(153 27 27);
-  --surface-danger-subtle: rgb(127 29 29);
-  --surface-default: rgb(17 24 39);
-  --surface-info-hover: rgb(30 64 175);
-  --surface-info-pressed: rgb(29 78 216);
-  --surface-info-subtle: rgb(30 58 138);
-  --surface-muted: rgb(55 65 81);
-  --surface-neutral-hover: rgb(75 85 99);
-  --surface-neutral-pressed: rgb(107 114 128);
-  --surface-overlay: rgb(31 41 55);
-  --surface-raised: rgb(11 18 32);
-  --surface-subtle: rgb(31 41 55);
-  --surface-success-hover: rgb(22 101 52);
-  --surface-success-subtle: rgb(20 83 45);
-  --surface-warning-hover: rgb(133 77 14);
-  --surface-warning-subtle: rgb(113 63 18);
-  --text-danger: rgb(252 165 165);
-  --text-disabled: rgb(107 114 128);
-  --text-info: rgb(147 197 253);
-  --text-link: rgb(59 130 246);
-  --text-on-brand: rgb(17 24 39);
-  --text-primary: rgb(243 244 246);
-  --text-primary-color: rgb(94 234 212);
-  --text-secondary: rgb(209 213 219);
-  --text-success: rgb(134 239 172);
-  --text-tertiary: rgb(156 163 175);
-  --text-warning: rgb(253 224 71);
-
-  /* Avatar and badge tokens from the supplied Figma screenshot. */
+  /* Semantic tokens */
+  --action-brand-default: #2dd4bf;
+  --action-danger-default: #f87171;
+  --action-danger-hover: #fca5a5;
+  --action-danger-pressed: #fecaca;
+  --background-canvas: #111827;
+  --border-brand: #2dd4bf;
+  --border-danger: #f87171;
+  --border-default: #374151;
+  --border-disabled: #374151;
+  --border-info: #60a5fa;
+  --border-strong: #4b5563;
+  --border-subtle: #1f2937;
+  --border-success: #4ade80;
+  --border-warning: #facc15;
+  --divider-default: #374151;
+  --icon-brand: #5eead4;
+  --icon-danger: #fca5a5;
+  --icon-disabled: #6b7280;
+  --icon-info: #93c5fd;
+  --icon-inverse: #111827;
+  --icon-secondary: #d1d5db;
+  --icon-success: #86efac;
+  --icon-tertiary: #9ca3af;
+  --surface-danger-hover: #991b1b;
+  --surface-danger-subtle: #7f1d1d;
+  --surface-default: #111827;
+  --surface-info-hover: #1e40af;
+  --surface-info-pressed: #1d4ed8;
+  --surface-info-subtle: #1e3a8a;
+  --surface-muted: #374151;
+  --surface-neutral-hover: #4b5563;
+  --surface-neutral-pressed: #6b7280;
+  --surface-overlay: #1f2937;
+  --surface-raised: #0b1220;
+  --surface-subtle: #1f2937;
+  --surface-success-hover: #166534;
+  --surface-success-subtle: #14532d;
+  --surface-warning-hover: #854d0e;
+  --surface-warning-subtle: #713f12;
+  --text-danger: #fca5a5;
+  --text-disabled: #6b7280;
+  --text-info: #93c5fd;
+  --text-link: #3b82f6;
+  --text-on-brand: #111827;
+  --text-primary: #f3f4f6;
+  --text-primary-color: #5eead4;
+  --text-secondary: #d1d5db;
+  --text-success: #86efac;
+  --text-tertiary: #9ca3af;
+  --text-warning: #fde047;
+  /* Component-specific tokens */
   --avatar-bg: #374151;
-  --avatar-border: #374151;
-  --avatar-status-online: #86efac;
-  --avatar-text: #d1d5db;
   --badge-brand-bg-default: #134e4a;
   --badge-brand-border-default: #115e59;
   --badge-brand-text-default: #ccfbf1;
@@ -281,7 +232,6 @@
   --badge-danger-text-disabled: #6b7280;
   --badge-danger-text-hover: #fca5a5;
   --badge-gold-bg-default: #cfae802e;
-  --badge-gold-border-default: #cfae80;
   --badge-gold-text-default: #cfae80;
   --badge-info-bg-default: #1e3a8ab2;
   --badge-info-border-default: #1e3a8a;
@@ -293,8 +243,6 @@
   --badge-neutral-bg-pressed: #6b7280;
   --badge-neutral-border-default: #374151;
   --badge-neutral-border-disabled: #374151;
-
-  /* Additional badge, breadcrumb, and danger-button screenshot tokens. */
   --badge-neutral-text-default: #f3f4f6;
   --badge-neutral-text-disabled: #6b7280;
   --badge-neutral-text-hover: #d1d5db;
@@ -314,10 +262,7 @@
   --breadcrumb-text-default: #d1d5db;
   --breadcrumb-text-disabled: #6b7280;
   --breadcrumb-text-select: #5eead4;
-  --button-danger-bg-default: #f87171;
   --button-danger-bg-disabled: #374151;
-  --button-danger-bg-hover: #fca5a5;
-  --button-danger-bg-pressed: #fecaca;
   --button-danger-border-pressed: #f87171;
   --button-danger-icon-default: #111827;
   --button-danger-icon-disabled: #6b7280;
@@ -325,8 +270,6 @@
   --button-danger-icon-pressed: #111827;
   --button-danger-text-default: #111827;
   --button-danger-text-disabled: #6b7280;
-
-  /* Button, checkbox, control, counter, and dropdown screenshot tokens. */
   --button-danger-text-hover: #111827;
   --button-danger-text-pressed: #111827;
   --button-primary-bg-default: #5eead4;
@@ -334,14 +277,8 @@
   --button-primary-bg-hover: #14b8a6;
   --button-primary-bg-pressed: #14b8a6;
   --button-primary-border-pressed: #2dd4bf;
-  --button-primary-icon-default: #111827;
   --button-primary-icon-disabled: #9ca3af;
-  --button-primary-icon-hover: #111827;
-  --button-primary-icon-pressed: #111827;
-  --button-primary-text-default: #111827;
   --button-primary-text-disabled: #4b5563;
-  --button-primary-text-hover: #111827;
-  --button-primary-text-pressed: #111827;
   --button-secondary-bg-disabled: #4b5563;
   --button-secondary-bg-hover: #4b5563;
   --button-secondary-border-default: #5eead4;
@@ -365,48 +302,46 @@
   --button-tertiary-text-disabled: #9ca3af;
   --button-tertiary-text-hover: #5eead4;
   --button-tertiary-text-pressed: #5eead4;
-  --checkbox-border-default: #374151;
   --control-bg-default: #374151;
   --control-bg-disabled: #374151;
   --control-bg-selected: #2dd4bf;
-  --control-border-default: #374151;
-  --control-border-disabled: #374151;
   --control-border-hover: #4b5563;
-  --control-icon-disabled: #6b7280;
   --control-icon-selected: #111827;
   --control-label-default: #f3f4f6;
-  --control-label-disabled: #9ca3af;
   --counter-bg: #1f2937;
   --counter-border: #6b7280;
   --counter-control-icon-disable: #6b7280;
   --counter-control-icon-off: #d1d5db;
   --counter-control-icon-on: #5eead4;
   --counter-divider: #6b7280;
-  --counter-text: #f3f4f6;
   --dropdown-bg-default: #1f2937;
   --dropdown-border-default: #6b7280;
+  --dropdown-border-disabled: #4b5563;
+  --dropdown-border-fill: #f3f4f6;
+  --dropdown-border-selected: #5eead4;
+  --dropdown-focus-ring: #2dd4bf;
+  --dropdown-icon-default: #9ca3af;
+  --dropdown-icon-focus: #d1d5db;
+  --dropdown-icon-hover: #d1d5db;
+  --dropdown-item-bg-default: #111827;
+  --dropdown-item-bg-hover: #374151;
+  --dropdown-item-bg-pressed: #134e4a80;
+  --dropdown-text-secondary: #9ca3af;
 }
 
 @theme inline {
-  --color-notice-card-warning-background: var(--notice-card-warning-background);
-  --color-notice-card-warning-border: var(--notice-card-warning-border);
   --color-dropdown-border-disabled: var(--dropdown-border-disabled);
   --color-dropdown-border-fill: var(--dropdown-border-fill);
   --color-dropdown-border-hover: var(--dropdown-border-hover);
   --color-dropdown-border-selected: var(--dropdown-border-selected);
   --color-dropdown-focus-ring: var(--dropdown-focus-ring);
   --color-dropdown-icon-default: var(--dropdown-icon-default);
-  --color-dropdown-icon-disable: var(--dropdown-icon-disable);
   --color-dropdown-icon-focus: var(--dropdown-icon-focus);
   --color-dropdown-icon-hover: var(--dropdown-icon-hover);
   --color-dropdown-item-bg-default: var(--dropdown-item-bg-default);
   --color-dropdown-item-bg-hover: var(--dropdown-item-bg-hover);
   --color-dropdown-item-bg-pressed: var(--dropdown-item-bg-pressed);
-  --color-dropdown-text-disabled: var(--dropdown-text-disabled);
-  --color-dropdown-text-primary: var(--dropdown-text-primary);
   --color-dropdown-text-secondary: var(--dropdown-text-secondary);
-
-  --color-modal-bg: var(--modal-bg);
   --color-action-brand-default: var(--action-brand-default);
   --color-action-danger-default: var(--action-danger-default);
   --color-action-danger-hover: var(--action-danger-hover);
@@ -457,12 +392,7 @@
   --color-text-success: var(--text-success);
   --color-text-tertiary: var(--text-tertiary);
   --color-text-warning: var(--text-warning);
-
-  /* Avatar and badge tokens from the supplied Figma screenshot. */
   --color-avatar-bg: var(--avatar-bg);
-  --color-avatar-border: var(--avatar-border);
-  --color-avatar-status-online: var(--avatar-status-online);
-  --color-avatar-text: var(--avatar-text);
   --color-badge-brand-bg-default: var(--badge-brand-bg-default);
   --color-badge-brand-border-default: var(--badge-brand-border-default);
   --color-badge-brand-text-default: var(--badge-brand-text-default);
@@ -487,8 +417,6 @@
   --color-badge-neutral-bg-pressed: var(--badge-neutral-bg-pressed);
   --color-badge-neutral-border-default: var(--badge-neutral-border-default);
   --color-badge-neutral-border-disabled: var(--badge-neutral-border-disabled);
-
-  /* Additional badge, breadcrumb, and danger-button screenshot tokens. */
   --color-badge-neutral-text-default: var(--badge-neutral-text-default);
   --color-badge-neutral-text-disabled: var(--badge-neutral-text-disabled);
   --color-badge-neutral-text-hover: var(--badge-neutral-text-hover);
@@ -508,10 +436,7 @@
   --color-breadcrumb-text-default: var(--breadcrumb-text-default);
   --color-breadcrumb-text-disabled: var(--breadcrumb-text-disabled);
   --color-breadcrumb-text-select: var(--breadcrumb-text-select);
-  --color-button-danger-bg-default: var(--button-danger-bg-default);
   --color-button-danger-bg-disabled: var(--button-danger-bg-disabled);
-  --color-button-danger-bg-hover: var(--button-danger-bg-hover);
-  --color-button-danger-bg-pressed: var(--button-danger-bg-pressed);
   --color-button-danger-border-pressed: var(--button-danger-border-pressed);
   --color-button-danger-icon-default: var(--button-danger-icon-default);
   --color-button-danger-icon-disabled: var(--button-danger-icon-disabled);
@@ -519,8 +444,6 @@
   --color-button-danger-icon-pressed: var(--button-danger-icon-pressed);
   --color-button-danger-text-default: var(--button-danger-text-default);
   --color-button-danger-text-disabled: var(--button-danger-text-disabled);
-
-  /* Button, checkbox, control, counter, and dropdown screenshot tokens. */
   --color-button-danger-text-hover: var(--button-danger-text-hover);
   --color-button-danger-text-pressed: var(--button-danger-text-pressed);
   --color-button-primary-bg-default: var(--button-primary-bg-default);
@@ -528,14 +451,8 @@
   --color-button-primary-bg-hover: var(--button-primary-bg-hover);
   --color-button-primary-bg-pressed: var(--button-primary-bg-pressed);
   --color-button-primary-border-pressed: var(--button-primary-border-pressed);
-  --color-button-primary-icon-default: var(--button-primary-icon-default);
   --color-button-primary-icon-disabled: var(--button-primary-icon-disabled);
-  --color-button-primary-icon-hover: var(--button-primary-icon-hover);
-  --color-button-primary-icon-pressed: var(--button-primary-icon-pressed);
-  --color-button-primary-text-default: var(--button-primary-text-default);
   --color-button-primary-text-disabled: var(--button-primary-text-disabled);
-  --color-button-primary-text-hover: var(--button-primary-text-hover);
-  --color-button-primary-text-pressed: var(--button-primary-text-pressed);
   --color-button-secondary-bg-disabled: var(--button-secondary-bg-disabled);
   --color-button-secondary-bg-hover: var(--button-secondary-bg-hover);
   --color-button-secondary-border-default: var(--button-secondary-border-default);
@@ -559,14 +476,10 @@
   --color-button-tertiary-text-disabled: var(--button-tertiary-text-disabled);
   --color-button-tertiary-text-hover: var(--button-tertiary-text-hover);
   --color-button-tertiary-text-pressed: var(--button-tertiary-text-pressed);
-  --color-checkbox-border-default: var(--checkbox-border-default);
   --color-control-bg-default: var(--control-bg-default);
   --color-control-bg-disabled: var(--control-bg-disabled);
   --color-control-bg-selected: var(--control-bg-selected);
-  --color-control-border-default: var(--control-border-default);
-  --color-control-border-disabled: var(--control-border-disabled);
   --color-control-border-hover: var(--control-border-hover);
-  --color-control-icon-disabled: var(--control-icon-disabled);
   --color-control-icon-selected: var(--control-icon-selected);
   --color-control-label-default: var(--control-label-default);
   --color-control-label-disabled: var(--control-label-disabled);
@@ -576,7 +489,6 @@
   --color-counter-control-icon-off: var(--counter-control-icon-off);
   --color-counter-control-icon-on: var(--counter-control-icon-on);
   --color-counter-divider: var(--counter-divider);
-  --color-counter-text: var(--counter-text);
   --color-dropdown-bg-default: var(--dropdown-bg-default);
   --color-dropdown-border-default: var(--dropdown-border-default);
 }
