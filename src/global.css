@@ -1563,153 +1563,6 @@ body.workspace-canvas
   }
 }
 
-/* Data flows */
-.consumer-table-heading,
-.consumer-form-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.consumer-table-heading h3,
-.consumer-column-mappings h4 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 650;
-}
-.consumer-form {
-  display: grid;
-  gap: 18px;
-  margin-top: 20px;
-}
-.consumer-credentials-dialog {
-  width: min(440px, calc(100vw - 32px));
-  padding: 22px;
-  border: 1px solid var(--color-gray-300);
-  border-radius: var(--workspace-radius-shell);
-  background: var(--color-white);
-  color: var(--color-gray-900);
-  box-shadow: 0 24px 80px #0f172a40;
-}
-.consumer-credentials-dialog h2 {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 650;
-}
-.consumer-credentials-dialog > .consumer-note {
-  margin: 12px 0 0;
-}
-.consumer-credentials-form {
-  display: grid;
-  gap: 14px;
-  margin-top: 18px;
-}
-.consumer-credentials-form > label {
-  display: grid;
-  gap: 6px;
-  color: var(--color-slate-500);
-  font-size: 13px;
-}
-.consumer-credentials-required {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid var(--color-gray-300);
-  border-radius: var(--workspace-radius-card);
-}
-.consumer-form > label,
-.consumer-fields-grid > label {
-  display: grid;
-  gap: 6px;
-  color: var(--color-slate-500);
-  font-size: 13px;
-}
-.consumer-table-card {
-  display: grid;
-  gap: 14px;
-  padding: 16px;
-  border: 1px solid var(--color-gray-300);
-  border-radius: var(--workspace-radius-card);
-  background: var(--color-gray-100);
-}
-.consumer-fields-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-.consumer-column-mappings {
-  display: grid;
-  gap: 10px;
-}
-.consumer-mapping-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr) auto;
-  gap: 8px;
-}
-.consumer-relation-hint {
-  grid-column: 1 / -1;
-  color: #6991c5;
-  font-size: 0.73rem;
-  direction: ltr;
-  text-align: start;
-}
-.consumer-order-by {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 16px;
-  margin: 2px 0 0;
-  padding: 10px 12px;
-  border: 1px solid var(--color-gray-300);
-  border-radius: var(--workspace-radius-card);
-}
-.consumer-order-by legend {
-  padding: 0 5px;
-  color: var(--color-slate-500);
-  font-size: 12px;
-}
-.consumer-order-by label,
-.consumer-note,
-.consumer-success {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--color-slate-500);
-  font-size: 13px;
-}
-.consumer-order-by input {
-  accent-color: #d4d4d8;
-}
-.consumer-error {
-  margin: 0;
-  color: var(--color-danger-700, #b91c1c);
-  font-size: 13px;
-}
-.consumer-success {
-  margin: 24px 0;
-  color: var(--color-success-700, #646464);
-}
-.consumer-form-actions {
-  justify-content: flex-end;
-  margin-top: 18px;
-}
-@media (max-width: 640px) {
-  .consumer-fields-grid,
-  .consumer-mapping-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 800px) {
-  .cdc-connections-page,
-  .cdc-setup-page {
-    padding: 0;
-    min-width: 0;
-  }
-}
-
 /* Dashboards */
 .workspace-page:has(.bi-dashboard),
 [dir='rtl'] .workspace-page:has(.bi-dashboard) {
@@ -5178,28 +5031,6 @@ body.workspace-canvas .bi-sample-badge {
   background: #38383e;
   color: #e4e4e7;
 }
-body.workspace-canvas .consumer-credentials-dialog {
-  border-color: var(--night-border);
-  background: var(--night-panel);
-  color: var(--night-text);
-  color-scheme: dark;
-}
-body.workspace-canvas
-  :is(.consumer-table-card, .consumer-credentials-required, .consumer-order-by) {
-  border-color: var(--night-border);
-  background: var(--night-raised);
-  color: var(--night-text);
-}
-body.workspace-canvas
-  :is(
-    .consumer-form > label,
-    .consumer-fields-grid > label,
-    .consumer-credentials-form > label,
-    .consumer-note,
-    .consumer-order-by legend
-  ) {
-  color: var(--night-muted);
-}
 body.workspace-canvas
   :is(.workspace-page .rmdp-container input, .rmdp-calendar, .rmdp-day-picker, .rmdp-header) {
   border-color: var(--night-border);
@@ -6261,14 +6092,14 @@ body.workspace-canvas :is(.workspace-page, .app-dialog) {
   scrollbar-width: thin;
   scrollbar-color: var(--night-border) transparent;
 }
-body.workspace-canvas :is(.cdc-connections-page, .kpi-management-page, .analytics-datasets-page) {
+body.workspace-canvas :is(.kpi-management-page, .analytics-datasets-page) {
   min-width: 0;
 }
-body.workspace-canvas :is(.cdc-connections-page, .kpi-management-page) > header {
+body.workspace-canvas .kpi-management-page > header {
   padding-bottom: 20px;
   border-bottom: 1px solid var(--night-border);
 }
-body.workspace-canvas :is(.cdc-connections-page, .kpi-management-page) > header h1 {
+body.workspace-canvas .kpi-management-page > header h1 {
   font-size: clamp(1.25rem, 2vw, 1.65rem);
   line-height: 1.5;
   letter-spacing: -0.02em;
@@ -10511,18 +10342,6 @@ body:has(.nb-dashboard-builder-drawer) .app-dialog-overlay {
     width: 100%;
     height: auto;
   }
-}
-
-.consumer-compact-table {
-  display: grid;
-  gap: 0.5rem;
-}
-.consumer-compact-toggle {
-  display: flex;
-  width: 100%;
-  justify-content: space-between;
-  gap: 0.75rem;
-  min-height: 2.75rem;
 }
 
 .workspace-editor-shell:has(.nb-dashboard-builder-page) {

@@ -149,17 +149,20 @@ function ColumnCredentialsProvider({
       <AppDialog
         open={open}
         onClose={() => setOpen(false)}
-        className="consumer-credentials-dialog"
+        className="consumer-credentials-dialog w-[min(440px,calc(100vw_-_32px))] rounded-(--workspace-radius-shell) border border-gray-300 bg-white p-[22px] text-gray-900 shadow-[0_24px_80px_#0f172a40] [&_h2]:m-0 [&_h2]:text-[17px] [&_h2]:font-[650] [body.workspace-canvas_&]:border-(--night-border) [body.workspace-canvas_&]:bg-(--night-panel) [body.workspace-canvas_&]:text-(--night-text) [body.workspace-canvas_&]:[color-scheme:dark]"
         describedBy="consumer-credentials-description"
       >
-        <header className="consumer-table-heading">
+        <header className="flex items-center justify-between gap-3 [&>h3]:m-0 [&>h3]:text-base [&>h3]:font-[650]">
           <DialogTitle>{t('credentialsTitle')}</DialogTitle>
         </header>
-        <p id="consumer-credentials-description" className="consumer-note">
+        <p
+          id="consumer-credentials-description"
+          className="mx-0 mt-3 mb-0 inline-flex items-center gap-2 text-[13px] text-slate-500 [body.workspace-canvas_&]:text-(--night-muted)"
+        >
           {t('credentialsDescription')}
         </p>
         <form
-          className="consumer-credentials-form"
+          className="mt-4.5 grid gap-3.5 [&>label]:grid [&>label]:gap-1.5 [&>label]:text-[13px] [&>label]:text-slate-500 [body.workspace-canvas_&>label]:text-(--night-muted)"
           noValidate
           onSubmit={handleSubmit(saveCredentials)}
         >
@@ -183,8 +186,10 @@ function ColumnCredentialsProvider({
             />
             {errors.password && <span role="alert">{errors.password.message}</span>}
           </label>
-          <p className="consumer-note">{t('credentialsMemoryNotice')}</p>
-          <div className="consumer-form-actions app-dialog-actions">
+          <p className="inline-flex items-center gap-2 text-[13px] text-slate-500 [body.workspace-canvas_&]:text-(--night-muted)">
+            {t('credentialsMemoryNotice')}
+          </p>
+          <div className="app-dialog-actions mt-4 flex items-center justify-start gap-2 [direction:ltr]">
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
               {t('cancel')}
             </Button>
@@ -289,8 +294,8 @@ function ConsumerTableEditor({
     });
 
   return (
-    <section className="consumer-table-card">
-      <div className="consumer-table-heading">
+    <section className="grid gap-3.5 rounded-(--workspace-radius-card) border border-gray-300 bg-gray-100 p-4 [body.workspace-canvas_&]:border-(--night-border) [body.workspace-canvas_&]:bg-(--night-raised) [body.workspace-canvas_&]:text-(--night-text)">
+      <div className="flex items-center justify-between gap-3 [&>h3]:m-0 [&>h3]:text-base [&>h3]:font-[650]">
         <Typography as="h3" variant={null}>
           {t('table')}
         </Typography>
@@ -305,7 +310,7 @@ function ConsumerTableEditor({
           <Trash2 aria-hidden="true" />
         </Button>
       </div>
-      <div className="consumer-fields-grid">
+      <div className="grid grid-cols-2 gap-3 [&>label]:grid [&>label]:gap-1.5 [&>label]:text-[13px] [&>label]:text-slate-500 [@media(max-width:640px)]:grid-cols-1 [body.workspace-canvas_&>label]:text-(--night-muted)">
         <label>
           <span>{t('sourceTable')}</span>
           <SelectField
@@ -338,31 +343,36 @@ function ConsumerTableEditor({
         </label>
       </div>
       {table.source_table && !credentials && (
-        <div className="consumer-credentials-required">
-          <p className="consumer-note">{t('credentialsRequired')}</p>
+        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-(--workspace-radius-card) border border-gray-300 px-3 py-2.5 [body.workspace-canvas_&]:border-(--night-border) [body.workspace-canvas_&]:bg-(--night-raised) [body.workspace-canvas_&]:text-(--night-text)">
+          <p className="inline-flex items-center gap-2 text-[13px] text-slate-500 [body.workspace-canvas_&]:text-(--night-muted)">
+            {t('credentialsRequired')}
+          </p>
           <Button type="button" variant="outline" size="sm" onClick={requestCredentials}>
             {t('enterCredentials')}
           </Button>
         </div>
       )}
       {columnsQuery.isFetching && (
-        <p className="consumer-note">
+        <p className="inline-flex items-center gap-2 text-[13px] text-slate-500 [body.workspace-canvas_&]:text-(--night-muted)">
           <LoaderCircle className="animate-spin" aria-hidden="true" />
           {t('loadingColumns')}
         </p>
       )}
       {columnsQuery.isError && (
-        <p className="consumer-error" role="alert">
+        <p className="m-0 text-[13px] text-[color:var(--color-danger-700,#b91c1c)]" role="alert">
           {t('columnsError')}
         </p>
       )}
       {table.source_table && credentials && !columnsQuery.isFetching && !columnsQuery.isError && (
-        <div className="consumer-column-mappings">
+        <div className="grid gap-2.5 [&>h4]:m-0 [&>h4]:text-base [&>h4]:font-[650]">
           <Typography as="h4" variant={null}>
             {t('columns')}
           </Typography>
           {table.columns.map((column, index) => (
-            <div className="consumer-mapping-row" key={column.id}>
+            <div
+              className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.8fr)_auto] gap-2 [@media(max-width:640px)]:grid-cols-1"
+              key={column.id}
+            >
               <SelectField
                 aria-label={t('sourceColumn')}
                 value={column.source}
@@ -429,7 +439,10 @@ function ConsumerTableEditor({
               {column.relation_type === 'foreign_key' &&
                 column.related_table &&
                 column.related_column && (
-                  <small className="consumer-relation-hint" title={column.constraint_key}>
+                  <small
+                    className="col-span-full text-start text-[0.73rem] text-[#6991c5] [direction:ltr]"
+                    title={column.constraint_key}
+                  >
                     {t('relationHint', {
                       table: column.related_table,
                       column: column.related_column,
@@ -453,7 +466,7 @@ function ConsumerTableEditor({
             {t('addColumn')}
           </Button>
           {targets.length > 0 && (
-            <fieldset className="consumer-order-by">
+            <fieldset className="mx-0 mt-0.5 mb-0 flex flex-wrap gap-x-4 gap-y-2.5 rounded-(--workspace-radius-card) border border-gray-300 px-3 py-2.5 [&_input]:accent-[#d4d4d8] [&>label]:inline-flex [&>label]:items-center [&>label]:gap-2 [&>label]:text-[13px] [&>label]:text-slate-500 [&>legend]:px-[5px] [&>legend]:py-0 [&>legend]:text-xs [&>legend]:text-slate-500 [body.workspace-canvas_&]:border-(--night-border) [body.workspace-canvas_&]:bg-(--night-raised) [body.workspace-canvas_&]:text-(--night-text) [body.workspace-canvas_&>legend]:text-(--night-muted)">
               <legend>{t('orderBy')}</legend>
               {targets.map((target) => (
                 <label key={target}>
@@ -483,11 +496,11 @@ function CompactConsumerTable(props: ConsumerTableEditorProps) {
   const t = useTranslations('cdcConnections.consumer');
   const [expanded, setExpanded] = useState(false);
   return (
-    <div className="consumer-compact-table">
+    <div className="grid gap-2">
       <Button
         type="button"
         variant="outline"
-        className="consumer-compact-toggle"
+        className="flex min-h-11 w-full justify-between gap-3"
         aria-expanded={expanded}
         onClick={() => setExpanded((current) => !current)}
       >
@@ -657,32 +670,39 @@ export function CreateConsumerPage() {
         </div>
       </header>
       {configQuery.isPending ? (
-        <p className="consumer-note">
+        <p className="inline-flex items-center gap-2 text-[13px] text-slate-500 [body.workspace-canvas_&]:text-(--night-muted)">
           <LoaderCircle className="animate-spin" aria-hidden="true" />
           {t('loadingSource')}
         </p>
       ) : configQuery.isError ? (
-        <p className="consumer-error" role="alert">
+        <p className="m-0 text-[13px] text-[color:var(--color-danger-700,#b91c1c)]" role="alert">
           {t('configError')}
         </p>
       ) : !connectorDetails.databaseName || !connectorDetails.tableNames.length ? (
-        <p className="consumer-error" role="alert">
+        <p className="m-0 text-[13px] text-[color:var(--color-danger-700,#b91c1c)]" role="alert">
           {t('tableListError')}
         </p>
       ) : !connectorDetails.connection ? (
-        <p className="consumer-error" role="alert">
+        <p className="m-0 text-[13px] text-[color:var(--color-danger-700,#b91c1c)]" role="alert">
           {t('configError')}
         </p>
       ) : success ? (
-        <div className="consumer-success" role="status">
+        <div
+          className="mx-0 my-6 inline-flex items-center gap-2 text-[13px] text-[color:var(--color-success-700,#646464)]"
+          role="status"
+        >
           <Check aria-hidden="true" />
           {t('created')}
         </div>
       ) : (
         <ColumnCredentialsProvider connection={connectorDetails.connection}>
           {({ credentials, requestCredentials }) => (
-            <form className="consumer-form" noValidate onSubmit={handleConsumerSubmit(submit)}>
-              <div className="consumer-fields-grid">
+            <form
+              className="mt-5 grid gap-4.5 [&>label]:grid [&>label]:gap-1.5 [&>label]:text-[13px] [&>label]:text-slate-500 [body.workspace-canvas_&>label]:text-(--night-muted)"
+              noValidate
+              onSubmit={handleConsumerSubmit(submit)}
+            >
+              <div className="grid grid-cols-2 gap-3 [&>label]:grid [&>label]:gap-1.5 [&>label]:text-[13px] [&>label]:text-slate-500 [@media(max-width:640px)]:grid-cols-1 [body.workspace-canvas_&>label]:text-(--night-muted)">
                 <label>
                   <span>{t('database')}</span>
                   <Input value={connectorDetails.databaseName} readOnly />
@@ -699,7 +719,10 @@ export function CreateConsumerPage() {
                 </label>
               </div>
               {(reviewTypes > 0 || reviewKeys > 0) && (
-                <p className="consumer-note" role="status">
+                <p
+                  className="inline-flex items-center gap-2 text-[13px] text-slate-500 [body.workspace-canvas_&]:text-(--night-muted)"
+                  role="status"
+                >
                   {t('mappingReview', { columns: reviewTypes, tables: reviewKeys })}
                 </p>
               )}
@@ -759,11 +782,14 @@ export function CreateConsumerPage() {
                 {t('addTable')}
               </Button>
               {error && (
-                <p className="consumer-error" role="alert">
+                <p
+                  className="m-0 text-[13px] text-[color:var(--color-danger-700,#b91c1c)]"
+                  role="alert"
+                >
                   {error}
                 </p>
               )}
-              <div className="consumer-form-actions">
+              <div className="mt-4.5 flex items-center justify-end gap-3">
                 <Button
                   type="submit"
                   disabled={createMutation.isPending || bulkMapping.isPending || !tables.length}

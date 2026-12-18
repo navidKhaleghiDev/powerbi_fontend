@@ -66,10 +66,10 @@ export function DataFlowsPage() {
 
   return (
     <section
-      className="cdc-connections-page mx-auto flex w-full max-w-7xl flex-col gap-6 p-5 md:p-8"
+      className="cdc-connections-page mx-auto flex w-full max-w-7xl flex-col gap-6 p-5 md:p-8 [@media(max-width:800px)]:min-w-0 [@media(max-width:800px)]:p-0! [body.workspace-canvas_&]:min-w-0"
       dir={isPersian ? 'rtl' : 'ltr'}
     >
-      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5">
+      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5 [body.workspace-canvas_&]:border-(--night-border)">
         <div className="flex min-w-0 items-start gap-3">
           <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-700">
             <Database size={21} aria-hidden="true" />
@@ -79,7 +79,7 @@ export function DataFlowsPage() {
             <Typography
               as="h1"
               variant={null}
-              className="mt-1 text-2xl font-semibold text-slate-950"
+              className="mt-1 text-2xl font-semibold text-slate-950 [body.workspace-canvas_&]:text-[clamp(1.25rem,2vw,1.65rem)] [body.workspace-canvas_&]:leading-normal [body.workspace-canvas_&]:tracking-[-0.02em]"
             >
               {t('title')}
             </Typography>

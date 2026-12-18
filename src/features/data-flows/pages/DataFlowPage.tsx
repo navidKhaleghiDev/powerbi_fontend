@@ -242,7 +242,7 @@ export function DataFlowPage() {
 
   return (
     <section
-      className="cdc-setup-page mx-auto flex w-full max-w-7xl flex-col gap-6 p-5 md:p-8"
+      className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-5 md:p-8 [@media(max-width:800px)]:min-w-0 [@media(max-width:800px)]:p-0!"
       dir={isPersian ? 'rtl' : 'ltr'}
     >
       <header className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5">
