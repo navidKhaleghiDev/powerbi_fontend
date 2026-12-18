@@ -18,9 +18,11 @@ interface Props {
   onSelectValue?: (value: string) => void;
 }
 
-const chartTokens = () => {
+function chartTokens() {
   const styles = getComputedStyle(document.body);
+
   const read = (name: string, fallback: string) => styles.getPropertyValue(name).trim() || fallback;
+
   return {
     series: [1, 2, 3, 4, 5, 6].map((n) => read(`--chart-${n}`, '#3656c6')),
     text: read('--chart-muted', '#64748b'),
@@ -29,7 +31,7 @@ const chartTokens = () => {
     border: read('--chart-border', '#e2e8f0'),
     surface: read('--chart-surface', '#ffffff'),
   };
-};
+}
 
 export function WarehouseChart({
   kind,
@@ -43,17 +45,24 @@ export function WarehouseChart({
 }: Props) {
   const canvasRef = useRef<HTMLDivElement>(null);
   const [canvasHeight, setCanvasHeight] = useState(0);
+
   useEffect(() => {
     const canvas = canvasRef.current;
+
     if (!dashboard || !canvas) return;
+
     const observer = new ResizeObserver(([entry]) => {
       setCanvasHeight(Math.round(entry.contentRect.height));
     });
+
     observer.observe(canvas);
+
     return () => observer.disconnect();
   }, [dashboard]);
+
   const locale = useLocale();
   const t = useTranslations('studio');
+
   const tokens = dashboard
     ? {
         ...chartTokens(),
@@ -64,18 +73,31 @@ export function WarehouseChart({
         surface: '#ffffff',
       }
     : chartTokens();
+
   const labels = rows.map((row) => String(row.label ?? t('allRows')));
+
   const values = rows.map((row) => {
-    if (row.value === null || row.value === undefined || row.value === '') return null;
+    if (row.value === null || row.value === undefined || row.value === '') {
+      return null;
+    }
+
     const value = Number(row.value);
+
     return Number.isFinite(value) ? value : null;
   });
+
   const color = chartColor ?? tokens.series[0];
   const colors = categoryColors ?? tokens.series;
-  const compact = new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 });
+
+  const compact = new Intl.NumberFormat(locale, {
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  });
+
   const hasDistribution =
     values.every((value) => value !== null && value >= 0) &&
     values.some((value) => value !== null && value > 0);
+
   const seriesType =
     kind === 'horizontalBar'
       ? 'bar'
@@ -86,11 +108,13 @@ export function WarehouseChart({
           : kind === 'heatmap'
             ? 'heatmap'
             : 'line';
+
   const points = values.map((value, index) => ({
     name: labels[index],
     y: value,
     color: kind === 'pie' ? colors[index % colors.length] : undefined,
   }));
+
   const options: Highcharts.Options = {
     chart: {
       type: seriesType,
@@ -99,45 +123,74 @@ export function WarehouseChart({
       height: dashboard ? canvasHeight || 180 : 360,
       spacing: [12, 12, 12, 12],
       animation: false,
-      style: { fontFamily: 'inherit' },
+      style: {
+        fontFamily: 'inherit',
+      },
     },
-    title: { text: '' },
-    credits: { enabled: false },
-    accessibility: { enabled: true, description: title },
+
+    title: {
+      text: '',
+    },
+
+    credits: {
+      enabled: false,
+    },
+
+    accessibility: {
+      enabled: true,
+      description: title,
+    },
+
     colors,
-    legend: { enabled: false },
+
+    legend: {
+      enabled: false,
+    },
+
     xAxis: {
       categories: labels,
       lineColor: tokens.border,
       tickLength: 0,
       labels: {
-        style: { color: tokens.text, fontSize: dashboard ? '10px' : '12px' },
+        style: {
+          color: tokens.text,
+          fontSize: dashboard ? '10px' : '12px',
+        },
         autoRotation: [0],
       },
     },
+
     yAxis: {
-      title: { text: undefined },
+      title: {
+        text: undefined,
+      },
       min: kind === 'radar' ? 0 : undefined,
       gridLineColor: tokens.grid,
       labels: {
-        style: { color: tokens.text },
+        style: {
+          color: tokens.text,
+        },
         formatter() {
           return compact.format(Number(this.value));
         },
       },
       opposite: locale === 'fa' && kind !== 'horizontalBar',
     },
+
     tooltip: {
       enabled: true,
       backgroundColor: tokens.surface,
       borderColor: 'transparent',
       borderRadius: 12,
       shadow: true,
-      style: { color: tokens.foreground },
+      style: {
+        color: tokens.foreground,
+      },
       formatter() {
         return `${this.key}: ${formatExactValue(this.y, locale)}`;
       },
     },
+
     plotOptions: {
       series: {
         animation: false,
@@ -149,21 +202,36 @@ export function WarehouseChart({
           },
         },
       },
+
       column: {
         color,
         borderWidth: 0,
         borderRadius: 8,
         maxPointWidth: 32,
-        dataLabels: { enabled: showValues && !dashboard },
+        dataLabels: {
+          enabled: showValues && !dashboard,
+        },
       },
+
       bar: {
         color,
         borderWidth: 0,
         borderRadius: 8,
         maxPointWidth: 32,
-        dataLabels: { enabled: showValues && !dashboard },
+        dataLabels: {
+          enabled: showValues && !dashboard,
+        },
       },
-      line: { color, lineWidth: 2, marker: { enabled: kind === 'radar' || !dashboard, radius: 3 } },
+
+      line: {
+        color,
+        lineWidth: 2,
+        marker: {
+          enabled: kind === 'radar' || !dashboard,
+          radius: 3,
+        },
+      },
+
       pie: {
         innerSize: '68%',
         borderWidth: 3,
@@ -177,18 +245,37 @@ export function WarehouseChart({
         },
       },
     },
+
     responsive: {
       rules: [
         {
-          condition: { maxWidth: 400 },
+          condition: {
+            maxWidth: 400,
+          },
           chartOptions: {
-            chart: { spacing: [8, 8, 8, 8] },
-            plotOptions: { pie: { dataLabels: { distance: 8, style: { fontSize: '9px' } } } },
-            xAxis: { labels: { autoRotation: [-45] } },
+            chart: {
+              spacing: [8, 8, 8, 8],
+            },
+            plotOptions: {
+              pie: {
+                dataLabels: {
+                  distance: 8,
+                  style: {
+                    fontSize: '9px',
+                  },
+                },
+              },
+            },
+            xAxis: {
+              labels: {
+                autoRotation: [-45],
+              },
+            },
           },
         },
       ],
     },
+
     series:
       kind === 'heatmap'
         ? [
@@ -201,12 +288,17 @@ export function WarehouseChart({
             },
           ]
         : ([
-            { type: seriesType, name: title, data: points, color },
+            {
+              type: seriesType,
+              name: title,
+              data: points,
+              color,
+            },
           ] as Highcharts.SeriesOptionsType[]),
   };
 
   return (
-    <div className={dashboard ? 'dashboard-warehouse-chart' : 'space-y-4'}>
+    <div className={dashboard ? undefined : 'space-y-4'}>
       <div
         ref={canvasRef}
         className="workspace-chart-canvas relative w-full min-w-0"
@@ -225,21 +317,29 @@ export function WarehouseChart({
           <Chart options={options} />
         )}
       </div>
+
       {kind === 'pie' && hasDistribution && !dashboard && (
-        <ul aria-label={t('charts.categories')} className="donut-reference-legend">
+        <ul
+          aria-label={t('charts.categories')}
+          className="flex max-h-35 flex-wrap justify-center gap-x-3.5 gap-y-2 overflow-y-auto pt-3"
+        >
           {rows.map((row, index) => (
             <li
               key={JSON.stringify([row.label, index])}
-              className="flex min-w-0 items-start gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs leading-6"
+              className="flex min-w-0 items-center gap-1.25 rounded-lg bg-transparent p-0 text-xs leading-6"
             >
               <span
                 aria-hidden="true"
-                className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full"
-                style={{ backgroundColor: colors[index % colors.length] }}
+                className="size-1.75 shrink-0 rounded-full"
+                style={{
+                  backgroundColor: colors[index % colors.length],
+                }}
               />
-              <span className="min-w-0 flex-1 break-words text-slate-600" dir="auto">
+
+              <span className="min-w-0 flex-1 wrap-break-word text-slate-600" dir="auto">
                 {labels[index]}
               </span>
+
               <span className="shrink-0 font-medium text-slate-900 tabular-nums" dir="auto">
                 {formatExactValue(row.value, locale)}
               </span>
@@ -247,24 +347,29 @@ export function WarehouseChart({
           ))}
         </ul>
       )}
+
       {showValues && !dashboard && (
         <details className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm">
           <summary className="cursor-pointer font-medium text-slate-600">
             {t('charts.viewValues')}
           </summary>
+
           <div className="mt-3 max-h-80 overflow-auto">
             <table className="w-full text-start text-sm">
               <caption className="sr-only">{title}</caption>
+
               <thead>
                 <tr>
                   <th scope="col" className="p-3 text-start">
                     {t('charts.category')}
                   </th>
+
                   <th scope="col" className="p-3 text-start">
                     {title}
                   </th>
                 </tr>
               </thead>
+
               <tbody>
                 {rows.map((row, index) => (
                   <tr
@@ -274,6 +379,7 @@ export function WarehouseChart({
                     <th scope="row" className="p-3 text-start font-normal" dir="auto">
                       {labels[index]}
                     </th>
+
                     <td className="p-3 text-end tabular-nums" dir="auto">
                       {row.value == null
                         ? t('dataBrowser.null')
