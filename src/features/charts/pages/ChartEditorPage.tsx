@@ -49,6 +49,26 @@ interface Props {
   onRemoveFilter: (condition: WorkbookFilter) => void;
 }
 
+const workbookContentClassName = `
+  grid h-full min-h-0 min-w-0 content-stretch
+  grid-cols-[minmax(13rem,16rem)_minmax(0,1fr)]
+  grid-rows-[auto_auto_auto_minmax(0,1fr)]
+  [grid-template-areas:'appearance_columns'_'appearance_rows'_'appearance_filters'_'appearance_plot']
+  gap-x-3 gap-y-0.5
+  px-[0.45rem] pb-[0.45rem] pt-0
+
+  rtl:grid-cols-[minmax(0,1fr)_minmax(13rem,16rem)]
+  rtl:[grid-template-areas:'columns_appearance'_'rows_appearance'_'filters_appearance'_'plot_appearance']
+
+  [@media(max-width:760px)]:grid-cols-1
+  [@media(max-width:760px)]:grid-rows-[auto]
+  [@media(max-width:760px)]:[grid-template-areas:'columns'_'rows'_'filters'_'appearance'_'plot']
+
+  [@media(max-width:760px)]:rtl:grid-cols-1
+  [@media(max-width:760px)]:rtl:[grid-template-areas:'columns'_'rows'_'filters'_'appearance'_'plot']
+
+  [@media(max-width:680px)]:[.nb-workbook-detail-view_&]:h-auto
+`;
 export function ChartEditorPage({
   sheet,
   dimensionType,
@@ -104,7 +124,7 @@ export function ChartEditorPage({
         onFocusName={() => nameInput.current?.focus()}
       />
 
-      <div className="nb-workbook-stage">
+      <div className="flex min-h-0 flex-1 flex-col">
         <div
           className="nb-workbook-body nb-workbook-sheet"
           style={
@@ -121,7 +141,7 @@ export function ChartEditorPage({
           />
 
           <div
-            className="nb-catalog-resizer"
+            className="absolute inset-y-4 inset-s-[calc(var(--catalog-resize-width,240px)+10px)] z-3 w-2.5 cursor-col-resize touch-none after:absolute after:inset-y-0 after:left-1/2 after:w-px after:bg-[#d7e2f0] after:transition-colors after:duration-120 after:ease-[ease] after:content-[''] hover:rounded-[5px] hover:after:bg-[#527ac5] focus-visible:rounded-[5px] focus-visible:[outline:none] focus-visible:after:bg-[#527ac5] [@media(max-width:760px)]:hidden"
             role="separator"
             tabIndex={0}
             aria-label={locale === 'fa' ? 'تغییر عرض فهرست' : 'Resize catalog'}
@@ -167,8 +187,7 @@ export function ChartEditorPage({
               target.addEventListener('pointercancel', stop);
             }}
           />
-
-          <div className="nb-workbook-content">
+          <div className={workbookContentClassName}>
             {(['columns', 'rows'] as const).map((shelf) => {
               const field = axisField(sheet, shelf);
 
@@ -207,7 +226,7 @@ export function ChartEditorPage({
             />
 
             <WorkbookSheetSettings sheet={sheet} dimensionType={dimensionType} onEdit={onEdit} />
-            <div className="nb-workbook-plot">
+            <div className="nb-workbook-plot mt-2 flex min-h-0 min-w-0 flex-col items-stretch gap-3.5 overflow-hidden rounded-lg border border-[#d5e0efd9] bg-white/88 p-5 shadow-[0_4px_18px_rgba(40,67,110,0.04)] backdrop-blur-[14px] [grid-area:plot] [@media(max-width:680px)]:[.nb-workbook-detail-view_&]:min-h-88 [@media(max-width:760px)]:p-3">
               <WorkbookResult
                 key={sheet.id}
                 sheet={sheet}

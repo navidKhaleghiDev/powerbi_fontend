@@ -50,12 +50,12 @@ export function LoginPage() {
           variant={null}
           id="login-title"
           // we should have fix this when we added the custom desgin system that we have in action
-          className="mb-8 text-[clamp(34px,5.5vw,52px)]! !leading-[1.3] !font-bold !tracking-[-0.03em] text-white"
+          className="mb-8 text-[clamp(34px,5.5vw,52px)]! leading-[1.3]! font-bold! tracking-[-0.03em]! text-white"
         >
           {t('welcome')}
         </Typography>
         <form
-          className="mx-auto grid w-full max-w-[400px] gap-5"
+          className="mx-auto grid w-full max-w-100 gap-5"
           aria-busy={isPending}
           noValidate
           onSubmit={handleSubmit(onSubmit)}
