@@ -1,4 +1,3 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { Bell, ChevronDown, Languages, LogOut, Moon } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -11,15 +10,14 @@ import { TOKEN_CONFIG } from '@/shared/network/config';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
-export function WorkspaceHeader() {
+export function Navbar() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
 
-  const t = useTranslations('workspaceHeader');
+  const t = useTranslations('Navbar');
   const studio = useTranslations('studio');
   const locale = useLocale();
-  const queryClient = useQueryClient();
   const navigate = useNavigate();
 
   const profile = useGetUserProfile();
@@ -148,11 +146,7 @@ export function WorkspaceHeader() {
             onClick={() => {
               localStorage.removeItem(TOKEN_CONFIG.refreshTokenKey);
               localStorage.removeItem(TOKEN_CONFIG.accessTokenKey);
-
               window.dispatchEvent(new Event('control-center:session-change'));
-
-              queryClient.clear();
-
               void navigate({
                 to: '/$locale/login',
                 params: { locale },

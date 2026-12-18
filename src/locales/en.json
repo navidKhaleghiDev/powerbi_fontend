@@ -398,7 +398,7 @@
     "frontendOnlyNotice": "Connected data services and saved changes are not available. CSV previews stay in your browser.",
     "reportsMockNotice": "Development mock data · All orders, reports, approvals, and timestamps are fictional. No live services are connected. Save and publish actions require a backend."
   },
-  "workspaceHeader": {
+  "Navbar": {
     "header": "Product header",
     "account": "Account",
     "productArea": "Analytics workspace",

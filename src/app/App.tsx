@@ -2,7 +2,6 @@ import { Link, Outlet, useLocation, useParams } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { IntlProvider } from 'use-intl';
 
-import { WorkspaceShell } from '@/app/layouts/app-layout';
 import { setWorkspaceLocale } from '@/app/locale';
 import { WorkspaceProviders } from '@/app/providers/WorkspaceProviders';
 import { EmptyStateIllustration } from '@/shared/components/atoms/EmptyStateIllustration';
@@ -10,6 +9,7 @@ import { Typography } from '@/shared/ui/atoms/typography/typography';
 
 import en from '../locales/en.json';
 import fa from '../locales/fa.json';
+import { MainLayout } from './layouts/MainLayout';
 
 interface Props {
   children: React.ReactNode;
@@ -43,9 +43,9 @@ export function Workspace({ children, locale }: Props) {
         {login ? (
           children
         ) : (
-          <WorkspaceShell editor={editor} create={create}>
+          <MainLayout editor={editor} create={create}>
             {children}
-          </WorkspaceShell>
+          </MainLayout>
         )}
       </WorkspaceProviders>
     </IntlProvider>
