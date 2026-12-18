@@ -1,6 +1,6 @@
 import { createRootRoute, Outlet } from '@tanstack/react-router';
 
-import { NotFound } from '@/app/App';
+import { NotFound } from '@/app/layouts/NotFound';
 
 export const Route = createRootRoute({
   component: () => <Outlet />,

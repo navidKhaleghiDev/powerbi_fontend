@@ -78,7 +78,7 @@ const sublinkClassName = `
   ${focusClassName}
 `;
 
-export function WorkspaceSidebar() {
+export function Sidebar() {
   const [collapsed, setCollapsed] = useState(false);
 
   const [expandedSections, setExpandedSections] = useState({
@@ -111,8 +111,7 @@ export function WorkspaceSidebar() {
   return (
     <aside
       data-collapsed={collapsed}
-      className={`workspace-sidebar ${collapsed ? 'is-collapsed' : ''} group/sidebar relative z-85 flex h-full min-h-dvh w-full flex-col overflow-hidden border-e border-[#e6eaf0] bg-[#fcfdfe] px-3 py-6 font-[Kalameh,Tahoma,sans-serif] text-sm leading-[1.4] font-medium text-[#374151] shadow-none print:hidden [@media(max-width:760px)]:px-1.5`}
-      aria-label={studio('workspaceNavigation')}
+      className="group/sidebar relative z-85 flex h-full w-64 min-w-0 shrink-0 flex-col overflow-hidden border-e border-[#e6eaf0] bg-[#fcfdfe] px-3 py-6 text-sm leading-[1.4] font-medium shadow-none transition-[width] duration-300 ease-in-out data-[collapsed=true]:w-16"
     >
       <div className="flex min-h-12 flex-none items-center justify-between border-b border-[#edf0f4] group-data-[collapsed=true]/sidebar:justify-center">
         <div className="flex min-h-0 items-center justify-start gap-2 px-1 group-data-[collapsed=true]/sidebar:hidden [@media(max-width:760px)]:hidden">

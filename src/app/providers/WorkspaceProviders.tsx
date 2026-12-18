@@ -30,6 +30,7 @@ export function WorkspaceProviders({ children }: { children: ReactNode }) {
         });
       }
     };
+
     const handleStorageChange = (event: StorageEvent) => {
       if (event.key === null || event.key === TOKEN_CONFIG.accessTokenKey) {
         handleSessionChange();

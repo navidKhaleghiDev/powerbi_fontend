@@ -9143,15 +9143,9 @@ body
   color: #1d365e;
 }
 .workspace-editor-shell {
-  --app-sidebar-width: 224px;
   display: grid;
-  grid-template-columns: var(--app-sidebar-width) minmax(0, 1fr);
   grid-template-rows: 64px minmax(0, 1fr);
   gap: 0;
-}
-
-html[data-sidebar-collapsed='true'] .workspace-editor-shell {
-  --app-sidebar-width: 68px;
 }
 
 .workspace-editor-shell,

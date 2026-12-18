@@ -1,6 +1,7 @@
 import { createFileRoute, notFound, redirect } from '@tanstack/react-router';
 
-import { LocaleWorkspace, NotFound } from '@/app/App';
+import { LocaleWorkspace } from '@/app/layouts/LocaleWorkSpace';
+import { NotFound } from '@/app/layouts/NotFound';
 import { TOKEN_CONFIG } from '@/shared/network/config';
 
 export const Route = createFileRoute('/$locale')({

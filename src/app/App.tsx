@@ -1,11 +1,8 @@
-import { Link, Outlet, useLocation, useParams } from '@tanstack/react-router';
+import { useLocation } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { IntlProvider } from 'use-intl';
 
-import { setWorkspaceLocale } from '@/app/locale';
 import { WorkspaceProviders } from '@/app/providers/WorkspaceProviders';
-import { EmptyStateIllustration } from '@/shared/components/atoms/EmptyStateIllustration';
-import { Typography } from '@/shared/ui/atoms/typography/typography';
 
 import en from '../locales/en.json';
 import fa from '../locales/fa.json';
@@ -16,18 +13,11 @@ interface Props {
   locale: 'en' | 'fa';
 }
 
+// Todo : this is the configuration for the local in our application refactor them for me
 export function Workspace({ children, locale }: Props) {
   const { pathname } = useLocation();
   const routePath = pathname.replace(/^\/(?:en|fa)(?=\/|$)/, '') || '/';
   const login = routePath === '/login';
-  const editor =
-    routePath === '/' ||
-    routePath === '/reports' ||
-    routePath.startsWith('/reports/') ||
-    routePath === '/datasource' ||
-    routePath.startsWith('/datasource/semantic-layer') ||
-    routePath.startsWith('/datasource/mart');
-  const create = routePath.startsWith('/kpi/new');
   const messages = locale === 'en' ? en : fa;
 
   useEffect(() => {
@@ -40,47 +30,9 @@ export function Workspace({ children, locale }: Props) {
   return (
     <IntlProvider locale={locale} messages={messages} timeZone="Asia/Tehran">
       <WorkspaceProviders>
-        {login ? (
-          children
-        ) : (
-          <MainLayout editor={editor} create={create}>
-            {children}
-          </MainLayout>
-        )}
+        {/* Todo : this should have be handel in the root layer not here  */}
+        {login ? children : <MainLayout>{children}</MainLayout>}
       </WorkspaceProviders>
     </IntlProvider>
-  );
-}
-
-export function LocaleWorkspace() {
-  const { locale } = useParams({ from: '/$locale' });
-
-  useEffect(() => {
-    if (locale === 'en' || locale === 'fa') setWorkspaceLocale(locale);
-  }, [locale]);
-
-  return (
-    <Workspace locale={locale === 'en' ? 'en' : 'fa'}>
-      <Outlet />
-    </Workspace>
-  );
-}
-
-export function NotFound() {
-  return (
-    <main className="grid min-h-[calc(100dvh-64px)] content-center justify-items-center gap-3 p-8 text-center [&_.app-empty-illustration]:w-[min(100%,240px)]">
-      <EmptyStateIllustration />
-      <Typography as="h1" variant={null}>
-        404
-      </Typography>
-
-      <Link to="/$locale" params={{ locale: 'en' }}>
-        {en.workspace.title}
-      </Link>
-      {' · '}
-      <Link to="/$locale" params={{ locale: 'fa' }}>
-        {fa.workspace.title}
-      </Link>
-    </main>
   );
 }
