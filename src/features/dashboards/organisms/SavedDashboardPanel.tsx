@@ -79,7 +79,7 @@ function SavedChartCard({
   return (
     <section
       id={`dashboard-chart-${chart.id}`}
-      className="nb-workbook-saved-chart flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 p-4 shadow-sm transition duration-200 focus-within:border-slate-300 focus-within:shadow-md hover:border-slate-300 hover:shadow-md [&_.kpi-reference-copy>span]:hidden"
+      className="nb-workbook-saved-chart flex min-h-64 min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 p-4 shadow-sm transition duration-200 focus-within:border-slate-300 focus-within:shadow-md hover:border-slate-300 hover:shadow-md [&_.kpi-reference-copy>span]:hidden [@media(max-width:900px)]:col-span-2!"
       style={{
         gridColumn: `span ${size.width}`,
         height: editing ? `${14 + size.height * 12}rem` : `${8 + size.height * 11}rem`,
@@ -109,7 +109,7 @@ function SavedChartCard({
           {chart.title}
         </h3>
         {editing && (
-          <div className="nb-saved-chart-actions">
+          <div className="flex items-center gap-1 [&_button]:text-slate-500 [&_button:hover]:text-[#b42332]">
             {(['width', 'height'] as const).map((field) => (
               <select
                 key={field}
@@ -312,17 +312,20 @@ export function SavedDashboardPanel({
                       selections={filterSelections}
                       onChange={setFilterSelections}
                     />
-                    <div className="nb-workbook-saved-chart-grid">
+                    <div className="nb-workbook-saved-chart-grid grid grid-cols-4 gap-[0.85rem] [@media(max-width:900px)]:grid-cols-2">
                       {!dashboard.data.charts.length &&
                         !layout.dashboard.length &&
                         !layout.dashboardNotes.length && (
                           <div
-                            className="nb-dashboard-placement-grid"
+                            className="col-span-full grid min-h-105 grid-cols-2 gap-3 rounded-[6px] border border-[#e5e7eb] bg-[#f9fafb] p-3 [.nb-workbook-dashboard-detail_.nb-workbook-dashboard--empty_&]:min-h-[clamp(28rem,calc(100dvh-15rem),60rem)] [@media(max-width:600px)]:grid-cols-1"
                             role="status"
                             aria-label={local('emptyDashboardHint')}
                           >
                             {[0, 1, 2].map((slot) => (
-                              <div className="nb-dashboard-placement-slot" key={slot}>
+                              <div
+                                className="grid min-h-33 place-items-center rounded-[6px] border border-dashed border-[#b4c1d1] bg-[#f4f7fa] text-[#94a3b8] last:col-span-full last:min-h-65 [@media(max-width:600px)]:last:col-span-1"
+                                key={slot}
+                              >
                                 <ChartNoAxesCombined size={32} strokeWidth={1.5} aria-hidden />
                               </div>
                             ))}
@@ -334,7 +337,7 @@ export function SavedDashboardPanel({
                         </p>
                       )}
                       {sharedSelection && (
-                        <div className="nb-workbook-chart-selection">
+                        <div className="col-span-full flex items-center gap-[0.6rem] rounded-[0.55rem] border border-[#b6ccef] bg-[#edf4ff] px-[0.7rem] py-2 text-[#244f8f]">
                           <span>
                             {sharedSelection.column}: {sharedSelection.value}
                           </span>
@@ -439,29 +442,35 @@ export function SavedDashboardPanel({
       <Dialog
         open={chooseExistingOpen}
         onClose={() => setChooseExistingOpen(false)}
-        className="nb-dashboard-sheet-picker-dialog"
+        className="flex! h-[min(720px,calc(100dvh-32px))] w-[min(1060px,calc(100vw-32px))] flex-col overflow-hidden rounded-2xl! border border-[#dce5f1] bg-white! shadow-[0_24px_72px_rgb(21_40_77/20%)]! [&>header]:mb-[1.15rem] [&>header]:flex-none [&>header]:border-b [&>header]:border-[#e6edf7] [&>header]:pb-[0.85rem] [@media(max-width:700px)]:p-4!"
       >
         <header>
           <DialogTitle>{local('addExistingSheetTitle')}</DialogTitle>
         </header>
         {availableSheets.isPending && <p role="status">{t('loading')}</p>}
         {availableSheets.isError && <p role="alert">{availableSheets.error.message}</p>}
-        <div className="nb-dashboard-picker-layout">
+        <div className="grid min-h-0 flex-1 grid-cols-[minmax(16rem,0.7fr)_minmax(0,1.5fr)] gap-5 [@media(max-width:700px)]:grid-cols-1 [@media(max-width:700px)]:grid-rows-[minmax(9rem,0.75fr)_minmax(13rem,1fr)]">
           {availableSheets.data && availableSheetsToAdd.length > 0 ? (
-            <ul className="nb-dashboard-picker-list" aria-label={management('availableCharts')}>
+            <ul
+              className="m-0 flex min-h-0 [scrollbar-gutter:stable] list-none flex-col gap-[0.65rem] overflow-auto p-[0.2rem]"
+              aria-label={management('availableCharts')}
+            >
               {availableSheetsToAdd.map((chart) => (
                 <li key={chart.id}>
-                  <label className="nb-dashboard-picker-option">
+                  <label className="flex min-w-0 cursor-pointer items-center gap-[0.65rem] rounded-xl border border-[#dce5f1] bg-white p-[0.85rem] text-[#23395f] transition-[border-color,background-color,box-shadow] duration-140 ease-[ease] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#4d79de] hover:border-[#9db8ec] hover:bg-[#f8faff] has-checked:border-[#7093e8] has-checked:bg-[#f3f7ff] has-checked:shadow-[0_0_0_2px_rgb(49_86_191/8%)] [&>input]:size-4 [&>input]:flex-none [&>input]:accent-[#3156bf]">
                     <input
                       type="radio"
                       name="dashboard-existing-sheet"
                       checked={selectedExistingChartId === chart.id}
                       onChange={() => setSelectedExistingChartId(chart.id)}
                     />
-                    <span className="nb-dashboard-picker-option-icon" aria-hidden="true">
+                    <span
+                      className="grid size-[2.1rem] flex-none place-items-center rounded-[0.6rem] bg-[#eaf1ff] text-[#3156bf]"
+                      aria-hidden="true"
+                    >
                       <ChartNoAxesCombined size={16} />
                     </span>
-                    <span className="nb-dashboard-picker-option-copy">
+                    <span className="grid min-w-0 flex-1 gap-[0.2rem] [&>small]:w-fit [&>small]:rounded-full [&>small]:bg-[#eef3fb] [&>small]:px-[0.45rem] [&>small]:py-[0.12rem] [&>small]:text-[0.66rem] [&>small]:font-semibold [&>small]:text-slate-500 [&>strong]:truncate [&>strong]:text-[0.82rem] [&>strong]:font-[650]">
                       <strong title={chart.title}>{chart.title}</strong>
                       <small>{locale === 'fa' ? 'برگه تحلیلی' : 'Analytics sheet'}</small>
                     </span>
@@ -470,10 +479,12 @@ export function SavedDashboardPanel({
               ))}
             </ul>
           ) : availableSheets.data ? (
-            <p className="nb-dashboard-picker-empty">{local('noExistingSheetsToAdd')}</p>
+            <p className="grid min-h-48 flex-1 place-content-center justify-items-center gap-[0.65rem] p-6 text-center text-[#8091ac]">
+              {local('noExistingSheetsToAdd')}
+            </p>
           ) : null}
           <section
-            className="nb-dashboard-picker-preview"
+            className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[0.9rem] border border-[#dce5f1] bg-[#f8faff]"
             aria-label={locale === 'fa' ? 'پیش‌نمایش برگه' : 'Sheet preview'}
           >
             {selectedExistingChartId !== null && selectedExistingChart.isPending && (
@@ -484,18 +495,18 @@ export function SavedDashboardPanel({
             )}
             {selectedExistingChart.data ? (
               <>
-                <header className="nb-dashboard-picker-preview-heading">
+                <header className="flex flex-none items-center justify-between gap-3 border-b border-[#e6edf7] px-4 py-[0.85rem] [&_h3]:m-0 [&_h3]:truncate [&_h3]:text-[0.88rem] [&_h3]:font-bold [&_h3]:text-[#1d3154] [&>div]:grid [&>div]:min-w-0 [&>div]:gap-[0.15rem] [&>div>span]:text-[0.67rem] [&>div>span]:font-semibold [&>div>span]:text-[#71819a]">
                   <div>
                     <span>{locale === 'fa' ? 'پیش‌نمایش برگه' : 'Sheet preview'}</span>
                     <h3>{selectedExistingChart.data.chart.title}</h3>
                   </div>
-                  <span className="nb-dashboard-picker-kind">
+                  <span className="w-fit rounded-full bg-[#eef3fb] px-[0.45rem] py-[0.12rem] text-[0.66rem] font-semibold text-slate-500">
                     {selectedExistingChart.data.chart.info?.chart_type ??
                       selectedExistingChart.data.chart.info?.type ??
                       'bar'}
                   </span>
                 </header>
-                <div className="nb-dashboard-picker-preview-canvas">
+                <div className="flex min-h-0 flex-1 items-stretch p-4 [&>*]:w-full [&>*]:min-w-0">
                   <WorkbookResult
                     sheet={toChartSheet(
                       selectedExistingChart.data.chart,
@@ -507,7 +518,7 @@ export function SavedDashboardPanel({
                 </div>
               </>
             ) : selectedExistingChartId === null && availableSheetsToAdd.length > 0 ? (
-              <div className="nb-dashboard-picker-preview-placeholder">
+              <div className="grid min-h-48 flex-1 place-content-center justify-items-center gap-[0.65rem] p-6 text-center text-[#8091ac] [&_svg]:text-[#91a6c7]">
                 <ChartNoAxesCombined size={28} aria-hidden="true" />
                 <span>
                   {locale === 'fa'

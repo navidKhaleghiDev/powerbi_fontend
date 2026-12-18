@@ -33,6 +33,7 @@ interface KpiWidgetEditorProps {
 export function KpiWidgetEditor({ widget, sheetId, onApply, onCancel }: KpiWidgetEditorProps) {
   const t = useTranslations('kpis');
   const a = useTranslations('analytics');
+
   const [chart, setChart] = useState<ChartDraft>(() => ({
     ...newChart(),
     ...widget.kpiQuery,
@@ -51,11 +52,13 @@ export function KpiWidgetEditor({ widget, sheetId, onApply, onCancel }: KpiWidge
       value: Array.isArray(filter.value) ? filter.value.join(',') : String(filter.value ?? ''),
     })),
   }));
+
   const tables = useQuery({
     queryKey: ['kpi-tables'],
     queryFn: ({ signal }) => getKpiAvailableTables(signal),
     retry: false,
   });
+
   const create = useMutation({
     mutationFn: async () => {
       const created = await createKpiSheetWidget(sheetId, {
@@ -64,27 +67,42 @@ export function KpiWidgetEditor({ widget, sheetId, onApply, onCancel }: KpiWidge
         description: chart.description.trim(),
         info: toKpiChart(chart, 0).info,
       });
-      if (widget.savedWidgetId) await detachKpiChart(sheetId, widget.savedWidgetId);
+
+      if (widget.savedWidgetId) {
+        await detachKpiChart(sheetId, widget.savedWidgetId);
+      }
+
       return created;
     },
     retry: false,
     onSuccess: (created) => onApply(toDashboardWidget(created)),
   });
+
   return (
     <form
-      className="analytics-form"
+      className="analytics-form flex flex-col gap-4.5 [.bi-widget-modal_&]:h-auto [.bi-widget-modal_&]:min-h-0 [.bi-widget-modal_&]:flex-1 [.bi-widget-modal_&]:gap-0 [body.workspace-canvas_&]:border-(--night-border) [body.workspace-canvas_&]:bg-(--night-raised) [body.workspace-canvas_&]:text-[color:var(--night-text)] [body.workspace-canvas_.bi-widget-modal_&]:bg-transparent"
       onSubmit={(event) => {
         event.preventDefault();
-        if (!tables.isSuccess || !tables.data.length || !isValidChart(chart)) return;
-        if (!create.isPending) create.mutate();
+
+        if (!tables.isSuccess || !tables.data.length || !isValidChart(chart)) {
+          return;
+        }
+
+        if (!create.isPending) {
+          create.mutate();
+        }
       }}
     >
-      <fieldset disabled={create.isPending} className="bi-widget-drawer-content">
+      <fieldset
+        disabled={create.isPending}
+        className="flex min-h-0 flex-1 [scroll-padding-block:24px] [scrollbar-gutter:stable] flex-col gap-4 overflow-y-auto overscroll-contain p-[clamp(16px,3vw,32px)]"
+      >
         {tables.isPending ? (
           <p role="status">{t('loadingTables')}</p>
         ) : tables.isError ? (
           <div role="alert">
             <p>{tables.error.message}</p>
+
             <Button type="button" onClick={() => void tables.refetch()}>
               {a('retry')}
             </Button>
@@ -95,7 +113,9 @@ export function KpiWidgetEditor({ widget, sheetId, onApply, onCancel }: KpiWidge
           <KpiChartEditor embedded chart={chart} tables={tables.data} onChange={setChart} />
         )}
       </fieldset>
+
       {create.isError && <p role="alert">{create.error.message}</p>}
+
       <WidgetEditorActions
         onCancel={onCancel}
         pending={create.isPending}

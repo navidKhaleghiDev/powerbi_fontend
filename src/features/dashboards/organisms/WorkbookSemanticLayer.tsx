@@ -32,6 +32,28 @@ import {
 import { EmptyStateIllustration } from '@/shared/components/atoms/EmptyStateIllustration';
 import { Input } from '@/shared/ui/atoms/input/input';
 
+const semanticStyle0 = `col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col border-e border-[#cfd5de] bg-[#f8f8f8] [.nb-source-rtl_&]:col-start-2 [.nb-source-rtl_&]:[direction:rtl]`;
+
+const semanticStyle1 = `grid grid-cols-2 gap-1 border-b border-[#d5dfec] bg-[#edf2f9] p-[0.4rem] [&>button]:flex [&>button]:min-w-0 [&>button]:min-h-8 [&>button]:items-center [&>button]:justify-center [&>button]:gap-[0.35rem] [&>button]:px-[0.4rem] [&>button]:py-1 [&>button]:rounded-[0.35rem] [&>button]:border [&>button]:border-transparent [&>button]:text-[0.7rem] [&>button]:font-bold [&>button]:cursor-pointer [&>button[aria-pressed=true]]:border-[#b9ccea] [&>button[aria-pressed=true]]:bg-white! [&>button[aria-pressed=true]]:text-[#1d5aad]! [&>button[aria-pressed=true]]:shadow-[0_1px_5px_#1c3d6c18]`;
+
+const semanticStyle3 = `mx-[0.7rem] my-[0.55rem] flex items-center gap-[0.4rem] border border-[#cfd5de] bg-white px-2 [&_input]:min-h-[1.8rem]! [&_input]:p-[0.15rem]! [&_input]:border-0! [&_input]:bg-white! [&_input]:shadow-none! [&_input]:text-[0.8rem]!`;
+
+const semanticStyle4 = `group flex min-h-8 w-full cursor-pointer items-center gap-[0.55rem] border-0 border-b border-[#dce4ef] bg-transparent px-[0.9rem] py-[0.3rem] text-start text-[0.76rem] font-bold text-[#355277] disabled:cursor-not-allowed disabled:opacity-55`;
+
+const semanticStyle5 = `grid size-4 flex-[0_0_1rem] place-items-center rounded-[0.2rem] border border-[#8da7cc] bg-white group-aria-checked:border-[#245cba] group-aria-checked:bg-[#245cba] group-aria-checked:text-white group-aria-pressed:border-[#245cba] group-aria-pressed:bg-[#245cba] group-aria-pressed:text-white`;
+
+const semanticStyle6 = `min-h-16 flex-1 overflow-auto px-2 py-[0.15rem] [&>button]:flex [&>button]:w-full [&>button]:items-center [&>button]:gap-[0.55rem] [&>button]:px-[0.55rem] [&>button]:py-[0.35rem] [&>button]:border-0 [&>button]:bg-transparent [&>button]:text-start [&>button]:cursor-grab [&>button:hover]:bg-[#e7eef7] [&>button[aria-pressed=true]]:bg-[#e4efff]! [&>button[aria-pressed=true]]:text-[#174a9d]! [&_bdi]:truncate`;
+
+const semanticStyle9 = `flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#245cba] bg-[#245cba]! px-[0.65rem] py-[0.45rem] text-[0.84rem] font-bold text-white! hover:bg-[#174a9d]! disabled:cursor-not-allowed disabled:border-[#b6c8e3] disabled:bg-[#e1e9f5]! disabled:text-[#526785]!`;
+
+const semanticStyle13 = `flex w-full min-w-0 cursor-pointer items-start gap-[0.55rem] rounded-[0.35rem] border border-transparent px-2 py-[0.6rem] text-start text-[#274364] aria-pressed:border-[#b6c9e8] aria-pressed:bg-[#eaf2ff]! aria-pressed:text-[#174a9d]! [&>svg]:mt-[0.1rem] [&>svg]:flex-none [&>svg]:text-[#4775b4] [&>span]:grid [&>span]:min-w-0 [&>span]:gap-[0.2rem] [&_bdi]:truncate [&_bdi]:text-[0.78rem] [&_bdi]:font-bold [&_small]:truncate [&_small]:text-[0.69rem] [&_small]:text-[#74839b]`;
+
+const semanticStyle15 = `grid w-full flex-none grid-cols-3 gap-[0.45rem] border-b border-[#cbd9ed] bg-[#eaf0f8] px-[0.6rem] py-[0.45rem] [&>button]:flex [&>button]:min-h-[2.45rem] [&>button]:items-center [&>button]:justify-center [&>button]:gap-[0.45rem] [&>button]:rounded-[0.45rem] [&>button]:border [&>button]:border-transparent [&>button]:text-[0.82rem] [&>button]:font-bold [&>button]:cursor-pointer [&>button[aria-selected=true]]:border-[#b6c9e8] [&>button[aria-selected=true]]:bg-white! [&>button[aria-selected=true]]:text-[#174a9d]! [&>button[aria-selected=true]]:shadow-[0_2px_6px_#16396718]`;
+
+const semanticStyle16 = `flex min-h-0 flex-1 flex-col items-center justify-center gap-[0.8rem] text-center font-semibold text-[#245cba] [&>svg]:animate-[nb-semantic-loading-spin_0.9s_linear_infinite]`;
+
+const semanticStyle17 = `m-auto grid w-[min(100%,28rem)] max-w-[28rem] justify-items-center gap-[0.7rem] p-[clamp(1.5rem,3vw,2.25rem)] text-center text-[#64758e] [&>strong]:text-base [&>strong]:text-[#203450] [&>p]:m-0 [&>p]:max-w-88 [&>p]:leading-[1.75] [&_.app-empty-illustration]:mb-2 [&_.app-empty-illustration]:w-[min(100%,260px)]`;
+
 const name = (value: unknown) => (typeof value === 'string' ? value : '');
 const parseRelations = (response: unknown): SemanticRelation[] => {
   const root =
@@ -281,11 +303,11 @@ export function WorkbookSemanticLayer({
           : 'Select at least two tables in the sidebar, then find their relationships.';
   return (
     <div
-      className={fa ? 'nb-source nb-source-rtl nb-semantic' : 'nb-source nb-semantic'}
+      className={`nb-source nb-semantic grid h-full min-h-0 bg-white text-[0.82rem] text-[#223047] [direction:ltr] ${fa ? 'nb-source-rtl grid-cols-[minmax(0,1fr)_17rem] [@media(max-width:800px)]:grid-cols-[minmax(0,1fr)_11rem]' : 'grid-cols-[17rem_minmax(0,1fr)] [@media(max-width:800px)]:grid-cols-[11rem_minmax(0,1fr)]'}`}
       dir={fa ? 'rtl' : 'ltr'}
     >
-      <aside className="nb-source-sidebar">
-        <div className="nb-semantic-sidebar-sections">
+      <aside className={semanticStyle0}>
+        <div className={semanticStyle1}>
           <button type="button" aria-pressed={sidebarView === 'new'} onClick={() => selectDraft()}>
             <Table2 size={14} aria-hidden />
             {fa ? 'مدل جدید' : 'New model'}
@@ -307,11 +329,11 @@ export function WorkbookSemanticLayer({
         </div>
         {sidebarView === 'new' ? (
           <>
-            <div className="nb-source-section-title">
+            <div className="flex min-h-10 items-center justify-between border-b border-[#d4d8df] px-[0.8rem] py-[0.45rem] text-[0.87rem]">
               <strong>{fa ? 'جدول‌ها' : 'Tables'}</strong>
               <Search size={15} aria-hidden />
             </div>
-            <label className="nb-source-search">
+            <label className={semanticStyle3}>
               <Search size={15} aria-hidden />
               <Input
                 value={query}
@@ -322,7 +344,7 @@ export function WorkbookSemanticLayer({
             </label>
             <button
               type="button"
-              className="nb-semantic-select-all"
+              className={semanticStyle4}
               role="checkbox"
               aria-checked={tables.length > 0 && selected.length === tables.length}
               disabled={!tables.length}
@@ -333,24 +355,22 @@ export function WorkbookSemanticLayer({
                 clearResults();
               }}
             >
-              <span className="nb-source-discovery-checkbox" aria-hidden>
+              <span className={semanticStyle5} aria-hidden>
                 {tables.length > 0 && selected.length === tables.length && <Check size={12} />}
               </span>
               <span>{fa ? 'انتخاب همهٔ جدول‌ها' : 'Select all tables'}</span>
             </button>
-            <div className="nb-source-table-list">
+            <div className={semanticStyle6}>
               {!signedIn && (
-                <p className="nb-source-message">
+                <p className="p-[0.6rem]">
                   {fa ? 'برای بارگذاری جدول‌ها وارد شوید.' : 'Sign in to load tables.'}
                 </p>
               )}
               {catalog.isLoading && (
-                <p className="nb-source-message">
-                  {fa ? 'در حال بارگذاری جدول‌ها…' : 'Loading tables…'}
-                </p>
+                <p className="p-[0.6rem]">{fa ? 'در حال بارگذاری جدول‌ها…' : 'Loading tables…'}</p>
               )}
               {catalog.isError && (
-                <p className="nb-source-message" role="alert">
+                <p className="p-[0.6rem]" role="alert">
                   {fa ? 'بارگذاری جدول‌ها انجام نشد.' : 'Could not load tables.'}{' '}
                   <button type="button" onClick={() => void catalog.refetch()}>
                     {fa ? 'تلاش دوباره' : 'Retry'}
@@ -360,6 +380,7 @@ export function WorkbookSemanticLayer({
               {visible.map((table) => (
                 <button
                   key={table.name}
+                  className="group"
                   type="button"
                   aria-pressed={selected.includes(table.name)}
                   onClick={() => {
@@ -372,7 +393,7 @@ export function WorkbookSemanticLayer({
                   }}
                   title={table.name}
                 >
-                  <span className="nb-source-discovery-checkbox" aria-hidden>
+                  <span className={semanticStyle5} aria-hidden>
                     {selected.includes(table.name) && <Check size={12} />}
                   </span>
                   <Table2 size={14} />
@@ -380,10 +401,10 @@ export function WorkbookSemanticLayer({
                 </button>
               ))}
             </div>
-            <div className="nb-source-discovery-controls nb-semantic-sidebar-footer">
+            <div className="mt-auto grid gap-[0.45rem] border-t border-[#dce4ef] bg-[#f8fafd] px-[0.7rem] pt-[0.55rem] pb-4">
               <button
                 type="button"
-                className="nb-source-discovery-run"
+                className={semanticStyle9}
                 disabled={selected.length < 2 || discovery.isPending}
                 onClick={find}
               >
@@ -411,7 +432,7 @@ export function WorkbookSemanticLayer({
                   />
                   <button
                     type="button"
-                    className="nb-source-discovery-run"
+                    className={semanticStyle9}
                     disabled={!title.trim() || creation.isPending}
                     onClick={create}
                   >
@@ -426,7 +447,7 @@ export function WorkbookSemanticLayer({
                 </>
               )}
               {creation.isError && (
-                <p role="alert" className="nb-source-discovery-error">
+                <p role="alert" className="mx-auto mb-4 text-[#ad3030]">
                   {creation.error instanceof Error
                     ? creation.error.message
                     : fa
@@ -437,17 +458,17 @@ export function WorkbookSemanticLayer({
             </div>
           </>
         ) : (
-          <div className="nb-semantic-saved-section">
-            <div className="nb-source-section-title">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="flex min-h-10 items-center justify-between border-b border-[#d4d8df] px-[0.8rem] py-[0.45rem] text-[0.87rem]">
               <strong>{fa ? 'لایه‌های معنایی' : 'Semantic layers'}</strong>
               <Layers3 size={15} aria-hidden />
             </div>
-            <div className="nb-semantic-saved-list">
+            <div className="min-h-0 flex-1 overflow-auto p-[0.4rem]">
               {models.isLoading && (
-                <p className="nb-source-message">{fa ? 'در حال بارگذاری…' : 'Loading…'}</p>
+                <p className="p-[0.6rem]">{fa ? 'در حال بارگذاری…' : 'Loading…'}</p>
               )}
               {models.isError && (
-                <p className="nb-source-message" role="alert">
+                <p className="p-[0.6rem]" role="alert">
                   {fa ? 'دریافت مدل‌ها انجام نشد.' : 'Could not load models.'}{' '}
                   <button type="button" onClick={() => void models.refetch()}>
                     {fa ? 'تلاش دوباره' : 'Retry'}
@@ -455,7 +476,7 @@ export function WorkbookSemanticLayer({
                 </p>
               )}
               {models.data?.length === 0 && (
-                <p className="nb-source-message">
+                <p className="p-[0.6rem]">
                   {fa ? 'هنوز مدلی ذخیره نشده است.' : 'No saved models yet.'}
                 </p>
               )}
@@ -463,7 +484,7 @@ export function WorkbookSemanticLayer({
                 <button
                   key={model.id}
                   type="button"
-                  className="nb-semantic-saved-item"
+                  className={semanticStyle13}
                   aria-pressed={selectedModel === model.id}
                   onClick={() => selectModel(model.id)}
                   title={model.title}
@@ -480,11 +501,11 @@ export function WorkbookSemanticLayer({
         )}
       </aside>
       <main
-        className="nb-source-discovery-panel"
+        className="col-start-2 row-start-1 flex min-h-0 min-w-0 flex-col overflow-auto bg-[#f7faff] [.nb-source-rtl_&]:col-start-1"
         aria-label={fa ? 'لایه معنایی' : 'Semantic layer'}
       >
         <div
-          className="nb-semantic-tabs"
+          className={semanticStyle15}
           role="tablist"
           aria-label={fa ? 'نمای لایه معنایی' : 'Semantic layer views'}
         >
@@ -520,14 +541,14 @@ export function WorkbookSemanticLayer({
           <div
             className={
               relations.length
-                ? 'nb-semantic-tab-content'
-                : 'nb-semantic-tab-content nb-semantic-empty-panel'
+                ? 'min-h-0 w-full flex-1 overflow-auto px-[clamp(1rem,2vw,2rem)] py-5 has-[.nb-semantic-graph-layout]:p-0'
+                : 'flex min-h-0 w-full flex-1 flex-col overflow-auto px-[clamp(1rem,2vw,2rem)] py-5'
             }
             role="tabpanel"
             aria-busy={discovery.isPending || (selectedModel !== null && savedJson.isLoading)}
           >
             {selectedModel === null && discovery.isError && (
-              <p role="alert" className="nb-source-discovery-error">
+              <p role="alert" className="mx-auto mb-4 text-[#ad3030]">
                 {discovery.error instanceof Error
                   ? discovery.error.message
                   : fa
@@ -536,7 +557,7 @@ export function WorkbookSemanticLayer({
               </p>
             )}
             {selectedModel !== null && savedJson.isError && (
-              <p role="alert" className="nb-source-discovery-error">
+              <p role="alert" className="mx-auto mb-4 text-[#ad3030]">
                 {fa ? 'دریافت مدل ذخیره‌شده انجام نشد.' : 'Could not load saved model.'}{' '}
                 <button type="button" onClick={() => void savedJson.refetch()}>
                   {fa ? 'تلاش دوباره' : 'Retry'}
@@ -544,7 +565,7 @@ export function WorkbookSemanticLayer({
               </p>
             )}
             {discovery.isPending || (selectedModel !== null && savedJson.isLoading) ? (
-              <div className="nb-semantic-discovery-loading" role="status">
+              <div className={semanticStyle16} role="status">
                 <LoaderCircle size={30} aria-hidden />
                 <span>
                   {selectedModel !== null
@@ -563,7 +584,7 @@ export function WorkbookSemanticLayer({
                 tables={tables}
               />
             ) : (
-              <div className="nb-source-discovery-empty nb-semantic-empty-state" role="status">
+              <div className={semanticStyle17} role="status">
                 <EmptyStateIllustration />
                 <strong>{emptyTitle}</strong>
                 <p>{emptyHint}</p>
@@ -573,12 +594,12 @@ export function WorkbookSemanticLayer({
         )}
         {activeTab !== 'relationships' && (
           <section
-            className="nb-semantic-tab-content nb-semantic-preview"
+            className="flex min-h-0 w-full flex-1 flex-col overflow-auto bg-white p-0"
             role="tabpanel"
             aria-label={activeTab.toUpperCase()}
           >
             {selectedModel === null && previewMutation.isError && (
-              <p role="alert" className="nb-source-discovery-error">
+              <p role="alert" className="mx-auto mb-4 text-[#ad3030]">
                 {previewMutation.error instanceof Error
                   ? previewMutation.error.message
                   : fa
@@ -588,7 +609,7 @@ export function WorkbookSemanticLayer({
             )}
             {selectedModel !== null &&
               (activeTab === 'yaml' ? savedYaml.isError : savedJson.isError) && (
-                <p role="alert" className="nb-source-discovery-error">
+                <p role="alert" className="mx-auto mb-4 text-[#ad3030]">
                   {fa ? 'دریافت پیش‌نمایش انجام نشد.' : 'Could not load preview.'}{' '}
                   <button
                     type="button"

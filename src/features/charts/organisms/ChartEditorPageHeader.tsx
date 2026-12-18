@@ -77,16 +77,18 @@ export function ChartEditorHeader({
     <>
       <header className="flex min-h-14 items-center justify-between gap-3 border-b border-[#dce5ef] bg-[#f8fafc]! px-5 py-2 text-[#17243b]! max-[620px]:flex-wrap">
         <Button type="button" variant="ghost" onClick={onBack}>
-          <ArrowLeft size={18} className="rtl:scale-x-[-1]" aria-hidden />
+          <ArrowLeft size={18} className="rtl:-scale-x-100" aria-hidden />
 
           {locale === 'fa' ? 'بازگشت' : 'Back'}
         </Button>
+
         <div className="flex flex-wrap items-center justify-end gap-2.5 max-[620px]:gap-1.5">
           {attemptedSave && !canSave && !nameInvalid && (
             <span role="alert" className="max-w-96 text-xs text-[#52627a]">
               {t('chartSaveIncomplete')}
             </span>
           )}
+
           {saveMessage && (
             <span
               role={saveMessageIsError ? 'alert' : 'status'}
@@ -95,6 +97,7 @@ export function ChartEditorHeader({
               {saveMessage}
             </span>
           )}
+
           <Button
             type="button"
             variant="outline"
@@ -124,15 +127,19 @@ export function ChartEditorHeader({
         <header>
           <DialogTitle>{t('deleteSavedChart')}</DialogTitle>
         </header>
+
         <p>{t('confirmDeleteSavedChart')}</p>
-        <footer className="app-confirm-actions">
+
+        <footer dir="ltr" className="mt-4 flex justify-start gap-2">
           <Button type="button" variant="outline" onClick={() => setConfirmDelete(false)}>
             {locale === 'fa' ? 'انصراف' : 'Cancel'}
           </Button>
+
           <Button type="button" disabled={deleting} onClick={handleDelete}>
             {locale === 'fa' ? 'حذف' : 'Delete'}
           </Button>
         </footer>
+
         {deleteError && <p role="alert">{deleteError}</p>}
       </Dialog>
     </>

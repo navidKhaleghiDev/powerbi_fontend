@@ -155,11 +155,11 @@ const renderSql = (query: string) => {
         token,
       )
     ) {
-      className = 'is-keyword';
-    } else if (token.startsWith('`')) className = 'is-identifier';
-    else if (token.startsWith("'")) className = 'is-string';
-    else if (/^\d/.test(token)) className = 'is-number';
-    else if (token.startsWith('--') || token.startsWith('/*')) className = 'is-comment';
+      className = 'text-[#7c3aed] font-bold';
+    } else if (token.startsWith('`')) className = 'text-[#0369a1]';
+    else if (token.startsWith("'")) className = 'text-[#15803d]';
+    else if (/^\d/.test(token)) className = 'text-[#c2410c]';
+    else if (token.startsWith('--') || token.startsWith('/*')) className = 'text-[#64748b] italic';
     return className ? (
       <span key={key} className={className}>
         {token}
@@ -177,16 +177,25 @@ function SqlEditorPanel({ query, label }: { query: string; label: string }) {
     key: lines.slice(0, index).join('\n').length + index,
   }));
   return (
-    <div className="nb-workbook-sql-editor" role="region" aria-label={label} dir="ltr" tabIndex={0}>
-      <div className="nb-workbook-sql-gutter" aria-hidden="true">
+    <div
+      className="grid min-h-0 w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] overflow-auto rounded-xl border border-[#d5e0ef] bg-[linear-gradient(145deg,#f8fafc,#eef3fa)] font-mono text-[0.82rem] leading-[1.65] text-[#23395f]"
+      role="region"
+      aria-label={label}
+      dir="ltr"
+      tabIndex={0}
+    >
+      <div
+        className="grid min-w-12 content-start border-e border-[#dce4f1] bg-[#e2e8f0]/36 px-[0.65rem] py-4 text-end text-[#8794a8] select-none"
+        aria-hidden="true"
+      >
         {keyedLines.map(({ key }, index) => (
           <span key={key}>{index + 1}</span>
         ))}
       </div>
-      <pre className="nb-workbook-query">
+      <pre className="m-0 min-w-max px-[1.2rem] py-4 font-mono text-[0.82rem] leading-[1.65] whitespace-pre text-[#243552]">
         <code>
           {keyedLines.map(({ line, key }) => (
-            <span className="nb-workbook-sql-line" key={key}>
+            <span className="block min-h-[1.65em]" key={key}>
               {renderSql(line)}
               {'\n'}
             </span>
@@ -481,9 +490,16 @@ export function WorkbookResult({
       (request !== null && result.isPending && !queryResult));
   if (isLoading) {
     return (
-      <div className="nb-chart-loading" role="status" aria-label={t('liveQueryLoading')}>
-        <span className="nb-chart-loading-line" />
-        <div className="nb-chart-loading-bars" aria-hidden="true">
+      <div
+        className="nb-chart-loading flex flex-col justify-center gap-6 rounded-lg bg-[#f8faff] p-7.5 [.nb-workbook-sheet_.nb-workbook-plot>&]:min-h-65 [.nb-workbook-sheet_.nb-workbook-plot>&]:flex-1"
+        role="status"
+        aria-label={t('liveQueryLoading')}
+      >
+        <span className="block h-3.5 w-[30%] animate-[nb-preview-pulse_1.4s_ease-in-out_infinite] rounded-[5px] bg-[linear-gradient(90deg,#e6edf7_25%,#f5f8fc_50%,#e6edf7_75%)] bg-size-[200%_100%] motion-reduce:animate-none" />
+        <div
+          className="flex h-[min(35vh,240px)] items-end gap-[8%] border-b border-[#dfe7f2] [&>i]:block [&>i]:h-[45%] [&>i]:flex-1 [&>i]:animate-[nb-preview-pulse_1.4s_ease-in-out_infinite] [&>i]:rounded-[5px] [&>i]:bg-[linear-gradient(90deg,#e6edf7_25%,#f5f8fc_50%,#e6edf7_75%)] [&>i]:bg-size-[200%_100%] motion-reduce:[&>i]:animate-none [&>i:nth-child(2n)]:h-[70%] [&>i:nth-child(3n)]:h-[90%]"
+          aria-hidden="true"
+        >
           <i />
           <i />
           <i />
@@ -496,7 +512,10 @@ export function WorkbookResult({
   }
   if (!rows.length) {
     return (
-      <div className="nb-workbook-empty" role="status">
+      <div
+        className="nb-workbook-empty grid min-h-44 place-content-center justify-items-center gap-[0.55rem] p-4 text-center text-(--nb-muted) [&_svg]:text-[#6377af] [.nb-workbook-sheet_&]:flex [.nb-workbook-sheet_&]:flex-col [.nb-workbook-sheet_&]:items-center [.nb-workbook-sheet_&]:justify-center [.nb-workbook-sheet_&]:gap-3 [.nb-workbook-sheet_&]:rounded-[14px] [.nb-workbook-sheet_&]:bg-[#f8faff] [.nb-workbook-sheet_&]:[&_.app-empty-illustration]:h-auto [.nb-workbook-sheet_&]:[&_.app-empty-illustration]:w-[min(260px,55%)] [.nb-workbook-sheet_.nb-workbook-plot>&]:min-h-65 [.nb-workbook-sheet_.nb-workbook-plot>&]:flex-1"
+        role="status"
+      >
         <EmptyStateIllustration />
         <span>{t(hint)}</span>
         {request && result.isError && !queryResult && (
@@ -537,7 +556,12 @@ export function WorkbookResult({
   const displayedValue = format.format(rows[0].value);
   const rowKeyOccurrences = new Map<string, number>();
   const dataTable = (
-    <div className="nb-workbook-table" role="region" aria-label={t('viewData')} tabIndex={0}>
+    <div
+      className="nb-workbook-table w-full overflow-auto [&_:is(th,td)]:border-b [&_:is(th,td)]:border-(--nb-border) [&_:is(th,td)]:p-[0.55rem] [&_:is(th,td)]:text-start [&_table]:w-full [&_table]:border-collapse [&_table]:text-[0.87rem] [&_th]:sticky [&_th]:top-0 [&_th]:bg-[#eef3fc] [&_tr:nth-child(even)_td]:bg-[#f7f9fc] [.nb-workbook-result--dashboard_&]:max-h-full [.nb-workbook-result--dashboard_&]:min-h-0 [.nb-workbook-result--dashboard_&]:flex-1 [.nb-workbook-sheet_&]:rounded-xl [.nb-workbook-sheet_&]:[&_:is(th,td)]:border-[#e6edf5] [.nb-workbook-sheet_&]:[&_th]:bg-[#f1f5fb]"
+      role="region"
+      aria-label={t('viewData')}
+      tabIndex={0}
+    >
       <table aria-label={sheet.name || t('value')}>
         <thead>
           <tr>
@@ -550,7 +574,7 @@ export function WorkbookResult({
             ) : (
               <th scope="col">{dimension?.name ?? t('group')}</th>
             )}
-            <th scope="col" className="nb-workbook-number">
+            <th scope="col" className="text-end! tabular-nums">
               {valueLabel}
             </th>
           </tr>
@@ -581,7 +605,7 @@ export function WorkbookResult({
                     <bdi>{values[0]}</bdi>
                   </td>
                 )}
-                <td className="nb-workbook-number">
+                <td className="text-end! tabular-nums">
                   {number !== null && Number.isFinite(number)
                     ? format.format(number)
                     : t('blankValue')}
@@ -1263,7 +1287,11 @@ export function WorkbookResult({
     ];
   }
   const resultTabs = (
-    <div className="nb-workbook-result-tabs" role="tablist" aria-label={t('chartPanelViews')}>
+    <div
+      className="flex flex-none items-center gap-[0.2rem] border-b border-(--nb-border) bg-[#f8fafc] px-[0.65rem] [&>button]:inline-flex [&>button]:min-h-[2.65rem] [&>button]:cursor-pointer [&>button]:items-center [&>button]:justify-center [&>button]:gap-[0.45rem] [&>button]:border-0 [&>button]:border-b-2 [&>button]:border-transparent [&>button]:bg-transparent [&>button]:px-[0.85rem] [&>button]:text-[0.8rem] [&>button]:text-(--nb-muted) [&>button:disabled]:cursor-not-allowed [&>button:disabled]:opacity-[0.42] [&>button[aria-selected=true]]:border-(--nb-accent) [&>button[aria-selected=true]]:font-[650] [&>button[aria-selected=true]]:text-(--nb-accent) [.nb-workbook-sheet_.nb-workbook-result-header_&]:border-0 [.nb-workbook-sheet_.nb-workbook-result-header_&]:bg-transparent [.nb-workbook-sheet_.nb-workbook-result-header_&]:p-0 [.nb-workbook-sheet_.nb-workbook-result-header_&]:[&>button]:min-h-[2.45rem]"
+      role="tablist"
+      aria-label={t('chartPanelViews')}
+    >
       {(
         [
           { id: 'plot', label: 'plotTab', Icon: ChartNoAxesCombined },
@@ -1295,16 +1323,21 @@ export function WorkbookResult({
   return (
     <div
       className={
-        dashboard ? 'nb-workbook-result nb-workbook-result--dashboard' : 'nb-workbook-result'
+        dashboard
+          ? 'nb-workbook-result nb-workbook-result--dashboard flex! grid min-h-0 min-w-0 flex-1 grid-rows-[auto_minmax(0,1fr)] flex-col bg-transparent! [.nb-workbook-dashboard-detail_.nb-workbook-widget>&]:w-full [.nb-workbook-sheet_&]:relative [.nb-workbook-sheet_&]:flex [.nb-workbook-sheet_&]:flex-1 [.nb-workbook-sheet_&]:flex-col'
+          : 'nb-workbook-result grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] [.nb-workbook-dashboard-detail_.nb-workbook-widget>&]:w-full [.nb-workbook-sheet_&]:relative [.nb-workbook-sheet_&]:flex [.nb-workbook-sheet_&]:flex-1 [.nb-workbook-sheet_&]:flex-col'
       }
     >
       {chart === 'pie' && rows.length > 5 && (
-        <p className="nb-workbook-result-actions" role="status">
+        <p
+          className="flex justify-end border-b border-(--nb-border) bg-[#f7f9fc] px-1 [.nb-workbook-sheet_&]:hidden"
+          role="status"
+        >
           {t('pieCategoryGuidance')}
         </p>
       )}
       {dashboard ? null : header ? (
-        <div className="nb-workbook-result-header">
+        <div className="nb-workbook-result-header [.nb-workbook-sheet_&]:flex [.nb-workbook-sheet_&]:min-w-0 [.nb-workbook-sheet_&]:flex-none [.nb-workbook-sheet_&]:items-center [.nb-workbook-sheet_&]:justify-between [.nb-workbook-sheet_&]:gap-4 [.nb-workbook-sheet_&]:border-b [.nb-workbook-sheet_&]:border-[#e8eef6]">
           {header}
           {resultTabs}
         </div>
@@ -1314,7 +1347,7 @@ export function WorkbookResult({
       {activeTab === 'query' ? (
         <div
           id="workbook-result-panel-query"
-          className="nb-workbook-tab-panel nb-workbook-query-panel"
+          className="flex min-h-0 min-w-0 overflow-hidden p-3 [.nb-workbook-sheet_&]:flex-col"
           role="tabpanel"
           aria-labelledby="workbook-result-tab-query"
         >
@@ -1323,7 +1356,7 @@ export function WorkbookResult({
       ) : activeTab === 'data' ? (
         <div
           id="workbook-result-panel-data"
-          className="nb-workbook-tab-panel nb-workbook-data-panel"
+          className="min-h-0 min-w-0 [.nb-workbook-sheet_&]:flex [.nb-workbook-sheet_&]:flex-col [.nb-workbook-sheet_&]:overflow-auto"
           role="tabpanel"
           aria-labelledby="workbook-result-tab-data"
         >
@@ -1332,7 +1365,7 @@ export function WorkbookResult({
       ) : (
         <div
           id="workbook-result-panel-plot"
-          className="nb-workbook-chart nb-workbook-tab-panel"
+          className="nb-workbook-chart relative h-full min-h-52 min-w-0 p-[0.35rem] [.nb-workbook-result--dashboard_&]:@container [.nb-workbook-result--dashboard_&]:flex [.nb-workbook-result--dashboard_&]:h-auto [.nb-workbook-result--dashboard_&]:min-h-0 [.nb-workbook-result--dashboard_&]:flex-1 [.nb-workbook-result--dashboard_&]:flex-col [.nb-workbook-result--dashboard_&]:overflow-hidden [.nb-workbook-result--dashboard_&]:bg-transparent! [.nb-workbook-sheet_&]:@container [.nb-workbook-sheet_&]:flex [.nb-workbook-sheet_&]:min-h-0 [.nb-workbook-sheet_&]:flex-1 [.nb-workbook-sheet_&]:flex-col [.nb-workbook-sheet_&]:justify-start [.nb-workbook-sheet_&]:overflow-auto [.nb-workbook-sheet_&]:rounded-lg [.nb-workbook-sheet_&]:border [.nb-workbook-sheet_&]:border-white/88 [.nb-workbook-sheet_&]:bg-[linear-gradient(145deg,rgba(255,255,255,0.86),rgba(237,244,255,0.72))] [.nb-workbook-sheet_&]:shadow-[inset_0_1px_0_rgba(255,255,255,0.96),inset_0_0_0_1px_rgba(148,163,184,0.08),0_12px_30px_rgba(40,67,110,0.055)] [.nb-workbook-sheet_&]:backdrop-blur-[18px] [.nb-workbook-sheet_&]:backdrop-saturate-[1.12]"
           role="tabpanel"
           aria-labelledby="workbook-result-tab-plot"
           aria-label={chartLabel}
@@ -1341,32 +1374,47 @@ export function WorkbookResult({
           }
         >
           {chart === 'text' ? (
-            <div className="nb-workbook-number-result" style={{ color: sheet.color }}>
+            <div
+              className="grid h-full w-full place-items-center text-[clamp(2rem,5vw,3.5rem)] font-bold [.nb-workbook-result--dashboard_&]:min-h-0 [.nb-workbook-result--dashboard_&]:min-w-0 [.nb-workbook-result--dashboard_&]:flex-1 [.nb-workbook-result--dashboard_&]:overflow-auto"
+              style={{ color: sheet.color }}
+            >
               {displayedValue}
             </div>
           ) : chart === 'table' ? (
             dataTable
           ) : missingStackDimensions ? (
-            <p className="nb-workbook-empty" role="status">
+            <p
+              className="nb-workbook-empty grid min-h-44 place-content-center justify-items-center gap-[0.55rem] p-4 text-center text-(--nb-muted) [&_svg]:text-[#6377af] [.nb-workbook-sheet_&]:flex [.nb-workbook-sheet_&]:flex-col [.nb-workbook-sheet_&]:items-center [.nb-workbook-sheet_&]:justify-center [.nb-workbook-sheet_&]:gap-3 [.nb-workbook-sheet_&]:rounded-[14px] [.nb-workbook-sheet_&]:bg-[#f8faff] [.nb-workbook-sheet_&]:[&_.app-empty-illustration]:h-auto [.nb-workbook-sheet_&]:[&_.app-empty-illustration]:w-[min(260px,55%)] [.nb-workbook-sheet_.nb-workbook-plot>&]:min-h-65 [.nb-workbook-sheet_.nb-workbook-plot>&]:flex-1"
+              role="status"
+            >
               {t('barStackNeedsDimensions')}
             </p>
           ) : invalidPercentValues ? (
-            <p className="nb-workbook-empty" role="status">
+            <p
+              className="nb-workbook-empty grid min-h-44 place-content-center justify-items-center gap-[0.55rem] p-4 text-center text-(--nb-muted) [&_svg]:text-[#6377af] [.nb-workbook-sheet_&]:flex [.nb-workbook-sheet_&]:flex-col [.nb-workbook-sheet_&]:items-center [.nb-workbook-sheet_&]:justify-center [.nb-workbook-sheet_&]:gap-3 [.nb-workbook-sheet_&]:rounded-[14px] [.nb-workbook-sheet_&]:bg-[#f8faff] [.nb-workbook-sheet_&]:[&_.app-empty-illustration]:h-auto [.nb-workbook-sheet_&]:[&_.app-empty-illustration]:w-[min(260px,55%)] [.nb-workbook-sheet_.nb-workbook-plot>&]:min-h-65 [.nb-workbook-sheet_.nb-workbook-plot>&]:flex-1"
+              role="status"
+            >
               {t('barPercentRequiresNonNegative')}
             </p>
           ) : pieHasInvalidValues ? (
-            <p className="nb-workbook-empty" role="status">
+            <p
+              className="nb-workbook-empty grid min-h-44 place-content-center justify-items-center gap-[0.55rem] p-4 text-center text-(--nb-muted) [&_svg]:text-[#6377af] [.nb-workbook-sheet_&]:flex [.nb-workbook-sheet_&]:flex-col [.nb-workbook-sheet_&]:items-center [.nb-workbook-sheet_&]:justify-center [.nb-workbook-sheet_&]:gap-3 [.nb-workbook-sheet_&]:rounded-[14px] [.nb-workbook-sheet_&]:bg-[#f8faff] [.nb-workbook-sheet_&]:[&_.app-empty-illustration]:h-auto [.nb-workbook-sheet_&]:[&_.app-empty-illustration]:w-[min(260px,55%)] [.nb-workbook-sheet_.nb-workbook-plot>&]:min-h-65 [.nb-workbook-sheet_.nb-workbook-plot>&]:flex-1"
+              role="status"
+            >
               {t('pieRequiresPositiveValues')}
             </p>
           ) : (
             <div
               className={
                 ['pie', 'donut'].includes(chart)
-                  ? 'nb-workbook-pie-layout'
-                  : 'nb-workbook-chart-stage'
+                  ? 'nb-workbook-pie-layout flex h-full min-h-0 w-full min-w-0 items-center gap-[clamp(0.75rem,3vw,2rem)] @max-[32rem]:flex-col [&>div:first-child]:h-full [&>div:first-child]:w-0 [&>div:first-child]:min-w-0 [&>div:first-child]:flex-1 @max-[32rem]:[&>div:first-child]:h-auto @max-[32rem]:[&>div:first-child]:w-full [.nb-workbook-result--dashboard_&]:flex-1 [.nb-workbook-result--dashboard_&]:overflow-hidden [.nb-workbook-sheet_&]:flex-1'
+                  : 'nb-workbook-chart-stage [.nb-workbook-result--dashboard_&]:flex [.nb-workbook-result--dashboard_&]:min-h-0 [.nb-workbook-result--dashboard_&]:min-w-0 [.nb-workbook-result--dashboard_&]:flex-1 [.nb-workbook-result--dashboard_&]:flex-col [.nb-workbook-result--dashboard_&]:bg-transparent! [.nb-workbook-sheet_&]:flex [.nb-workbook-sheet_&]:min-h-0 [.nb-workbook-sheet_&]:min-w-0 [.nb-workbook-sheet_&]:flex-1 [.nb-workbook-sheet_&]:flex-col'
               }
             >
-              <div ref={attachChartCanvas} className="nb-workbook-chart-canvas">
+              <div
+                ref={attachChartCanvas}
+                className="nb-workbook-chart-canvas [.nb-workbook-result--dashboard_&]:flex [.nb-workbook-result--dashboard_&]:min-h-0 [.nb-workbook-result--dashboard_&]:min-w-0 [.nb-workbook-result--dashboard_&]:flex-1 [.nb-workbook-result--dashboard_&]:flex-col [.nb-workbook-result--dashboard_&]:overflow-hidden [.nb-workbook-result--dashboard_&]:bg-transparent! [.nb-workbook-sheet_&]:flex [.nb-workbook-sheet_&]:min-h-0 [.nb-workbook-sheet_&]:min-w-0 [.nb-workbook-sheet_&]:flex-1 [.nb-workbook-sheet_&]:flex-col [.nb-workbook-sheet_&]:overflow-auto"
+              >
                 {chartSize && (
                   <Chart
                     key={`${chart}:${sheet.circularChartVariant}:${sheet.barChartVariant}`}
@@ -1377,7 +1425,7 @@ export function WorkbookResult({
               {sheet.showLegend && ['pie', 'donut'].includes(chart) && (
                 <ul
                   id={legendId}
-                  className="nb-workbook-pie-legend"
+                  className="m-0 flex max-h-full max-w-48 min-w-36 flex-[0_1_12rem] list-none flex-col gap-[0.55rem] overflow-auto px-1 py-3 text-[#64748b] @max-[32rem]:max-h-32 @max-[32rem]:w-full @max-[32rem]:max-w-none @max-[32rem]:flex-none"
                   aria-label={t('showLegend')}
                   dir={locale === 'fa' ? 'rtl' : 'ltr'}
                 >
@@ -1394,25 +1442,32 @@ export function WorkbookResult({
                         return (
                           <button
                             type="button"
-                            className="nb-workbook-pie-legend-item"
+                            className="grid w-full min-w-0 cursor-pointer gap-[0.4rem] rounded-[0.8rem] border border-white/82 bg-[linear-gradient(135deg,rgba(247,250,255,0.9),rgba(226,233,243,0.72))] px-[0.6rem] py-2 [text-align:inherit] text-[0.74rem] leading-[1.35] shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_3px_10px_rgba(37,57,91,0.06)] backdrop-blur-md backdrop-saturate-[1.15] hover:border-white/98 hover:shadow-[0_0_0_1px_rgba(59,130,246,0.2),0_5px_14px_rgba(37,57,91,0.1),inset_0_1px_0_rgba(255,255,255,0.95)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b82f6] aria-pressed:border-white/98 aria-pressed:shadow-[0_0_0_1px_rgba(59,130,246,0.2),0_5px_14px_rgba(37,57,91,0.1),inset_0_1px_0_rgba(255,255,255,0.95)]"
                             dir="ltr"
                             aria-pressed={sheet.selectedPieSlice === row.label}
                             aria-label={`${row.label}: ${percentage}`}
                             title={row.label}
                             onClick={() => onEdit?.({ selectedPieSlice: row.label })}
                           >
-                            <span className="nb-workbook-pie-legend-heading">
+                            <span className="flex min-w-0 items-center gap-[0.45rem]">
                               <span
-                                className="nb-workbook-pie-legend-dot"
+                                className="size-[0.55rem] flex-none rounded-full shadow-[0_0_0_3px_rgba(255,255,255,0.6),0_1px_4px_rgba(31,48,77,0.16)]"
                                 style={{ backgroundColor: sliceColor }}
                                 aria-hidden="true"
                               />
-                              <bdi className="nb-workbook-pie-legend-label">{row.label}</bdi>
-                              <span className="nb-workbook-pie-legend-percent">{percentage}</span>
+                              <bdi className="min-w-0 flex-1 truncate text-[0.74rem] font-[650] text-[#263650]">
+                                {row.label}
+                              </bdi>
+                              <span className="flex-none text-[0.7rem] font-bold text-[#33425e] tabular-nums">
+                                {percentage}
+                              </span>
                             </span>
-                            <span className="nb-workbook-pie-legend-track" aria-hidden="true">
+                            <span
+                              className="relative block h-[0.35rem] overflow-hidden rounded-full border border-white/88 bg-[linear-gradient(180deg,rgba(217,225,238,0.62),rgba(233,238,247,0.8))] shadow-[inset_0_1px_2px_rgba(31,48,77,0.09)]"
+                              aria-hidden="true"
+                            >
                               <span
-                                className="nb-workbook-pie-legend-fill"
+                                className="block h-full min-w-[0.18rem] rounded-full shadow-[inset_0_1px_0_rgba(255,255,255,0.54),0_1px_3px_rgba(31,48,77,0.12)] transition-[width] duration-220 ease-[cubic-bezier(0.2,0.75,0.25,1)]"
                                 style={{
                                   width: `${share * 100}%`,
                                   background: `linear-gradient(180deg, ${adjustColor(sliceColor, 0.2)}, ${sliceColor}, ${adjustColor(sliceColor, -0.05)})`,

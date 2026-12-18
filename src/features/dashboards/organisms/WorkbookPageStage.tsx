@@ -39,7 +39,7 @@ export function WorkbookPageStage({
   const locale = useLocale();
 
   return (
-    <div className="nb-workbook-stage">
+    <div className="flex min-h-0 flex-1 flex-col">
       {view === 'source' && (
         <WorkbookSource
           martId={martId}
@@ -49,23 +49,36 @@ export function WorkbookPageStage({
               params: { locale, martId: id },
             })
           }
-          onCreateNew={() => void navigate({ to: '/$locale/datasource/mart', params: { locale } })}
+          onCreateNew={() =>
+            void navigate({
+              to: '/$locale/datasource/mart',
+              params: { locale },
+            })
+          }
         />
       )}
+
       {view === 'semantic' && (
         <WorkbookSemanticLayer
           modelId={semanticModelId}
           onSelectModel={(id) =>
             void navigate({
               to: '/$locale/datasource/semantic-layer/$semanticModelId',
-              params: { locale, semanticModelId: String(id) },
+              params: {
+                locale,
+                semanticModelId: String(id),
+              },
             })
           }
           onCreateNew={() =>
-            void navigate({ to: '/$locale/datasource/semantic-layer', params: { locale } })
+            void navigate({
+              to: '/$locale/datasource/semantic-layer',
+              params: { locale },
+            })
           }
         />
       )}
+
       {(view === 'dashboard' || view === 'reports') && (
         <DashboardOverview
           mode={view === 'reports' ? 'reports' : 'overview'}
@@ -73,42 +86,61 @@ export function WorkbookPageStage({
           onOpen={(id) =>
             void navigate({
               to: '/$locale/reports/dashboard/$dashboardId',
-              params: { locale, dashboardId: String(id) },
+              params: {
+                locale,
+                dashboardId: String(id),
+              },
             })
           }
           onOpenChart={(id) =>
             void navigate({
               to: '/$locale/reports/sheet/$sheetId',
-              params: { locale, sheetId: String(id) },
+              params: {
+                locale,
+                sheetId: String(id),
+              },
             })
           }
           chartOpenError={chartOpenError}
           onCreateSheet={() =>
-            void navigate({ to: '/$locale/reports/sheet/new', params: { locale } })
+            void navigate({
+              to: '/$locale/reports/sheet/new',
+              params: { locale },
+            })
           }
           onOpenSemanticLayer={() =>
-            void navigate({ to: '/$locale/datasource/semantic-layer', params: { locale } })
+            void navigate({
+              to: '/$locale/datasource/semantic-layer',
+              params: { locale },
+            })
           }
-          onOpenMarts={() => void navigate({ to: '/$locale/datasource/mart', params: { locale } })}
+          onOpenMarts={() =>
+            void navigate({
+              to: '/$locale/datasource/mart',
+              params: { locale },
+            })
+          }
         />
       )}
+
       {savedDashboard && (
         <WorkbookDashboard
           key={savedDashboard.id}
           workbook={activeDashboardWorkbook}
           serverControls={
-            <>
-              <SavedDashboardPanel
-                mode="controls"
-                editing={dashboardEditing}
-                onCreateSheet={() =>
-                  void navigate({ to: '/$locale/reports/sheet/new', params: { locale } })
-                }
-                selectedId={savedDashboard.id}
-                layout={activeDashboardWorkbook}
-                change={(update) => changeDashboard(savedDashboard.id, update)}
-              />
-            </>
+            <SavedDashboardPanel
+              mode="controls"
+              editing={dashboardEditing}
+              onCreateSheet={() =>
+                void navigate({
+                  to: '/$locale/reports/sheet/new',
+                  params: { locale },
+                })
+              }
+              selectedId={savedDashboard.id}
+              layout={activeDashboardWorkbook}
+              change={(update) => changeDashboard(savedDashboard.id, update)}
+            />
           }
           serverCharts={
             <SavedDashboardPanel
@@ -116,7 +148,11 @@ export function WorkbookPageStage({
               editing={dashboardEditing}
               onCreateSheet={
                 dashboardEditing
-                  ? () => void navigate({ to: '/$locale/reports/sheet/new', params: { locale } })
+                  ? () =>
+                      void navigate({
+                        to: '/$locale/reports/sheet/new',
+                        params: { locale },
+                      })
                   : undefined
               }
               selectedId={savedDashboard.id}
@@ -130,7 +166,10 @@ export function WorkbookPageStage({
             changeDashboard(savedDashboard.id, (current) =>
               current.dashboard.includes(id)
                 ? current
-                : { ...current, dashboard: [...current.dashboard, id] },
+                : {
+                    ...current,
+                    dashboard: [...current.dashboard, id],
+                  },
             )
           }
           change={(update) => changeDashboard(savedDashboard.id, update)}

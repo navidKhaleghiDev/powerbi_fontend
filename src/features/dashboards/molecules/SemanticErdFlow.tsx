@@ -38,13 +38,20 @@ const COLUMN_GAP = 140;
 
 function Entity({ data }: NodeProps<EntityNode>) {
   return (
-    <div className="nb-erd-entity" data-focus={data.focus} data-muted={data.muted}>
-      <div className="nb-erd-entity-title">
+    <div
+      className="relative w-[242px] overflow-visible rounded-lg border border-[#aec5e4] bg-white text-[#233e64] shadow-[0_5px_16px_#173a6918] transition-[opacity,box-shadow] duration-200 ease-[ease] data-[focus=true]:border-[#1d67c5] data-[focus=true]:shadow-[0_0_0_2px_#78aeef66,0_6px_16px_#173a6924] data-[muted=true]:opacity-35"
+      data-focus={data.focus}
+      data-muted={data.muted}
+    >
+      <div className="flex h-9.5 items-center gap-[0.55rem] rounded-t-lg border-b border-[#dce5f1] bg-[#eaf3ff] px-3 text-[0.79rem] font-bold [&_bdi]:min-w-0 [&_bdi]:truncate [&_svg]:flex-none [&_svg]:text-[#3974bd]">
         <Table2 size={15} aria-hidden />
         <bdi title={data.label}>{data.label}</bdi>
       </div>
       {data.fields.map((field, index) => (
-        <div className="nb-erd-entity-field" key={field.name}>
+        <div
+          className="flex h-7.5 items-center gap-[0.45rem] border-b border-[#edf1f7] px-[0.65rem] text-[0.73rem] last:border-b-0 [&_bdi]:min-w-0 [&_bdi]:flex-1 [&_bdi]:truncate [&_small]:max-w-[5.2rem] [&_small]:truncate [&_small]:text-[#77869a]"
+          key={field.name}
+        >
           <Handle
             type="target"
             position={Position.Left}
@@ -52,7 +59,7 @@ function Entity({ data }: NodeProps<EntityNode>) {
             isConnectable={false}
             style={{ top: HEADER_HEIGHT + index * FIELD_HEIGHT + FIELD_HEIGHT / 2 }}
           />
-          <span className="nb-erd-field-role">
+          <span className="grid w-[1.15rem] flex-none place-items-center text-[0.58rem] font-extrabold text-[#2f70bd]">
             {field.foreign ? (
               'FK'
             ) : field.referenced ? (
@@ -102,19 +109,40 @@ function Relation({
   const x = self ? (sourceX + targetX) / 2 : labelX;
   const y = self ? Math.min(sourceY, targetY) - 74 : labelY;
   return (
-    <g className="nb-erd-edge" data-focus={data?.focus} data-muted={data?.muted}>
-      <BaseEdge id={id} path={path} className="nb-erd-edge-base" interactionWidth={22} />
-      <path d={path} className="nb-erd-edge-flow" aria-hidden="true" />
-      <circle cx={x} cy={y} r={13} className="nb-erd-edge-badge" />
-      <text x={x} y={y + 3} textAnchor="middle" className="nb-erd-edge-badge-text">
+    <g
+      className="group/edge transition-opacity duration-200 ease-[ease] data-[muted=true]:opacity-[0.22]"
+      data-focus={data?.focus}
+      data-muted={data?.muted}
+    >
+      <BaseEdge id={id} path={path} className="stroke-[#2e68bc]! stroke-2!" interactionWidth={22} />
+      <path
+        d={path}
+        className="pointer-events-none animate-[nb-semantic-flow_3.2s_linear_infinite] fill-none stroke-[#65d3f5] stroke-[3] opacity-[0.58] [filter:drop-shadow(0_0_3px_#40bce7)] [stroke-dasharray:16_180] [stroke-linecap:round] group-hover/edge:stroke-[4] group-hover/edge:opacity-100 group-data-[focus=true]/edge:stroke-[4] group-data-[focus=true]/edge:opacity-100 motion-reduce:animate-none motion-reduce:opacity-25! motion-reduce:filter-none motion-reduce:[stroke-dasharray:none]"
+        aria-hidden="true"
+      />
+      <circle cx={x} cy={y} r={13} className="fill-white stroke-[#2e68bc] stroke-2" />
+      <text
+        x={x}
+        y={y + 3}
+        textAnchor="middle"
+        className="pointer-events-none fill-[#245cba] text-[8px] font-extrabold"
+      >
         FK
       </text>
       {data?.showCardinality && (
         <>
-          <text x={sourceX + 16} y={sourceY - 9} className="nb-erd-cardinality">
+          <text
+            x={sourceX + 16}
+            y={sourceY - 9}
+            className="pointer-events-none fill-[#255a9c] text-[10px] font-extrabold"
+          >
             1?
           </text>
-          <text x={targetX - 20} y={targetY - 9} className="nb-erd-cardinality">
+          <text
+            x={targetX - 20}
+            y={targetY - 9}
+            className="pointer-events-none fill-[#255a9c] text-[10px] font-extrabold"
+          >
             N?
           </text>
         </>
@@ -126,7 +154,7 @@ function Relation({
 const nodeTypes = { entity: Entity };
 const edgeTypes = { relation: Relation };
 
-const buildGraph = (relations: SemanticRelation[], tables: TableInfo[]) => {
+function buildGraph(relations: SemanticRelation[], tables: TableInfo[]) {
   const names = [...new Set(relations.flatMap(({ from, to }) => [from, to]))];
   const metadata = new Map(tables.map((table) => [table.name, table]));
   const fields = new Map<string, KeyField[]>();
@@ -227,7 +255,7 @@ const buildGraph = (relations: SemanticRelation[], tables: TableInfo[]) => {
     data: { relation, focus: false, muted: false, showCardinality: false },
   }));
   return { nodes, edges };
-};
+}
 
 interface SemanticErdFlowProps {
   relations: SemanticRelation[];
@@ -246,8 +274,8 @@ export function SemanticErdFlow({
   onSelectEdge,
   onSelectTable,
 }: SemanticErdFlowProps) {
-  const fa = useLocale() === 'fa';
   const graph = useMemo(() => buildGraph(relations, tables), [relations, tables]);
+  const fa = useLocale() === 'fa';
   const [nodes, , onNodesChange] = useNodesState<EntityNode>(graph.nodes);
   const activeEdge = selectedEdge === null ? null : graph.edges[selectedEdge];
   const displayNodes = nodes.map((node) => ({
@@ -273,12 +301,12 @@ export function SemanticErdFlow({
   }));
   return (
     <div
-      className="nb-semantic-flow"
+      className="relative min-h-0 w-full flex-1 bg-[#f8fbff]"
       role="region"
       aria-label={fa ? 'نمودار ارتباط جدول‌ها' : 'Table relationship diagram'}
     >
       <ReactFlow<EntityNode, RelationEdge>
-        className="light"
+        className="light size-full bg-[#f8fbff] [&_.react-flow__controls]:overflow-hidden [&_.react-flow__controls]:rounded-[0.45rem] [&_.react-flow__controls]:border [&_.react-flow__controls]:border-[#cbd9ed] [&_.react-flow__controls]:shadow-[0_3px_12px_#16396720] [&_.react-flow__controls-button]:border-b-[#e1e9f4]! [&_.react-flow__controls-button]:bg-white! [&_.react-flow__controls-button]:text-[#284f85]! [&_.react-flow__edge]:cursor-pointer [&_.react-flow__handle]:size-[7px]! [&_.react-flow__handle]:border! [&_.react-flow__handle]:border-[#2e68bc]! [&_.react-flow__handle]:bg-white! [&_.react-flow__node-entity]:w-[242px]! [&_.react-flow__node-entity]:border-0! [&_.react-flow__node-entity]:bg-transparent!"
         nodes={displayNodes}
         edges={displayEdges}
         nodeTypes={nodeTypes}

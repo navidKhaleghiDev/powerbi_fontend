@@ -23,6 +23,45 @@ interface SemanticCodeViewProps {
   showEmptyIllustration?: boolean;
 }
 
+const editorClassName = `
+  max-h-136 overflow-auto text-[0.78rem]
+
+  [&_.cm-editor]:min-h-32
+  [&_.cm-scroller]:[font-family:ui-monospace,SFMono-Regular,Consolas,monospace]
+
+  [&_.cm-foldGutter]:w-[1.4rem]
+  [&_.cm-foldGutter_.cm-gutterElement]:grid
+  [&_.cm-foldGutter_.cm-gutterElement]:cursor-pointer
+  [&_.cm-foldGutter_.cm-gutterElement]:place-items-center
+  [&_.cm-foldGutter_.cm-gutterElement]:text-base
+  [&_.cm-foldGutter_.cm-gutterElement]:text-[#5272a1]
+  [&_.cm-foldGutter_.cm-gutterElement:hover]:bg-[#e8f0fc]
+  [&_.cm-foldGutter_.cm-gutterElement:hover]:text-[#174a9d]
+
+  [.nb-semantic_&]:h-full
+  [.nb-semantic_&]:max-h-none
+  [.nb-semantic_&]:min-h-0
+  [.nb-semantic_&]:w-full
+  [.nb-semantic_&]:min-w-0
+  [.nb-semantic_&]:flex-1
+  [.nb-semantic_&]:overflow-hidden
+
+  [.nb-semantic_&_.cm-editor]:size-full
+  [.nb-semantic_&_.cm-editor]:min-h-0
+
+  [.nb-semantic_&_.cm-scroller]:h-full
+  [.nb-semantic_&_.cm-scroller]:overflow-auto
+
+  [.nb-semantic_&_.cm-gutters]:min-h-full
+  [.nb-semantic_&_.cm-gutters]:border-r
+  [.nb-semantic_&_.cm-gutters]:border-[#dce4ef]
+  [.nb-semantic_&_.cm-gutters]:bg-[#f2f6fc]
+  [.nb-semantic_&_.cm-gutters]:text-[#72839a]
+
+  [.nb-semantic_&_.cm-content]:px-[0.4rem]
+  [.nb-semantic_&_.cm-content]:py-3
+`;
+
 export function SemanticCodeView({
   value,
   format,
@@ -31,9 +70,10 @@ export function SemanticCodeView({
 }: SemanticCodeViewProps) {
   const host = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
-  const fa = useLocale() === 'fa';
+
   useEffect(() => {
     if (!host.current) return;
+
     const view = new EditorView({
       parent: host.current,
       state: EditorState.create({
@@ -53,17 +93,25 @@ export function SemanticCodeView({
         ],
       }),
     });
+
     return () => view.destroy();
   }, [value, format]);
+
+  const fa = useLocale() === 'fa';
+
+  const copyLabel = copied ? (fa ? 'کپی شد' : 'Copied') : fa ? 'کپی' : 'Copy';
+
   return (
-    <div className="nb-semantic-code-view">
-      <div className="nb-semantic-code-toolbar">
+    <div className="relative flex min-h-0 w-full min-w-0 flex-1 flex-col bg-white">
+      <div className="flex min-h-[2.4rem] flex-none items-center justify-between border-b border-[#dce4ef] px-[0.8rem] py-[0.35rem] text-[0.72rem] font-bold tracking-[0.04em] text-[#5b6d84]">
         <span>{format.toUpperCase()}</span>
+
         <button
           type="button"
+          className="flex cursor-pointer items-center gap-[0.35rem] rounded-[0.4rem] border border-[#c5d5ec] bg-[#f7faff] px-[0.55rem] py-[0.3rem] text-xs text-[#245cba] disabled:cursor-not-allowed disabled:opacity-45 [body.workspace-canvas_.nb-workbook_.nb-semantic_&]:bg-[#f7faff]! [body.workspace-canvas_.nb-workbook_.nb-semantic_&]:text-[#245cba]!"
           disabled={!value}
-          aria-label={copied ? (fa ? 'کپی شد' : 'Copied') : fa ? 'کپی' : 'Copy'}
-          title={copied ? (fa ? 'کپی شد' : 'Copied') : fa ? 'کپی' : 'Copy'}
+          aria-label={copyLabel}
+          title={copyLabel}
           onClick={() => {
             void navigator.clipboard
               .writeText(value)
@@ -74,11 +122,17 @@ export function SemanticCodeView({
           {copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
         </button>
       </div>
-      <div ref={host} className="nb-semantic-code" dir="ltr" />
+
+      <div ref={host} className={editorClassName} dir="ltr" />
+
       {!value && emptyMessage && (
-        <div className="nb-semantic-code-placeholder" role="status">
+        <div
+          className="pointer-events-none absolute inset-x-8 top-[2.4rem] bottom-0 m-0 flex flex-col items-center justify-center gap-3 text-center text-[0.85rem] text-[#64758e] [&_.app-empty-illustration]:w-[min(100%,260px)]"
+          role="status"
+        >
           {showEmptyIllustration && <EmptyStateIllustration />}
-          <p>{emptyMessage}</p>
+
+          <p className="m-0">{emptyMessage}</p>
         </div>
       )}
     </div>

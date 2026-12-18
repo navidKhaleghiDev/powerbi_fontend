@@ -39,6 +39,30 @@ import { Button } from '@/shared/ui/atoms/button/button';
 import { Input } from '@/shared/ui/atoms/input/input';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
+const martConfigClassName = `nb-mart-config grid min-h-0 grid-cols-1 content-start group-data-[collapsed=true]/details:hidden [@media(max-width:900px)]:block [&_h2]:mb-[0.6rem] [&_h2]:text-[0.85rem] [&_h2]:font-semibold [&_label]:grid [&_label]:gap-1 [&_label]:text-[0.76rem] [&_input:not([type=checkbox])]:min-h-[1.9rem] [&_input:not([type=checkbox])]:w-full [&_input:not([type=checkbox])]:rounded [&_input:not([type=checkbox])]:border-[#b9c3d0] [&_input:not([type=checkbox])]:bg-white`;
+
+const sourceStyle1 = `grid grid-cols-2 gap-1 border-b border-[#d5dfec] bg-[#edf2f9] p-[0.4rem] [&>button]:flex [&>button]:min-w-0 [&>button]:min-h-8 [&>button]:items-center [&>button]:justify-center [&>button]:gap-[0.35rem] [&>button]:px-[0.4rem] [&>button]:py-1 [&>button]:rounded-[0.35rem] [&>button]:border [&>button]:border-transparent [&>button]:text-[0.7rem] [&>button]:font-bold [&>button]:cursor-pointer [&>button[aria-pressed=true]]:border-[#b9ccea] [&>button[aria-pressed=true]]:bg-white! [&>button[aria-pressed=true]]:text-[#1d5aad]! [&>button[aria-pressed=true]]:shadow-[0_1px_5px_#1c3d6c18]`;
+
+const sourceStyle2 = `mx-[0.7rem] my-[0.55rem] flex items-center gap-[0.4rem] border border-[#cfd5de] bg-white px-2 [&_input]:min-h-[1.8rem]! [&_input]:p-[0.15rem]! [&_input]:border-0! [&_input]:bg-white! [&_input]:shadow-none! [&_input]:text-[0.8rem]!`;
+
+const sourceStyle3 = `min-h-16 flex-1 overflow-auto px-2 py-[0.15rem] [&>button]:flex [&>button]:w-full [&>button]:items-center [&>button]:gap-[0.55rem] [&>button]:px-[0.55rem] [&>button]:py-[0.35rem] [&>button]:border-0 [&>button]:bg-transparent [&>button]:text-start [&>button]:cursor-grab [&>button:hover]:bg-[#e7eef7] [&>button[aria-pressed=true]]:bg-[#e4efff]! [&>button[aria-pressed=true]]:text-[#174a9d]! [&_bdi]:truncate`;
+
+const sourceStyle6 = `grid flex-1 min-h-20 min-w-0 grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto_minmax(0,1fr)_auto] content-start items-start gap-[0.3rem] overflow-hidden border-t border-[#c8d0dc] bg-[#f5f8fc] px-2 py-[0.45rem] text-start text-xs`;
+
+const sourceStyle11 = `flex w-full min-w-0 items-stretch [&>button:first-child]:relative [&>button:first-child]:flex [&>button:first-child]:min-w-0 [&>button:first-child]:flex-1 [&>button:first-child]:items-center [&>button:first-child]:gap-[0.4rem] [&>button:first-child]:rounded-[0.4rem] [&>button:first-child]:border [&>button:first-child]:border-[#d5e0ee] [&>button:first-child]:bg-white! [&>button:first-child]:px-[0.65rem] [&>button:first-child]:py-1 [&>button:first-child]:text-start [&>button:first-child]:text-[#33445f]! [&>button:first-child[aria-pressed=true]]:border-[#9dbbe6] [&>button:first-child[aria-pressed=true]]:bg-[#eaf2ff]! [&>button:first-child[aria-pressed=true]]:text-[#174a9d]! [&>button:first-child[aria-pressed=true]]:font-semibold`;
+
+const sourceStyle16 = `overflow-auto p-5 [.nb-source-rtl_&]:[direction:rtl] [.nb-source-rtl_&]:text-right [&_h2]:mt-4 [&_h2]:mb-2 [&_h2]:text-[0.9rem] [&_ul]:grid [&_ul]:max-w-168 [&_ul]:list-none [&_ul]:gap-[0.35rem] [&_ul]:m-0 [&_ul]:p-0 [&_li]:flex [&_li]:justify-between [&_li]:gap-4 [&_li]:rounded-[0.35rem] [&_li]:border [&_li]:border-[#d5e0ee] [&_li]:bg-white [&_li]:px-[0.7rem] [&_li]:py-2`;
+
+const sourceStyle17 = `flex items-center justify-start gap-4 px-4 py-[0.7rem] [.nb-source-rtl_&]:[direction:rtl] [&>h1]:m-0 [&>h1]:flex [&>h1]:min-w-0 [&>h1]:flex-[0_1_auto] [&>h1]:items-center [&>h1]:gap-[0.55rem] [&>h1]:text-[1.35rem] [&>h1]:font-medium [@media(max-width:800px)]:[&>h1]:text-[0.95rem] [&_input]:h-8! [&_input]:w-[min(24vw,22rem)]! [&_input]:min-w-48 [&_input]:border-transparent! [&_input]:bg-transparent! [&_input]:[font:inherit] [&_input]:text-start [&_input:hover]:border-[#b9c3d0]! [&_input:focus]:bg-white!`;
+
+const sourceStyle22 = `group/details relative col-start-1 row-start-1 z-1 grid h-[43%] min-h-0 min-w-0 w-full self-end grid-rows-[minmax(0,1fr)] border-t border-[#cfd5de] bg-[#fafafa] pb-0! shadow-[0_-2px_8px_#17233b12] data-[collapsed=true]:h-9! data-[collapsed=true]:min-h-9! data-[collapsed=true]:overflow-hidden [.nb-source-rtl_&]:[direction:rtl]`;
+
+const sourceStyle27 = `w-full table-fixed border-separate border-spacing-0 [&_th]:sticky [&_th]:top-0 [&_th]:z-2 [&_th]:bg-[#edf2f8] [&_th]:text-[0.74rem] [&_th]:text-[#42536b] [&_th]:text-start [&_th:first-child]:w-18 [&_th:last-child]:w-64 [&_:is(th,td)]:truncate [&_:is(th,td)]:border-b [&_:is(th,td)]:border-[#dfe5ed] [&_:is(th,td)]:px-[0.6rem] [&_:is(th,td)]:py-[0.48rem] [&_td_label]:inline-flex [&_input[type=checkbox]]:size-[0.9rem] [&_input[type=checkbox]]:appearance-none [&_input[type=checkbox]]:rounded-[0.2rem] [&_input[type=checkbox]]:border [&_input[type=checkbox]]:border-[#9caabd] [&_input[type=checkbox]]:bg-white [&_input[type=checkbox]:checked]:bg-[#244cc2] [&_input[type=checkbox]:checked]:border-[#244cc2] [&_input[type=checkbox]:checked]:after:content-['✓'] [&_input[type=checkbox]:checked]:after:block [&_input[type=checkbox]:checked]:after:text-center [&_input[type=checkbox]:checked]:after:text-white [&_input[type=checkbox]:checked]:after:text-[0.76rem] [&_input[type=checkbox]:checked]:after:leading-3`;
+
+const sourceStyle28 = `flex min-w-0 items-center justify-end gap-[0.3rem] [direction:ltr] [&>bdi]:truncate [&>bdi]:text-[#42536b] [&>button]:grid [&>button]:size-[1.45rem] [&>button]:flex-none [&>button]:place-items-center [&>button]:rounded-[0.2rem] [&>button]:border-0 [&>button]:bg-transparent! [&>button]:text-[#66748a]! [&>button:hover]:bg-[#e7eef7]! [&>button:hover]:text-[#244cc2]!`;
+
+const sourceStyle37 = `col-span-full flex flex-wrap items-center gap-2 [&>button]:min-h-[1.9rem] [&>button]:rounded [&>button]:border [&>button]:border-[#244cc2] [&>button]:bg-white [&>button]:px-2 [&>button]:py-[0.2rem] [&>button]:text-[#244cc2] [&>button:disabled]:opacity-50`;
+
 type JoinDraft = Omit<MartJoin, 'left' | 'right' | 'type'> & {
   sourceTable: string;
   pairs: { id: string; leftColumn: string; rightColumn: string }[];
@@ -427,10 +451,13 @@ export function WorkbookSource({
       .catch(() => undefined);
   };
   return (
-    <div className={fa ? 'nb-source nb-source-rtl' : 'nb-source'} dir={fa ? 'rtl' : 'ltr'}>
-      <aside className="nb-source-sidebar">
+    <div
+      className={`nb-source grid h-full min-h-0 bg-white text-[0.82rem] text-[#223047] [direction:ltr] ${fa ? 'nb-source-rtl grid-cols-[minmax(0,1fr)_17rem] [@media(max-width:800px)]:grid-cols-[minmax(0,1fr)_11rem]' : 'grid-cols-[17rem_minmax(0,1fr)] [@media(max-width:800px)]:grid-cols-[11rem_minmax(0,1fr)]'}`}
+      dir={fa ? 'rtl' : 'ltr'}
+    >
+      <aside className="col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col border-e border-[#cfd5de] bg-[#f8f8f8] [.nb-source-rtl_&]:col-start-2 [.nb-source-rtl_&]:[direction:rtl]">
         <div
-          className="nb-semantic-sidebar-sections"
+          className={sourceStyle1}
           role="tablist"
           aria-label={fa ? 'نمای مارت‌ها' : 'Mart views'}
         >
@@ -461,11 +488,11 @@ export function WorkbookSource({
         </div>
         {sidebarView === 'new' && (
           <>
-            <div className="nb-source-section-title">
+            <div className="flex min-h-10 items-center justify-between border-b border-[#d4d8df] px-[0.8rem] py-[0.45rem] text-[0.87rem]">
               <strong>{fa ? 'جدول‌ها' : 'Tables'}</strong>
               <Search size={15} aria-hidden />
             </div>
-            <label className="nb-source-search">
+            <label className={sourceStyle2}>
               <Search size={15} aria-hidden />
               <Input
                 value={query}
@@ -474,19 +501,17 @@ export function WorkbookSource({
                 aria-label={fa ? 'جست‌وجوی جدول' : 'Search tables'}
               />
             </label>
-            <div className="nb-source-table-list">
+            <div className={sourceStyle3}>
               {!signedIn && (
-                <p className="nb-source-message">
+                <p className="p-[0.6rem]">
                   {fa ? 'برای بارگذاری جدول‌ها وارد شوید.' : 'Sign in to load tables.'}
                 </p>
               )}
               {catalog.isLoading && (
-                <p className="nb-source-message">
-                  {fa ? 'در حال بارگذاری جدول‌ها…' : 'Loading tables…'}
-                </p>
+                <p className="p-[0.6rem]">{fa ? 'در حال بارگذاری جدول‌ها…' : 'Loading tables…'}</p>
               )}
               {catalog.isError && (
-                <p className="nb-source-message" role="alert">
+                <p className="p-[0.6rem]" role="alert">
                   {fa ? 'بارگذاری جدول‌ها انجام نشد.' : 'Could not load tables.'}{' '}
                   <button type="button" onClick={() => void catalog.refetch()}>
                     {fa ? 'تلاش دوباره' : 'Retry'}
@@ -514,14 +539,14 @@ export function WorkbookSource({
         )}
         {sidebarView === 'saved' && (
           <section
-            className="nb-source-marts nb-source-marts-sidebar"
+            className={sourceStyle6}
             aria-label={fa ? 'مارت‌های ساخته‌شده' : 'Created marts'}
           >
-            <strong className="nb-source-marts-sidebar-heading">
+            <strong className="self-center text-[0.79rem] text-[#2e496d]">
               {fa ? 'مارت‌های ساخته‌شده' : 'Created marts'}
             </strong>
             <Button
-              className="nb-source-mart-add"
+              className="col-start-2 row-start-1 size-[1.65rem]! flex-none self-center p-0!"
               type="button"
               variant="outline"
               size="icon"
@@ -535,13 +560,13 @@ export function WorkbookSource({
               <Plus size={16} aria-hidden />
             </Button>
             {marts.isLoading && (
-              <span className="nb-source-marts-message">
+              <span className="col-span-full row-start-2 self-start text-[#66748a]">
                 {fa ? 'در حال بارگذاری…' : 'Loading…'}
               </span>
             )}
             {marts.isError && (
               <button
-                className="nb-source-marts-message"
+                className="col-span-full row-start-2 self-start text-[#66748a]"
                 type="button"
                 onClick={() => void marts.refetch()}
               >
@@ -549,13 +574,13 @@ export function WorkbookSource({
               </button>
             )}
             {marts.data?.marts.length === 0 && (
-              <span className="nb-source-marts-message">
+              <span className="col-span-full row-start-2 self-start text-[#66748a]">
                 {fa ? 'هنوز مارتی ساخته نشده است.' : 'No marts have been created yet.'}
               </span>
             )}
-            <div className="nb-source-mart-list">
+            <div className="col-span-full row-start-3 grid min-h-0 content-start gap-[0.3rem] overflow-auto">
               {marts.data?.marts.map((name) => (
-                <div className="nb-source-mart-entry" key={name}>
+                <div className={sourceStyle11} key={name}>
                   <button
                     type="button"
                     aria-pressed={openedMart === name}
@@ -573,13 +598,13 @@ export function WorkbookSource({
                     }}
                     title={name}
                   >
-                    <bdi className="nb-source-mart-tab-name">{name}</bdi>
+                    <bdi className="truncate [direction:ltr]">{name}</bdi>
                   </button>
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon-xs"
-                    className="nb-source-mart-delete"
+                    className="size-[1.55rem]! flex-none self-center p-0! text-[#70809a]! hover:text-[#b42318]!"
                     aria-label={`${fa ? 'حذف مارت' : 'Delete mart'} ${name}`}
                     title={fa ? 'حذف مارت' : 'Delete mart'}
                     disabled={deleteMutation.isPending}
@@ -591,7 +616,7 @@ export function WorkbookSource({
               ))}
             </div>
             {openedMart && (
-              <div className="nb-source-mart-status" role="status">
+              <div className="col-span-full row-start-4 self-center text-[#52627b]" role="status">
                 {martStatus.isLoading ? (
                   fa ? (
                     'در حال دریافت وضعیت مارت…'
@@ -622,14 +647,14 @@ export function WorkbookSource({
         )}
       </aside>
       {sidebarView === 'saved' ? (
-        <main className="nb-source-main nb-source-saved-panel">
-          <div className="nb-source-topbar nb-mart-topbar">
+        <main className="col-start-2 row-start-1 grid h-full min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] overflow-hidden [.nb-source-rtl_&]:col-start-1">
+          <div className={sourceStyle17}>
             <h1>
               <Database size={17} />
               {openedMart || (fa ? 'مارت‌های موجود' : 'Existing marts')}
             </h1>
           </div>
-          <div className="nb-source-saved-content">
+          <div className={sourceStyle16}>
             {!openedMart ? (
               <p>{fa ? 'یک مارت از فهرست انتخاب کنید.' : 'Select a mart from the list.'}</p>
             ) : (
@@ -690,8 +715,8 @@ export function WorkbookSource({
           </div>
         </main>
       ) : (
-        <main className="nb-source-main">
-          <div className="nb-source-topbar nb-mart-topbar">
+        <main className="col-start-2 row-start-1 grid h-full min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] overflow-hidden [.nb-source-rtl_&]:col-start-1">
+          <div className={sourceStyle17}>
             <h1>
               <Database size={17} />
               {editingName ? (
@@ -710,14 +735,14 @@ export function WorkbookSource({
                   autoFocus
                 />
               ) : (
-                <bdi className="nb-mart-heading-name">
+                <bdi className="max-w-[min(40vw,35rem)] truncate [direction:ltr]">
                   {martName || (fa ? 'مدل داده' : 'Data model')}
                 </bdi>
               )}
             </h1>
             {base && sidebarView === 'new' && (
               <Button
-                className="nb-mart-edit-name"
+                className="grid! size-[1.7rem]! place-items-center border-0! bg-transparent! p-0! text-[#65738a]! hover:bg-[#e7eef7]! hover:text-[#244cc2]!"
                 type="button"
                 variant="ghost"
                 size="icon"
@@ -729,7 +754,7 @@ export function WorkbookSource({
               </Button>
             )}
             <Button
-              className="nb-mart-create"
+              className="grid! size-8! place-items-center rounded-[0.25rem]! border border-[#b9c3d0]! bg-white! p-0! text-[#244cc2]! hover:bg-[#e7eef7]! disabled:opacity-45"
               type="button"
               variant="outline"
               size="icon"
@@ -749,7 +774,7 @@ export function WorkbookSource({
               <Check size={18} />
             </Button>
           </div>
-          <div className="nb-source-workspace">
+          <div className="nb-source-workspace grid h-full min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]">
             <MartFlowCanvas
               base={base}
               joins={joins}
@@ -781,13 +806,10 @@ export function WorkbookSource({
               onRemove={remove}
             />
             {selectedTable && (
-              <section
-                className="nb-source-details nb-mart-details"
-                data-collapsed={detailsCollapsed}
-              >
+              <section className={sourceStyle22} data-collapsed={detailsCollapsed}>
                 <button
                   type="button"
-                  className="nb-mart-details-toggle"
+                  className="absolute top-[0.3rem] right-[0.35rem] z-3 grid size-[1.55rem] cursor-pointer place-items-center rounded border border-[#cbd5e1] bg-white p-0 text-[#334155] hover:bg-[#eef3f8]"
                   aria-label={
                     detailsCollapsed
                       ? fa
@@ -811,16 +833,10 @@ export function WorkbookSource({
                 >
                   {detailsCollapsed ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
                 </button>
-                <div
-                  className={
-                    selectedConnection
-                      ? 'nb-mart-config nb-mart-config-connection'
-                      : 'nb-mart-config nb-mart-config-table'
-                  }
-                >
+                <div className={martConfigClassName}>
                   {!selectedConnection && (
-                    <div className="nb-mart-fields">
-                      <div className="nb-mart-fields-top">
+                    <div className="flex min-h-0 min-w-0 flex-col overflow-hidden border-e border-[#d4d8df] p-3 pb-1">
+                      <div className="mb-[0.65rem] flex flex-none items-center justify-start gap-4 pr-[2.2rem] [&_input]:w-[min(26rem,40vw)]! [&>label]:flex [&>label]:items-center [&>label]:gap-2">
                         {selectedTable && (
                           <label>
                             {fa ? 'نام جدول فعلی' : 'Current table name'}
@@ -836,8 +852,8 @@ export function WorkbookSource({
                         )}
                       </div>
                       {selectedTable ? (
-                        <div className="nb-mart-columns-scroll">
-                          <table className="nb-mart-columns-table">
+                        <div className="min-h-0 flex-1 overflow-auto">
+                          <table className={sourceStyle27}>
                             <thead>
                               <tr>
                                 <th scope="col">{fa ? 'انتخاب' : 'Include'}</th>
@@ -874,7 +890,7 @@ export function WorkbookSource({
                                     </td>
                                     <td>
                                       {checked ? (
-                                        <div className="nb-mart-field-alias">
+                                        <div className={sourceStyle28}>
                                           {editingAlias === editKey ? (
                                             <Input
                                               aria-label={`${fa ? 'نام خروجی' : 'Output alias'} ${field.name}`}
@@ -910,7 +926,7 @@ export function WorkbookSource({
                                       )}
                                     </td>
                                     <td>
-                                      <span className="nb-mart-data-type">
+                                      <span className="inline-flex items-center gap-[0.4rem] text-[#4e6483] [direction:ltr] [&>svg]:flex-none [&>svg]:text-[#2875b9]">
                                         {fieldTypeIcon(field.type)}
                                         <bdi>{field.type}</bdi>
                                       </span>
@@ -927,7 +943,7 @@ export function WorkbookSource({
                     </div>
                   )}
                   {selectedConnection && (
-                    <div className="nb-mart-joins">
+                    <div className="min-w-0 overflow-auto border-e border-[#d4d8df] p-3 pb-1">
                       <h2>
                         {fa ? 'ارتباط' : 'Connection'} <bdi>{selectedJoinSource}</bdi>{' '}
                         {fa ? 'با' : 'with'} <bdi>{selectedJoin?.table}</bdi>
@@ -939,8 +955,11 @@ export function WorkbookSource({
                         );
                         const rightTable = tables.find((table) => table.name === join.table);
                         return (
-                          <div className="nb-mart-join" key={join.table}>
-                            <label className="nb-mart-join-source">
+                          <div
+                            className="grid grid-cols-1 gap-2 border-b border-[#d4d8df] pt-2 pb-3 [&>label]:w-[min(100%,30rem)]"
+                            key={join.table}
+                          >
+                            <label className="col-span-full">
                               {fa ? 'جدول مبدأ' : 'Source table'}
                               <LocalColumnCombobox
                                 label={fa ? 'جدول مبدأ' : 'Source table'}
@@ -966,10 +985,13 @@ export function WorkbookSource({
                                 }
                               />
                             </label>
-                            <div className="nb-mart-join-pairs">
+                            <div className="grid min-w-0 gap-[0.6rem] overflow-visible">
                               {join.pairs.map((pair, pairIndex) => (
-                                <div className="nb-mart-join-pair" key={pair.id}>
-                                  <div className="nb-mart-pair-field">
+                                <div
+                                  className="grid grid-cols-[repeat(2,minmax(0,1fr))_auto] items-end gap-2 [&_label]:min-w-0"
+                                  key={pair.id}
+                                >
+                                  <div className="grid min-w-0 gap-1">
                                     <span>{fa ? 'ستون سمت چپ' : 'Left column'}</span>
                                     <LocalColumnCombobox
                                       label={fa ? 'ستون سمت چپ' : 'Left column'}
@@ -984,7 +1006,7 @@ export function WorkbookSource({
                                       emptyText={fa ? 'ستونی پیدا نشد' : 'No columns found'}
                                     />
                                   </div>
-                                  <div className="nb-mart-pair-field">
+                                  <div className="grid min-w-0 gap-1">
                                     <span>{fa ? 'ستون سمت راست' : 'Right column'}</span>
                                     <LocalColumnCombobox
                                       label={fa ? 'ستون سمت راست' : 'Right column'}
@@ -1002,7 +1024,7 @@ export function WorkbookSource({
                                   {join.pairs.length > 1 && (
                                     <button
                                       type="button"
-                                      className="nb-mart-pair-remove"
+                                      className="inline-flex min-h-[1.9rem] w-fit cursor-pointer items-center justify-center gap-[0.35rem] rounded border border-[#b9c3d0] bg-white px-2 py-[0.2rem] text-[#244cc2]"
                                       aria-label={fa ? 'حذف جفت ستون' : 'Remove column pair'}
                                       title={fa ? 'حذف جفت ستون' : 'Remove column pair'}
                                       onClick={() =>
@@ -1020,7 +1042,7 @@ export function WorkbookSource({
                               ))}
                               <button
                                 type="button"
-                                className="nb-mart-pair-add"
+                                className="inline-flex min-h-[1.9rem] w-fit cursor-pointer items-center justify-center gap-[0.35rem] rounded border border-[#b9c3d0] bg-white px-2 py-[0.2rem] text-[#244cc2]"
                                 title={fa ? 'افزودن جفت ستون' : 'Add column pair'}
                                 onClick={() =>
                                   updateJoin(index, {
@@ -1035,7 +1057,7 @@ export function WorkbookSource({
                                 {fa ? 'افزودن جفت ستون' : 'Add column pair'}
                               </button>
                             </div>
-                            <div className="nb-mart-check">
+                            <div className={sourceStyle37}>
                               <button
                                 type="button"
                                 disabled={checkMutation.isPending}
@@ -1078,7 +1100,7 @@ export function WorkbookSource({
       <Dialog
         open={Boolean(martToDelete)}
         onClose={() => setMartToDelete('')}
-        className="nb-source-delete-dialog"
+        className="[&>footer]:justify-start"
       >
         <header>
           <DialogTitle>{fa ? 'حذف مارت' : 'Delete mart'}</DialogTitle>

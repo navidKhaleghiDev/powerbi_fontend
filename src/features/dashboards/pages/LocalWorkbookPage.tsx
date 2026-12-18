@@ -339,13 +339,14 @@ export function LocalWorkbookPage({
   };
   return (
     <div
-      className={
-        sheet || savedDashboardId !== null || view === 'semantic' || view === 'source'
-          ? savedDashboardId !== null
-            ? 'nb-workbook nb-workbook-detail-view nb-workbook-dashboard-detail'
-            : 'nb-workbook nb-workbook-detail-view'
-          : 'nb-workbook'
-      }
+      className={[
+        'nb-workbook flex h-full flex-col overflow-hidden bg-white [font-family:"Vazirmatn_Variable",Tahoma,sans-serif] text-[13px] leading-[1.35] text-[color:var(--nb-text)] [--nb-accent:#2647b1] [--nb-border:#d2dae4] [--nb-muted:#52627a] [--nb-text:#202d42] rtl:text-sm rtl:leading-[1.5]',
+        (sheet || savedDashboardId !== null || view === 'semantic' || view === 'source') &&
+          'nb-workbook-detail-view h-dvh!',
+        savedDashboardId !== null && 'nb-workbook-dashboard-detail',
+      ]
+        .filter(Boolean)
+        .join(' ')}
       onKeyDown={handleShortcuts}
     >
       {!sheet && (savedDashboardId !== null || view === 'semantic' || view === 'source') && (

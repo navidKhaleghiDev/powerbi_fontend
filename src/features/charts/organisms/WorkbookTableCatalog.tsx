@@ -38,6 +38,14 @@ import {
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Input } from '@/shared/ui/atoms/input/input';
 
+const martTabClassName = `group/mart grid! w-full grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-[0.33rem] min-h-[1.68rem] px-[0.3rem]! py-[0.13rem]! border-0! text-[0.82rem]! font-normal! text-start aria-expanded:text-(--nb-accent) aria-expanded:bg-[#e9f0fb] [&>bdi]:block [&>bdi]:min-w-0 [&>bdi]:truncate [&>bdi]:[direction:ltr] [.nb-workbook-semantic-models_&]:min-h-10 [.nb-workbook-semantic-models_&]:gap-2 [.nb-workbook-semantic-models_&]:p-2! [.nb-workbook-semantic-models_&]:text-[#253b5c]! [.nb-workbook-semantic-models_&]:font-[650]! [.nb-workbook-semantic-models_&]:aria-expanded:bg-[#eaf2ff]! [.nb-workbook-semantic-models_&]:aria-expanded:text-[#2857a1]! [.nb-workbook-sheet_.nb-workbook-semantic-models_&]:min-h-[38px] [.nb-workbook-sheet_.nb-workbook-semantic-models_&]:rounded-[6px] [.nb-workbook-sheet_.nb-workbook-semantic-models_&]:bg-transparent! [.nb-workbook-sheet_.nb-workbook-semantic-models_&]:shadow-none! [.nb-workbook-sheet_.nb-workbook-semantic-models_&]:font-medium! [.nb-workbook-sheet_.nb-workbook-semantic-models_&]:text-[#344967]! [.nb-workbook-sheet_.nb-workbook-semantic-models_&]:hover:bg-[#f1f5fb]! [.nb-workbook-sheet_.nb-workbook-semantic-models_&]:aria-expanded:bg-[#f0f5fd]! [.nb-workbook-sheet_.nb-workbook-semantic-models_&]:aria-expanded:text-[#3158be]!`;
+
+const catalogTabClassName = `w-full min-w-0 min-h-[1.8rem] justify-center! px-[0.3rem]! py-[0.2rem]! rounded-[0.25rem] text-[#51627a]! text-[0.78rem]! font-normal! whitespace-nowrap aria-selected:bg-white! aria-selected:text-[#244cc2]! aria-selected:shadow-[0_1px_3px_#1c2e481c] [.nb-workbook-catalog-semantic_&]:min-h-[34px] [.nb-workbook-catalog-semantic_&]:rounded-[7px] [.nb-workbook-catalog-semantic_&]:text-xs! [.nb-workbook-catalog-semantic_&]:font-semibold!`;
+
+const martEntryClassName = `flex-none min-w-0 [.nb-workbook-semantic-models_&]:overflow-hidden [.nb-workbook-semantic-models_&]:rounded-[10px] [.nb-workbook-semantic-models_&]:border [.nb-workbook-semantic-models_&]:border-[#e0e8f2] [.nb-workbook-semantic-models_&]:bg-white [.nb-workbook-sheet_.nb-workbook-semantic-models_&]:border-0 [.nb-workbook-sheet_.nb-workbook-semantic-models_&]:bg-transparent`;
+
+const martColumnsClassName = `max-h-none overflow-visible ps-[0.1rem] [scrollbar-width:thin] [scrollbar-color:#7487a3_#eef3f9] hover:[scrollbar-color:#516987_#eef3f9] focus-within:[scrollbar-color:#516987_#eef3f9] [.nb-workbook-semantic-models_&]:px-2 [.nb-workbook-semantic-models_&]:pt-1 [.nb-workbook-semantic-models_&]:pb-2.5`;
+
 type ColumnPick = (field: CatalogField, shelf: AxisShelf | 'filters') => void;
 
 const columnTypeIcons = {
@@ -69,7 +77,7 @@ function CatalogColumnIcon({ type, measure }: { type: string; measure: boolean }
 
   return (
     <span
-      className="nb-workbook-column-type"
+      className="pointer-events-none inline-grid w-[1.35rem] place-items-center text-[0.66rem] leading-none font-semibold text-[#1e6286] select-none data-measure:text-[#087266] data-[column-type=other]:text-(--nb-muted) [.nb-workbook-semantic-models_&]:size-[22px]"
       data-column-type={kind}
       data-measure={measure || undefined}
       aria-hidden="true"
@@ -88,7 +96,7 @@ function CatalogColumns({
   const t = useTranslations('localWorkbook');
   const [expandedDate, setExpandedDate] = useState<string | null>(null);
   return (
-    <ul className="nb-workbook-catalog-columns">
+    <ul className="m-0 list-none ps-1 [&>li]:grid [&>li]:min-h-[1.45rem] [&>li]:grid-cols-[auto_minmax(0,1fr)] [&>li]:items-center [&>li]:gap-[0.3rem] [&>li]:px-[0.22rem] [&>li]:py-[0.12rem] [&>li]:text-[0.78rem] [&>li]:text-(--nb-muted) [.nb-workbook-semantic-models_&]:p-0 [.nb-workbook-semantic-models_&]:[&>li]:p-0">
       {columns.map((column) => {
         const field = { table: tableName, column: column.name };
         const label = column.display_name?.trim() || column.name;
@@ -99,7 +107,7 @@ function CatalogColumns({
         const content = (
           <>
             <CatalogColumnIcon type={column.type} measure={measure} />
-            <bdi className="nb-workbook-catalog-name" dir="auto">
+            <bdi className="pointer-events-none block min-w-0 truncate select-none" dir="auto">
               {label}
             </bdi>
           </>
@@ -111,7 +119,7 @@ function CatalogColumns({
                 type="button"
                 variant="ghost"
                 size="auto"
-                className="nb-workbook-catalog-field"
+                className="group/field col-span-full grid! min-h-[1.45rem] w-full grid-cols-[auto_minmax(0,1fr)] justify-stretch! px-[0.15rem]! py-0! text-start text-[length:inherit]! font-normal! active:cursor-grabbing [&[aria-expanded]]:flex! [&[aria-expanded]]:cursor-pointer [&[aria-expanded]]:justify-start! [.nb-workbook-semantic-models_&]:min-h-[31px] [.nb-workbook-semantic-models_&]:cursor-grab [.nb-workbook-semantic-models_&]:gap-1.5 [.nb-workbook-semantic-models_&]:rounded-[6px] [.nb-workbook-semantic-models_&]:px-1.5! [.nb-workbook-semantic-models_&]:py-1! [.nb-workbook-semantic-models_&]:text-xs! [.nb-workbook-semantic-models_&]:text-[#526581]! [.nb-workbook-semantic-models_&]:hover:bg-[#edf4ff]! [.nb-workbook-semantic-models_&]:hover:text-[#214f9d]! [.nb-workbook-semantic-models_&]:focus-visible:bg-[#edf4ff]! [.nb-workbook-semantic-models_&]:focus-visible:text-[#214f9d]!"
                 aria-expanded={dateField ? expanded : undefined}
                 aria-description={column.type || undefined}
                 aria-keyshortcuts="Alt+Enter"
@@ -142,7 +150,11 @@ function CatalogColumns({
               >
                 {content}
                 {dateField && (
-                  <ChevronDown size={12} className="nb-workbook-date-chevron" aria-hidden />
+                  <ChevronDown
+                    size={12}
+                    className="ms-auto block size-3 flex-[0_0_12px] text-current transition-transform duration-150 ease-[ease] group-aria-expanded/field:rotate-180"
+                    aria-hidden
+                  />
                 )}
               </Button>
             ) : (
@@ -150,7 +162,7 @@ function CatalogColumns({
             )}
             {dateField && expanded && onColumnPick && (
               <ul
-                className="nb-workbook-date-granularities"
+                className="col-span-full m-0 grid list-none ps-[1.65rem] pb-[0.15rem] [&>li]:block [&>li]:min-h-0 [&>li]:p-0"
                 aria-label={`${label}: ${t('dateGrouping')}`}
               >
                 {dimensionGranularities.map((granularity) => (
@@ -159,7 +171,7 @@ function CatalogColumns({
                       type="button"
                       variant="ghost"
                       size="auto"
-                      className="nb-workbook-date-granularity"
+                      className="flex min-h-[1.65rem] w-full items-center justify-start! gap-[0.45rem] rounded-[6px] px-[0.35rem]! py-[0.2rem]! text-start text-xs! text-[#526581]! hover:bg-[#edf4ff]! hover:text-[#214f9d]! focus-visible:bg-[#edf4ff]! focus-visible:text-[#214f9d]!"
                       onClick={() => onColumnPick({ ...field, granularity }, 'columns')}
                     >
                       <Clock size={12} aria-hidden />
@@ -251,28 +263,38 @@ export function WorkbookTableCatalog({
   return (
     <aside
       className={[
-        'nb-workbook-sidebar',
-        'nb-workbook-catalog',
-        activeTab === 'semantic' && 'nb-workbook-catalog-semantic',
+        'flex h-full min-h-0 min-w-0 flex-col content-start overflow-hidden border-e border-(--nb-border) max-[681px]:border-e-0 max-[681px]:border-b [&_button]:text-start [&_button]:[overflow-wrap:anywhere] [&_p]:text-[0.8rem] [&_p]:text-(--nb-muted) max-[681px]:[.nb-workbook-detail-view_&]:h-56',
+        'nb-workbook-catalog [.nb-workbook-sheet_&]:rounded-lg [.nb-workbook-sheet_&]:border [.nb-workbook-sheet_&]:border-[#d5e0efd9] [.nb-workbook-sheet_&]:bg-white! [.nb-workbook-sheet_&]:shadow-[0_4px_18px_rgba(40,67,110,0.04)] [.nb-workbook-sheet_&]:backdrop-blur-[14px] [.nb-workbook-sheet>&]:self-stretch',
+        activeTab === 'semantic'
+          ? 'nb-workbook-catalog-semantic gap-2.5 bg-[#f7f9fc] p-3'
+          : 'gap-[0.28rem] bg-[#f9fbfe] p-[0.42rem]',
       ]
         .filter(Boolean)
         .join(' ')}
       aria-label={t('tables')}
     >
       {!signedIn ? (
-        <Link className="nb-workbook-catalog-link" to="/$locale/login" params={{ locale }}>
+        <Link
+          className="p-[0.4rem] text-(--nb-accent) underline"
+          to="/$locale/login"
+          params={{ locale }}
+        >
           {t('catalogSignIn')}
         </Link>
       ) : (
         <>
-          <div className="nb-workbook-catalog-tabs" role="tablist" aria-label={t('tables')}>
+          <div
+            className="grid grid-cols-2 gap-[0.2rem] rounded-[0.35rem] border border-[#d7e0ec] bg-[#edf2f8] p-[0.15rem] [.nb-workbook-catalog-semantic_&]:gap-[3px] [.nb-workbook-catalog-semantic_&]:rounded-[9px] [.nb-workbook-catalog-semantic_&]:border-0 [.nb-workbook-catalog-semantic_&]:bg-[#eaf0f7] [.nb-workbook-catalog-semantic_&]:p-[3px]"
+            role="tablist"
+            aria-label={t('tables')}
+          >
             <Button
               type="button"
               variant="ghost"
               size="auto"
               role="tab"
               aria-selected={activeTab === 'marts'}
-              className="nb-workbook-catalog-tab"
+              className={catalogTabClassName}
               onClick={() => setActiveTab('marts')}
             >
               {locale === 'fa' ? 'مارت‌ها' : 'Marts'}
@@ -283,20 +305,23 @@ export function WorkbookTableCatalog({
               size="auto"
               role="tab"
               aria-selected={activeTab === 'semantic'}
-              className="nb-workbook-catalog-tab"
+              className={catalogTabClassName}
               onClick={() => setActiveTab('semantic')}
             >
               <span
-                className="nb-workbook-catalog-tab-label"
+                className="block min-w-0 truncate"
                 title={locale === 'fa' ? 'لایه‌های معنایی' : 'Semantic layers'}
               >
                 {locale === 'fa' ? 'لایه‌های معنایی' : 'Semantic layers'}
               </span>
             </Button>
           </div>
-          <div className="nb-workbook-catalog-search-field" role="search">
+          <div
+            className="grid min-w-0 gap-[0.2rem] pb-[0.28rem] [&>label]:px-[0.31rem] [&>label]:text-[0.8rem] [&>label]:text-(--nb-muted) [.nb-workbook-catalog-semantic_&]:gap-1.5 [.nb-workbook-catalog-semantic_&]:p-0 [.nb-workbook-catalog-semantic_&]:[&>label]:text-[11px] [.nb-workbook-catalog-semantic_&]:[&>label]:text-[#64748b]"
+            role="search"
+          >
             <label htmlFor={searchId}>{searchLabel}</label>
-            <div className="nb-workbook-catalog-search">
+            <div className="flex min-w-0 items-center gap-[0.3rem] rounded-[0.24rem] border border-[#aab7ca] bg-white ps-[0.42rem] pe-[0.15rem] text-(--nb-muted) focus-within:border-(--nb-accent) focus-within:shadow-[0_0_0_1px_var(--nb-accent)] [&_button]:min-h-[1.45rem] [&_button]:w-auto! [&_button]:p-[0.12rem]! [&_input]:min-h-[1.8rem] [&_input]:w-0! [&_input]:flex-1 [&_input]:rounded-none! [&_input]:border-0! [&_input]:bg-transparent! [&_input]:px-0! [&_input]:py-[0.18rem]! [&_input]:text-[0.82rem]! [&_input::-webkit-search-cancel-button]:hidden [&_input:focus-visible]:[outline:none] [.nb-workbook-catalog-semantic_&]:min-h-9 [.nb-workbook-catalog-semantic_&]:rounded-lg [.nb-workbook-catalog-semantic_&]:border-[#d7e1ee] [.nb-workbook-catalog-semantic_&]:px-2.5 [.nb-workbook-catalog-semantic_&]:text-[#7185a2]">
               <Search size={15} aria-hidden />
               <Input
                 id={searchId}
@@ -349,16 +374,16 @@ export function WorkbookTableCatalog({
               <p role="status">{t('catalogNoTablesMatch')}</p>
             ) : (
               <section
-                className="nb-workbook-marts"
+                className="flex min-h-0 flex-1 [scrollbar-width:thin] [scrollbar-color:#a8b8cf_transparent] [scrollbar-gutter:stable] flex-col gap-[0.15rem] overflow-x-hidden overflow-y-auto [&::-webkit-scrollbar]:w-[7px] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-2 [&::-webkit-scrollbar-thumb]:border-[#f9fbfe] [&::-webkit-scrollbar-thumb]:bg-[#a8b8cf] [&::-webkit-scrollbar-thumb:hover]:bg-[#718aa9] [&::-webkit-scrollbar-track]:bg-transparent"
                 aria-label={locale === 'fa' ? 'مارت‌ها' : 'Marts'}
               >
                 {visibleMarts.map(({ name, details, columns, openForSearch }) => (
-                  <div className="nb-workbook-mart-entry" key={name}>
+                  <div className={martEntryClassName} key={name}>
                     <Button
                       variant="ghost"
                       size="auto"
                       type="button"
-                      className="nb-workbook-catalog-row nb-workbook-mart-tab"
+                      className={martTabClassName}
                       aria-expanded={openedMart === name || openForSearch}
                       onClick={() => {
                         const next = openedMart === name ? '' : name;
@@ -371,12 +396,16 @@ export function WorkbookTableCatalog({
                         }
                       }}
                     >
-                      <ChevronDown size={13} className="nb-workbook-catalog-chevron" aria-hidden />
+                      <ChevronDown
+                        size={13}
+                        className="-rotate-90 group-aria-expanded/mart:rotate-0 rtl:rotate-90 rtl:group-aria-expanded/mart:rotate-0"
+                        aria-hidden
+                      />
                       <Table2 size={14} aria-hidden />
                       <bdi>{name}</bdi>
                     </Button>
                     {(openedMart === name || openForSearch) && (
-                      <div className="nb-workbook-mart-columns">
+                      <div className={martColumnsClassName}>
                         {!details && martColumns.isPending ? (
                           <p aria-live="polite">
                             {locale === 'fa' ? 'در حال بارگذاری ستون‌ها…' : 'Loading columns…'}
@@ -432,27 +461,31 @@ export function WorkbookTableCatalog({
             </p>
           ) : (
             <section
-              className="nb-workbook-marts nb-workbook-semantic-models"
+              className="nb-workbook-semantic-models flex min-h-0 flex-1 [scrollbar-width:thin] [scrollbar-color:#a8b8cf_transparent] [scrollbar-gutter:auto]! [scrollbar-gutter:stable] flex-col gap-2! gap-[0.15rem] overflow-x-hidden overflow-y-auto [&::-webkit-scrollbar]:w-[7px] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-2 [&::-webkit-scrollbar-thumb]:border-[#f9fbfe] [&::-webkit-scrollbar-thumb]:bg-[#a8b8cf] [&::-webkit-scrollbar-thumb:hover]:bg-[#718aa9] [&::-webkit-scrollbar-track]:bg-transparent [.nb-workbook-sheet_&]:gap-0.5! [.nb-workbook-sheet_&]:bg-white [.nb-workbook-sheet_&]:py-1"
               aria-label={locale === 'fa' ? 'لایه‌های معنایی' : 'Semantic layers'}
             >
               {models.data
                 ?.filter((model) => !term || matches(model.title) || model.id === openedModel)
                 .map((model) => (
-                  <div className="nb-workbook-mart-entry" key={model.id}>
+                  <div className={martEntryClassName} key={model.id}>
                     <Button
                       variant="ghost"
                       size="auto"
                       type="button"
-                      className="nb-workbook-catalog-row nb-workbook-mart-tab"
+                      className={martTabClassName}
                       aria-expanded={openedModel === model.id}
                       onClick={() => setOpenedModel(openedModel === model.id ? null : model.id)}
                     >
-                      <ChevronDown size={13} className="nb-workbook-catalog-chevron" aria-hidden />
+                      <ChevronDown
+                        size={13}
+                        className="-rotate-90 group-aria-expanded/mart:rotate-0 rtl:rotate-90 rtl:group-aria-expanded/mart:rotate-0"
+                        aria-hidden
+                      />
                       <Table2 size={14} aria-hidden />
                       <bdi>{model.title}</bdi>
                     </Button>
                     {openedModel === model.id && (
-                      <div className="nb-workbook-mart-columns">
+                      <div className={martColumnsClassName}>
                         {modelTables.isPending ? (
                           <p role="status">{t('catalogLoading')}</p>
                         ) : modelTables.isError ? (
@@ -482,9 +515,12 @@ export function WorkbookTableCatalog({
                                 name: semanticFieldName(column.name, index),
                               }));
                             return (
-                              <div className="nb-workbook-semantic-table" key={table.name}>
+                              <div
+                                className="nb-workbook-semantic-table [.nb-workbook-semantic-table+&]:mt-2 [.nb-workbook-semantic-table+&]:border-t [.nb-workbook-semantic-table+&]:border-[#edf1f6] [.nb-workbook-semantic-table+&]:pt-2"
+                                key={table.name}
+                              >
                                 {!term && (
-                                  <strong className="nb-workbook-semantic-table-heading">
+                                  <strong className="flex min-w-0 items-center gap-1.5 px-1.5 py-1.25 text-[11px] text-[#455b79] [&>bdi]:min-w-0 [&>bdi]:flex-1 [&>bdi]:truncate [&>span]:flex-none [&>span]:rounded-lg [&>span]:bg-[#f0f4f9] [&>span]:px-1.5 [&>span]:py-px [&>span]:text-[10px] [&>span]:text-[#71809a]">
                                     <Table2 size={13} aria-hidden />
                                     <bdi>{table.name}</bdi>
                                     <span>{columns.length}</span>

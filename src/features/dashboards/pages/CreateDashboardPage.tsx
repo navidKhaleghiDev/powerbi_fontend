@@ -374,7 +374,7 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
       to="/$locale/reports"
       params={{ locale }}
       aria-label={builder('back')}
-      className="nb-dashboard-builder-back"
+      className="grid size-9 place-items-center rounded-md text-[#64748b] no-underline hover:bg-[#e8edf5] hover:text-[#2647b1]"
     >
       {locale === 'fa' ? <ArrowLeft size={20} aria-hidden /> : <ArrowRight size={20} aria-hidden />}
     </Link>
@@ -382,10 +382,13 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
   const titleHeading = <h1>{builder(isEditing ? 'editTitle' : 'title')}</h1>;
 
   return (
-    <div className="nb-dashboard-builder-page" dir={locale === 'fa' ? 'rtl' : 'ltr'}>
-      <header className="nb-dashboard-builder-header">
-        <div className="nb-dashboard-builder-title-group">
-          <div className="nb-dashboard-builder-title-row">
+    <div
+      className="nb-dashboard-builder-page flex h-full min-h-0 flex-col gap-4 overflow-hidden bg-[#f4f7fa] px-6 pt-5 pb-6 text-[#111827] [@media(max-width:720px)]:overflow-auto [@media(max-width:720px)]:px-3"
+      dir={locale === 'fa' ? 'rtl' : 'ltr'}
+    >
+      <header className="flex min-h-14 items-center justify-between gap-4 border-b border-[#e5e7eb] px-1 pb-2 [&>[data-slot=button]]:min-h-10! [&>[data-slot=button]]:rounded-lg [&>[data-slot=button]]:bg-[#2647b1]! [&>[data-slot=button]]:px-5! [&>[data-slot=button]]:text-sm [&>[data-slot=button]]:text-white! [&>button[data-slot=button]]:border-[#2647b1]! [&>button[data-slot=button]:hover]:bg-[#1c3998]! [@media(max-width:520px)]:items-start [@media(max-width:520px)]:pt-3 [@media(max-width:520px)]:[&>[data-slot=button]]:px-3!">
+        <div className="grid min-w-0 gap-0.5 [&>p]:m-0 [&>p]:text-xs [&>p]:leading-[1.3] [&>p]:text-[#4b5563] [@media(max-width:520px)]:[&>p]:max-w-96">
+          <div className="flex items-center gap-2 [&>h1]:m-0 [&>h1]:text-xl [&>h1]:leading-tight [&>h1]:font-semibold [&>h1]:text-[#111827]">
             {locale === 'fa' ? (
               <>
                 {backLink}
@@ -417,13 +420,16 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
       </header>
 
       <div
-        className="nb-dashboard-builder-layout"
+        className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_8px_minmax(260px,var(--nb-dashboard-library-width,360px))] gap-2 [direction:ltr] [@media(max-width:720px)]:grid-cols-[minmax(0,1fr)]"
         style={{ '--nb-dashboard-library-width': `${libraryWidth}px` } as CSSProperties}
       >
-        <main className="nb-dashboard-builder-canvas" dir={locale === 'fa' ? 'rtl' : 'ltr'}>
-          <section className="nb-dashboard-builder-panel">
-            <div className="nb-dashboard-builder-settings">
-              <label className="nb-dashboard-builder-name">
+        <main
+          className="flex min-h-0 min-w-0 flex-col [@media(max-width:720px)]:row-start-1"
+          dir={locale === 'fa' ? 'rtl' : 'ltr'}
+        >
+          <section className="flex min-h-0 flex-1 flex-col gap-4 rounded-[4px] border border-[#e5e7eb] bg-white p-5 [@media(max-width:520px)]:p-3">
+            <div className="flex items-end gap-4 [@media(max-width:520px)]:flex-col [@media(max-width:520px)]:items-stretch">
+              <label className="grid flex-1 gap-1 text-sm text-[#4b5563] [&_[data-slot=input]]:h-10 [&_[data-slot=input]]:rounded-lg [&_[data-slot=input]]:border-[#d1d5db]! [&_[data-slot=input]]:bg-white! [&_[data-slot=input]]:px-3 [&_[data-slot=input]]:py-2 [&_[data-slot=input]]:text-sm [&_[data-slot=input]]:text-[#111827]!">
                 <span>{builder('name')}</span>
                 <Input
                   value={title}
@@ -436,7 +442,7 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
               <Button
                 type="button"
                 variant="outline"
-                className="nb-dashboard-builder-filter-button"
+                className="min-h-10! gap-2 rounded-lg border! border-[#2453cf]! bg-white! px-4.5! text-sm text-[#2647b1]! hover:bg-[#edf3ff]!"
                 disabled={selectedIds.length === 0}
                 onClick={openFilterDrawer}
               >
@@ -447,18 +453,21 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
 
             {isEditing && dashboard.isPending && <p role="status">{kpi('loading')}</p>}
             {isEditing && dashboard.isError && (
-              <p className="nb-dashboard-builder-error" role="alert">
+              <p className="m-0 text-xs leading-normal text-[#b42332]" role="alert">
                 {dashboard.error.message}
               </p>
             )}
-            <section className="nb-dashboard-builder-slots" aria-label={builder('components')}>
+            <section
+              className="block min-h-0 flex-1 overflow-auto rounded-md border border-[#e5e7eb] bg-[#f9fafb] p-3 [@media(max-width:520px)]:min-h-0 [@media(max-width:720px)]:min-h-120"
+              aria-label={builder('components')}
+            >
               {selectedIds.length === 0 ? (
-                <div className="nb-dashboard-builder-empty-canvas">
+                <div className="grid min-h-full content-center justify-items-center gap-2 p-6 text-center text-[#94a3b8]">
                   <ChartNoAxesCombined size={36} strokeWidth={1.5} aria-hidden />
                   <span>{builder('emptyCanvas')}</span>
                 </div>
               ) : (
-                <div className="nb-dashboard-builder-items">
+                <div className="grid auto-rows-[220px] grid-cols-2 content-start gap-3 [@media(max-width:520px)]:grid-cols-1">
                   {selectedIds.map((chartId) => {
                     const detailIndex = selectedIds.indexOf(chartId);
                     const detail = selectedCharts[detailIndex];
@@ -480,14 +489,14 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
                       return (
                         <article
                           key={chartId}
-                          className="nb-dashboard-builder-widget nb-dashboard-builder-widget-loading"
+                          className="relative flex min-h-55 min-w-0 flex-col items-center justify-center overflow-hidden rounded-md border border-dashed border-[#b4c1d1] bg-white p-3 text-[#64748b] [@media(max-width:520px)]:col-span-full!"
                           style={{
                             gridColumn: `span ${widgetWidth}`,
                             gridRow: `span ${widgetHeight}`,
                           }}
                         >
                           {detail?.isError ? (
-                            <p className="nb-dashboard-builder-error" role="alert">
+                            <p className="m-0 text-xs leading-normal text-[#b42332]" role="alert">
                               {detail.error.message}
                             </p>
                           ) : (
@@ -500,17 +509,17 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
                     return (
                       <article
                         key={chart.id}
-                        className="nb-dashboard-builder-widget"
+                        className="relative flex min-h-55 min-w-0 flex-col overflow-hidden rounded-md border border-dashed border-[#b4c1d1] bg-white [@media(max-width:520px)]:col-span-full!"
                         style={{
                           gridColumn: `span ${widgetWidth}`,
                           gridRow: `span ${widgetHeight}`,
                         }}
                       >
-                        <header className="nb-dashboard-builder-chart-heading">
-                          <div className="nb-dashboard-builder-chart-title">
+                        <header className="flex min-h-[53px] items-center justify-between gap-1.5 bg-white px-2.5 py-1.5 [&_h3]:m-0 [&_h3]:truncate [&_h3]:text-sm [&_h3]:font-semibold [&_h3]:text-[#111827]">
+                          <div className="min-w-0 flex-1">
                             <h3>{chartTitle}</h3>
                           </div>
-                          <div className="nb-dashboard-builder-chart-actions">
+                          <div className="flex flex-none items-center gap-1">
                             <Button
                               type="button"
                               variant="ghost"
@@ -522,7 +531,7 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
                             </Button>
                             <button
                               type="button"
-                              className="nb-dashboard-builder-widget-resize"
+                              className="absolute right-1.5 bottom-1.5 z-1 grid size-7 cursor-nwse-resize touch-none place-items-center rounded-[5px] border border-[#dbe3ee] bg-white text-[#64748b] hover:border-[#93c5fd] hover:text-[#2647b1] focus-visible:border-[#93c5fd] focus-visible:text-[#2647b1] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2453cf]"
                               aria-label={builder('resizeWidget', { name: chartTitle })}
                               onPointerDown={(event) => {
                                 event.preventDefault();
@@ -574,7 +583,7 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
                             </Button>
                           </div>
                         </header>
-                        <div className="nb-dashboard-builder-chart-preview">
+                        <div className="flex min-h-0 min-w-0 flex-1 overflow-auto px-3 pt-2 pb-3">
                           <WorkbookResult
                             sheet={{
                               ...toChartSheet(chart, `builder-chart-${chart.id}`),
@@ -595,7 +604,7 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
               )}
             </section>
             {create.isError && (
-              <p className="nb-dashboard-builder-error" role="alert">
+              <p className="m-0 text-xs leading-normal text-[#b42332]" role="alert">
                 {create.error.message}
               </p>
             )}
@@ -603,7 +612,7 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
         </main>
 
         <div
-          className="nb-dashboard-builder-resizer"
+          className="relative grid min-w-2 cursor-col-resize touch-none place-items-center rounded-md before:h-10 before:w-0.5 before:rounded-[2px] before:bg-[#cbd5e1] before:content-[''] hover:before:bg-[#2647b1] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2647b1] focus-visible:before:bg-[#2647b1] [@media(max-width:720px)]:hidden"
           role="separator"
           tabIndex={0}
           aria-orientation="vertical"
@@ -645,12 +654,12 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
         />
 
         <aside
-          className="nb-dashboard-builder-library"
+          className="flex min-h-0 min-w-0 flex-col gap-3 overflow-auto rounded-[4px] border border-[#e5e7eb] bg-white p-4 [@media(max-width:720px)]:row-start-2 [@media(max-width:720px)]:max-h-112"
           dir={locale === 'fa' ? 'rtl' : 'ltr'}
           aria-label={builder('library')}
         >
           <div
-            className="nb-dashboard-builder-tabs"
+            className="flex min-h-10 gap-1 rounded-lg border border-[#e5e7eb] bg-[#f9fafb] p-1 [&>button]:flex-1 [&>button]:cursor-pointer [&>button]:rounded-md [&>button]:border-0 [&>button]:bg-transparent [&>button]:text-xs [&>button]:text-[#4b5563] [&>button[aria-selected=true]]:bg-[#dbeafe] [&>button[aria-selected=true]]:font-medium [&>button[aria-selected=true]]:text-[#1d4ed8]"
             role="tablist"
             aria-label={builder('libraryTypes')}
           >
@@ -671,7 +680,7 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
               {builder('sheets')}
             </button>
           </div>
-          <label className="nb-dashboard-builder-search">
+          <label className="flex min-h-10 items-center gap-2 rounded-lg border border-[#d1d5db] px-3 text-[#64748b] [&>input]:w-full [&>input]:min-w-0 [&>input]:border-0 [&>input]:bg-transparent [&>input]:text-[13px] [&>input]:text-[#172033] [&>input]:[outline:0]">
             <Search size={16} aria-hidden />
             <input
               type="search"
@@ -683,18 +692,18 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
           </label>
           {activeTab === 'sheets' ? (
             <>
-              <div className="nb-dashboard-builder-list-heading">
+              <div className="flex justify-between gap-2 text-xs text-[#4b5563]">
                 <span>{builder('availableSheets')}</span>
                 <span>{new Intl.NumberFormat(locale).format(matchingCharts.length)}</span>
               </div>
               {catalog.isPending && <p role="status">{kpi('loading')}</p>}
               {catalog.isError && (
-                <p className="nb-dashboard-builder-error" role="alert">
+                <p className="m-0 text-xs leading-normal text-[#b42332]" role="alert">
                   {catalog.error.message}
                 </p>
               )}
               {catalog.data?.length === 0 && <p>{builder('emptyLibrary')}</p>}
-              <ul className="nb-dashboard-builder-list">
+              <ul className="m-0 grid list-none content-start gap-2 p-0 [&>li>button]:flex [&>li>button]:min-h-15 [&>li>button]:w-full [&>li>button]:cursor-pointer [&>li>button]:items-center [&>li>button]:gap-2 [&>li>button]:rounded-md [&>li>button]:border [&>li>button]:border-[#d1d5db] [&>li>button]:bg-white [&>li>button]:px-2.5 [&>li>button]:py-2 [&>li>button]:text-start [&>li>button]:text-[#111827] [&>li>button:disabled]:cursor-not-allowed [&>li>button:disabled]:opacity-55 [&>li>button:hover]:border-[#9db6ed] [&>li>button:hover]:bg-[#f3f7ff] [&>li>button[aria-pressed=true]]:border-[#9db6ed] [&>li>button[aria-pressed=true]]:bg-[#f3f7ff]">
                 {visibleCharts.map((chart) => {
                   const selected = selectedIds.includes(chart.id);
                   return (
@@ -707,14 +716,20 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
                         })}
                         onClick={() => placeChart(chart.id)}
                       >
-                        <span className="nb-dashboard-builder-chart-icon" aria-hidden>
+                        <span
+                          className="grid flex-none place-items-center text-[#64748b]"
+                          aria-hidden
+                        >
                           <LineChart size={17} />
                         </span>
-                        <span className="nb-dashboard-builder-chart-copy">
+                        <span className="grid min-w-0 flex-1 gap-[3px] [&>small]:truncate [&>small]:text-[11px] [&>small]:text-[#64748b] [&>strong]:truncate [&>strong]:text-[13px] [&>strong]:font-semibold">
                           <strong>{chart.title}</strong>
                           <small>{chart.description || builder('chartDescription')}</small>
                         </span>
-                        <span className="nb-dashboard-builder-add" aria-hidden>
+                        <span
+                          className="grid size-8 flex-none place-items-center text-[#2647b1]"
+                          aria-hidden
+                        >
                           {selected ? <Pencil size={15} /> : <Plus size={18} />}
                         </span>
                       </button>
@@ -725,14 +740,14 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
             </>
           ) : (
             <>
-              <div className="nb-dashboard-builder-list-heading">
+              <div className="flex justify-between gap-2 text-xs text-[#4b5563]">
                 <span>{builder('availableIndicators')}</span>
                 <span>{new Intl.NumberFormat(locale).format(availableIndicators.length)}</span>
               </div>
               {indicatorCharts.some((query) => query.isPending) && (
                 <p role="status">{kpi('loading')}</p>
               )}
-              <ul className="nb-dashboard-builder-list">
+              <ul className="m-0 grid list-none content-start gap-2 p-0 [&>li>button]:flex [&>li>button]:min-h-15 [&>li>button]:w-full [&>li>button]:cursor-pointer [&>li>button]:items-center [&>li>button]:gap-2 [&>li>button]:rounded-md [&>li>button]:border [&>li>button]:border-[#d1d5db] [&>li>button]:bg-white [&>li>button]:px-2.5 [&>li>button]:py-2 [&>li>button]:text-start [&>li>button]:text-[#111827] [&>li>button:disabled]:cursor-not-allowed [&>li>button:disabled]:opacity-55 [&>li>button:hover]:border-[#9db6ed] [&>li>button:hover]:bg-[#f3f7ff] [&>li>button[aria-pressed=true]]:border-[#9db6ed] [&>li>button[aria-pressed=true]]:bg-[#f3f7ff]">
                 {visibleCharts.map((chart) => {
                   const selected = selectedIds.includes(chart.id);
                   return (
@@ -745,14 +760,20 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
                         })}
                         onClick={() => placeChart(chart.id)}
                       >
-                        <span className="nb-dashboard-builder-chart-icon" aria-hidden>
+                        <span
+                          className="grid flex-none place-items-center text-[#64748b]"
+                          aria-hidden
+                        >
                           <ChartNoAxesCombined size={17} />
                         </span>
-                        <span className="nb-dashboard-builder-chart-copy">
+                        <span className="grid min-w-0 flex-1 gap-[3px] [&>small]:truncate [&>small]:text-[11px] [&>small]:text-[#64748b] [&>strong]:truncate [&>strong]:text-[13px] [&>strong]:font-semibold">
                           <strong>{chart.title}</strong>
                           <small>{chart.description || builder('chartDescription')}</small>
                         </span>
-                        <span className="nb-dashboard-builder-add" aria-hidden>
+                        <span
+                          className="grid size-8 flex-none place-items-center text-[#2647b1]"
+                          aria-hidden
+                        >
                           {selected ? <Pencil size={15} /> : <Plus size={18} />}
                         </span>
                       </button>
@@ -762,13 +783,13 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
               </ul>
               {!indicatorCharts.some((query) => query.isPending) &&
                 availableIndicators.length === 0 && (
-                  <div className="nb-dashboard-builder-empty-library">
+                  <div className="grid flex-1 content-center justify-items-center gap-2 text-center text-[#64748b] [&>p]:m-0 [&>p]:text-xs [&>p]:leading-normal">
                     <ChartNoAxesCombined size={28} aria-hidden />
                     <p>{builder('emptyIndicators')}</p>
                   </div>
                 )}
               {indicatorCharts.some((query) => query.isError) && (
-                <p className="nb-dashboard-builder-error" role="alert">
+                <p className="m-0 text-xs leading-normal text-[#b42332]" role="alert">
                   {builder('indicatorLoadError')}
                 </p>
               )}
@@ -777,9 +798,16 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
         </aside>
       </div>
 
-      <Dialog open={filterDrawerOpen} onClose={closeDrawer} className="nb-dashboard-builder-drawer">
-        <div className="nb-dashboard-builder-drawer-shell" dir={locale === 'fa' ? 'rtl' : 'ltr'}>
-          <header className="nb-dashboard-builder-drawer-header">
+      <Dialog
+        open={filterDrawerOpen}
+        onClose={closeDrawer}
+        className="nb-dashboard-builder-drawer [inset:0_auto_0_0]! flex! h-dvh! max-h-dvh! w-[min(400px,100vw)]! max-w-screen! [translate:0_0]! flex-col overflow-hidden! rounded-[0_8px_8px_0]! border-0! bg-white! p-0! text-[#111827]! scheme-light shadow-[8px_0_24px_#0a14242e]! [&>.app-dialog-close]:hidden"
+      >
+        <div
+          className="flex min-h-0 flex-1 flex-col text-[#111827]"
+          dir={locale === 'fa' ? 'rtl' : 'ltr'}
+        >
+          <header className="flex flex-none items-center justify-between gap-4 px-6 pt-6 pb-4 [&_h2]:m-0 [&_h2]:text-xl [&_h2]:leading-[1.4] [&_h2]:font-semibold [&_h2]:text-[#111827] [&_p]:mt-0.5 [&_p]:text-xs [&_p]:text-[#4b5563]">
             <div>
               <DialogTitle>
                 {drawerView === 'widget' && activeWidgetChart
@@ -796,17 +824,17 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
               type="button"
               variant="ghost"
               size="icon-sm"
-              className="nb-dashboard-builder-drawer-close"
+              className="flex-none text-[#4b5563]"
               aria-label={builder('closeDrawer')}
               onClick={closeDrawer}
             >
               <X size={20} aria-hidden />
             </Button>
           </header>
-          <div className="nb-dashboard-builder-drawer-body">
+          <div className="flex min-h-0 flex-1 flex-col gap-5.5 overflow-y-auto px-6 pt-2 pb-6">
             {drawerView === 'filters' ? (
               <>
-                <section className="nb-dashboard-builder-drawer-section">
+                <section className="grid gap-3 [&>h3]:m-0 [&>h3]:border-b [&>h3]:border-[#e5e7eb] [&>h3]:pb-2 [&>h3]:text-sm [&>h3]:font-medium [&>h3]:text-[#374151] [&>p]:m-0 [&>p]:text-[13px] [&>p]:text-[#64748b]">
                   <h3>{builder('filters')}</h3>
                   {drawerCharts.length ? (
                     <DashboardFilterControls
@@ -818,9 +846,9 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
                     <p>{builder('filtersEmpty')}</p>
                   )}
                 </section>
-                <section className="nb-dashboard-builder-drawer-section">
+                <section className="grid gap-3 [&>h3]:m-0 [&>h3]:border-b [&>h3]:border-[#e5e7eb] [&>h3]:pb-2 [&>h3]:text-sm [&>h3]:font-medium [&>h3]:text-[#374151] [&>p]:m-0 [&>p]:text-[13px] [&>p]:text-[#64748b]">
                   <h3>{builder('dashboardWidgets')}</h3>
-                  <ul className="nb-dashboard-builder-drawer-widget-list">
+                  <ul className="m-0 grid list-none gap-2 p-0 [&_button]:flex [&_button]:min-h-12 [&_button]:w-full [&_button]:cursor-pointer [&_button]:items-center [&_button]:justify-between [&_button]:gap-3 [&_button]:rounded-md [&_button]:border [&_button]:border-[#e5e7eb] [&_button]:bg-white [&_button]:px-3 [&_button]:py-2 [&_button]:text-start [&_button]:text-[13px] [&_button]:text-[#111827] [&_button:hover]:border-[#93c5fd] [&_button:hover]:bg-[#f8fbff]">
                     {selectedIds.map((id, index) => {
                       const chart = selectedCharts[index]?.data?.chart;
                       const name = widgetEdits[id]?.title ?? chart?.title ?? kpi('loading');
@@ -841,12 +869,12 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
                 <Button
                   type="button"
                   variant="ghost"
-                  className="nb-dashboard-builder-drawer-back"
+                  className="self-start px-0! text-[#2647b1]!"
                   onClick={() => setDrawerView('filters')}
                 >
                   {builder('backToFilters')}
                 </Button>
-                <label className="nb-dashboard-builder-drawer-field">
+                <label className="grid gap-1 text-sm text-[#374151] [&_:is([data-slot=input],[data-slot=select-trigger])]:min-h-10 [&_:is([data-slot=input],[data-slot=select-trigger])]:rounded-[4px] [&_:is([data-slot=input],[data-slot=select-trigger])]:border-[#d1d5db]! [&_:is([data-slot=input],[data-slot=select-trigger])]:bg-white! [&_:is([data-slot=input],[data-slot=select-trigger])]:text-sm [&_:is([data-slot=input],[data-slot=select-trigger])]:text-[#111827]! [&_:is([data-slot=input],[data-slot=select-trigger])]:scheme-light [&_:is([data-slot=input],[data-slot=select-trigger])]:[-webkit-text-fill-color:#111827]">
                   <span>{builder('widgetTitle')}</span>
                   <Input
                     value={activeWidgetEdit.title}
@@ -862,7 +890,7 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
                     }
                   />
                 </label>
-                <label className="nb-dashboard-builder-drawer-field">
+                <label className="grid gap-1 text-sm text-[#374151] [&_:is([data-slot=input],[data-slot=select-trigger])]:min-h-10 [&_:is([data-slot=input],[data-slot=select-trigger])]:rounded-[4px] [&_:is([data-slot=input],[data-slot=select-trigger])]:border-[#d1d5db]! [&_:is([data-slot=input],[data-slot=select-trigger])]:bg-white! [&_:is([data-slot=input],[data-slot=select-trigger])]:text-sm [&_:is([data-slot=input],[data-slot=select-trigger])]:text-[#111827]! [&_:is([data-slot=input],[data-slot=select-trigger])]:scheme-light [&_:is([data-slot=input],[data-slot=select-trigger])]:[-webkit-text-fill-color:#111827]">
                   <span>{builder('widgetType')}</span>
                   <SelectField
                     value={activeWidgetEdit.type}
@@ -883,9 +911,9 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
                     ))}
                   </SelectField>
                 </label>
-                <section className="nb-dashboard-builder-drawer-section">
+                <section className="grid gap-3 [&>h3]:m-0 [&>h3]:border-b [&>h3]:border-[#e5e7eb] [&>h3]:pb-2 [&>h3]:text-sm [&>h3]:font-medium [&>h3]:text-[#374151] [&>p]:m-0 [&>p]:text-[13px] [&>p]:text-[#64748b]">
                   <h3>{builder('dataSource')}</h3>
-                  <div className="nb-dashboard-builder-drawer-source">
+                  <div className="flex min-h-16 items-center gap-3 rounded-md border border-[#e5e7eb] bg-white px-3 py-2.5 text-[#475569] [&_span]:truncate [&_span]:text-xs [&_span]:text-[#64748b] [&_strong]:truncate [&_strong]:text-sm [&_strong]:text-[#111827] [&>div]:grid [&>div]:min-w-0 [&>div]:gap-1">
                     <LineChart size={18} aria-hidden />
                     <div>
                       <strong>{activeWidgetChart.title}</strong>
@@ -898,7 +926,7 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
               <p role="status">{kpi('loading')}</p>
             )}
           </div>
-          <footer className="nb-dashboard-builder-drawer-actions">
+          <footer className="flex flex-none gap-3 border-t border-[#e5e7eb] bg-[#f4f7fa] px-6 pt-4 pb-[max(16px,env(safe-area-inset-bottom))] [direction:ltr] [&>button]:min-h-10 [&>button]:min-w-[90px] [&>button]:flex-1 [&>button[data-variant=outline]]:border! [&>button[data-variant=outline]]:border-[#2453cf]! [&>button[data-variant=outline]]:bg-white! [&>button[data-variant=outline]]:text-[#2647b1]!">
             <Button type="button" onClick={applyDrawerChanges}>
               {drawerView === 'filters' ? builder('applyFilters') : builder('applyChanges')}
             </Button>

@@ -9,6 +9,18 @@ import { Button } from '@/shared/ui/atoms/button/button';
 
 import type { Workbook } from '@/features/dashboards/lib/local-workbook';
 
+const widgetClassName = `
+  nb-workbook-widget grid min-w-0 grid-rows-[auto_minmax(13rem,1fr)] rounded-xl border border-[#d5e0ee] bg-white p-[0.8rem] shadow-[0_3px_14px_rgb(30_54_94/5%)] hover:border-[#9cbce6]
+`;
+
+const noteClassName = `
+  nb-workbook-widget nb-workbook-note grid min-w-0 grid-rows-[auto_minmax(13rem,1fr)] rounded-xl border border-[#d5e0ee] bg-white p-[0.8rem] shadow-[0_3px_14px_rgb(30_54_94/5%)] hover:border-[#9cbce6] [&_input]:rounded-[0.25rem] [&_input]:border [&_input]:border-(--nb-border) [&_input]:bg-white [&_input]:px-2 [&_input]:py-[0.3rem] [&_input]:text-[color:var(--nb-text)] [&_textarea]:h-full [&_textarea]:min-h-40 [&_textarea]:w-full [&_textarea]:resize-none [&_textarea]:rounded-[0.25rem] [&_textarea]:border [&_textarea]:border-(--nb-border) [&_textarea]:bg-white [&_textarea]:px-2 [&_textarea]:py-[0.3rem] [&_textarea]:leading-[1.7] [&_textarea]:text-[color:var(--nb-text)]
+`;
+
+const handleClassName = `
+  flex cursor-grab flex-wrap items-center justify-between gap-1 pb-[0.35rem] active:cursor-grabbing [&>button]:font-[650] [&_select]:w-[2.8rem] [&_select]:border [&_select]:border-(--nb-border) [&_select]:bg-white [&_select]:text-[color:var(--nb-text)]
+`;
+
 interface Props {
   workbook: Workbook;
   serverControls?: ReactNode;
@@ -51,16 +63,21 @@ export function WorkbookDashboard({
   return (
     <div
       className={[
-        'nb-workbook-body',
-        'nb-workbook-dashboard-body',
-        editing ? 'nb-workbook-dashboard-body--with-sidebar' : '',
+        'nb-workbook-body grid min-h-0 flex-1',
+        'nb-workbook-dashboard-body grid-cols-[minmax(0,1fr)] [.workspace-editor-shell_&]:min-h-full [.workspace-editor-shell_&]:bg-[#f5f8fc]',
+        editing
+          ? 'nb-workbook-dashboard-body--with-sidebar grid-cols-[clamp(15rem,19vw,19rem)_minmax(0,1fr)] max-[760px]:grid-cols-1'
+          : '',
       ]
         .filter(Boolean)
         .join(' ')}
     >
       {editing && (
-        <aside className="nb-dashboard-sidebar" aria-label={t('dashboardContents')}>
-          <div className="nb-dashboard-sidebar-brand">
+        <aside
+          className="nb-dashboard-sidebar sticky top-0 h-full max-h-full min-w-0 self-start overflow-y-auto border-e border-[#dce4f0] bg-[#f7f9fd] px-3 py-4 max-[760px]:static max-[760px]:h-auto max-[760px]:max-h-52 max-[760px]:border-e-0 max-[760px]:border-b"
+          aria-label={t('dashboardContents')}
+        >
+          <div className="nb-dashboard-sidebar-brand grid gap-[0.2rem] border-b border-[#dce4f0] px-[0.6rem] pt-[0.2rem] pb-4 max-[760px]:hidden [&>span]:text-[0.78rem] [&>span]:text-[#62738e] [&>strong]:truncate [&>strong]:text-[0.9rem] [&>strong]:text-[#244f8f]">
             <strong>{t('componentLibrary')}</strong>
             <span>{t('sheetHelp')}</span>
           </div>
@@ -69,18 +86,20 @@ export function WorkbookDashboard({
       )}
       <div
         className={[
-          'nb-workbook-content',
-          'nb-workbook-dashboard',
-          hasDashboardContent ? '' : 'nb-workbook-dashboard--empty',
+          'nb-workbook-content min-w-0',
+          'nb-workbook-dashboard block',
+          hasDashboardContent
+            ? ''
+            : 'nb-workbook-dashboard--empty [grid-template-rows:auto_auto_auto_auto] content-start gap-4',
         ]
           .filter(Boolean)
           .join(' ')}
         {...(editing ? receiveDrag(sheetType, addWidget) : {})}
       >
-        <div className="nb-workbook-grid">
+        <div className="nb-workbook-grid grid grid-cols-4 gap-[0.85rem] max-[900px]:grid-cols-2 max-[900px]:[&>*]:col-span-2!">
           {widgets.map((item) => (
             <section
-              className="nb-workbook-widget"
+              className={widgetClassName}
               key={item.id}
               id={`dashboard-card-${item.id}`}
               onDragStart={(event) => {
@@ -106,9 +125,9 @@ export function WorkbookDashboard({
               }}
               aria-label={item.widgetTitle || item.name || t('untitled')}
             >
-              <header draggable={editing} className="nb-workbook-card-handle">
+              <header draggable={editing} className={handleClassName}>
                 {editing && (
-                  <GripVertical size={16} aria-hidden className="nb-workbook-drag-icon" />
+                  <GripVertical size={16} aria-hidden className="flex-none text-[#94a3b8]" />
                 )}
                 <Button
                   variant="ghost"
@@ -174,7 +193,7 @@ export function WorkbookDashboard({
           ))}
           {workbook.dashboardNotes.map((note) => (
             <section
-              className="nb-workbook-widget nb-workbook-note"
+              className={noteClassName}
               key={note.id}
               id={`dashboard-card-${note.id}`}
               onDragStart={(event) => {
@@ -204,9 +223,9 @@ export function WorkbookDashboard({
                 minHeight: `${(workbook.dashboardCards[note.id]?.height ?? 1) * 15}rem`,
               }}
             >
-              <header draggable={editing} className="nb-workbook-card-handle">
+              <header draggable={editing} className={handleClassName}>
                 {editing && (
-                  <GripVertical size={16} aria-hidden className="nb-workbook-drag-icon" />
+                  <GripVertical size={16} aria-hidden className="flex-none text-[#94a3b8]" />
                 )}
                 <input
                   aria-label={t('noteTitle')}

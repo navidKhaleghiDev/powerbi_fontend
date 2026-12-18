@@ -23,6 +23,21 @@ import { Input } from '@/shared/ui/atoms/input/input';
 import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
+const filterEditorClassName = `grid min-w-0 gap-4.5 [&_p]:m-0 [&_p]:text-xs [&_p]:text-(--nb-muted) [&_input]:w-full [&_input]:min-w-0`;
+const filterNameClassName = `truncate rounded-lg border border-[#e3eaf5] bg-[#f3f6fb] px-3.5 py-3 text-[0.8rem] font-semibold text-[#34445d]`;
+const filterValuesClassName = `grid gap-2.5 rounded-[10px] border border-[#e2e8f0] bg-[#f8fafc] p-4`;
+const filterValuesHeadingClassName = `flex items-center justify-between gap-3 text-xs text-[#52627a]`;
+const filterSelectedClassName = `flex flex-wrap gap-1.5 [&>button]:inline-flex [&>button]:items-center [&>button]:gap-1.5 [&>button]:rounded-full [&>button]:border [&>button]:border-[#bfd0f2] [&>button]:bg-[#eaf1ff] [&>button]:px-2.5 [&>button]:py-1 [&>button]:text-xs [&>button]:text-[#2647b1]`;
+const filterValuesListClassName = `grid max-h-55 gap-1 overflow-y-auto [&>button]:w-full [&>button]:rounded-md [&>button]:border [&>button]:border-transparent [&>button]:bg-white [&>button]:px-2.5 [&>button]:py-2 [&>button]:text-start [&>button]:text-[#25334b] [&>button]:[overflow-wrap:anywhere] [&>button:hover]:border-[#9db6ed] [&>button:hover]:bg-[#eaf1ff] [&>button:hover]:text-[#2647b1] [&>button[aria-pressed=true]]:border-[#9db6ed] [&>button[aria-pressed=true]]:bg-[#eaf1ff] [&>button[aria-pressed=true]]:text-[#2647b1] [&>button:focus-visible]:outline-2 [&>button:focus-visible]:outline-offset-[-2px] [&>button:focus-visible]:outline-[#2647b1]`;
+const filterActionsClassName = `flex flex-wrap justify-end gap-2 border-t border-[#e5e7eb] pt-3`;
+const filterCancelClassName = `min-h-10 px-4.5 py-0 border! border-[#e2b9bd]! bg-white! text-[#b42332]!`;
+const filterApplyClassName = `min-h-10 px-4.5 py-0 border! border-[#2647b1]! bg-[#2647b1]! text-white! disabled:opacity-50`;
+const filterShelfClassName = `relative m-0 grid min-h-0 min-w-0 max-h-[min(38rem,calc(100dvh-13rem))] gap-[0.4rem] overflow-auto overscroll-contain [scrollbar-width:thin] rounded-[0.3rem] border border-(--nb-border) bg-[#f6f8fb] p-[0.4rem] data-drag-over:border-(--nb-accent) data-drag-over:bg-[#eaf1ff] [.nb-workbook-sheet_&]:[grid-area:filters] [.nb-workbook-sheet_&]:flex [.nb-workbook-sheet_&]:min-h-9 [.nb-workbook-sheet_&]:max-h-none [.nb-workbook-sheet_&]:items-center [.nb-workbook-sheet_&]:self-start [.nb-workbook-sheet_&]:gap-[0.35rem] [.nb-workbook-sheet_&]:overflow-visible [.nb-workbook-sheet_&]:rounded-lg [.nb-workbook-sheet_&]:border-[#d5e0ef] [.nb-workbook-sheet_&]:bg-white [.nb-workbook-sheet_&]:px-3 [.nb-workbook-sheet_&]:py-1.25 [.nb-workbook-sheet_&]:data-drag-over:border-(--nb-accent) [.nb-workbook-sheet_&]:data-drag-over:bg-[#e9efff]`;
+const axisLabelClassName = `inline-flex flex-[0_0_5.75rem] items-center self-stretch gap-[0.35rem] border-e border-(--nb-border) px-[0.45rem] text-[0.8rem] text-(--nb-muted)`;
+const filterHintClassName = `m-0 text-xs text-(--nb-muted) [.nb-workbook-sheet_&]:sr-only`;
+const filterPillClassName = `inline-flex w-fit min-w-0 max-w-full items-center justify-self-start gap-[0.15rem] overflow-hidden rounded-2xl bg-[#dbe9f5] ps-1 pe-[0.2rem] text-[#244a65] [.nb-workbook-sheet_&]:rounded-[10px] [&_bdi]:block [&_bdi]:min-w-0 [&_bdi]:truncate [&_.app-icon-tooltip]:flex-none [&_button]:min-h-[1.4rem] [&_button]:rounded-full [&_button]:p-[0.1rem] [&>button:first-child]:flex-[0_1_auto] [&>button:first-child]:w-auto [&>button:first-child]:min-w-[min(7rem,45vw)] [&>button:first-child]:max-w-full [&>button:first-child]:justify-start [&>button:first-child]:overflow-hidden [&>button:first-child]:px-1 [&>button:hover]:bg-[#254a651a] [&>button:hover]:text-inherit`;
+const filterDialogClassName = `[body.workspace-canvas_&]:w-[min(36rem,calc(100vw-32px))] [body.workspace-canvas_&]:max-h-[min(90dvh,52rem)] [body.workspace-canvas_&]:p-6 [body.workspace-canvas_&]:bg-white [body.workspace-canvas_&]:text-[#172033]`;
+
 const operatorSymbols: Record<WorkbookFilter['operator'], string> = {
   eq: '=',
   ne: '≠',
@@ -97,7 +112,7 @@ function FilterEditor({ column, table, type, filter, onApply, onCancel }: Filter
 
   return (
     <form
-      className="nb-workbook-filter-editor"
+      className={filterEditorClassName}
       onSubmit={(event) => {
         event.preventDefault();
         if (needsValue && !selected.length) return;
@@ -110,10 +125,10 @@ function FilterEditor({ column, table, type, filter, onApply, onCancel }: Filter
         });
       }}
     >
-      <bdi className="nb-workbook-filter-name" title={column}>
+      <bdi className={filterNameClassName} title={column}>
         {column}
       </bdi>
-      <label>
+      <label className="grid gap-1.5 text-[13px] font-semibold text-[#374151]">
         {t('filterOperator')}
         <SelectField
           aria-label={t('filterOperator')}
@@ -134,8 +149,8 @@ function FilterEditor({ column, table, type, filter, onApply, onCancel }: Filter
         </SelectField>
       </label>
       {needsValue && (
-        <section className="nb-filter-values" aria-label={t('filterValue')}>
-          <div className="nb-filter-values-heading">
+        <section className={filterValuesClassName} aria-label={t('filterValue')}>
+          <div className={filterValuesHeadingClassName}>
             <strong>{t('filterValue')}</strong>
           </div>
           <Input
@@ -164,7 +179,7 @@ function FilterEditor({ column, table, type, filter, onApply, onCancel }: Filter
             </Button>
           )}
           {selected.length > 0 && (
-            <div className="nb-filter-selected">
+            <div className={filterSelectedClassName}>
               {selected.map((item) => (
                 <button
                   type="button"
@@ -194,7 +209,7 @@ function FilterEditor({ column, table, type, filter, onApply, onCancel }: Filter
           {availableValues.data && (
             <>
               <div
-                className="nb-filter-values-list"
+                className={filterValuesListClassName}
                 role="group"
                 aria-label={t('filterAvailableValues')}
               >
@@ -228,11 +243,20 @@ function FilterEditor({ column, table, type, filter, onApply, onCancel }: Filter
           )}
         </section>
       )}
-      <div className="nb-workbook-filter-actions">
-        <Button type="button" variant="outline" onClick={onCancel} className="nb-filter-cancel">
+      <div className={filterActionsClassName}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={onCancel}
+          className={filterCancelClassName}
+        >
           {t('filterCancel')}
         </Button>
-        <Button type="submit" disabled={needsValue && !selected.length} className="nb-filter-apply">
+        <Button
+          type="submit"
+          disabled={needsValue && !selected.length}
+          className={filterApplyClassName}
+        >
           {t('filterApply')}
         </Button>
       </div>
@@ -271,7 +295,7 @@ export function WorkbookFilterShelf({
     <div
       role="group"
       aria-label={t('filtersShelf')}
-      className="nb-workbook-appearance nb-workbook-filters"
+      className={filterShelfClassName}
       data-drag-over={dragOver || undefined}
       onDragOver={(event) => {
         const transfer = event.dataTransfer;
@@ -289,12 +313,12 @@ export function WorkbookFilterShelf({
         drop.onDrop(event);
       }}
     >
-      <span className="nb-workbook-axis-label">
+      <span className={axisLabelClassName}>
         <Filter size={14} aria-hidden />
         {t('filtersShelf')}
       </span>
       {!filters.length && !editor && (
-        <p className="nb-workbook-filter-hint">
+        <p className={filterHintClassName}>
           {t('filterDropHint')}
           <span className="sr-only"> {t('filterKeyboardHint')}</span>
         </p>
@@ -304,7 +328,7 @@ export function WorkbookFilterShelf({
           type="button"
           size="auto"
           variant="ghost"
-          className="nb-workbook-axis-pill nb-workbook-filter-pill"
+          className={filterPillClassName}
           title={editor.field.column}
           onClick={onCancel}
         >
@@ -312,7 +336,7 @@ export function WorkbookFilterShelf({
           <X aria-hidden />
         </Button>
       )}
-      {filters.length > 1 && <p className="nb-workbook-filter-hint">{t('filterMatchAll')}</p>}
+      {filters.length > 1 && <p className={filterHintClassName}>{t('filterMatchAll')}</p>}
       {filters.map((filter) => {
         const displayValue = (value: WorkbookFilterScalar) =>
           typeof value === 'boolean' ? t(value ? 'filterTrue' : 'filterFalse') : value;
@@ -325,10 +349,7 @@ export function WorkbookFilterShelf({
           .filter((part) => part !== undefined)
           .join(' ');
         return (
-          <span
-            className="nb-workbook-axis-pill nb-workbook-filter-pill"
-            key={JSON.stringify(filter)}
-          >
+          <span className={filterPillClassName} key={JSON.stringify(filter)}>
             <Button
               type="button"
               size="auto"
@@ -358,7 +379,7 @@ export function WorkbookFilterShelf({
         );
       })}
       {editor && (
-        <Dialog open onClose={onCancel} className="nb-workbook-filter-dialog">
+        <Dialog open onClose={onCancel} className={filterDialogClassName}>
           <header>
             <DialogTitle>{t('filterDialogTitle')}</DialogTitle>
           </header>

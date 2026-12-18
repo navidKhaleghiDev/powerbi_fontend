@@ -330,7 +330,10 @@ export function ChartSheetPage({ chartId }: { chartId?: number }) {
   };
 
   return (
-    <div className="nb-workbook nb-workbook-detail-view" onKeyDown={handleShortcuts}>
+    <div
+      className="nb-workbook nb-workbook-detail-view flex h-dvh flex-col overflow-hidden bg-white font-['Vazirmatn_Variable',Tahoma,sans-serif] text-[13px] leading-[1.35] text-(--nb-text) [--nb-accent:#2647b1] [--nb-border:#d2dae4] [--nb-muted:#52627a] [--nb-text:#202d42] rtl:text-sm rtl:leading-normal"
+      onKeyDown={handleShortcuts}
+    >
       {openError ? (
         <p role="alert" className="p-6">
           {openError}

@@ -252,7 +252,7 @@ export function AnalyticsWidgetCard({
         } as CSSProperties
       }
     >
-      <header className="bi-widget-heading">
+      <header className="bi-widget-heading flex justify-between gap-1.5 px-2.5 pt-3 pb-1.75">
         <Button
           {...attributes}
           {...listeners}
@@ -263,19 +263,26 @@ export function AnalyticsWidgetCard({
         >
           <GripVertical aria-hidden="true" />
         </Button>
-        <div className="analytics-widget-heading-text">
+        <div className="analytics-widget-heading-text min-w-0 flex-1">
           <Typography as="h2" variant={null}>
             {widget.title || selected?.metric.title}
           </Typography>
           {!widget.kpiQuery && filters.from && filters.to && (
-            <p className="analytics-widget-period" dir="auto">
+            <p
+              className="[body.workspace-canvas_.analytics-widget_&]:mx-0 [body.workspace-canvas_.analytics-widget_&]:mt-1 [body.workspace-canvas_.analytics-widget_&]:mb-0 [body.workspace-canvas_.analytics-widget_&]:text-[10px] [body.workspace-canvas_.analytics-widget_&]:font-normal [body.workspace-canvas_.analytics-widget_&]:text-[#85858f]"
+              dir="auto"
+            >
               {filters.from} – {filters.to}
             </p>
           )}
         </div>
-        <div className="bi-widget-actions">
+        <div className="bi-widget-actions flex shrink-0 items-start gap-0.5">
           {refreshing && (
-            <span className="bi-widget-refresh-status" role="status" aria-label={t('loading')}>
+            <span
+              className="inline-flex size-7 items-center justify-center text-[color:var(--app-accent)] [&_svg]:size-3.5 [&_svg]:animate-[widget-refresh-spin_1s_linear_infinite] motion-reduce:[&_svg]:animate-none"
+              role="status"
+              aria-label={t('loading')}
+            >
               <RefreshCw aria-hidden="true" />
             </span>
           )}
@@ -330,21 +337,31 @@ export function AnalyticsWidgetCard({
               </>
             )}
             {widget.savedWidgetId !== undefined && (
-              <ActionMenuItem className="bi-widget-action-danger" onSelect={onDelete}>
+              <ActionMenuItem
+                className="data-[slot=dropdown-menu-item]:text-red-400!"
+                onSelect={onDelete}
+              >
                 <Trash2 aria-hidden="true" />
                 {m('deleteChart')}
               </ActionMenuItem>
             )}
           </ActionMenu>
         </div>
-        {widget.description && <p className="bi-widget-description">{widget.description}</p>}
+        {widget.description && (
+          <p className="mx-3.5 mt-0 mb-2 text-[11px] leading-[1.6] text-[color:var(--workspace-text-muted,#8d95a4)]">
+            {widget.description}
+          </p>
+        )}
         {widget.visual === 'card' && (
           <span className="analytics-widget-metric-icon" aria-hidden="true">
             <Activity />
           </span>
         )}
       </header>
-      <div className="bi-widget-content" aria-busy={refreshing}>
+      <div
+        className="bi-widget-content min-h-[190px] flex-1 overflow-auto px-3 py-2"
+        aria-busy={refreshing}
+      >
         {widget.kpiQuery ? (
           kpiError ? (
             <div className="bi-widget-state" role="alert">
@@ -435,7 +452,7 @@ export function AnalyticsWidgetCard({
                     </defs>
                     <path
                       d="M 8 24 H 172 M 8 49 H 172 M 8 74 H 172"
-                      className="analytics-kpi-trend-baseline"
+                      className="stroke-current opacity-[0.09] [stroke-dasharray:2_5] [body.workspace-canvas_.analytics-widget_&]:stroke-white/5"
                     />
                     <path d={trendArea} fill={`url(#${trendGradientId})`} />
                     <path
@@ -454,7 +471,7 @@ export function AnalyticsWidgetCard({
                           cx={point.x}
                           cy={point.y}
                           r="4"
-                          className="analytics-kpi-trend-point"
+                          className="opacity-0 transition-opacity duration-140 ease-[ease] hover:stroke-white hover:stroke-2 hover:opacity-100 motion-reduce:transition-none"
                           fill="currentColor"
                         >
                           <title>
@@ -493,7 +510,7 @@ export function AnalyticsWidgetCard({
             </div>
           </div>
         ) : widget.visual === 'table' ? (
-          <div className="bi-table-scroll">
+          <div className="bi-table-scroll max-h-85 overflow-auto [&_table]:w-full [&_table]:text-[11px] [&_td]:border-b [&_td]:border-[#ebebeb] [&_td]:p-2.5 [&_td]:text-start [&_th]:border-b [&_th]:border-[#ebebeb] [&_th]:bg-[#f5f7f5] [&_th]:p-2.5 [&_th]:text-start [&_th]:font-semibold">
             <table>
               <caption className="sr-only">{widget.title}</caption>
               <thead>
