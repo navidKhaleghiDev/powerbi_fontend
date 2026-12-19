@@ -1,0 +1,54 @@
+.login-flow:not([data-state='ready']) canvas {
+  visibility: hidden;
+}
+
+.login-flow[data-state='fallback'] {
+  background: url('./flow/light.webp') center / 100% 100% no-repeat;
+}
+
+.login-flow[data-state='fallback'][data-theme='dark'] {
+  background-image: url('./flow/dark.webp');
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .login-flow[data-state='fallback'] {
+    background-image: url('./flow/light-mobile.webp');
+  }
+  .login-flow[data-state='fallback'][data-theme='dark'] {
+    background-image: url('./flow/dark-mobile.webp');
+  }
+}
+
+/* Keep the form clear on short viewports, including while a mobile keyboard is up. */
+@media (max-height: 740px) and (max-width: 1020px), (max-height: 565px) {
+  .login-flow {
+    mask-image: radial-gradient(
+      ellipse 303px 238px at center,
+      transparent 34%,
+      rgb(0 0 0 / 20%) 70%,
+      black 100%
+    );
+  }
+}
+
+.login-flow-actions {
+  top: max(1rem, env(safe-area-inset-top));
+  right: max(1rem, env(safe-area-inset-right));
+}
+
+.login-flow-actions button {
+  background: var(--surface-default);
+  color: var(--text-primary);
+}
+
+.login-flow-actions button:hover {
+  background: var(--surface-info-subtle);
+  color: var(--text-primary-color);
+}
+
+@media (forced-colors: active), print {
+  .login-flow,
+  .login-flow-actions {
+    display: none;
+  }
+}

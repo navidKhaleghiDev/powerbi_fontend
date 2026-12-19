@@ -1102,6 +1102,10 @@
   "login": {
     "brand": "Netpardaz",
     "welcome": "NETBI",
+    "pauseAnimation": "Pause background animation",
+    "playAnimation": "Play background animation",
+    "darkBackground": "Switch to the dark background",
+    "lightBackground": "Switch to the light background",
     "introduction": "Your data workspace starts here. Sign in to get started.",
     "description": "Explore data flows, datasets, dashboards, and KPIs in one focused workspace.",
     "loop": {
