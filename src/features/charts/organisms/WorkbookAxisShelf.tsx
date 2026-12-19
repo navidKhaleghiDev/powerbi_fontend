@@ -271,11 +271,15 @@ export function WorkbookAxisShelf({
                           })
                         }
                       >
-                        {sheet.measureOperator === operator ? (
-                          <Check size={14} aria-hidden />
-                        ) : (
-                          <span />
-                        )}
+                        <span aria-hidden>
+                          {operator === 'none'
+                            ? 'Σ'
+                            : operator === '*'
+                              ? '×'
+                              : operator === '/'
+                                ? '÷'
+                                : operator}
+                        </span>
                         <span>
                           {operator === 'none'
                             ? t('measureOnly')
@@ -287,6 +291,9 @@ export function WorkbookAxisShelf({
                                   ? t('measureMultiply')
                                   : t('measureDivide')}
                         </span>
+                        {(sheet.measureOperator || 'none') === operator && (
+                          <Check className="ms-auto" size={14} aria-hidden />
+                        )}
                       </DropdownMenu.Item>
                     ))}
                   </DropdownMenu.Content>

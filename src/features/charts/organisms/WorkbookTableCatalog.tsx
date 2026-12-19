@@ -119,7 +119,7 @@ function CatalogColumns({
                 type="button"
                 variant="ghost"
                 size="auto"
-                className="group/field col-span-full grid! min-h-[1.45rem] w-full grid-cols-[auto_minmax(0,1fr)] justify-stretch! px-[0.15rem]! py-0! text-start text-[length:inherit]! font-normal! active:cursor-grabbing [&[aria-expanded]]:flex! [&[aria-expanded]]:cursor-pointer [&[aria-expanded]]:justify-start! [.nb-workbook-semantic-models_&]:min-h-[31px] [.nb-workbook-semantic-models_&]:cursor-grab [.nb-workbook-semantic-models_&]:gap-1.5 [.nb-workbook-semantic-models_&]:rounded-[6px] [.nb-workbook-semantic-models_&]:px-1.5! [.nb-workbook-semantic-models_&]:py-1! [.nb-workbook-semantic-models_&]:text-xs! [.nb-workbook-semantic-models_&]:text-[#526581]! [.nb-workbook-semantic-models_&]:hover:bg-[#edf4ff]! [.nb-workbook-semantic-models_&]:hover:text-[#214f9d]! [.nb-workbook-semantic-models_&]:focus-visible:bg-[#edf4ff]! [.nb-workbook-semantic-models_&]:focus-visible:text-[#214f9d]!"
+                className="group/field col-span-full flex! min-h-[1.45rem] w-full items-center justify-start! gap-1 px-[0.15rem]! py-0! text-left text-[length:inherit]! font-normal! [direction:ltr] active:cursor-grabbing [&>bdi]:order-1 [&>bdi]:flex-1 [&>span]:order-2 [&[aria-expanded]]:cursor-pointer [.nb-workbook-semantic-models_&]:min-h-[31px] [.nb-workbook-semantic-models_&]:cursor-grab [.nb-workbook-semantic-models_&]:gap-1.5 [.nb-workbook-semantic-models_&]:rounded-[6px] [.nb-workbook-semantic-models_&]:px-1.5! [.nb-workbook-semantic-models_&]:py-1! [.nb-workbook-semantic-models_&]:text-xs! [.nb-workbook-semantic-models_&]:text-[#526581]! [.nb-workbook-semantic-models_&]:hover:bg-[#edf4ff]! [.nb-workbook-semantic-models_&]:hover:text-[#214f9d]! [.nb-workbook-semantic-models_&]:focus-visible:bg-[#edf4ff]! [.nb-workbook-semantic-models_&]:focus-visible:text-[#214f9d]!"
                 aria-expanded={dateField ? expanded : undefined}
                 aria-description={column.type || undefined}
                 aria-keyshortcuts="Alt+Enter"
@@ -152,7 +152,7 @@ function CatalogColumns({
                 {dateField && (
                   <ChevronDown
                     size={12}
-                    className="ms-auto block size-3 flex-[0_0_12px] text-current transition-transform duration-150 ease-[ease] group-aria-expanded/field:rotate-180"
+                    className="order-3 block size-3 flex-[0_0_12px] text-current transition-transform duration-150 ease-[ease] group-aria-expanded/field:rotate-180"
                     aria-hidden
                   />
                 )}

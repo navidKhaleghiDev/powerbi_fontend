@@ -150,6 +150,9 @@ export function KpiReviewPage() {
                     : '—'}
                 </p>
               ))}
+            {previewData?.success && draft.comparison && (
+              <p role="status">{t('comparisonUnavailable')}</p>
+            )}
           </div>
         </div>
       )}

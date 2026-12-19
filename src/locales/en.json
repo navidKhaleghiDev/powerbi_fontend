@@ -1685,6 +1685,7 @@
     "title": "Indicators",
     "addIndicator": "Add indicator",
     "unavailable": "Indicators are unavailable right now.",
+    "comparisonUnavailable": "A comparison percentage is not available for these periods.",
     "retry": "Try again",
     "emptyTitle": "No indicators yet",
     "emptyHelp": "Create an indicator to get started.",
@@ -1700,6 +1701,7 @@
     "aggregation": "Calculation"
   },
   "kpiCreate": {
+    "comparisonUnavailable": "These are period amounts. A comparison percentage is not available yet.",
     "progress": "Create indicator steps",
     "stepDetails": "Details",
     "stepData": "Data and target",

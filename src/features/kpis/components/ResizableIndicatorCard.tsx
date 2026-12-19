@@ -23,12 +23,12 @@ export function ResizableIndicatorCard({ detail, size, onResize, onRemove }: Pro
     height: number;
     columnWidth: number;
   } | null>(null);
-  const width = Math.min(3, Math.max(1, size.width));
+  const width = Math.min(4, Math.max(1, size.width));
   const height = Math.min(3, Math.max(1, size.height));
 
   function resize(nextWidth: number, nextHeight: number) {
     onResize?.({
-      width: Math.min(3, Math.max(1, nextWidth)),
+      width: Math.min(4, Math.max(1, nextWidth)),
       height: Math.min(3, Math.max(1, nextHeight)),
     });
   }
@@ -38,7 +38,7 @@ export function ResizableIndicatorCard({ detail, size, onResize, onRemove }: Pro
       className="relative col-span-full grid min-w-0 sm:[grid-column:span_var(--indicator-columns)]"
       style={
         {
-          '--indicator-columns': width * 4,
+          '--indicator-columns': width * 3,
           minHeight: `${6 + (height - 1) * 3}rem`,
         } as CSSProperties
       }
@@ -58,7 +58,7 @@ export function ResizableIndicatorCard({ detail, size, onResize, onRemove }: Pro
               width,
               height,
               columnWidth:
-                (event.currentTarget.parentElement?.parentElement?.clientWidth ?? 300) / 3,
+                (event.currentTarget.parentElement?.parentElement?.clientWidth ?? 400) / 4,
             };
           }}
           onPointerMove={(event) => {

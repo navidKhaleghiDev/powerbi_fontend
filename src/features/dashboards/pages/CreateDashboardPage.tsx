@@ -426,7 +426,7 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
       aria-label={builder('back')}
       className="grid size-9 place-items-center rounded-md text-[#64748b] no-underline hover:bg-[#e8edf5] hover:text-[#2647b1]"
     >
-      {locale === 'fa' ? <ArrowLeft size={20} aria-hidden /> : <ArrowRight size={20} aria-hidden />}
+      {locale === 'fa' ? <ArrowRight size={20} aria-hidden /> : <ArrowLeft size={20} aria-hidden />}
     </Link>
   );
   const titleHeading = <h1>{builder(isEditing ? 'editTitle' : 'title')}</h1>;

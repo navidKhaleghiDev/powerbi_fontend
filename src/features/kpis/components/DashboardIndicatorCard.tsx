@@ -14,7 +14,8 @@ export function DashboardIndicatorCard({ detail, onRemove }: Props) {
   const t = useTranslations('kpiListing');
   const builder = useTranslations('dashboardBuilder');
   const { indicator, query } = detail;
-  const index = query.y.length - 1;
+  const multiplePeriods = indicator.dimensions.length > 1 || query.y.length > 1;
+  const index = 0;
   const value = query.y[index];
   const displayValue =
     typeof value === 'number'
@@ -38,6 +39,10 @@ export function DashboardIndicatorCard({ detail, onRemove }: Props) {
         {!query.success ? (
           <p role="alert" className="m-0 text-xs text-text-danger">
             {query.message || t('unavailable')}
+          </p>
+        ) : multiplePeriods ? (
+          <p role="status" className="m-0 text-xs text-text-tertiary">
+            {t('comparisonUnavailable')}
           </p>
         ) : (
           <>
