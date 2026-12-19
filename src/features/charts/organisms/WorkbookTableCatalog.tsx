@@ -36,7 +36,7 @@ import {
   KEY_WORKBOOK_MART_COLUMNS,
 } from '@/features/kpis/api/query-keys';
 import { Button } from '@/shared/ui/atoms/button/button';
-import { Input } from '@/shared/ui/atoms/input/input';
+import { SearchInput } from '@/shared/ui/atoms/search-input/search-input';
 
 const martTabClassName = `group/mart grid! w-full grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-[0.33rem] min-h-[1.68rem] px-[0.3rem]! py-[0.13rem]! border-0! text-[0.82rem]! font-normal! text-start aria-expanded:text-(--nb-accent) aria-expanded:bg-[#e9f0fb] [&>bdi]:block [&>bdi]:min-w-0 [&>bdi]:truncate [&>bdi]:[direction:ltr] [.nb-workbook-semantic-models_&]:min-h-10 [.nb-workbook-semantic-models_&]:gap-2 [.nb-workbook-semantic-models_&]:p-2! [.nb-workbook-semantic-models_&]:text-[#253b5c]! [.nb-workbook-semantic-models_&]:font-[650]! [.nb-workbook-semantic-models_&]:aria-expanded:bg-[#eaf2ff]! [.nb-workbook-semantic-models_&]:aria-expanded:text-[#2857a1]! [.nb-workbook-sheet_.nb-workbook-semantic-models_&]:min-h-[38px] [.nb-workbook-sheet_.nb-workbook-semantic-models_&]:rounded-[6px] [.nb-workbook-sheet_.nb-workbook-semantic-models_&]:bg-transparent! [.nb-workbook-sheet_.nb-workbook-semantic-models_&]:shadow-none! [.nb-workbook-sheet_.nb-workbook-semantic-models_&]:font-medium! [.nb-workbook-sheet_.nb-workbook-semantic-models_&]:text-[#344967]! [.nb-workbook-sheet_.nb-workbook-semantic-models_&]:hover:bg-[#f1f5fb]! [.nb-workbook-sheet_.nb-workbook-semantic-models_&]:aria-expanded:bg-[#f0f5fd]! [.nb-workbook-sheet_.nb-workbook-semantic-models_&]:aria-expanded:text-[#3158be]!`;
 
@@ -323,10 +323,9 @@ export function WorkbookTableCatalog({
             <label htmlFor={searchId}>{searchLabel}</label>
             <div className="flex min-w-0 items-center gap-[0.3rem] rounded-[0.24rem] border border-[#aab7ca] bg-white ps-[0.42rem] pe-[0.15rem] text-(--nb-muted) focus-within:border-(--nb-accent) focus-within:shadow-[0_0_0_1px_var(--nb-accent)] [&_button]:min-h-[1.45rem] [&_button]:w-auto! [&_button]:p-[0.12rem]! [&_input]:min-h-[1.8rem] [&_input]:w-0! [&_input]:flex-1 [&_input]:rounded-none! [&_input]:border-0! [&_input]:bg-transparent! [&_input]:px-0! [&_input]:py-[0.18rem]! [&_input]:text-[0.82rem]! [&_input::-webkit-search-cancel-button]:hidden [&_input:focus-visible]:[outline:none] [.nb-workbook-catalog-semantic_&]:min-h-9 [.nb-workbook-catalog-semantic_&]:rounded-lg [.nb-workbook-catalog-semantic_&]:border-[#d7e1ee] [.nb-workbook-catalog-semantic_&]:px-2.5 [.nb-workbook-catalog-semantic_&]:text-[#7185a2]">
               <Search size={15} aria-hidden />
-              <Input
+              <SearchInput
                 id={searchId}
                 ref={searchInput}
-                type="search"
                 dir="auto"
                 value={search}
                 onChange={(event) => updateSearch(event.target.value)}

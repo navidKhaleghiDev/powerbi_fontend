@@ -15,6 +15,7 @@ import {
   type Sheet,
   type WorkbookFilter,
 } from '@/features/dashboards/lib/local-workbook';
+import { Input } from '@/shared/ui/atoms/input/input';
 
 import { ChartEditorHeader } from '../organisms/ChartEditorPageHeader';
 
@@ -233,7 +234,7 @@ export function ChartEditorPage({
                 onEdit={onEdit}
                 header={
                   <header className="flex min-w-0 flex-1 items-center border-0 p-0">
-                    <input
+                    <Input
                       ref={nameInput}
                       aria-label={t('chartName')}
                       aria-invalid={nameInvalid || undefined}

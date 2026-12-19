@@ -11,7 +11,7 @@ function Input({
   type,
   label,
   error,
-  reserveErrorSpace = Boolean(label),
+  reserveErrorSpace = false,
   endAdornment,
   id,
   'aria-invalid': ariaInvalid,
@@ -56,7 +56,7 @@ function Input({
           id={errorId}
           role={error ? 'alert' : undefined}
           aria-hidden={error ? undefined : true}
-          className="min-h-lh w-full min-w-0 text-start wrap-anywhere text-red-400"
+          className="sr-only"
         >
           {error}
         </p>

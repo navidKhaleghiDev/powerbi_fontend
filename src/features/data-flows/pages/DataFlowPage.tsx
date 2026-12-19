@@ -26,6 +26,7 @@ import {
 } from '@/features/data-flows/api/data-flow-api';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Input } from '@/shared/ui/atoms/input/input';
+import { SearchInput } from '@/shared/ui/atoms/search-input/search-input';
 import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
 import { Typography } from '@/shared/ui/atoms/typography/typography';
 
@@ -318,9 +319,8 @@ export function DataFlowPage() {
                 htmlFor="database-type-search"
               >
                 <Search size={16} aria-hidden="true" />
-                <input
+                <SearchInput
                   id="database-type-search"
-                  type="search"
                   className="w-full min-w-0 border-0 bg-transparent text-sm text-slate-950 outline-0 placeholder:text-slate-400"
                   value={search}
                   placeholder={t('search')}

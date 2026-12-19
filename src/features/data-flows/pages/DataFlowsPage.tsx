@@ -23,6 +23,7 @@ import {
 import { CreateConsumerAction } from '@/features/data-flows/molecules/CreateConsumerAction';
 import { LoadingSkeleton } from '@/shared/components/molecules/LoadingSkeleton';
 import { Button } from '@/shared/ui/atoms/button/button';
+import { SearchInput } from '@/shared/ui/atoms/search-input/search-input';
 import { Typography } from '@/shared/ui/atoms/typography/typography';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
@@ -144,8 +145,7 @@ export function DataFlowsPage() {
             <div className="flex min-w-0 flex-1 items-center justify-end gap-2 sm:max-w-md">
               <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-slate-500 transition focus-within:border-[#3267ed] focus-within:ring-2 focus-within:ring-[#3267ed]/15">
                 <Search size={16} aria-hidden="true" />
-                <input
-                  type="search"
+                <SearchInput
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder={t('searchPlaceholder')}

@@ -37,6 +37,7 @@ import { KEY_WORKBOOK_MART_COLUMNS } from '@/features/kpis/api/query-keys';
 import { toast } from '@/shared/lib/toast';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Input } from '@/shared/ui/atoms/input/input';
+import { SearchInput } from '@/shared/ui/atoms/search-input/search-input';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
 const martConfigClassName = `nb-mart-config grid min-h-0 grid-cols-1 content-start group-data-[collapsed=true]/details:hidden [@media(max-width:900px)]:block [&_h2]:mb-[0.6rem] [&_h2]:text-[0.85rem] [&_h2]:font-semibold [&_label]:grid [&_label]:gap-1 [&_label]:text-[0.76rem] [&_input:not([type=checkbox])]:min-h-[1.9rem] [&_input:not([type=checkbox])]:w-full [&_input:not([type=checkbox])]:rounded [&_input:not([type=checkbox])]:border-[#b9c3d0] [&_input:not([type=checkbox])]:bg-white`;
@@ -494,7 +495,7 @@ export function WorkbookSource({
             </div>
             <label className={sourceStyle2}>
               <Search size={15} aria-hidden />
-              <Input
+              <SearchInput
                 value={query}
                 onChange={(event) => setQuery(event.currentTarget.value)}
                 placeholder={fa ? 'جست‌وجوی جدول' : 'Search tables'}

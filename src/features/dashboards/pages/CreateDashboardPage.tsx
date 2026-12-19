@@ -22,6 +22,15 @@ import { KEY_DASHBOARDS } from '@/features/dashboards/api/dashboard-api';
 import { defaultWorkbook } from '@/features/dashboards/lib/local-workbook';
 import { readWorkbook, saveWorkbook } from '@/features/dashboards/lib/workbook-storage';
 import {
+  attachIndicator,
+  detachIndicator,
+  getIndicator,
+  KEY_INDICATOR,
+  KEY_INDICATORS,
+  useGetDashboardIndicators,
+  useGetIndicators,
+} from '@/features/kpis/api/indicator-api';
+import {
   createKpiChart,
   createKpiChartFilter,
   attachKpiChart,
@@ -32,6 +41,7 @@ import {
   listKpiCharts,
   type KpiChartFilterSelection,
   type KpiChartType,
+  type KpiOrderDirection,
 } from '@/features/kpis/api/kpi-api';
 import {
   KEY_KPI_CHART,
@@ -39,9 +49,11 @@ import {
   KEY_KPI_DASHBOARDS,
   KEY_KPI_SHEETS,
 } from '@/features/kpis/api/query-keys';
+import { ResizableIndicatorCard } from '@/features/kpis/components/ResizableIndicatorCard';
 import { DashboardFilterControls } from '@/features/kpis/organisms/ChartFilterControls';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Input } from '@/shared/ui/atoms/input/input';
+import { SearchInput } from '@/shared/ui/atoms/search-input/search-input';
 import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
@@ -55,6 +67,9 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
   const [title, setTitle] = useState(builder('defaultTitle'));
   const [search, setSearch] = useState('');
   const [activeTab, setActiveTab] = useState<'sheets' | 'indicators'>('sheets');
+  const [selectedIndicatorIds, setSelectedIndicatorIds] = useState<number[]>([]);
+  const [persistedIndicatorIds, setPersistedIndicatorIds] = useState<number[]>([]);
+  const [indicatorsHydrated, setIndicatorsHydrated] = useState(false);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [managedDashboardIds, setManagedDashboardIds] = useState<number[]>([]);
   const [hydratedDashboardId, setHydratedDashboardId] = useState<number | null>(null);
@@ -62,6 +77,7 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
   const [drawerView, setDrawerView] = useState<'filters' | 'widget'>('filters');
   const [activeWidgetId, setActiveWidgetId] = useState<number | null>(null);
   const [filterSelections, setFilterSelections] = useState<KpiChartFilterSelection[]>([]);
+  const [chartOrders, setChartOrders] = useState<Record<number, KpiOrderDirection>>({});
   const [draftFilterSelections, setDraftFilterSelections] = useState<KpiChartFilterSelection[]>([]);
   const [widgetEdits, setWidgetEdits] = useState<
     Record<number, { title: string; type: KpiChartType }>
@@ -69,7 +85,10 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
   const [draftWidgetEdits, setDraftWidgetEdits] = useState<
     Record<number, { title: string; type: KpiChartType }>
   >({});
-  const [widgetSizes, setWidgetSizes] = useState<Record<number, { width: 1 | 2; height: 1 | 2 }>>(
+  const [indicatorSizes, setIndicatorSizes] = useState<
+    Record<number, { width: number; height: number }>
+  >({});
+  const [widgetSizes, setWidgetSizes] = useState<Record<number, { width: number; height: number }>>(
     {},
   );
   const [createdDashboardId, setCreatedDashboardId] = useState<number | null>(null);
@@ -81,8 +100,9 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
     chartId: number;
     clientX: number;
     clientY: number;
-    width: 1 | 2;
-    height: 1 | 2;
+    width: number;
+    height: number;
+    columnWidth: number;
   } | null>(null);
   const isEditing = dashboardId !== undefined;
 
@@ -118,8 +138,8 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
           return [
             chart.id,
             {
-              width: savedSize?.width === 4 ? 2 : 1,
-              height: savedSize?.height === 2 ? 2 : 1,
+              width: Math.min(4, Math.max(1, savedSize?.width ?? 4)),
+              height: Math.min(4, Math.max(1, savedSize?.height ?? 1)),
             },
           ];
         }),
@@ -133,21 +153,35 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
       const filterIds = new Set((chart?.chart_filters ?? []).map(({ id: filterId }) => filterId));
       const selections = filterSelections.filter((selection) => filterIds.has(selection.filter_id));
       return {
-        queryKey: [...KEY_KPI_CHART, id, 'dashboard-builder', selections],
-        queryFn: ({ signal }: { signal: AbortSignal }) => getKpiChart(id, signal, selections),
-        enabled: Boolean(chart && selections.length),
+        queryKey: [...KEY_KPI_CHART, id, 'dashboard-builder', selections, chartOrders[id] ?? 'asc'],
+        queryFn: ({ signal }: { signal: AbortSignal }) =>
+          getKpiChart(id, signal, selections, chartOrders[id] ?? 'asc'),
+        enabled: Boolean(chart && (selections.length || chartOrders[id])),
         staleTime: 60_000,
       };
     }),
   });
-  const indicatorCharts = useQueries({
-    queries: (catalog.data ?? []).map((chart) => ({
-      queryKey: [...KEY_KPI_CHART, chart.id],
-      queryFn: ({ signal }: { signal: AbortSignal }) => getKpiChart(chart.id, signal),
-      enabled: activeTab === 'indicators',
-      staleTime: 60_000,
+  const dashboardIndicators = useGetDashboardIndicators(dashboardId);
+  if (isEditing && dashboardIndicators.data && !indicatorsHydrated) {
+    const ids = dashboardIndicators.data.map(({ indicator }) => indicator.id);
+    setSelectedIndicatorIds((current) => [...new Set([...ids, ...current])]);
+    setPersistedIndicatorIds(ids);
+    const savedCards = readWorkbook()?.dashboardDrafts[String(dashboardId)]?.dashboardCards;
+    setIndicatorSizes(
+      Object.fromEntries(
+        ids.map((id) => [id, savedCards?.[`indicator-${id}`] ?? { width: 1, height: 1 }]),
+      ),
+    );
+    setIndicatorsHydrated(true);
+  }
+  const selectedIndicators = useQueries({
+    queries: selectedIndicatorIds.map((id) => ({
+      queryKey: [...KEY_INDICATOR, String(id)],
+      queryFn: ({ signal }: { signal: AbortSignal }) => getIndicator(id, signal),
+      meta: { errorPresentation: 'inline' },
     })),
   });
+  const indicators = useGetIndicators(0, activeTab === 'indicators', 100);
   const matchingCharts = useMemo(
     () =>
       (catalog.data ?? []).filter((chart) =>
@@ -155,11 +189,9 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
       ),
     [catalog.data, search],
   );
-  const availableIndicators = matchingCharts.filter((chart) => {
-    const index = (catalog.data ?? []).findIndex((item) => item.id === chart.id);
-    return indicatorCharts[index]?.data?.chart.info?.chart_type === 'number';
-  });
-  const visibleCharts = activeTab === 'sheets' ? matchingCharts : availableIndicators;
+  const availableIndicators = (indicators.data?.results ?? []).filter((indicator) =>
+    indicator.title.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
+  );
   const create = useMutation({
     mutationFn: async () => {
       const targetDashboardId =
@@ -281,24 +313,40 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
         }
       }
       setCreatedWidgetIds(dashboardChartIds);
+      let persistedIndicators = [...persistedIndicatorIds];
+      for (const indicatorId of selectedIndicatorIds) {
+        if (persistedIndicators.includes(indicatorId)) continue;
+        await attachIndicator(targetDashboardId, indicatorId);
+        persistedIndicators = [...persistedIndicators, indicatorId];
+        setPersistedIndicatorIds([...persistedIndicators]);
+      }
+      for (const indicatorId of persistedIndicators) {
+        if (selectedIndicatorIds.includes(indicatorId)) continue;
+        await detachIndicator(targetDashboardId, indicatorId);
+        persistedIndicators = persistedIndicators.filter((id) => id !== indicatorId);
+        setPersistedIndicatorIds([...persistedIndicators]);
+      }
       return { dashboardId: targetDashboardId, chartIds: dashboardChartIds };
     },
     onSuccess: ({ dashboardId, chartIds }) => {
       const currentWorkbook =
         readWorkbook() ?? defaultWorkbook(local('sheetNumber', { number: 1 }));
-      const dashboardCards = Object.fromEntries(
-        selectedIds.map((chartId) => {
+      const dashboardCards = Object.fromEntries([
+        ...selectedIndicatorIds.map(
+          (id) => [`indicator-${id}`, indicatorSizes[id] ?? { width: 1, height: 1 }] as const,
+        ),
+        ...selectedIds.map((chartId) => {
           const size = widgetSizes[chartId];
           return [
             `server-${chartIds[chartId] ?? chartId}`,
             {
-              width: size?.width === 2 ? 4 : 2,
+              width: size?.width ?? 4,
               height: size?.height ?? 1,
               order: selectedIds.indexOf(chartId),
             },
-          ];
+          ] as const;
         }),
-      );
+      ]);
       try {
         saveWorkbook({
           ...currentWorkbook,
@@ -316,6 +364,8 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
         // The dashboard remains created even when browser layout storage is unavailable.
       }
       void invalidateQueries(KEY_DASHBOARDS);
+      void invalidateQueries(KEY_INDICATORS);
+      void invalidateQueries(KEY_INDICATOR);
       void client.invalidateQueries({ queryKey: [...KEY_KPI_DASHBOARDS] });
       void client.invalidateQueries({ queryKey: ['kpi-dashboard', dashboardId] });
       void client.invalidateQueries({ queryKey: [...KEY_KPI_CHARTS] });
@@ -407,7 +457,9 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
           type="button"
           disabled={
             !title.trim() ||
-            selectedIds.length === 0 ||
+            (selectedIds.length === 0 && selectedIndicatorIds.length === 0) ||
+            selectedIndicators.some((query) => !query.data) ||
+            (isEditing && (!indicatorsHydrated || dashboardIndicators.isError)) ||
             selectedCharts.some((query) => !query.data) ||
             create.isPending ||
             (isEditing &&
@@ -452,6 +504,9 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
             </div>
 
             {isEditing && dashboard.isPending && <p role="status">{kpi('loading')}</p>}
+            {isEditing && dashboardIndicators.isError && (
+              <p role="alert">{builder('indicatorLoadError')}</p>
+            )}
             {isEditing && dashboard.isError && (
               <p className="m-0 text-xs leading-normal text-[#b42332]" role="alert">
                 {dashboard.error.message}
@@ -461,145 +516,223 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
               className="block min-h-0 flex-1 overflow-auto rounded-md border border-[#e5e7eb] bg-[#f9fafb] p-3 [@media(max-width:520px)]:min-h-0 [@media(max-width:720px)]:min-h-120"
               aria-label={builder('components')}
             >
-              {selectedIds.length === 0 ? (
+              {selectedIds.length === 0 && selectedIndicatorIds.length === 0 ? (
                 <div className="grid min-h-full content-center justify-items-center gap-2 p-6 text-center text-[#94a3b8]">
                   <ChartNoAxesCombined size={36} strokeWidth={1.5} aria-hidden />
                   <span>{builder('emptyCanvas')}</span>
                 </div>
               ) : (
-                <div className="grid auto-rows-[220px] grid-cols-2 content-start gap-3 [@media(max-width:520px)]:grid-cols-1">
-                  {selectedIds.map((chartId) => {
-                    const detailIndex = selectedIds.indexOf(chartId);
-                    const detail = selectedCharts[detailIndex];
-                    const chart = detail?.data?.chart;
-                    const result = detail?.data?.query;
-                    const visibleResult = filteredCharts[detailIndex]?.data?.query ?? result;
-                    const chartTitle = chart ? (widgetEdits[chart.id]?.title ?? chart.title) : '';
-                    const chartType = chart
-                      ? (widgetEdits[chart.id]?.type ??
-                        chart.info?.chart_type ??
-                        chart.info?.type ??
-                        'bar')
-                      : 'bar';
-                    const size = chart ? widgetSizes[chart.id] : undefined;
-                    const widgetWidth = size?.width ?? 2;
-                    const widgetHeight = size?.height ?? 1;
+                <div className="flex flex-col gap-3">
+                  <div className="grid min-w-0 grid-cols-12 gap-3">
+                    {selectedIndicatorIds.map((id, index) => {
+                      const detail = selectedIndicators[index];
+                      const name = detail?.data?.indicator.title ?? kpi('loading');
+                      return detail?.data ? (
+                        <ResizableIndicatorCard
+                          key={id}
+                          detail={detail.data}
+                          size={indicatorSizes[id] ?? { width: 1, height: 1 }}
+                          onResize={(size) =>
+                            setIndicatorSizes((current) => ({ ...current, [id]: size }))
+                          }
+                          onRemove={() =>
+                            setSelectedIndicatorIds((current) =>
+                              current.filter((item) => item !== id),
+                            )
+                          }
+                        />
+                      ) : (
+                        <p
+                          key={id}
+                          className="col-span-full"
+                          role={detail?.isError ? 'alert' : 'status'}
+                        >
+                          {detail?.isError ? builder('indicatorLoadError') : name}
+                        </p>
+                      );
+                    })}
+                  </div>
+                  <div className="grid auto-rows-[220px] grid-cols-4 content-start gap-3 [@media(max-width:520px)]:grid-cols-1">
+                    {selectedIds.map((chartId) => {
+                      const detailIndex = selectedIds.indexOf(chartId);
+                      const detail = selectedCharts[detailIndex];
+                      const chart = detail?.data?.chart;
+                      const result = detail?.data?.query;
+                      const visibleResult = filteredCharts[detailIndex]?.data?.query ?? result;
+                      const chartTitle = chart ? (widgetEdits[chart.id]?.title ?? chart.title) : '';
+                      const chartType = chart
+                        ? (widgetEdits[chart.id]?.type ??
+                          chart.info?.chart_type ??
+                          chart.info?.type ??
+                          'bar')
+                        : 'bar';
+                      const size = chart ? widgetSizes[chart.id] : undefined;
+                      const widgetWidth = size?.width ?? 4;
+                      const widgetHeight = size?.height ?? 1;
 
-                    if (!chart || !visibleResult) {
+                      if (!chart || !visibleResult) {
+                        return (
+                          <article
+                            key={chartId}
+                            className="relative flex min-h-55 min-w-0 flex-col items-center justify-center overflow-hidden rounded-md border border-dashed border-[#b4c1d1] bg-white p-3 text-[#64748b] [@media(max-width:520px)]:col-span-full!"
+                            style={{
+                              gridColumn: `span ${widgetWidth}`,
+                              gridRow: `span ${widgetHeight}`,
+                            }}
+                          >
+                            {detail?.isError ? (
+                              <p className="m-0 text-xs leading-normal text-[#b42332]" role="alert">
+                                {detail.error.message}
+                              </p>
+                            ) : (
+                              <p role="status">{kpi('loading')}</p>
+                            )}
+                          </article>
+                        );
+                      }
+
                       return (
                         <article
-                          key={chartId}
-                          className="relative flex min-h-55 min-w-0 flex-col items-center justify-center overflow-hidden rounded-md border border-dashed border-[#b4c1d1] bg-white p-3 text-[#64748b] [@media(max-width:520px)]:col-span-full!"
+                          key={chart.id}
+                          className="relative flex min-h-55 min-w-0 flex-col overflow-hidden rounded-md border border-dashed border-[#b4c1d1] bg-white [@media(max-width:520px)]:col-span-full!"
                           style={{
                             gridColumn: `span ${widgetWidth}`,
                             gridRow: `span ${widgetHeight}`,
                           }}
                         >
-                          {detail?.isError ? (
-                            <p className="m-0 text-xs leading-normal text-[#b42332]" role="alert">
-                              {detail.error.message}
-                            </p>
-                          ) : (
-                            <p role="status">{kpi('loading')}</p>
-                          )}
+                          <header className="flex min-h-[53px] items-center justify-between gap-1.5 bg-white px-2.5 py-1.5 [&_h3]:m-0 [&_h3]:truncate [&_h3]:text-sm [&_h3]:font-semibold [&_h3]:text-[#111827]">
+                            <div className="min-w-0 flex-1">
+                              <h3>{chartTitle}</h3>
+                            </div>
+                            <div className="flex flex-none items-center gap-1">
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-sm"
+                                aria-label={builder('editWidget', { name: chartTitle })}
+                                onClick={() => openWidgetEditor(chart.id)}
+                              >
+                                <Pencil size={15} aria-hidden />
+                              </Button>
+                              <button
+                                type="button"
+                                className="absolute end-1.5 bottom-1.5 z-1 grid size-7 cursor-nwse-resize touch-none place-items-center rounded-[5px] border border-[#dbe3ee] bg-white text-[#64748b] hover:border-[#93c5fd] hover:text-[#2647b1] focus-visible:border-[#93c5fd] focus-visible:text-[#2647b1] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2453cf]"
+                                aria-label={builder('resizeWidget', { name: chartTitle })}
+                                onKeyDown={(event) => {
+                                  const horizontal =
+                                    event.key === 'ArrowRight'
+                                      ? 1
+                                      : event.key === 'ArrowLeft'
+                                        ? -1
+                                        : 0;
+                                  const vertical =
+                                    event.key === 'ArrowDown'
+                                      ? 1
+                                      : event.key === 'ArrowUp'
+                                        ? -1
+                                        : 0;
+                                  if (!horizontal && !vertical) return;
+                                  event.preventDefault();
+                                  setWidgetSizes((current) => ({
+                                    ...current,
+                                    [chart.id]: {
+                                      width: Math.min(
+                                        4,
+                                        Math.max(
+                                          1,
+                                          widgetWidth + horizontal * (locale === 'fa' ? -1 : 1),
+                                        ),
+                                      ),
+                                      height: Math.min(4, Math.max(1, widgetHeight + vertical)),
+                                    },
+                                  }));
+                                }}
+                                onPointerDown={(event) => {
+                                  event.preventDefault();
+                                  event.currentTarget.setPointerCapture(event.pointerId);
+                                  widgetResizeStart.current = {
+                                    chartId: chart.id,
+                                    clientX: event.clientX,
+                                    clientY: event.clientY,
+                                    width: widgetWidth,
+                                    height: widgetHeight,
+                                    columnWidth:
+                                      (event.currentTarget.closest('article')?.parentElement
+                                        ?.clientWidth ?? 400) / 4,
+                                  };
+                                }}
+                                onPointerMove={(event) => {
+                                  const start = widgetResizeStart.current;
+                                  if (!start || start.chartId !== chart.id) return;
+                                  const deltaX =
+                                    (event.clientX - start.clientX) * (locale === 'fa' ? -1 : 1);
+                                  const deltaY = event.clientY - start.clientY;
+                                  const width = Math.min(
+                                    4,
+                                    Math.max(
+                                      1,
+                                      start.width + Math.round(deltaX / start.columnWidth),
+                                    ),
+                                  );
+                                  const height = Math.min(
+                                    4,
+                                    Math.max(1, start.height + Math.round(deltaY / 232)),
+                                  );
+                                  setWidgetSizes((current) => {
+                                    const currentSize = current[chart.id];
+                                    if (
+                                      currentSize?.width === width &&
+                                      currentSize?.height === height
+                                    )
+                                      return current;
+                                    return { ...current, [chart.id]: { width, height } };
+                                  });
+                                }}
+                                onPointerUp={() => {
+                                  widgetResizeStart.current = null;
+                                }}
+                                onPointerCancel={() => {
+                                  widgetResizeStart.current = null;
+                                }}
+                              >
+                                <MoveDiagonal2 size={15} aria-hidden />
+                              </button>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-sm"
+                                aria-label={builder('removeChart', { name: chartTitle })}
+                                onClick={() => removeChart(chart.id)}
+                              >
+                                <X size={15} aria-hidden />
+                              </Button>
+                            </div>
+                          </header>
+                          <div className="flex min-h-0 min-w-0 flex-1 overflow-auto px-3 pt-2 pb-3">
+                            {filteredCharts[detailIndex]?.isError && (
+                              <p role="alert">{filteredCharts[detailIndex].error.message}</p>
+                            )}
+                            <WorkbookResult
+                              sheet={{
+                                ...toChartSheet(chart, `builder-chart-${chart.id}`),
+                                ...(widgetEdits[chart.id]?.type &&
+                                chartType !== (chart.info?.chart_type ?? chart.info?.type ?? 'bar')
+                                  ? { chart: chartType === 'number' ? 'text' : chartType }
+                                  : {}),
+                                widgetTitle: chartTitle,
+                              }}
+                              queryResult={visibleResult}
+                              orderDirection={chartOrders[chart.id] ?? 'asc'}
+                              onOrderDirectionChange={(direction) =>
+                                setChartOrders((current) => ({ ...current, [chart.id]: direction }))
+                              }
+                              dashboard
+                            />
+                          </div>
                         </article>
                       );
-                    }
-
-                    return (
-                      <article
-                        key={chart.id}
-                        className="relative flex min-h-55 min-w-0 flex-col overflow-hidden rounded-md border border-dashed border-[#b4c1d1] bg-white [@media(max-width:520px)]:col-span-full!"
-                        style={{
-                          gridColumn: `span ${widgetWidth}`,
-                          gridRow: `span ${widgetHeight}`,
-                        }}
-                      >
-                        <header className="flex min-h-[53px] items-center justify-between gap-1.5 bg-white px-2.5 py-1.5 [&_h3]:m-0 [&_h3]:truncate [&_h3]:text-sm [&_h3]:font-semibold [&_h3]:text-[#111827]">
-                          <div className="min-w-0 flex-1">
-                            <h3>{chartTitle}</h3>
-                          </div>
-                          <div className="flex flex-none items-center gap-1">
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon-sm"
-                              aria-label={builder('editWidget', { name: chartTitle })}
-                              onClick={() => openWidgetEditor(chart.id)}
-                            >
-                              <Pencil size={15} aria-hidden />
-                            </Button>
-                            <button
-                              type="button"
-                              className="absolute right-1.5 bottom-1.5 z-1 grid size-7 cursor-nwse-resize touch-none place-items-center rounded-[5px] border border-[#dbe3ee] bg-white text-[#64748b] hover:border-[#93c5fd] hover:text-[#2647b1] focus-visible:border-[#93c5fd] focus-visible:text-[#2647b1] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2453cf]"
-                              aria-label={builder('resizeWidget', { name: chartTitle })}
-                              onPointerDown={(event) => {
-                                event.preventDefault();
-                                event.currentTarget.setPointerCapture(event.pointerId);
-                                widgetResizeStart.current = {
-                                  chartId: chart.id,
-                                  clientX: event.clientX,
-                                  clientY: event.clientY,
-                                  width: widgetWidth,
-                                  height: widgetHeight,
-                                };
-                              }}
-                              onPointerMove={(event) => {
-                                const start = widgetResizeStart.current;
-                                if (!start || start.chartId !== chart.id) return;
-                                const deltaX = event.clientX - start.clientX;
-                                const deltaY = event.clientY - start.clientY;
-                                const width: 1 | 2 =
-                                  Math.abs(deltaX) < 64 ? start.width : deltaX > 0 ? 2 : 1;
-                                const height: 1 | 2 =
-                                  Math.abs(deltaY) < 64 ? start.height : deltaY > 0 ? 2 : 1;
-                                setWidgetSizes((current) => {
-                                  const currentSize = current[chart.id];
-                                  if (
-                                    currentSize?.width === width &&
-                                    currentSize?.height === height
-                                  )
-                                    return current;
-                                  return { ...current, [chart.id]: { width, height } };
-                                });
-                              }}
-                              onPointerUp={() => {
-                                widgetResizeStart.current = null;
-                              }}
-                              onPointerCancel={() => {
-                                widgetResizeStart.current = null;
-                              }}
-                            >
-                              <MoveDiagonal2 size={15} aria-hidden />
-                            </button>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon-sm"
-                              aria-label={builder('removeChart', { name: chartTitle })}
-                              onClick={() => removeChart(chart.id)}
-                            >
-                              <X size={15} aria-hidden />
-                            </Button>
-                          </div>
-                        </header>
-                        <div className="flex min-h-0 min-w-0 flex-1 overflow-auto px-3 pt-2 pb-3">
-                          <WorkbookResult
-                            sheet={{
-                              ...toChartSheet(chart, `builder-chart-${chart.id}`),
-                              ...(widgetEdits[chart.id]?.type &&
-                              chartType !== (chart.info?.chart_type ?? chart.info?.type ?? 'bar')
-                                ? { chart: chartType === 'number' ? 'text' : chartType }
-                                : {}),
-                              widgetTitle: chartTitle,
-                            }}
-                            queryResult={visibleResult}
-                            dashboard
-                          />
-                        </div>
-                      </article>
-                    );
-                  })}
+                    })}
+                  </div>
                 </div>
               )}
             </section>
@@ -682,8 +815,7 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
           </div>
           <label className="flex min-h-10 items-center gap-2 rounded-lg border border-[#d1d5db] px-3 text-[#64748b] [&>input]:w-full [&>input]:min-w-0 [&>input]:border-0 [&>input]:bg-transparent [&>input]:text-[13px] [&>input]:text-[#172033] [&>input]:[outline:0]">
             <Search size={16} aria-hidden />
-            <input
-              type="search"
+            <SearchInput
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder={builder('search')}
@@ -704,7 +836,7 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
               )}
               {catalog.data?.length === 0 && <p>{builder('emptyLibrary')}</p>}
               <ul className="m-0 grid list-none content-start gap-2 p-0 [&>li>button]:flex [&>li>button]:min-h-15 [&>li>button]:w-full [&>li>button]:cursor-pointer [&>li>button]:items-center [&>li>button]:gap-2 [&>li>button]:rounded-md [&>li>button]:border [&>li>button]:border-[#d1d5db] [&>li>button]:bg-white [&>li>button]:px-2.5 [&>li>button]:py-2 [&>li>button]:text-start [&>li>button]:text-[#111827] [&>li>button:disabled]:cursor-not-allowed [&>li>button:disabled]:opacity-55 [&>li>button:hover]:border-[#9db6ed] [&>li>button:hover]:bg-[#f3f7ff] [&>li>button[aria-pressed=true]]:border-[#9db6ed] [&>li>button[aria-pressed=true]]:bg-[#f3f7ff]">
-                {visibleCharts.map((chart) => {
+                {matchingCharts.map((chart) => {
                   const selected = selectedIds.includes(chart.id);
                   return (
                     <li key={chart.id}>
@@ -744,54 +876,51 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
                 <span>{builder('availableIndicators')}</span>
                 <span>{new Intl.NumberFormat(locale).format(availableIndicators.length)}</span>
               </div>
-              {indicatorCharts.some((query) => query.isPending) && (
-                <p role="status">{kpi('loading')}</p>
+              {indicators.isPending && <p role="status">{kpi('loading')}</p>}
+              {indicators.isError && (
+                <p role="alert" className="text-xs text-(--text-danger)">
+                  {builder('indicatorLoadError')}
+                </p>
               )}
-              <ul className="m-0 grid list-none content-start gap-2 p-0 [&>li>button]:flex [&>li>button]:min-h-15 [&>li>button]:w-full [&>li>button]:cursor-pointer [&>li>button]:items-center [&>li>button]:gap-2 [&>li>button]:rounded-md [&>li>button]:border [&>li>button]:border-[#d1d5db] [&>li>button]:bg-white [&>li>button]:px-2.5 [&>li>button]:py-2 [&>li>button]:text-start [&>li>button]:text-[#111827] [&>li>button:disabled]:cursor-not-allowed [&>li>button:disabled]:opacity-55 [&>li>button:hover]:border-[#9db6ed] [&>li>button:hover]:bg-[#f3f7ff] [&>li>button[aria-pressed=true]]:border-[#9db6ed] [&>li>button[aria-pressed=true]]:bg-[#f3f7ff]">
-                {visibleCharts.map((chart) => {
-                  const selected = selectedIds.includes(chart.id);
+              <ul className="m-0 grid list-none content-start gap-2 p-0">
+                {availableIndicators.map((indicator) => {
+                  const selected = selectedIndicatorIds.includes(indicator.id);
                   return (
-                    <li key={chart.id}>
+                    <li key={indicator.id}>
                       <button
                         type="button"
                         aria-pressed={selected}
                         aria-label={builder(selected ? 'widgetSelected' : 'addWidget', {
-                          name: chart.title,
+                          name: indicator.title,
                         })}
-                        onClick={() => placeChart(chart.id)}
+                        onClick={() =>
+                          setSelectedIndicatorIds((current) =>
+                            current.includes(indicator.id) ? current : [...current, indicator.id],
+                          )
+                        }
+                        className="flex w-full items-center gap-3 rounded-md border border-(--border-default) bg-(--surface-default) p-3 text-start hover:bg-(--surface-neutral-hover) aria-pressed:bg-(--surface-info-subtle)"
                       >
-                        <span
-                          className="grid flex-none place-items-center text-[#64748b]"
+                        <ChartNoAxesCombined
+                          size={17}
+                          className="shrink-0 text-(--text-tertiary)"
                           aria-hidden
-                        >
-                          <ChartNoAxesCombined size={17} />
+                        />
+                        <span className="grid min-w-0 flex-1 gap-1">
+                          <strong className="truncate text-sm">{indicator.title}</strong>
+                          {indicator.description && (
+                            <span className="text-xs text-(--text-tertiary)">
+                              {indicator.description}
+                            </span>
+                          )}
                         </span>
-                        <span className="grid min-w-0 flex-1 gap-[3px] [&>small]:truncate [&>small]:text-[11px] [&>small]:text-[#64748b] [&>strong]:truncate [&>strong]:text-[13px] [&>strong]:font-semibold">
-                          <strong>{chart.title}</strong>
-                          <small>{chart.description || builder('chartDescription')}</small>
-                        </span>
-                        <span
-                          className="grid size-8 flex-none place-items-center text-[#2647b1]"
-                          aria-hidden
-                        >
-                          {selected ? <Pencil size={15} /> : <Plus size={18} />}
-                        </span>
+                        {!selected && <Plus size={18} aria-hidden />}
                       </button>
                     </li>
                   );
                 })}
               </ul>
-              {!indicatorCharts.some((query) => query.isPending) &&
-                availableIndicators.length === 0 && (
-                  <div className="grid flex-1 content-center justify-items-center gap-2 text-center text-[#64748b] [&>p]:m-0 [&>p]:text-xs [&>p]:leading-normal">
-                    <ChartNoAxesCombined size={28} aria-hidden />
-                    <p>{builder('emptyIndicators')}</p>
-                  </div>
-                )}
-              {indicatorCharts.some((query) => query.isError) && (
-                <p className="m-0 text-xs leading-normal text-[#b42332]" role="alert">
-                  {builder('indicatorLoadError')}
-                </p>
+              {!indicators.isPending && !indicators.isError && availableIndicators.length === 0 && (
+                <p>{builder('emptyIndicators')}</p>
               )}
             </>
           )}

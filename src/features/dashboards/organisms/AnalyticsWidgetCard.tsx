@@ -13,6 +13,7 @@ import {
 import { lazy, Suspense, useCallback, useId, useState, type CSSProperties } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
+import { ChartSortControl } from '@/features/charts/components/ChartSortControl';
 import { loadSampleAnalytics } from '@/features/dashboards/lib/dashboard-demo';
 import { AnalyticsRecords } from '@/features/dashboards/organisms/AnalyticsRecords';
 import {
@@ -25,6 +26,7 @@ import {
   queryKpi,
   type KpiChartFilter,
   type KpiChartFilterSelection,
+  type KpiOrderDirection,
 } from '@/features/kpis/api/kpi-api';
 import { KEY_KPI_CHART } from '@/features/kpis/api/query-keys';
 import { ChartFilterControls } from '@/features/kpis/organisms/ChartFilterControls';
@@ -74,6 +76,7 @@ export function AnalyticsWidgetCard({
   const locale = useLocale();
   const [records, setRecords] = useState(false);
   const [recordsOpen, setRecordsOpen] = useState(false);
+  const [orderDirection, setOrderDirection] = useState<KpiOrderDirection>('asc');
   const filterIds = new Set(chartFilters.map((filter) => filter.id));
   const selections = sharedSelections.filter((item) => filterIds.has(item.filter_id));
   const {
@@ -139,18 +142,19 @@ export function AnalyticsWidgetCard({
     staleTime: 60_000,
   });
   const kpi = useQuery({
-    queryKey: ['dashboard-widget', 'kpi-draft', widget.kpiQuery],
+    queryKey: ['dashboard-widget', 'kpi-draft', widget.kpiQuery, orderDirection],
     queryFn: ({ signal }) => {
       if (!widget.kpiQuery) throw new Error(t('unavailable'));
-      return queryKpi(widget.kpiQuery, signal);
+      return queryKpi({ ...widget.kpiQuery, order_direction: orderDirection }, signal);
     },
     enabled: !!widget.kpiQuery && widget.savedWidgetId === undefined,
     retry: false,
     staleTime: 60_000,
   });
   const detail = useQuery({
-    queryKey: [...KEY_KPI_CHART, widget.savedWidgetId, selections],
-    queryFn: ({ signal }) => getKpiChart(widget.savedWidgetId ?? 0, signal, selections),
+    queryKey: [...KEY_KPI_CHART, widget.savedWidgetId, selections, orderDirection],
+    queryFn: ({ signal }) =>
+      getKpiChart(widget.savedWidgetId ?? 0, signal, selections, orderDirection),
     enabled: widget.savedWidgetId !== undefined,
     retry: false,
     staleTime: 60_000,
@@ -381,6 +385,11 @@ export function AnalyticsWidgetCard({
             </p>
           ) : (
             <>
+              <ChartSortControl
+                chartType={widget.visual}
+                value={orderDirection}
+                onChange={setOrderDirection}
+              />
               <ChartFilterControls
                 chartId={widget.savedWidgetId ?? 0}
                 filters={detail.data?.chart.chart_filters ?? chartFilters}

@@ -7,6 +7,8 @@ import { useLocale, useTranslations } from 'use-intl';
 import { invalidateQueries } from '@/app/query-client';
 import { toast } from '@/shared/lib/toast';
 import { ApiRequestError } from '@/shared/network/utils/normalize-error';
+import { FieldError } from '@/shared/ui/atoms/field-error/field-error';
+import { Input } from '@/shared/ui/atoms/input/input';
 
 import { createUser, getUser, KEY_USERS, updateUser, type User, type UserInput } from './api';
 
@@ -122,7 +124,7 @@ export function UserForm({ user, onClose }: { user?: User; onClose?: () => void 
         <div className="grid gap-6 p-6">
           <label className="block text-sm font-semibold text-slate-700">
             {t('username')} <span className="text-red-600">*</span>
-            <input
+            <Input
               className={inputClass}
               required
               maxLength={150}
@@ -130,14 +132,15 @@ export function UserForm({ user, onClose }: { user?: User; onClose?: () => void 
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               aria-invalid={Boolean(fieldError('username'))}
+              aria-describedby={fieldError('username') ? 'userformpage-username-error' : undefined}
             />
-            {fieldError('username') && (
-              <span className="mt-1 block text-xs text-red-700">{fieldError('username')}</span>
-            )}
+            <FieldError id="userformpage-username-error" className="mt-1">
+              {fieldError('username')}
+            </FieldError>
           </label>
           <label className="block text-sm font-semibold text-slate-700">
             {t('password')} {!user && <span className="text-red-600">*</span>}
-            <input
+            <Input
               type="password"
               className={inputClass}
               required={!user}
@@ -145,13 +148,14 @@ export function UserForm({ user, onClose }: { user?: User; onClose?: () => void 
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               aria-invalid={Boolean(fieldError('password'))}
+              aria-describedby={fieldError('password') ? 'userformpage-password-error' : undefined}
             />
             <span className="mt-2 block text-xs font-normal text-slate-500">
               {t(user ? 'passwordEditHelp' : 'passwordHelp')}
             </span>
-            {fieldError('password') && (
-              <span className="mt-1 block text-xs text-red-700">{fieldError('password')}</span>
-            )}
+            <FieldError id="userformpage-password-error" className="mt-1">
+              {fieldError('password')}
+            </FieldError>
           </label>
           <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
             <input

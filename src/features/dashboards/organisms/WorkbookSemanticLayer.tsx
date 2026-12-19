@@ -31,6 +31,7 @@ import {
 } from '@/features/dashboards/molecules/SemanticRelationshipGraph';
 import { EmptyStateIllustration } from '@/shared/components/atoms/EmptyStateIllustration';
 import { Input } from '@/shared/ui/atoms/input/input';
+import { SearchInput } from '@/shared/ui/atoms/search-input/search-input';
 
 const semanticStyle0 = `col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col border-e border-[#cfd5de] bg-[#f8f8f8] [.nb-source-rtl_&]:col-start-2 [.nb-source-rtl_&]:[direction:rtl]`;
 
@@ -335,7 +336,7 @@ export function WorkbookSemanticLayer({
             </div>
             <label className={semanticStyle3}>
               <Search size={15} aria-hidden />
-              <Input
+              <SearchInput
                 value={query}
                 onChange={(event) => setQuery(event.currentTarget.value)}
                 placeholder={fa ? 'جست‌وجوی جدول' : 'Search tables'}

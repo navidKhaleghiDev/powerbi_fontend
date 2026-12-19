@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'use-intl';
 
 import { toChartSheet } from '@/features/charts/lib/chart-mapping';
 import { WorkbookResult } from '@/features/charts/organisms/WorkbookResult';
+import { useGetDashboardIndicators } from '@/features/kpis/api/indicator-api';
 import {
   detachKpiChart,
   getKpiChart,
@@ -13,8 +14,10 @@ import {
   listKpiCharts,
   type KpiChart,
   type KpiChartFilterSelection,
+  type KpiOrderDirection,
 } from '@/features/kpis/api/kpi-api';
 import { KEY_KPI_CHART, KEY_KPI_CHARTS, KEY_KPI_SHEETS } from '@/features/kpis/api/query-keys';
+import { ResizableIndicatorCard } from '@/features/kpis/components/ResizableIndicatorCard';
 import { DashboardFilterControls } from '@/features/kpis/organisms/ChartFilterControls';
 import {
   dashboardChartDragType,
@@ -55,6 +58,7 @@ function SavedChartCard({
   onSelectValue,
   editing,
 }: SavedChartCardProps) {
+  const [orderDirection, setOrderDirection] = useState<KpiOrderDirection>('asc');
   const t = useTranslations('kpis');
   const management = useTranslations('chartManagement');
   const matchingFilter = chart.chart_filters?.find(
@@ -70,8 +74,8 @@ function SavedChartCard({
     selections.push({ filter_id: matchingFilter.id, value: [sharedSelection.value] });
   }
   const result = useQuery({
-    queryKey: [...KEY_KPI_CHART, chart.id, selections],
-    queryFn: ({ signal }) => getKpiChart(chart.id, signal, selections),
+    queryKey: [...KEY_KPI_CHART, chart.id, selections, orderDirection],
+    queryFn: ({ signal }) => getKpiChart(chart.id, signal, selections, orderDirection),
     refetchInterval: refreshSeconds > 0 ? refreshSeconds * 1000 : false,
     placeholderData: keepPreviousData,
   });
@@ -154,6 +158,8 @@ function SavedChartCard({
           refreshSeconds={refreshSeconds}
           dashboard
           queryResult={result.data.query}
+          orderDirection={orderDirection}
+          onOrderDirectionChange={setOrderDirection}
           onSelectValue={(value) => {
             const dimensions =
               chart.dimensions ?? (chart.dimension ? [{ column: chart.dimension }] : []);
@@ -182,6 +188,7 @@ export function SavedDashboardPanel({
   onCreateSheet,
   editing = false,
 }: SavedDashboardPanelProps) {
+  const [previewOrder, setPreviewOrder] = useState<KpiOrderDirection>('asc');
   const t = useTranslations('kpis');
   const management = useTranslations('chartManagement');
   const local = useTranslations('localWorkbook');
@@ -208,6 +215,7 @@ export function SavedDashboardPanel({
     queryFn: ({ signal }) => getKpiDashboard(dashboardId ?? 0, signal),
     enabled: dashboardId !== null,
   });
+  const dashboardIndicators = useGetDashboardIndicators(dashboardId ?? undefined);
   const availableSheetsToAdd = (availableSheets.data ?? []).filter(
     (chart) => !dashboard.data?.charts.some((attachedChart) => attachedChart.id === chart.id),
   );
@@ -215,8 +223,8 @@ export function SavedDashboardPanel({
     ? chosenChartId
     : (availableSheetsToAdd[0]?.id ?? null);
   const selectedExistingChart = useQuery({
-    queryKey: [...KEY_KPI_CHART, selectedExistingChartId, 'dashboard-picker-preview'],
-    queryFn: ({ signal }) => getKpiChart(selectedExistingChartId ?? 0, signal),
+    queryKey: [...KEY_KPI_CHART, selectedExistingChartId, 'dashboard-picker-preview', previewOrder],
+    queryFn: ({ signal }) => getKpiChart(selectedExistingChartId ?? 0, signal, [], previewOrder),
     enabled: chooseExistingOpen && selectedExistingChartId !== null,
     meta: { errorPresentation: 'inline' },
   });
@@ -313,7 +321,41 @@ export function SavedDashboardPanel({
                       onChange={setFilterSelections}
                     />
                     <div className="nb-workbook-saved-chart-grid grid grid-cols-4 gap-[0.85rem] [@media(max-width:900px)]:grid-cols-2">
+                      {dashboardIndicators.isPending && <p role="status">{t('loading')}</p>}
+                      {dashboardIndicators.isError && (
+                        <p role="alert">{dashboardIndicators.error.message}</p>
+                      )}
+                      {!!dashboardIndicators.data?.length && (
+                        <div className="col-span-full grid min-w-0 grid-cols-12 gap-3">
+                          {dashboardIndicators.data.map((detail) => (
+                            <ResizableIndicatorCard
+                              key={detail.indicator.id}
+                              detail={detail}
+                              size={
+                                layout.dashboardCards[`indicator-${detail.indicator.id}`] ?? {
+                                  width: 1,
+                                  height: 1,
+                                }
+                              }
+                              onResize={
+                                editing
+                                  ? (size) =>
+                                      change((current) => ({
+                                        ...current,
+                                        dashboardCards: {
+                                          ...current.dashboardCards,
+                                          [`indicator-${detail.indicator.id}`]: size,
+                                        },
+                                      }))
+                                  : undefined
+                              }
+                            />
+                          ))}
+                        </div>
+                      )}
                       {!dashboard.data.charts.length &&
+                        dashboardIndicators.isSuccess &&
+                        dashboardIndicators.data.length === 0 &&
                         !layout.dashboard.length &&
                         !layout.dashboardNotes.length && (
                           <div
@@ -514,6 +556,8 @@ export function SavedDashboardPanel({
                     )}
                     dashboard
                     queryResult={selectedExistingChart.data.query}
+                    orderDirection={previewOrder}
+                    onOrderDirectionChange={setPreviewOrder}
                   />
                 </div>
               </>

@@ -40,6 +40,7 @@ import { AppDialog } from '@/shared/components/molecules/app-dialog';
 import { createId } from '@/shared/lib/create-id';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Checkbox } from '@/shared/ui/atoms/checkbox/checkbox';
+import { FieldError } from '@/shared/ui/atoms/field-error/field-error';
 import { Input } from '@/shared/ui/atoms/input/input';
 import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
 import { Typography } from '@/shared/ui/atoms/typography/typography';
@@ -171,10 +172,11 @@ function ColumnCredentialsProvider({
             <Input
               autoComplete="username"
               aria-invalid={!!errors.username}
+              aria-describedby={errors.username ? 'consumerpage-username-error' : undefined}
               {...register('username')}
               autoFocus
             />
-            {errors.username && <span role="alert">{errors.username.message}</span>}
+            <FieldError id="consumerpage-username-error">{errors.username?.message}</FieldError>
           </label>
           <label>
             <span>{t('password')}</span>
@@ -182,9 +184,10 @@ function ColumnCredentialsProvider({
               type="password"
               autoComplete="current-password"
               aria-invalid={!!errors.password}
+              aria-describedby={errors.password ? 'consumerpage-password-error' : undefined}
               {...register('password')}
             />
-            {errors.password && <span role="alert">{errors.password.message}</span>}
+            <FieldError id="consumerpage-password-error">{errors.password?.message}</FieldError>
           </label>
           <p className="inline-flex items-center gap-2 text-[13px] text-slate-500 [body.workspace-canvas_&]:text-(--night-muted)">
             {t('credentialsMemoryNotice')}
@@ -711,11 +714,14 @@ export function CreateConsumerPage() {
                   <span>{t('topicPrefix')}</span>
                   <Input
                     aria-invalid={!!consumerErrors.topicPrefix}
+                    aria-describedby={
+                      consumerErrors.topicPrefix ? 'consumer-topic-prefix-error' : undefined
+                    }
                     {...registerConsumer('topicPrefix')}
                   />
-                  {consumerErrors.topicPrefix && (
-                    <span role="alert">{consumerErrors.topicPrefix.message}</span>
-                  )}
+                  <FieldError id="consumer-topic-prefix-error">
+                    {consumerErrors.topicPrefix?.message}
+                  </FieldError>
                 </label>
               </div>
               {(reviewTypes > 0 || reviewKeys > 0) && (

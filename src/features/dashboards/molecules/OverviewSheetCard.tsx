@@ -24,7 +24,12 @@ export function OverviewSheetCard({ chart }: OverviewSheetCardProps) {
   const locale = useLocale();
   const navigate = useNavigate();
 
-  const remove = useDeleteDashboardChart();
+  const {
+    isPending: removePending,
+    isError: removeError,
+    error: removeErrorDetails,
+    mutate: removeChart,
+  } = useDeleteDashboardChart();
 
   return (
     <>
@@ -62,7 +67,7 @@ export function OverviewSheetCard({ chart }: OverviewSheetCardProps) {
         }
         openLabel={t('overviewHome.openSheet')}
         deleteLabel={t('overviewHome.deleteCard')}
-        deleteDisabled={remove.isPending}
+        deleteDisabled={removePending}
         onOpen={() =>
           void navigate({
             to: '/$locale/reports/sheet/$sheetId',
@@ -84,15 +89,15 @@ export function OverviewSheetCard({ chart }: OverviewSheetCardProps) {
           </DialogTitle>
         </header>
         <p>{t('localWorkbook.confirmDeleteSavedChart')}</p>
-        {remove.isError && <p role="alert">{remove.error.message}</p>}
+        {removeError && <p role="alert">{removeErrorDetails.message}</p>}
         <footer className="mt-6 flex justify-end gap-2.5">
           <Button type="button" variant="outline" onClick={() => setDeleteOpen(false)}>
             {locale === 'fa' ? 'انصراف' : 'Cancel'}
           </Button>
           <Button
             type="button"
-            disabled={remove.isPending}
-            onClick={() => remove.mutate(chart.id, { onSuccess: () => setDeleteOpen(false) })}
+            disabled={removePending}
+            onClick={() => removeChart(chart.id, { onSuccess: () => setDeleteOpen(false) })}
           >
             {locale === 'fa' ? 'حذف' : 'Delete'}
           </Button>

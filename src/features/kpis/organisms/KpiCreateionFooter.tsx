@@ -6,9 +6,12 @@ interface KpiCreationFooterProps {
   isFirstStep: boolean;
   isLastStep: boolean;
   isSubmitting: boolean;
-  onNext: () => void;
-  onPrevious: () => void;
+  isSubmitDisabled?: boolean;
+  onNext?: () => void;
+  onPrevious?: () => void;
   onCancel: () => void;
+  onSubmit?: () => void;
+  variant?: 'legacy' | 'indicator';
 }
 
 const SECONDARY_BUTTON_CLASS_NAME =
@@ -21,14 +24,51 @@ export function KpiCreationFooter({
   isFirstStep,
   isLastStep,
   isSubmitting = false,
+  isSubmitDisabled = false,
   onNext,
   onPrevious,
   onCancel,
+  onSubmit,
+  variant = 'legacy',
 }: KpiCreationFooterProps) {
   const t = useTranslations('createKpi.actions');
+  const indicatorT = useTranslations('kpiCreate');
+
+  if (variant === 'indicator') {
+    return (
+      <footer
+        dir="ltr"
+        className="mt-auto flex shrink-0 items-center justify-start gap-3 rounded-lg border border-border-subtle bg-surface-default px-5 py-3"
+      >
+        <Button
+          type={isLastStep && !onSubmit ? 'submit' : 'button'}
+          disabled={isSubmitting || (isLastStep && isSubmitDisabled)}
+          onClick={isLastStep ? onSubmit : onNext}
+          className={PRIMARY_BUTTON_CLASS_NAME}
+        >
+          {isSubmitting
+            ? t('submitting')
+            : isLastStep
+              ? indicatorT('createIndicator')
+              : isFirstStep
+                ? indicatorT('continue')
+                : indicatorT('review')}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={onCancel}
+          disabled={isSubmitting}
+          className={SECONDARY_BUTTON_CLASS_NAME}
+        >
+          {indicatorT('cancel')}
+        </Button>
+      </footer>
+    );
+  }
 
   return (
-    <footer className="sticky bottom-3 z-30 mt-auto flex flex-wrap items-center justify-end gap-3 rounded-xl border border-border-subtle bg-surface-default px-4 py-3 shadow-sm sm:px-6 sm:py-4">
+    <footer className="sticky bottom-3 z-30 mt-auto flex shrink-0 flex-wrap items-center justify-end gap-3 rounded-xl border border-border-subtle bg-surface-default px-4 py-3 shadow-sm sm:px-6 sm:py-4">
       <Button
         type="button"
         onClick={onCancel}
@@ -51,9 +91,9 @@ export function KpiCreationFooter({
 
       {isLastStep ? (
         <button
-          type="submit"
-          disabled={isSubmitting}
-
+          type={onSubmit ? 'button' : 'submit'}
+          disabled={isSubmitting || isSubmitDisabled}
+          onClick={onSubmit}
           className={PRIMARY_BUTTON_CLASS_NAME}
         >
           {isSubmitting ? t('submitting') : t('submit')}

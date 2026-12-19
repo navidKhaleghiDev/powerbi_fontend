@@ -1,6 +1,11 @@
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 
+import { KPI_LIGHT_FIELD_CLASS } from '@/features/kpis/lib/kpi-field-style';
+import { Input } from '@/shared/ui/atoms/input/input';
+import { Textarea } from '@/shared/ui/atoms/textarea/textarea';
+
+import type { KpiCreateDraft } from '../lib/kpi-create-types';
 import type { CreateKpiFormValues } from '../lib/types';
 
 const FIELD_CLASS_NAME =
@@ -28,7 +33,7 @@ export function KpiInformationStep() {
         <label className="flex min-w-0 flex-col gap-2">
           <span className="text-sm font-medium text-text-secondary">{t('name')}</span>
 
-          <input
+          <Input
             {...register('information.name')}
             type="text"
             placeholder={t('namePlaceholder')}
@@ -74,5 +79,36 @@ export function KpiInformationStep() {
         />
       </label>
     </section>
+  );
+}
+
+export function KpiIndicatorInformationStep() {
+  const t = useTranslations('kpiCreate');
+  const {
+    register,
+    formState: { errors },
+  } = useFormContext<KpiCreateDraft>();
+
+  return (
+    <div className="grid max-w-2xl gap-4">
+      <Input
+        id="indicator-name"
+        className={KPI_LIGHT_FIELD_CLASS}
+        label={t('indicatorName')}
+        error={errors.name?.message}
+        maxLength={100}
+        placeholder={t('namePlaceholder')}
+        {...register('name')}
+      />
+      <label className="flex flex-col gap-2" htmlFor="indicator-description">
+        <span>{t('indicatorDescription')}</span>
+        <Textarea
+          id="indicator-description"
+          placeholder={t('descriptionPlaceholder')}
+          {...register('description')}
+          className={`min-h-28 resize-y ${KPI_LIGHT_FIELD_CLASS}`}
+        />
+      </label>
+    </div>
   );
 }

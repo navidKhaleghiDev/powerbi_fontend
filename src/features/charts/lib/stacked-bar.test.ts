@@ -32,3 +32,20 @@ void test('uses the entire series tuple as a key and combines duplicate rows', (
     [[6], [3]],
   );
 });
+
+void test('aligns four-dimensional line or area data with missing categories', () => {
+  assert.deepEqual(
+    pivotStackedBar([
+      { values: ['day 1', 'north', 'online', 'retail'], value: 12 },
+      { values: ['day 2', 'south', 'online', 'retail'], value: 8 },
+      { values: ['day 2', 'north', 'online', 'retail'], value: 4 },
+    ]),
+    {
+      categories: ['day 1', 'day 2'],
+      series: [
+        { name: 'north / online / retail', data: [12, 4] },
+        { name: 'south / online / retail', data: [null, 8] },
+      ],
+    },
+  );
+});

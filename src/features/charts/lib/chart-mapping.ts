@@ -64,6 +64,19 @@ export const toKpiChartCreate = (
     info: {
       ...info,
       chart_type: chartType,
+      transposed: sheet.transposed,
+      axis_shelves: {
+        columns: sheet.transposed
+          ? sheet.measure
+            ? [sheet.measure]
+            : []
+          : dimensions.map(({ column }) => column),
+        rows: sheet.transposed
+          ? dimensions.map(({ column }) => column)
+          : sheet.measure
+            ? [sheet.measure]
+            : [],
+      },
       editor_chart_type: sheet.chart,
       circular_chart_variant: sheet.circularChartVariant,
       x_label: sheet.xAxisTitle,
@@ -99,7 +112,18 @@ export const toKpiChartUpdate = (
     dimensionType,
     dimensionTypes,
   );
-  return chart;
+  return {
+    ...chart,
+    dimensions: chart.dimensions,
+    measure: chart.measure ?? '',
+    operator: chart.operator ?? '',
+    other_field: chart.other_field ?? '',
+    filters: (chart.filters ?? []).map((filter) =>
+      filter.operator === 'is_null' || filter.operator === 'is_not_null'
+        ? { column: filter.column, operator: filter.operator }
+        : filter,
+    ),
+  };
 };
 
 export const toChartSheet = (chart: KpiChart, id: string): Sheet => {
@@ -135,6 +159,7 @@ export const toChartSheet = (chart: KpiChart, id: string): Sheet => {
         ...dimension,
         granularity: dimension.granularity ?? 'exact',
       })) ?? [],
+    transposed: typeof info.transposed === 'boolean' ? info.transposed : false,
     measure: chart.measure ?? '',
     otherField: chart.other_field ?? '',
     measureOperator: chart.operator ?? '',

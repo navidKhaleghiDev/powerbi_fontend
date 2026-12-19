@@ -20,13 +20,13 @@ export function Navbar() {
   const locale = useLocale();
   const navigate = useNavigate();
 
-  const profile = useGetUserProfile();
+  const { data: profile } = useGetUserProfile();
 
   useOutsideClick(profileRef, () => setProfileOpen(false), profileOpen);
 
   const name =
-    [profile.data?.first_name, profile.data?.last_name].filter(Boolean).join(' ').trim() ||
-    profile.data?.username ||
+    [profile?.first_name, profile?.last_name].filter(Boolean).join(' ').trim() ||
+    profile?.username ||
     t('account');
 
   const initials = name.trim().slice(0, 1).toUpperCase();
@@ -53,7 +53,7 @@ export function Navbar() {
               </strong>
 
               <span dir="auto" className="truncate text-[11px] text-[#64748b]">
-                {profile.data?.email || t('account')}
+                {profile?.email || t('account')}
               </span>
             </div>
 

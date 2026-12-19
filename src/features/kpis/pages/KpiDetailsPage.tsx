@@ -30,7 +30,11 @@ export function KpiDetailsPage() {
     shouldUnregister: false,
   });
 
-  const createKpiMutation = usePostCreateKpi();
+  const {
+    isPending: createKpiPending,
+    isError: createKpiError,
+    mutate: createKpi,
+  } = usePostCreateKpi();
 
   const { handleSubmit } = methods;
 
@@ -64,7 +68,7 @@ export function KpiDetailsPage() {
   };
 
   const handleFormSubmit = (values: CreateKpiFormValues) => {
-    if (createKpiMutation.isPending) {
+    if (createKpiPending) {
       return;
     }
 
@@ -75,7 +79,7 @@ export function KpiDetailsPage() {
 
     const payload = mapCreateKpiRequest(values);
 
-    createKpiMutation.mutate(payload, {
+    createKpi(payload, {
       onSuccess: () => {
         void navigate({
           to: '/$locale/kpi',
@@ -118,7 +122,7 @@ export function KpiDetailsPage() {
           <KpiPreviewSidebar />
         </ContentLayout>
 
-        {createKpiMutation.isError && (
+        {createKpiError && (
           <p role="alert" className="text-sm text-text-primary">
             {t('errors.createFailed')}
           </p>
@@ -127,7 +131,7 @@ export function KpiDetailsPage() {
         <KpiCreationFooter
           isFirstStep={isFirstStep}
           isLastStep={isLastStep}
-          isSubmitting={createKpiMutation.isPending}
+          isSubmitting={createKpiPending}
           onNext={handleNext}
           onPrevious={handlePrevious}
           onCancel={handleCancel}

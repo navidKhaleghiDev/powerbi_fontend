@@ -78,3 +78,13 @@ export const API_USERS_ID = (id: number): string => `${API_USERS}${id}/`;
 
 //Indicators
 export const API_CREATE_KPI = '/kpis/indicators/create-indictor/';
+export const API_KPIS_INDICATORS = '/kpis/indicators/';
+export const API_KPIS_INDICATORS_ID = (id: number): string => `${API_KPIS_INDICATORS}${id}/`;
+export const API_KPIS_INDICATORS_ID_UPDATE = (id: number): string =>
+  `${API_KPIS_INDICATORS}${id}/update/`;
+export const API_KPIS_INDICATORS_LIST_DATE = `${API_KPIS_INDICATORS}list-date/`;
+export const API_KPIS_INDICATORS_QUERY = `${API_KPIS_INDICATORS}query/`;
+export const API_KPIS_INDICATORS_ATTACH = (dashboardId: number, indicatorId: number): string =>
+  `/kpis/${dashboardId}/indicators/${indicatorId}/attach/`;
+export const API_KPIS_INDICATORS_DETACH = (dashboardId: number, indicatorId: number): string =>
+  `/kpis/${dashboardId}/indicators/${indicatorId}/detach/`;

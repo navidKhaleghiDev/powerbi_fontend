@@ -47,7 +47,7 @@ const sheetSchema = sheetIdentity.extend({
     .default([]),
   measure: z.string(),
   otherField: z.string().default(''),
-  measureOperator: z.enum(['', '+', '*']).default(''),
+  measureOperator: z.enum(['', '+', '-', '*', '/']).default(''),
   aggregation: z.enum(workbookAggregations).default('sum'),
   filters: z
     .array(
@@ -126,11 +126,11 @@ const workbookSchema = layoutSchema.extend({
 });
 const legacySchema = layoutSchema.extend({ sheets: z.array(sheetIdentity) });
 
-export const parseWorkbook = (stored: string): Workbook | null => {
+export const parseWorkbook = (stored: string, legacy = false): Workbook | null => {
   try {
     const data: unknown = JSON.parse(stored);
     const current = workbookSchema.safeParse(data);
-    const old = current.success ? null : legacySchema.safeParse(data);
+    const old = !current.success && legacy ? legacySchema.safeParse(data) : null;
     const workbook = current.success
       ? current.data
       : old?.success
@@ -167,15 +167,19 @@ export const parseWorkbook = (stored: string): Workbook | null => {
 
 export const readWorkbook = (): Workbook | null => {
   try {
-    const stored =
-      window.localStorage.getItem(storageKey) ??
-      window.localStorage.getItem('netbi.local-workbook.v1');
-    return stored === null ? null : parseWorkbook(stored);
+    const stored = window.localStorage.getItem(storageKey);
+    if (stored !== null) return parseWorkbook(stored);
+    const legacy = window.localStorage.getItem('netbi.local-workbook.v1');
+    return legacy === null ? null : parseWorkbook(legacy, true);
   } catch {
     return null;
   }
 };
 
 export const saveWorkbook = (workbook: Workbook) => {
+  const stored = window.localStorage.getItem(storageKey);
+  if (stored !== null && !parseWorkbook(stored)) {
+    throw new Error('Cannot overwrite an unreadable workbook');
+  }
   window.localStorage.setItem(storageKey, JSON.stringify(workbook));
 };

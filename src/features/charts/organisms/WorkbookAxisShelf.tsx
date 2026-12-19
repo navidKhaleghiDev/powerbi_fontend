@@ -24,7 +24,7 @@ import {
 } from '@/features/dashboards/lib/workbook-drag';
 import { getMartColumns, type KpiAggregation } from '@/features/kpis/api/kpi-api';
 import { Button } from '@/shared/ui/atoms/button/button';
-import { Input } from '@/shared/ui/atoms/input/input';
+import { SearchInput } from '@/shared/ui/atoms/search-input/search-input';
 
 import { getColumnDisplayName } from '../lib/column-display-name';
 
@@ -248,7 +248,7 @@ export function WorkbookAxisShelf({
                     className={formulaTriggerClassName}
                     aria-label={t('measureCalculation')}
                   >
-                    <span>Σ</span>
+                    <span>{sheet.measureOperator || 'Σ'}</span>
                   </Button>
                 </DropdownMenu.Trigger>
                 <DropdownMenu.Portal>
@@ -260,13 +260,13 @@ export function WorkbookAxisShelf({
                     <DropdownMenu.Label className={aggregationHeadingClassName}>
                       {t('measureCalculation')}
                     </DropdownMenu.Label>
-                    {(['none', '+', '*'] as const).map((operator) => (
+                    {(['none', '+', '-', '*', '/'] as const).map((operator) => (
                       <DropdownMenu.Item
                         key={operator}
                         className={aggregationOptionClassName}
                         onSelect={() =>
                           onEdit({
-                            measureOperator: operator === '+' || operator === '*' ? operator : '',
+                            measureOperator: operator === 'none' ? '' : operator,
                             ...(operator === 'none' ? { otherField: '' } : {}),
                           })
                         }
@@ -281,7 +281,11 @@ export function WorkbookAxisShelf({
                             ? t('measureOnly')
                             : operator === '+'
                               ? t('measureAdd')
-                              : t('measureMultiply')}
+                              : operator === '-'
+                                ? t('measureSubtract')
+                                : operator === '*'
+                                  ? t('measureMultiply')
+                                  : t('measureDivide')}
                         </span>
                       </DropdownMenu.Item>
                     ))}
@@ -318,7 +322,7 @@ export function WorkbookAxisShelf({
                       </DropdownMenu.Label>
                       <label className={fieldSearchClassName}>
                         <Search size={14} aria-hidden />
-                        <Input
+                        <SearchInput
                           className={fieldSearchInputClassName}
                           value={fieldSearch}
                           onChange={(event) => setFieldSearch(event.currentTarget.value)}

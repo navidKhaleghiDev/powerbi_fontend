@@ -1,12 +1,6 @@
 import { createId } from '@/shared/lib/create-id';
 
-import {
-  KPI_MOCK_SOURCES,
-  KPI_MOCK_TARGETS,
-  kpiDefaultDimension,
-  kpiDefaultMeasure,
-} from './kpi-create-data';
-
+import type { IndicatorGranularity } from '../api/indicator-api';
 import type { KpiAggregation, KpiFilterOperator } from '@/features/kpis/api/kpi-api';
 
 export type KpiSourceType = 'mart' | 'semantic';
@@ -27,12 +21,16 @@ export interface KpiCreateDraft {
   dimension: string;
   measure: string;
   aggregation: KpiAggregation;
+  measureOperator: '' | '+' | '-' | '*' | '/';
+  otherField: string;
   filters: KpiFilterDraft[];
   targetId: string;
+  granularity: IndicatorGranularity;
+  period: string;
+  comparison: string;
+  targetValue: string;
+  filterTypes: Record<string, string>;
 }
-
-const firstSource = KPI_MOCK_SOURCES[0];
-const firstTable = firstSource?.tables[0];
 
 export const createEmptyFilter = (): KpiFilterDraft => ({
   id: createId(),
@@ -44,12 +42,19 @@ export const createEmptyFilter = (): KpiFilterDraft => ({
 export const createEmptyKpiDraft = (): KpiCreateDraft => ({
   name: '',
   description: '',
-  sourceType: firstSource?.type ?? 'mart',
-  sourceId: firstSource?.id ?? '',
-  tableName: firstTable?.name ?? '',
-  dimension: kpiDefaultDimension(firstTable),
-  measure: kpiDefaultMeasure(firstTable),
+  sourceType: 'mart',
+  sourceId: '',
+  tableName: '',
+  dimension: '',
+  measure: '',
   aggregation: 'sum',
+  measureOperator: '',
+  otherField: '',
   filters: [],
-  targetId: KPI_MOCK_TARGETS[0]?.id ?? '',
+  targetId: '',
+  granularity: 'month',
+  period: '',
+  comparison: '',
+  targetValue: '',
+  filterTypes: {},
 });

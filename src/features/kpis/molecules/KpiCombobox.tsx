@@ -1,0 +1,124 @@
+import * as Popover from '@radix-ui/react-popover';
+import { Command } from 'cmdk';
+import { Check, ChevronsUpDown } from 'lucide-react';
+import { Children, isValidElement, useId, useState, type ReactNode, type Ref } from 'react';
+import { useTranslations } from 'use-intl';
+
+import { KPI_LIGHT_FIELD_CLASS } from '@/features/kpis/lib/kpi-field-style';
+import { cn } from '@/shared/lib/utils';
+import { Button } from '@/shared/ui/atoms/button/button';
+import { SelectOption } from '@/shared/ui/atoms/select/select';
+
+import type { SelectOptionProps } from '@/shared/ui/atoms/select/type';
+
+export interface KpiComboboxProps {
+  id?: string;
+  name?: string;
+  value: string;
+  onValueChange: (value: string) => void;
+  onBlur?: () => void;
+  disabled?: boolean;
+  required?: boolean;
+  className?: string;
+  children: ReactNode;
+  inputRef?: Ref<HTMLButtonElement>;
+  'aria-invalid'?: boolean;
+  'aria-describedby'?: string;
+}
+
+export function KpiCombobox({
+  id,
+  name,
+  value,
+  onValueChange,
+  onBlur,
+  disabled,
+  required,
+  className,
+  children,
+  inputRef,
+  'aria-invalid': invalid,
+  'aria-describedby': describedBy,
+}: KpiComboboxProps) {
+  const [open, setOpen] = useState(false);
+  const t = useTranslations('kpiCreate');
+  const listId = useId();
+  const options = Children.toArray(children).filter(
+    (child): child is React.ReactElement<SelectOptionProps> =>
+      isValidElement<SelectOptionProps>(child) && child.type === SelectOption,
+  );
+  const selected = options.find((option) => option.props.value === value);
+  const placeholder =
+    options.find((option) => option.props.value === '')?.props.children ?? t('chooseOption');
+
+  return (
+    <Popover.Root open={open} onOpenChange={setOpen}>
+      {name && <input type="hidden" name={name} value={value} disabled={disabled} />}
+      <Popover.Trigger asChild>
+        <Button
+          id={id}
+          ref={inputRef}
+          type="button"
+          variant="outline"
+          role="combobox"
+          aria-expanded={open}
+          aria-controls={open ? listId : undefined}
+          aria-invalid={invalid}
+          aria-describedby={describedBy}
+          aria-required={required}
+          disabled={disabled}
+          onBlur={onBlur}
+          className={cn(
+            'w-full min-w-0 justify-between text-start',
+            className,
+            KPI_LIGHT_FIELD_CLASS,
+          )}
+        >
+          <span className="min-w-0 truncate">{selected?.props.children ?? placeholder}</span>
+          <ChevronsUpDown className="size-4 shrink-0 opacity-60" aria-hidden="true" />
+        </Button>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
+          dir="rtl"
+          align="start"
+          sideOffset={4}
+          className="z-150 w-(--radix-popover-trigger-width) max-w-[calc(100vw-1rem)] overflow-hidden rounded-md border border-gray-300 bg-white text-gray-900 [color-scheme:light] shadow-md"
+        >
+          <Command label={t('searchOptions')}>
+            <Command.Input
+              placeholder={t('searchOptions')}
+              className="h-10 w-full border-b border-gray-300 bg-white px-3 text-sm text-gray-900 outline-none placeholder:text-gray-500"
+            />
+            <Command.List id={listId} className="max-h-60 overflow-y-auto overscroll-contain p-1">
+              <Command.Empty className="px-3 py-4 text-sm text-gray-600">
+                {t('noOptions')}
+              </Command.Empty>
+              {options
+                .filter((option) => option.props.value !== '')
+                .map((option) => (
+                  <Command.Item
+                    key={option.props.value}
+                    value={option.props.value}
+                    keywords={[
+                      typeof option.props.children === 'string' ? option.props.children : '',
+                    ]}
+                    onSelect={() => {
+                      onValueChange(option.props.value);
+                      setOpen(false);
+                    }}
+                    className="flex cursor-pointer items-center justify-between gap-2 rounded-sm px-3 py-2 text-sm data-[selected=true]:bg-gray-100"
+                  >
+                    <span>{option.props.children}</span>
+                    {value === option.props.value && (
+                      <Check className="size-4" aria-hidden="true" />
+                    )}
+                  </Command.Item>
+                ))}
+            </Command.List>
+          </Command>
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}

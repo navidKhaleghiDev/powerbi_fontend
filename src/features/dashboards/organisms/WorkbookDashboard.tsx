@@ -6,6 +6,7 @@ import { WorkbookResult } from '@/features/charts/organisms/WorkbookResult';
 import { receiveDrag, sheetType } from '@/features/dashboards/lib/workbook-drag';
 import { confirmDestructiveAction } from '@/shared/lib/confirm-destructive-action';
 import { Button } from '@/shared/ui/atoms/button/button';
+import { Input } from '@/shared/ui/atoms/input/input';
 
 import type { Workbook } from '@/features/dashboards/lib/local-workbook';
 
@@ -227,7 +228,7 @@ export function WorkbookDashboard({
                 {editing && (
                   <GripVertical size={16} aria-hidden className="flex-none text-[#94a3b8]" />
                 )}
-                <input
+                <Input
                   aria-label={t('noteTitle')}
                   readOnly={!editing}
                   value={note.title}

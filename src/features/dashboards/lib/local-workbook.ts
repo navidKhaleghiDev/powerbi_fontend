@@ -89,7 +89,7 @@ export interface Sheet {
   additionalDimensions: { column: string; granularity: (typeof dimensionGranularities)[number] }[];
   measure: string;
   otherField: string;
-  measureOperator: '' | '+' | '*';
+  measureOperator: '' | '+' | '-' | '*' | '/';
   aggregation: KpiAggregation;
   filters: WorkbookFilter[];
   transposed: boolean;

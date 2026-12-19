@@ -1,6 +1,7 @@
 /* CRM / Semantic — Figma node 34487:97564. See rule.md for coverage. */
 /* Semantic-first tokens. Apply .dark to the root HTML element. */
 :root {
+  --font-application: 'Vazirmatn Variable', Tahoma, sans-serif;
   /* Semantic tokens */
   --action-brand-default: #14b8a6;
   --action-danger-default: #ef4444;
@@ -330,6 +331,7 @@
 }
 
 @theme inline {
+  --font-sans: var(--font-application);
   --color-dropdown-border-disabled: var(--dropdown-border-disabled);
   --color-dropdown-border-fill: var(--dropdown-border-fill);
   --color-dropdown-border-hover: var(--dropdown-border-hover);

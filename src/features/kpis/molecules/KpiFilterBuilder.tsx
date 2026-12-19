@@ -8,9 +8,12 @@ import {
   type KpiMockColumn,
 } from '@/features/kpis/lib/kpi-create-data';
 import { createEmptyFilter, type KpiFilterDraft } from '@/features/kpis/lib/kpi-create-types';
+import { KPI_LIGHT_FIELD_CLASS } from '@/features/kpis/lib/kpi-field-style';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Input } from '@/shared/ui/atoms/input/input';
-import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
+import { SelectOption } from '@/shared/ui/atoms/select/select';
+
+import { KpiCombobox } from './KpiCombobox';
 
 interface KpiFilterBuilderProps {
   columns: KpiMockColumn[];
@@ -65,7 +68,7 @@ export function KpiFilterBuilder({ columns, filters, onChange }: KpiFilterBuilde
             >
               {t('filterColumn')}
             </label>
-            <SelectField
+            <KpiCombobox
               id={`filter-column-${filter.id}`}
               value={filter.column}
               onValueChange={(column) => updateFilter(filter.id, { column })}
@@ -76,7 +79,7 @@ export function KpiFilterBuilder({ columns, filters, onChange }: KpiFilterBuilde
                   {column.label}
                 </SelectOption>
               ))}
-            </SelectField>
+            </KpiCombobox>
           </div>
 
           <div className="grid gap-1">
@@ -86,7 +89,7 @@ export function KpiFilterBuilder({ columns, filters, onChange }: KpiFilterBuilde
             >
               {t('operator')}
             </label>
-            <SelectField
+            <KpiCombobox
               id={`filter-operator-${filter.id}`}
               value={filter.operator}
               onValueChange={(operator) => {
@@ -102,7 +105,7 @@ export function KpiFilterBuilder({ columns, filters, onChange }: KpiFilterBuilde
                   {operators(`filterOperations.${operator}`)}
                 </SelectOption>
               ))}
-            </SelectField>
+            </KpiCombobox>
           </div>
 
           <div className="grid gap-1">
@@ -115,6 +118,7 @@ export function KpiFilterBuilder({ columns, filters, onChange }: KpiFilterBuilde
             {kpiFilterNeedsValue(filter.operator) ? (
               <Input
                 id={`filter-value-${filter.id}`}
+                className={KPI_LIGHT_FIELD_CLASS}
                 value={filter.value}
                 placeholder={kpiFilterPlaceholder(filter.operator)}
                 onChange={(event) => updateFilter(filter.id, { value: event.target.value })}

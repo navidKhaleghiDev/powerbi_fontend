@@ -8,6 +8,8 @@ export type SelectFieldProps = ComponentProps<typeof Select.Trigger> & {
   value: string;
   onValueChange: (value: string) => void;
   required?: boolean;
+  error?: ReactNode;
+  reserveErrorSpace?: boolean;
 };
 
 export type ControlledSelectProps<T extends FieldValues> = Omit<

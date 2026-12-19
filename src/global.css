@@ -1,6 +1,17 @@
 @import './tokens.css';
 @import 'tailwindcss' source('./');
 
+html {
+  font-family: var(--font-application);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
 :root {
   --chart-1: #3656c6;
   --chart-2: #087e71;
@@ -10380,4 +10391,72 @@ body:has(.nb-dashboard-builder-drawer) .app-dialog-overlay {
     > * {
     grid-column: 1 / -1 !important;
   }
+}
+
+.subtle-scrollbar {
+  scrollbar-width: thin;
+  /* thumb then track */
+  scrollbar-color: #d1d5db transparent;
+  scrollbar-gutter: stable;
+}
+
+.subtle-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.subtle-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.subtle-scrollbar::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 9999px;
+}
+
+.subtle-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+/* The bar only exists where the two tracks meet; left unpainted it inherits
+   the global track colour and shows as a bright square in the corner. */
+.subtle-scrollbar::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.dark .subtle-scrollbar {
+  scrollbar-color: #4b5563 transparent;
+}
+
+.dark .subtle-scrollbar::-webkit-scrollbar-thumb {
+  background: #4b5563;
+}
+
+.dark .subtle-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #6b7280;
+}
+
+/* customize scroll */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: #e5e7eb;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f3f4f6;
+  border-radius: 3px;
+}
+
+/* Dark mode styles with Tailwind's dark class */
+.dark ::-webkit-scrollbar-thumb {
+  background: #6b7280;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #4b5563;
 }

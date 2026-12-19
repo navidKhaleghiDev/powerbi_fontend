@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useNavigate, useParams } from '@tanstack/react-router';
-import { useEffect, useReducer, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useReducer, useState, type KeyboardEvent } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { invalidateQueries, queryClient, removeQueries } from '@/app/query-client';
@@ -29,7 +29,6 @@ import {
   type WorkbookFilter,
 } from '@/features/dashboards/lib/local-workbook';
 import { useWorkbookCatalog } from '@/features/dashboards/lib/use-workbook-catalog';
-import { readWorkbook, saveWorkbook } from '@/features/dashboards/lib/workbook-storage';
 import {
   createKpiChart,
   deleteKpiChart,
@@ -45,6 +44,7 @@ import {
   KEY_SEMANTIC_MODEL_TABLES,
   KEY_WORKBOOK_MART_COLUMNS,
 } from '@/features/kpis/api/query-keys';
+import { LoadingSkeleton } from '@/shared/components/molecules/LoadingSkeleton';
 import { createId } from '@/shared/lib/create-id';
 import { toast } from '@/shared/lib/toast';
 
@@ -61,7 +61,7 @@ export function ChartSheetPage({ chartId }: { chartId?: number }) {
   const locale = useLocale();
   const navigate = useNavigate();
   const [history, dispatch] = useReducer(reduceWorkbook, null, () =>
-    workbookHistory(readWorkbook() ?? defaultWorkbook(t('sheetNumber', { number: 1 }))),
+    workbookHistory({ ...defaultWorkbook(t('sheetNumber', { number: 1 })), sheets: [] }),
   );
   const workbook = history.current;
   const [draftSheetId] = useState(createId);
@@ -70,12 +70,12 @@ export function ChartSheetPage({ chartId }: { chartId?: number }) {
     field: CatalogField;
     condition?: WorkbookFilter;
   }>();
-  const persistedWorkbook = useRef(workbook);
   const savedChart = useQuery({
     queryKey: [...KEY_KPI_CHART, chartId],
     queryFn: ({ signal }) => getKpiChart(chartId ?? 0, signal),
     enabled: chartId !== undefined,
     retry: false,
+    refetchOnMount: 'always',
   });
   const openError = savedChart.isError
     ? savedChart.error instanceof Error
@@ -192,7 +192,7 @@ export function ChartSheetPage({ chartId }: { chartId?: number }) {
   }, [chartId, draftSheetId, t]);
 
   useEffect(() => {
-    if (!chartId || !savedChart.data) return;
+    if (!chartId || !savedChart.isFetchedAfterMount || !savedChart.data) return;
     const existing = workbook.sheets.find((item) => item.savedChartId === chartId);
     const mapped = existing ?? toChartSheet(savedChart.data.chart, createId());
     if (!existing) {
@@ -201,17 +201,7 @@ export function ChartSheetPage({ chartId }: { chartId?: number }) {
         update: (current) => ({ ...current, sheets: [...current.sheets, mapped] }),
       });
     }
-  }, [chartId, savedChart.data, workbook.sheets]);
-
-  useEffect(() => {
-    if (persistedWorkbook.current === workbook) return;
-    try {
-      saveWorkbook(workbook);
-      persistedWorkbook.current = workbook;
-    } catch {
-      // Keep the current sheet usable when browser storage is unavailable.
-    }
-  }, [workbook]);
+  }, [chartId, savedChart.data, savedChart.isFetchedAfterMount, workbook.sheets]);
 
   const editSheet = (patch: Partial<Sheet>) => {
     if (!sheet) return;
@@ -287,7 +277,9 @@ export function ChartSheetPage({ chartId }: { chartId?: number }) {
       if (condition && !active.filters.includes(condition)) return active;
       const replacedColumns = new Set(incoming.map(({ column }) => column));
       const filters = [
-        ...active.filters.filter((item) => !replacedColumns.has(item.column)),
+        ...active.filters.filter((item) =>
+          incoming.length > 1 ? !replacedColumns.has(item.column) : item !== condition,
+        ),
         ...incoming,
       ];
       if (filters.length > workbookFilterLimit) return active;
@@ -305,15 +297,9 @@ export function ChartSheetPage({ chartId }: { chartId?: number }) {
     if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
     if (event.code === 'KeyS') {
       event.preventDefault();
-      try {
-        saveWorkbook(workbook);
-        persistedWorkbook.current = workbook;
-      } catch {
-        setSaveMessage(
-          locale === 'fa'
-            ? 'ذخیره برگه در مرورگر انجام نشد.'
-            : 'Could not save the sheet in this browser.',
-        );
+      if (sheet && canSave && !saveChart.isPending && !removeChart.isPending) {
+        setSaveMessage('');
+        saveChart.mutate(sheet);
       }
       return;
     }
@@ -404,9 +390,38 @@ export function ChartSheetPage({ chartId }: { chartId?: number }) {
           }}
         />
       ) : (
-        <p role="status" className="p-6">
-          {t('loading')}
-        </p>
+        <div
+          className="grid min-h-0 flex-1 grid-cols-[15rem_minmax(0,1fr)] gap-3 overflow-auto p-2 max-[680px]:grid-cols-1"
+          aria-busy="true"
+        >
+          <span className="sr-only">{t('loading')}</span>
+          <div className="min-h-64 [&_[role=status]]:h-full [&_[role=status]]:grid-cols-1! [&_[role=status]>div]:h-full!">
+            <LoadingSkeleton isPending count={1} />
+          </div>
+          <div className="grid min-h-0 min-w-0 grid-cols-[minmax(13rem,16rem)_minmax(0,1fr)] gap-3 max-[760px]:grid-cols-1 rtl:grid-cols-[minmax(0,1fr)_minmax(13rem,16rem)] max-[760px]:rtl:grid-cols-1">
+            <div className="grid content-start gap-3 max-[760px]:order-none rtl:order-last [&_[role=status]]:grid-cols-1!">
+              <div className="[&_[role=status]>div]:h-44!">
+                <LoadingSkeleton isPending count={1} />
+              </div>
+              <div className="[&_[role=status]>div]:h-96!">
+                <LoadingSkeleton isPending count={1} />
+              </div>
+              <div className="[&_[role=status]>div]:h-24!">
+                <LoadingSkeleton isPending count={1} />
+              </div>
+            </div>
+            <div className="flex min-h-0 min-w-0 flex-col gap-1 [&_[role=status]]:grid-cols-1!">
+              <div className="grid gap-1 [&_[role=status]>div]:h-10!">
+                <LoadingSkeleton isPending count={1} />
+                <LoadingSkeleton isPending count={1} />
+                <LoadingSkeleton isPending count={1} />
+              </div>
+              <div className="min-h-88 flex-1 [&_[role=status]]:h-full [&_[role=status]>div]:h-full!">
+                <LoadingSkeleton isPending count={1} />
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

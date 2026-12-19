@@ -7,6 +7,7 @@ import persian from 'react-date-object/calendars/persian';
 import persianEn from 'react-date-object/locales/persian_en';
 import { useLocale, useTranslations } from 'use-intl';
 
+import { ChartSortControl } from '@/features/charts/components/ChartSortControl';
 import { accessibleCategoryColors, resolveChartType } from '@/features/charts/lib/chart-design';
 import { pivotStackedBar } from '@/features/charts/lib/stacked-bar';
 import {
@@ -27,6 +28,7 @@ import {
   queryKpi,
   type KpiQuery,
   type KpiResult,
+  type KpiOrderDirection,
 } from '@/features/kpis/api/kpi-api';
 import {
   KEY_SEMANTIC_MODEL_TABLES,
@@ -89,7 +91,12 @@ function formatGroupedDate(
     return `${seasons[Math.floor((month - 1) / 3)]} ${localYear}`;
   }
   if (granularity === 'week')
-    return new Intl.DateTimeFormat(language, { timeZone: 'UTC', weekday: 'long' }).format(date);
+    return new Intl.DateTimeFormat(language, {
+      ...options,
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    }).format(date);
   return raw;
 }
 
@@ -242,6 +249,8 @@ interface WorkbookResultProps {
   dashboard?: boolean;
   queryResult?: KpiResult;
   onSelectValue?: (value: string) => void;
+  orderDirection?: KpiOrderDirection;
+  onOrderDirectionChange?: (value: KpiOrderDirection) => void;
 }
 
 export function WorkbookResult({
@@ -252,6 +261,8 @@ export function WorkbookResult({
   dashboard = false,
   queryResult,
   onSelectValue,
+  orderDirection,
+  onOrderDirectionChange,
 }: WorkbookResultProps) {
   const t = useTranslations('localWorkbook');
   const locale = useLocale();
@@ -264,6 +275,7 @@ export function WorkbookResult({
     retry: false,
   });
   const [activeTab, setActiveTab] = useState<'plot' | 'data' | 'query'>('plot');
+  const [previewOrder, setPreviewOrder] = useState<KpiOrderDirection>('asc');
   const chartObserverRef = useRef<ResizeObserver | null>(null);
   const [chartSize, setChartSize] = useState<{
     element: HTMLDivElement;
@@ -360,11 +372,7 @@ export function WorkbookResult({
                   ? [
                       {
                         column: field.name,
-                        granularity: isDateColumn(field.type)
-                          ? granularity === 'week'
-                            ? 'day'
-                            : granularity
-                          : ('exact' as const),
+                        granularity: isDateColumn(field.type) ? granularity : ('exact' as const),
                       },
                     ]
                   : [],
@@ -375,6 +383,7 @@ export function WorkbookResult({
             : {}),
           aggregation: measure ? sheet.aggregation : 'count',
           limit: sheet.limit,
+          order_direction: previewOrder,
           filters: sheet.filters,
         }
       : null;
@@ -436,7 +445,7 @@ export function WorkbookResult({
       ),
     [rows],
   );
-  const barAxisMax = Math.max(1000, Math.ceil(maxValue / 0.75 / 1000) * 1000);
+  const barAxisMax = maxValue > 0 ? maxValue / 0.75 : 1;
   const barTrackData = useMemo(
     () =>
       rows.map(({ label }) => ({
@@ -516,6 +525,17 @@ export function WorkbookResult({
         className="nb-workbook-empty grid min-h-44 place-content-center justify-items-center gap-[0.55rem] p-4 text-center text-(--nb-muted) [&_svg]:text-[#6377af] [.nb-workbook-sheet_&]:flex [.nb-workbook-sheet_&]:flex-col [.nb-workbook-sheet_&]:items-center [.nb-workbook-sheet_&]:justify-center [.nb-workbook-sheet_&]:gap-3 [.nb-workbook-sheet_&]:rounded-[14px] [.nb-workbook-sheet_&]:bg-[#f8faff] [.nb-workbook-sheet_&]:[&_.app-empty-illustration]:h-auto [.nb-workbook-sheet_&]:[&_.app-empty-illustration]:w-[min(260px,55%)] [.nb-workbook-sheet_.nb-workbook-plot>&]:min-h-65 [.nb-workbook-sheet_.nb-workbook-plot>&]:flex-1"
         role="status"
       >
+        {(queryResult === undefined || onOrderDirectionChange) && (
+          <ChartSortControl
+            chartType={chart}
+            value={queryResult === undefined ? previewOrder : (orderDirection ?? 'asc')}
+            onChange={
+              queryResult === undefined
+                ? setPreviewOrder
+                : (onOrderDirectionChange ?? setPreviewOrder)
+            }
+          />
+        )}
         <EmptyStateIllustration />
         <span>{t(hint)}</span>
         {request && result.isError && !queryResult && (
@@ -530,10 +550,14 @@ export function WorkbookResult({
     );
   }
   const valueLabel = measure
-    ? t('measureAggregation', {
-        aggregation: t(`aggregations.${sheet.aggregation}`),
-        column: measure.name,
-      })
+    ? sheet.measureOperator && sheet.otherField
+      ? sheet.measureOperator === '-' || sheet.measureOperator === '/'
+        ? `SUM(${measure.name}) ${sheet.measureOperator} SUM(${sheet.otherField})`
+        : `SUM(${measure.name} ${sheet.measureOperator} ${sheet.otherField})`
+      : t('measureAggregation', {
+          aggregation: t(`aggregations.${sheet.aggregation}`),
+          column: measure.name,
+        })
     : t('countRows');
   const selectRawValue = (label: string) => {
     if (rows.filter((row) => row.label === label).length !== 1) return;
@@ -625,9 +649,14 @@ export function WorkbookResult({
   const isStackedBar = chart === 'bar' && sheet.barChartVariant !== 'standard';
   const isPercentBar = isStackedBar && sheet.barChartVariant === 'percent';
   const stackedBar = isStackedBar ? pivotStackedBar(rows) : undefined;
+  const groupedLine =
+    (chart === 'line' || chart === 'area') && selectedDimensions.length > 1
+      ? pivotStackedBar(rows)
+      : undefined;
   const missingStackDimensions = isStackedBar && selectedDimensions.length < 2;
   const invalidPercentValues = isPercentBar && rows.some(({ value }) => value < 0);
-  const categories = stackedBar?.categories ?? chartRows.map(({ label }) => label);
+  const categories =
+    stackedBar?.categories ?? groupedLine?.categories ?? chartRows.map(({ label }) => label);
   const selectedMaxBar = chartRows[maxIndex];
   const categoryTitle =
     sheet.xAxisTitle.trim() || selectedDimensions.map(({ column }) => column).join(' / ');
@@ -685,7 +714,9 @@ export function WorkbookResult({
     ...accessibleCategoryColors.filter((item) => item !== color),
   ].slice(0, 7);
   const scrollableCategoryChart = !horizontal && ['bar', 'line', 'area'].includes(chart);
-  const minimumPlotWidth = scrollableCategoryChart ? categories.length * 72 + 120 : 0;
+  const minimumPlotWidth = scrollableCategoryChart
+    ? categories.length * (dashboard ? 48 : 72) + (dashboard ? 80 : 120)
+    : 0;
   const scrollsHorizontally = Boolean(chartSize && minimumPlotWidth > chartSize.width);
   const options: Highcharts.Options = {
     colorAxis: chart === 'heatmap' ? { minColor: '#eef4ff', maxColor: color } : undefined,
@@ -703,12 +734,20 @@ export function WorkbookResult({
           ? seriesType === 'bar'
             ? 32
             : chartRows.some(({ label }) => label.length > 12)
-              ? 80
-              : 48
+              ? dashboard
+                ? 48
+                : 80
+              : dashboard
+                ? 32
+                : 48
           : ['line', 'area'].includes(chart)
             ? dateDimension || chartRows.some(({ label }) => label.length > 16)
-              ? 92
-              : 48
+              ? dashboard
+                ? 48
+                : 92
+              : dashboard
+                ? 32
+                : 48
             : undefined,
       polar: chart === 'radar',
       spacing: isRadialCircularChart
@@ -716,7 +755,9 @@ export function WorkbookResult({
         : chart === 'radar'
           ? [24, 28, 22, 28]
           : ['bar', 'line', 'area'].includes(chart)
-            ? [12, 12, 4, 12]
+            ? dashboard
+              ? [4, 4, 2, 4]
+              : [12, 12, 4, 12]
             : [28, 28, 32, 28],
       style: { fontFamily: 'inherit' },
     },
@@ -822,14 +863,10 @@ export function WorkbookResult({
       max:
         isRadialCircularChart || isPercentBar
           ? 100
-          : chart === 'bar' && !isStackedBar
+          : chart === 'bar' && !isStackedBar && maxValue > 0
             ? barAxisMax
             : undefined,
-      tickInterval: isPercentBar
-        ? 20
-        : chart === 'bar' && !isStackedBar
-          ? barAxisMax / 5
-          : undefined,
+      tickInterval: isPercentBar ? 20 : undefined,
       title: {
         text:
           chart === 'bar' || chart === 'radar' || isRadialCircularChart
@@ -886,7 +923,7 @@ export function WorkbookResult({
       formatter() {
         const point = this.points?.[0] ?? this;
         const category = point.category ?? point.name ?? point.key;
-        if (isStackedBar) {
+        if (isStackedBar || groupedLine) {
           const entries = (this.points ?? [point]).map((item) => {
             const percentage =
               isPercentBar && item.percentage != null
@@ -932,7 +969,12 @@ export function WorkbookResult({
         color,
         borderWidth: 0,
         borderRadius: { radius: Math.max(8, sheet.barRadius), where: 'all' },
-        maxPointWidth: 58,
+        maxPointWidth: dashboard
+          ? Math.max(
+              12,
+              Math.min(58, ((chartSize?.width ?? 300) / Math.max(categories.length, 1)) * 0.6),
+            )
+          : 58,
         pointPadding: 0.06,
         groupPadding: 0.08,
         states: { inactive: { opacity: 1 } },
@@ -942,7 +984,12 @@ export function WorkbookResult({
         color,
         borderWidth: 0,
         borderRadius: { radius: Math.max(8, sheet.barRadius), where: 'all' },
-        maxPointWidth: 58,
+        maxPointWidth: dashboard
+          ? Math.max(
+              12,
+              Math.min(58, ((chartSize?.width ?? 300) / Math.max(categories.length, 1)) * 0.6),
+            )
+          : 58,
         pointPadding: 0.06,
         groupPadding: 0.08,
         states: { inactive: { opacity: 1 } },
@@ -1067,107 +1114,127 @@ export function WorkbookResult({
             showInLegend: false,
           };
         })
-      : chart === 'bar' && isStackedBar
-        ? (stackedBar?.series ?? []).map((item, index) => ({
-            type: seriesType as 'bar' | 'column',
-            name: item.name,
-            color: categoryColors[index % categoryColors.length],
-            data: item.data,
-            borderRadius: { radius: sheet.barRadius, where: 'end' as const },
-          }))
-        : chart === 'bar'
-          ? ([
-              {
-                type: seriesType as 'bar' | 'column',
-                name: '',
-                zIndex: 0,
-                grouping: false,
-                enableMouseTracking: false,
-                showInLegend: false,
-                borderWidth: 0,
-                borderRadius: { radius: Math.max(8, sheet.barRadius), where: 'all' },
-                dataLabels: { enabled: false },
-                data: barTrackData,
-              },
-              {
-                type: seriesType as 'bar' | 'column',
-                name: valueLabel,
-                color,
-                zIndex: 1,
-                enableMouseTracking: true,
-                grouping: false,
-                borderWidth: 0,
-                borderRadius: { radius: Math.max(8, sheet.barRadius), where: 'all' },
-                dataLabels: { enabled: false },
-                data: barValueData,
-              },
-              ...(sheet.showMaxIndicator && selectedMaxBar
-                ? [
-                    {
-                      type: 'scatter' as const,
-                      name: '',
-                      data: [{ x: maxIndex, y: selectedMaxBar.value }],
-                      color,
-                      zIndex: 12,
-                      enableMouseTracking: false,
-                      showInLegend: false,
-                      marker: {
-                        radius: 7,
-                        fillColor: color,
-                        lineColor: '#ffffff',
-                        lineWidth: 3,
-                        symbol: 'circle',
+      : groupedLine
+        ? groupedLine.series.map((item, index) => {
+            const seriesColor = categoryColors[index % categoryColors.length];
+            return {
+              type: chart === 'area' ? ('areaspline' as const) : ('line' as const),
+              name: item.name,
+              color: seriesColor,
+              lineColor: seriesColor,
+              ...(chart === 'area' ? { fillColor: withOpacity(seriesColor, 0.22) } : {}),
+              marker: { fillColor: seriesColor },
+              data: item.data,
+              dataLabels: lineValueDataLabels,
+            };
+          })
+        : chart === 'bar' && isStackedBar
+          ? (stackedBar?.series ?? []).map((item, index) => ({
+              type: seriesType as 'bar' | 'column',
+              name: item.name,
+              color: categoryColors[index % categoryColors.length],
+              data: item.data,
+              borderRadius: { radius: sheet.barRadius, where: 'end' as const },
+            }))
+          : chart === 'bar'
+            ? ([
+                ...(minValue >= 0
+                  ? [
+                      {
+                        type: seriesType as 'bar' | 'column',
+                        name: '',
+                        zIndex: 0,
+                        grouping: false,
+                        enableMouseTracking: false,
+                        showInLegend: false,
+                        borderWidth: 0,
+                        borderRadius: { radius: Math.max(8, sheet.barRadius), where: 'all' },
+                        dataLabels: { enabled: false },
+                        data: barTrackData,
                       },
-                      dataLabels: {
-                        enabled: true,
-                        format: new Intl.NumberFormat(locale, {
-                          notation: 'compact',
-                          maximumFractionDigits: 1,
-                        }).format(selectedMaxBar.value),
-                        shape: 'callout',
-                        backgroundColor: '#ffffff',
-                        borderColor: '#dce6f4',
-                        borderWidth: 1,
-                        borderRadius: 8,
-                        padding: 8,
-                        y: -24,
-                        style: { color: '#17243a', fontWeight: '700', textOutline: 'none' },
-                        crop: false,
-                        overflow: 'allow',
-                      },
-                    },
-                  ]
-                : []),
-            ] as Highcharts.SeriesOptionsType[])
-          : chart === 'heatmap'
-            ? [
+                    ]
+                  : []),
                 {
-                  type: 'heatmap',
-                  name: valueLabel,
-                  data: rows.map(({ value }, index) => [index, 0, value]),
-                  borderWidth: 2,
-                  borderColor: surface,
-                },
-              ]
-            : ([
-                {
-                  type: seriesType,
+                  type: seriesType as 'bar' | 'column',
                   name: valueLabel,
                   color,
-                  ...(['line', 'area'].includes(chart) ? { dataLabels: lineValueDataLabels } : {}),
-                  data: chartRows.map(({ label, value }, index) => ({
-                    name: label,
-                    y: value,
-                    color:
-                      chart === 'pie' || chart === 'donut'
-                        ? glassColor(
-                            sheet.pieSliceColors[label] ??
-                              categoryColors[index % categoryColors.length],
-                          )
-                        : undefined,
-                  })),
+                  zIndex: 1,
+                  enableMouseTracking: true,
+                  grouping: false,
+                  borderWidth: 0,
+                  borderRadius: { radius: Math.max(8, sheet.barRadius), where: 'all' },
+                  dataLabels: { enabled: sheet.showValues },
+                  data: barValueData,
                 },
-              ] as Highcharts.SeriesOptionsType[]),
+                ...(sheet.showMaxIndicator && selectedMaxBar
+                  ? [
+                      {
+                        type: 'scatter' as const,
+                        name: '',
+                        data: [{ x: maxIndex, y: selectedMaxBar.value }],
+                        color,
+                        zIndex: 12,
+                        enableMouseTracking: false,
+                        showInLegend: false,
+                        marker: {
+                          radius: 7,
+                          fillColor: color,
+                          lineColor: '#ffffff',
+                          lineWidth: 3,
+                          symbol: 'circle',
+                        },
+                        dataLabels: {
+                          enabled: true,
+                          format: new Intl.NumberFormat(locale, {
+                            notation: 'compact',
+                            maximumFractionDigits: 1,
+                          }).format(selectedMaxBar.value),
+                          shape: 'callout',
+                          backgroundColor: '#ffffff',
+                          borderColor: '#dce6f4',
+                          borderWidth: 1,
+                          borderRadius: 8,
+                          padding: 8,
+                          y: -24,
+                          style: { color: '#17243a', fontWeight: '700', textOutline: 'none' },
+                          crop: false,
+                          overflow: 'allow',
+                        },
+                      },
+                    ]
+                  : []),
+              ] as Highcharts.SeriesOptionsType[])
+            : chart === 'heatmap'
+              ? [
+                  {
+                    type: 'heatmap',
+                    name: valueLabel,
+                    data: rows.map(({ value }, index) => [index, 0, value]),
+                    borderWidth: 2,
+                    borderColor: surface,
+                  },
+                ]
+              : ([
+                  {
+                    type: seriesType,
+                    name: valueLabel,
+                    color,
+                    ...(['line', 'area'].includes(chart)
+                      ? { dataLabels: lineValueDataLabels }
+                      : {}),
+                    data: chartRows.map(({ label, value }, index) => ({
+                      name: label,
+                      y: value,
+                      color:
+                        chart === 'pie' || chart === 'donut'
+                          ? glassColor(
+                              sheet.pieSliceColors[label] ??
+                                categoryColors[index % categoryColors.length],
+                            )
+                          : undefined,
+                    })),
+                  },
+                ] as Highcharts.SeriesOptionsType[]),
   };
   if (chart === 'line' || chart === 'area') {
     const extremaSeries: Highcharts.SeriesOptionsType[] = [
@@ -1176,7 +1243,12 @@ export function WorkbookResult({
             {
               type: 'scatter' as const,
               name: '',
-              data: [{ x: maxIndex, y: maxValue }],
+              data: [
+                {
+                  x: groupedLine ? categories.indexOf(rows[maxIndex]?.values[0] ?? '') : maxIndex,
+                  y: maxValue,
+                },
+              ],
               color,
               zIndex: 5,
               enableMouseTracking: false,
@@ -1197,7 +1269,12 @@ export function WorkbookResult({
             {
               type: 'scatter' as const,
               name: '',
-              data: [{ x: minIndex, y: minValue }],
+              data: [
+                {
+                  x: groupedLine ? categories.indexOf(rows[minIndex]?.values[0] ?? '') : minIndex,
+                  y: minValue,
+                },
+              ],
               color: withOpacity(color, 0.52),
               zIndex: 5,
               enableMouseTracking: false,
@@ -1252,7 +1329,7 @@ export function WorkbookResult({
       ),
     };
   }
-  if (chart === 'area' && options.plotOptions?.series) {
+  if (chart === 'area' && options.plotOptions?.series && !groupedLine) {
     options.chart = { ...options.chart, type: 'areaspline' };
     options.series = [
       {
@@ -1324,26 +1401,28 @@ export function WorkbookResult({
     <div
       className={
         dashboard
-          ? 'nb-workbook-result nb-workbook-result--dashboard flex! grid min-h-0 min-w-0 flex-1 grid-rows-[auto_minmax(0,1fr)] flex-col bg-transparent! [.nb-workbook-dashboard-detail_.nb-workbook-widget>&]:w-full [.nb-workbook-sheet_&]:relative [.nb-workbook-sheet_&]:flex [.nb-workbook-sheet_&]:flex-1 [.nb-workbook-sheet_&]:flex-col'
-          : 'nb-workbook-result grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] [.nb-workbook-dashboard-detail_.nb-workbook-widget>&]:w-full [.nb-workbook-sheet_&]:relative [.nb-workbook-sheet_&]:flex [.nb-workbook-sheet_&]:flex-1 [.nb-workbook-sheet_&]:flex-col'
+          ? 'nb-workbook-result nb-workbook-result--dashboard flex! grid min-h-0 min-w-0 flex-1 grid-rows-[auto_minmax(0,1fr)_auto] flex-col bg-transparent! [.nb-workbook-dashboard-detail_.nb-workbook-widget>&]:w-full [.nb-workbook-sheet_&]:relative [.nb-workbook-sheet_&]:flex [.nb-workbook-sheet_&]:flex-1 [.nb-workbook-sheet_&]:flex-col'
+          : 'nb-workbook-result grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)_auto] [.nb-workbook-dashboard-detail_.nb-workbook-widget>&]:w-full [.nb-workbook-sheet_&]:relative [.nb-workbook-sheet_&]:flex [.nb-workbook-sheet_&]:flex-1 [.nb-workbook-sheet_&]:flex-col'
       }
     >
-      {chart === 'pie' && rows.length > 5 && (
-        <p
-          className="flex justify-end border-b border-(--nb-border) bg-[#f7f9fc] px-1 [.nb-workbook-sheet_&]:hidden"
-          role="status"
-        >
-          {t('pieCategoryGuidance')}
-        </p>
-      )}
-      {dashboard ? null : header ? (
-        <div className="nb-workbook-result-header [.nb-workbook-sheet_&]:flex [.nb-workbook-sheet_&]:min-w-0 [.nb-workbook-sheet_&]:flex-none [.nb-workbook-sheet_&]:items-center [.nb-workbook-sheet_&]:justify-between [.nb-workbook-sheet_&]:gap-4 [.nb-workbook-sheet_&]:border-b [.nb-workbook-sheet_&]:border-[#e8eef6]">
-          {header}
-          {resultTabs}
-        </div>
-      ) : (
-        resultTabs
-      )}
+      <div>
+        {!dashboard && chart === 'pie' && rows.length > 5 && (
+          <p
+            className="flex justify-end border-b border-(--nb-border) bg-[#f7f9fc] px-1 [.nb-workbook-sheet_&]:hidden"
+            role="status"
+          >
+            {t('pieCategoryGuidance')}
+          </p>
+        )}
+        {dashboard ? null : header ? (
+          <div className="nb-workbook-result-header [.nb-workbook-sheet_&]:flex [.nb-workbook-sheet_&]:min-w-0 [.nb-workbook-sheet_&]:flex-none [.nb-workbook-sheet_&]:items-center [.nb-workbook-sheet_&]:justify-between [.nb-workbook-sheet_&]:gap-4 [.nb-workbook-sheet_&]:border-b [.nb-workbook-sheet_&]:border-[#e8eef6]">
+            {header}
+            {resultTabs}
+          </div>
+        ) : (
+          resultTabs
+        )}
+      </div>
       {activeTab === 'query' ? (
         <div
           id="workbook-result-panel-query"
@@ -1485,6 +1564,21 @@ export function WorkbookResult({
           )}
         </div>
       )}
+      {activeTab === 'plot' &&
+        ['bar', 'horizontalBar', 'line', 'spline', 'area'].includes(chart) &&
+        (queryResult === undefined || onOrderDirectionChange) && (
+          <div className="flex flex-none justify-end px-2 pb-1">
+            <ChartSortControl
+              chartType={chart}
+              value={queryResult === undefined ? previewOrder : (orderDirection ?? 'asc')}
+              onChange={
+                queryResult === undefined
+                  ? setPreviewOrder
+                  : (onOrderDirectionChange ?? setPreviewOrder)
+              }
+            />
+          </div>
+        )}
     </div>
   );
 }

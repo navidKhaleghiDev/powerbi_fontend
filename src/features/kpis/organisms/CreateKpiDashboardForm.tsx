@@ -10,6 +10,7 @@ import {
   type DashboardFormValues,
 } from '@/features/kpis/lib/dashboard-form-schema';
 import { Button } from '@/shared/ui/atoms/button/button';
+import { FieldError } from '@/shared/ui/atoms/field-error/field-error';
 import { Input } from '@/shared/ui/atoms/input/input';
 
 export function CreateKpiDashboardForm({
@@ -58,8 +59,13 @@ export function CreateKpiDashboardForm({
       <h3 className="text-xl font-semibold">{t('createDashboard')}</h3>
       <label className="grid gap-1 text-sm">
         {t('dashboardTitle')}
-        <Input maxLength={100} aria-invalid={!!errors.title} {...register('title')} />
-        {errors.title && <span role="alert">{errors.title.message}</span>}
+        <Input
+          maxLength={100}
+          aria-invalid={!!errors.title}
+          aria-describedby={errors.title ? 'createkpidashboardform-title-error' : undefined}
+          {...register('title')}
+        />
+        <FieldError id="createkpidashboardform-title-error">{errors.title?.message}</FieldError>
       </label>
       <label className="grid gap-1 text-sm">
         {t('dashboardDescription')}

@@ -19,7 +19,7 @@ import {
 } from '@/features/dashboards/lib/workbook-drag';
 import { IconTooltip } from '@/shared/components/molecules/icon-tooltip';
 import { Button } from '@/shared/ui/atoms/button/button';
-import { Input } from '@/shared/ui/atoms/input/input';
+import { SearchInput } from '@/shared/ui/atoms/search-input/search-input';
 import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
@@ -153,8 +153,7 @@ function FilterEditor({ column, table, type, filter, onApply, onCancel }: Filter
           <div className={filterValuesHeadingClassName}>
             <strong>{t('filterValue')}</strong>
           </div>
-          <Input
-            type="search"
+          <SearchInput
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder={t('filterSearchValues')}

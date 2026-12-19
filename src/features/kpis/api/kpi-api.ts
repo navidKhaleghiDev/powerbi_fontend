@@ -1,3 +1,5 @@
+import { useQuery } from '@tanstack/react-query';
+
 import {
   API_KPIS_AVAILABLE_TABLES,
   API_KPIS_CHARTS,
@@ -22,7 +24,21 @@ import {
 } from '@/shared/network/endpoints';
 import { http } from '@/shared/network/http/http';
 
+import { KEY_WORKBOOK_MART_COLUMNS, KEY_WORKBOOK_MARTS } from './query-keys';
+
 import type { DimensionGranularity } from '@/features/dashboards/lib/local-workbook';
+
+export function useGetMarts() {
+  return useQuery({ queryKey: KEY_WORKBOOK_MARTS, queryFn: ({ signal }) => listMarts(signal) });
+}
+
+export function useGetMartColumns(name: string, enabled: boolean) {
+  return useQuery({
+    queryKey: [...KEY_WORKBOOK_MART_COLUMNS, name],
+    queryFn: ({ signal }) => getMartColumns(name, signal),
+    enabled: enabled && Boolean(name),
+  });
+}
 
 export type KpiAggregation = 'sum' | 'avg' | 'min' | 'max' | 'count' | 'uniqExact';
 export type KpiChartType = 'bar' | 'line' | 'pie' | 'table' | 'number';
@@ -197,15 +213,17 @@ export interface KpiQuery {
   dimensions: KpiDimension[];
   measure?: string;
   other_field?: string;
-  operator?: '+' | '*';
+  operator?: '+' | '-' | '*' | '/';
   aggregation: KpiAggregation;
   join_table_name?: string;
   join_type?: 'INNER' | 'LEFT';
   join_left_column?: string;
   join_right_column?: string;
   limit?: number;
+  order_direction?: KpiOrderDirection;
   filters?: KpiFilter[];
 }
+export type KpiOrderDirection = 'asc' | 'desc';
 export interface KpiChartCreate extends KpiQuery {
   title: string;
   description?: string | null;
@@ -216,7 +234,9 @@ export interface KpiChartCreate extends KpiQuery {
     y_label?: string;
   };
 }
-export type KpiChartUpdate = Omit<KpiChartCreate, 'table_name'>;
+export type KpiChartUpdate = Omit<KpiChartCreate, 'table_name' | 'operator'> & {
+  operator?: KpiQuery['operator'] | '';
+};
 export type KpiChart = Omit<KpiChartCreate, 'dimensions'> & {
   id: number;
   dimensions?: KpiDimension[];
@@ -323,10 +343,14 @@ export const getKpiChart = async (
   id: number,
   signal?: AbortSignal,
   selections: KpiChartFilterSelection[] = [],
+  orderDirection?: KpiOrderDirection,
 ): Promise<{ chart: KpiChart; query: KpiResult }> => {
   const payload = await http.get<{ chart: KpiChart; query: KpiResult }>(API_KPIS_CHARTS_ID(id), {
     signal,
-    ...(selections.length ? { params: { filters: JSON.stringify(selections) } } : {}),
+    params: {
+      ...(selections.length ? { filters: JSON.stringify(selections) } : {}),
+      ...(orderDirection ? { order_direction: orderDirection } : {}),
+    },
   });
   return { chart: payload.chart, query: assertKpiResult(payload.query) };
 };
@@ -354,7 +378,7 @@ export const querySavedKpiChart = async (
 export const createKpiChart = (chart: KpiChartCreate): Promise<KpiChart> =>
   postJson(API_KPIS_CREATE_CHART, toKpiQueryPayload(chart));
 export const updateKpiChart = (id: number, chart: KpiChartUpdate): Promise<KpiChart> =>
-  http.put<KpiChart>(API_KPIS_CHARTS_ID_UPDATE(id), toKpiQueryPayload(chart));
+  http.put<KpiChart>(API_KPIS_CHARTS_ID_UPDATE(id), chart);
 export const listKpiCharts = async (
   signal?: AbortSignal,
 ): Promise<{ id: number; title: string; description: string | null; dashboards: number[] }[]> =>

@@ -3,11 +3,13 @@ import { BarChart3, ChartLine, ChartPie, Eye, Hash, Plus, Table2, Trash2 } from 
 import { useId, useState } from 'react';
 import { useTranslations } from 'use-intl';
 
+import { ChartSortControl } from '@/features/charts/components/ChartSortControl';
 import {
   queryKpi,
   type KpiAggregation,
   type KpiChartType,
   type KpiFilterOperator,
+  type KpiOrderDirection,
   type KpiTable,
 } from '@/features/kpis/api/kpi-api';
 import {
@@ -64,9 +66,13 @@ export function KpiChartEditor({
   const a = useTranslations('analytics');
   const id = useId();
   const [previewRequested, setPreviewRequested] = useState(false);
-  const manualPreview = useMutation({ mutationFn: () => queryKpi(toKpiQuery(chart)) });
+  const [orderDirection, setOrderDirection] = useState<KpiOrderDirection>('asc');
+  const manualPreview = useMutation({
+    mutationFn: (direction: KpiOrderDirection) =>
+      queryKpi({ ...toKpiQuery(chart), order_direction: direction }),
+  });
   const source = tables.find((table) => table.name === chart.table_name);
-  const previewQuery = toKpiQuery(chart);
+  const previewQuery = { ...toKpiQuery(chart), order_direction: orderDirection };
   const canAutoPreview = embedded && previewRequested && Boolean(source) && isValidKpiQuery(chart);
   const autoPreview = useQuery({
     queryKey: ['kpi-widget-preview', previewQuery],
@@ -267,6 +273,14 @@ export function KpiChartEditor({
   );
   const previewSection = (
     <div className="kpi-editor-preview space-y-3">
+      <ChartSortControl
+        chartType={chart.chart_type}
+        value={orderDirection}
+        onChange={(direction) => {
+          setOrderDirection(direction);
+          if (!embedded && manualPreview.data) manualPreview.mutate(direction);
+        }}
+      />
       {embedded ? (
         <>
           <Typography as="h4" variant={null} className="font-medium">
@@ -294,7 +308,7 @@ export function KpiChartEditor({
             type="button"
             variant="outline"
             disabled={!isValidChart(chart) || manualPreview.isPending}
-            onClick={() => manualPreview.mutate()}
+            onClick={() => manualPreview.mutate(orderDirection)}
           >
             <Eye size={16} aria-hidden="true" />
             {t('preview')}

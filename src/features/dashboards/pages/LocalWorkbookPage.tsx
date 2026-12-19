@@ -38,6 +38,7 @@ import {
   KEY_WORKBOOK_MART_COLUMNS,
 } from '@/features/kpis/api/query-keys';
 import { EmptyStateIllustration } from '@/shared/components/atoms/EmptyStateIllustration';
+import { LoadingSkeleton } from '@/shared/components/molecules/LoadingSkeleton';
 import { createId } from '@/shared/lib/create-id';
 import { toast } from '@/shared/lib/toast';
 
@@ -82,11 +83,11 @@ export function LocalWorkbookPage({
         ? 'loading-sheet'
         : initialView,
   );
-  const dashboards = useGetWorkbookDashboards();
+  const { data: dashboardsData, isPending: dashboardsPending } = useGetWorkbookDashboards();
   const savedDashboardId = selectedView.startsWith('saved-dashboard:')
     ? Number(selectedView.slice(16))
     : null;
-  const savedDashboard = dashboards.data?.find(({ id }) => id === savedDashboardId);
+  const savedDashboard = dashboardsData?.find(({ id }) => id === savedDashboardId);
   const draft = savedDashboard ? workbook.dashboardDrafts[String(savedDashboard.id)] : undefined;
   const activeDashboardWorkbook: Workbook = draft
     ? { ...workbook, ...draft }
@@ -99,7 +100,7 @@ export function LocalWorkbookPage({
   const sheet = workbook.sheets.find(({ id }) => id === selectedView);
   const { signedIn, catalog } = useWorkbookCatalog({ enabled: Boolean(sheet?.table) });
   const semanticId = sheet?.table.startsWith('semantic:') ? Number(sheet.table.slice(9)) : null;
-  const semanticTables = useGetWorkbookSemanticTables(semanticId, signedIn);
+  const { data: semanticTablesData } = useGetWorkbookSemanticTables(semanticId, signedIn);
   const queryClient = useQueryClient();
   const [chartSaveMessage, setChartSaveMessage] = useState('');
   const [dashboardSaveMessage, setDashboardSaveMessage] = useState('');
@@ -107,14 +108,19 @@ export function LocalWorkbookPage({
   const [chartOpenError, setChartOpenError] = useState('');
   const canSaveChart = isSheetReadyToSave(sheet);
   const saveChart = useSaveWorkbookChart();
-  const removeChart = useDeleteWorkbookChart();
+  const {
+    isPending: removeChartPending,
+    isError: removeChartError,
+    error: removeChartErrorDetails,
+    mutate: removeChart,
+  } = useDeleteWorkbookChart();
   const findTable = (name: string) =>
     (name.startsWith('semantic:')
       ? (() => {
           const id = Number(name.slice(9));
           const tables =
             id === semanticId
-              ? semanticTables.data
+              ? semanticTablesData
               : queryClient.getQueryData<Awaited<ReturnType<typeof getSemanticModelTables>>>([
                   ...KEY_SEMANTIC_MODEL_TABLES,
                   id,
@@ -129,7 +135,7 @@ export function LocalWorkbookPage({
   const view =
     reportSheetId && !sheet
       ? 'loading-sheet'
-      : reportDashboardId && !dashboards.isPending && !savedDashboard
+      : reportDashboardId && !dashboardsPending && !savedDashboard
         ? 'dashboard-not-found'
         : selectedView === 'source' ||
             selectedView === 'semantic' ||
@@ -270,7 +276,9 @@ export function LocalWorkbookPage({
       if (condition && !active.filters.includes(condition)) return active;
       const replacedColumns = new Set(incoming.map(({ column }) => column));
       const filters = [
-        ...active.filters.filter((item) => !replacedColumns.has(item.column)),
+        ...active.filters.filter((item) =>
+          incoming.length > 1 ? !replacedColumns.has(item.column) : item !== condition,
+        ),
         ...incoming,
       ];
       if (filters.length > workbookFilterLimit) return active;
@@ -374,12 +382,12 @@ export function LocalWorkbookPage({
           }}
         />
       )}
-      {savedDashboardId !== null && dashboards.isPending && (
+      {savedDashboardId !== null && dashboardsPending && (
         <p role="status" className="p-6">
           {t('loading')}
         </p>
       )}
-      {savedDashboardId !== null && !dashboards.isPending && !savedDashboard && (
+      {savedDashboardId !== null && !dashboardsPending && !savedDashboard && (
         <div
           className="grid min-h-0 flex-1 content-center justify-items-center gap-3 p-[clamp(1.5rem,5vh,3rem)] text-center text-slate-500 [&_.app-empty-illustration]:w-[min(100%,15rem)] [&_p]:m-0"
           role="alert"
@@ -394,9 +402,10 @@ export function LocalWorkbookPage({
         </p>
       )}
       {reportSheetId && !sheet && !chartOpenError && (
-        <p role="status" className="p-6">
-          {t('loading')}
-        </p>
+        <div className="p-6" aria-busy="true">
+          <span className="sr-only">{t('loading')}</span>
+          <LoadingSkeleton isPending count={3} />
+        </div>
       )}
       {sheet ? (
         <ChartEditorPage
@@ -405,10 +414,10 @@ export function LocalWorkbookPage({
           filterEditor={filterEditor}
           canSave={canSaveChart}
           saving={saveChart.isPending}
-          deleting={removeChart.isPending}
+          deleting={removeChartPending}
           saveMessage={chartSaveMessage}
-          saveMessageIsError={saveChart.isError || removeChart.isError}
-          deleteError={removeChart.isError ? removeChart.error.message : undefined}
+          saveMessageIsError={saveChart.isError || removeChartError}
+          deleteError={removeChartError ? removeChartErrorDetails.message : undefined}
           onBack={() => void navigate({ to: '/$locale/reports/sheet', params: { locale } })}
           onSave={() => {
             setChartSaveMessage('');
@@ -449,7 +458,7 @@ export function LocalWorkbookPage({
           onDelete={(onSuccess) => {
             if (!sheet.savedChartId) return;
             setChartSaveMessage('');
-            removeChart.mutate(
+            removeChart(
               { sheetId: sheet.id, chartId: sheet.savedChartId },
               {
                 onSuccess: () => {

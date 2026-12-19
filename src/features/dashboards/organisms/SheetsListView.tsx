@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'use-intl';
 import { deleteKpiChart, listKpiCharts } from '@/features/kpis/api/kpi-api';
 import { KEY_KPI_CHART, KEY_KPI_CHARTS, KEY_KPI_DASHBOARDS } from '@/features/kpis/api/query-keys';
 import { EmptyStateIllustration } from '@/shared/components/atoms/EmptyStateIllustration';
+import { LoadingSkeleton } from '@/shared/components/molecules/LoadingSkeleton';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
@@ -34,7 +35,6 @@ export function SheetsListView({
   const listing = useTranslations('dashboardListing');
   const overview = useTranslations('overviewHome');
   const analytics = useTranslations('analytics');
-  const kpis = useTranslations('kpis');
   const workbook = useTranslations('localWorkbook');
   const client = useQueryClient();
 
@@ -101,7 +101,7 @@ export function SheetsListView({
           </div>
         </header>
 
-        {charts.isPending && <p role="status">{kpis('loading')}</p>}
+        <LoadingSkeleton isPending={charts.isPending} />
 
         {charts.isError && (
           <div

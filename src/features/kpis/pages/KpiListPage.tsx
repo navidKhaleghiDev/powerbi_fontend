@@ -1,42 +1,40 @@
 import { Link, useParams } from '@tanstack/react-router';
 import { useTranslations } from 'use-intl';
 
-import { getFakeKpis } from '@/features/kpis/lib/fake-kpis';
+import { useGetIndicators } from '@/features/kpis/api/indicator-api';
 import { KpiCard } from '@/features/kpis/molecules/KpiCard';
+import { EmptyStateIllustration } from '@/shared/components/atoms/EmptyStateIllustration';
+import { LoadingSkeleton } from '@/shared/components/molecules/LoadingSkeleton';
 
 export function KpiListPage() {
   const { locale } = useParams({ from: '/$locale' });
-  const listing = useTranslations('kpiListing');
-
-  const kpis = getFakeKpis();
+  const t = useTranslations('kpiListing');
+  const { data, isLoading } = useGetIndicators(0);
 
   return (
-    <section className="min-h-full bg-surface-muted text-text-primary">
+    <section className="min-h-full bg-surface-muted p-6 text-text-primary">
       <header className="mb-8 flex flex-wrap items-center justify-between gap-6">
-        <p className="m-0 text-2xl leading-normal font-semibold">{listing('title')}</p>
-
+        <h1 className="m-0 text-2xl font-semibold">{t('title')}</h1>
         <Link
           to="/$locale/kpi/new"
           params={{ locale }}
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#2647B1] px-5 text-base font-semibold text-button-primary-text-default no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-brand"
+          className="inline-flex min-h-12 items-center rounded-lg bg-[#2647B1] px-5 font-semibold text-white"
         >
-          {listing('addIndicator')}
+          {t('addIndicator')}
         </Link>
       </header>
+      <LoadingSkeleton isPending={isLoading} variant="grid" count={4} />
 
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(576px,1fr))] gap-4">
-        {kpis.map((kpi) => (
-          <KpiCard
-            key={kpi.id}
-            id={kpi.id}
-            title={kpi.title}
-            value={kpi.value}
-            unit={kpi.unit}
-            period={kpi.period}
-            icon={kpi.icon}
-            iconClassName={kpi.iconClassName}
-            iconContainerClassName={kpi.iconContainerClassName}
-          />
+      {data?.results.length === 0 && (
+        <div className="mx-auto my-18 grid w-[min(100%,390px)] justify-items-center gap-2.5 p-7 text-center [&_.app-empty-illustration]:mb-1 [&_.app-empty-illustration]:w-[min(100%,260px)]">
+          <EmptyStateIllustration />
+          <h2 className="m-0 text-lg font-semibold">{t('emptyTitle')}</h2>
+          <p className="m-0 text-sm text-text-secondary">{t('emptyHelp')}</p>
+        </div>
+      )}
+      <div className="grid gap-4 min-[621px]:grid-cols-2">
+        {data?.results.map((indicator) => (
+          <KpiCard key={indicator.id} indicator={indicator} />
         ))}
       </div>
     </section>

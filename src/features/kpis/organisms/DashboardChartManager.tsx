@@ -14,6 +14,7 @@ import {
 import { KEY_KPI_CHART, KEY_KPI_CHARTS } from '@/features/kpis/api/query-keys';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Input } from '@/shared/ui/atoms/input/input';
+import { SearchInput } from '@/shared/ui/atoms/search-input/search-input';
 import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
@@ -89,8 +90,7 @@ export function DashboardChartManager({
         </div>
         <label className="nb-dashboard-library-search">
           <Search size={16} aria-hidden />
-          <input
-            type="search"
+          <SearchInput
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder={local('searchCharts')}

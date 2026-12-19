@@ -1,9 +1,10 @@
 import * as Select from '@radix-ui/react-select';
 import { Check, ChevronDown, ChevronUp } from 'lucide-react';
-import { Children, isValidElement } from 'react';
+import { Children, isValidElement, useId } from 'react';
 import { useLocale } from 'use-intl';
 
 import { cn } from '@/shared/lib/utils';
+import { FieldError } from '@/shared/ui/atoms/field-error/field-error';
 
 import { selectOptionVariants, selectTriggerVariants } from './style';
 
@@ -44,8 +45,16 @@ export function SelectField({
   disabled,
   name,
   required,
+  error,
+  reserveErrorSpace = false,
+  id,
+  'aria-describedby': describedBy,
+  'aria-invalid': invalid,
   ...triggerProps
 }: SelectFieldProps) {
+  const generatedId = useId();
+  const triggerId = id ?? generatedId;
+  const errorId = `${triggerId}-error`;
   const dir = useLocale() === 'fa' ? 'rtl' : 'ltr';
   const options = Children.toArray(children);
   const emptyOption = options.find(
@@ -55,7 +64,7 @@ export function SelectField({
       option.props.value === '',
   );
 
-  return (
+  const control = (
     <Select.Root
       value={value === '' ? '' : `option:${value}`}
       onValueChange={(selection) => onValueChange(selection.slice('option:'.length))}
@@ -66,6 +75,9 @@ export function SelectField({
       {name && <input type="hidden" name={name} value={value} disabled={disabled} />}
       <Select.Trigger
         data-slot="select-trigger"
+        id={triggerId}
+        aria-invalid={error ? true : invalid}
+        aria-describedby={error ? [describedBy, errorId].filter(Boolean).join(' ') : describedBy}
         aria-required={required}
         className={cn(selectTriggerVariants(), className)}
         {...triggerProps}
@@ -98,5 +110,14 @@ export function SelectField({
         </Select.Content>
       </Select.Portal>
     </Select.Root>
+  );
+
+  if (!error && !reserveErrorSpace) return control;
+
+  return (
+    <div className="grid min-w-0 gap-2">
+      {control}
+      <FieldError id={errorId}>{error}</FieldError>
+    </div>
   );
 }

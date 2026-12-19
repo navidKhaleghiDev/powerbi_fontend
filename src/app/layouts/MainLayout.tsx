@@ -1,44 +1,36 @@
-import { useLocation } from '@tanstack/react-router';
+import { useMatches } from '@tanstack/react-router';
 
 import { Navbar } from './Navbar';
 import { Sidebar } from './Sidebar';
 
-import type { ReactNode } from 'react';
-
-const FULLSCREEN_ROUTES = [
-  '/login',
-  '/kpi/new',
-  '/dashboard/builder',
-  '/datasource/semantic-layer',
-  '/datasource/mart',
-  '/reports/dashboard/new',
-  '/reports/sheet/new',
-] as const;
-
-function isFullscreenRoute(pathname: string): boolean {
-  const routePath = pathname.replace(/^\/(?:en|fa)(?=\/|$)/, '') || '/';
-
-  return FULLSCREEN_ROUTES.some(
-    (route) => routePath === route || routePath.startsWith(`${route}/`),
-  );
-}
-
 interface Props {
-  children: ReactNode;
+  children: React.ReactNode;
 }
 
 export function MainLayout({ children }: Props) {
-  const pathname = useLocation({
-    select: (location) => location.pathname,
-  });
+  const matches = useMatches();
 
-  const fullscreen = isFullscreenRoute(pathname);
+  const fullscreen = matches.some((match) =>
+    [
+      '/$locale/login',
+      '/$locale/kpi/new',
+      '/$locale/dashboard/builder',
+      '/$locale/datasource/semantic-layer',
+      '/$locale/datasource/mart',
+      '/$locale/reports/dashboard/new',
+      '/$locale/reports/sheet/$sheetId',
+      '/$locale/reports/dashboard/$dashboardId',
+      '/$locale/reports/sheet/new',
+    ].includes(match.routeId),
+  );
 
   return (
     <div className="flex h-dvh w-full overflow-hidden">
       {!fullscreen && <Sidebar />}
+
       <div className="flex min-w-0 flex-1 flex-col">
         {!fullscreen && <Navbar />}
+
         <main
           id="workspace-content"
           tabIndex={-1}

@@ -4,3 +4,6 @@ export const KEY_KPI_SHEETS = ['kpi-sheets'] as const;
 export const KEY_KPI_CHART = ['kpi-chart'] as const;
 export const KEY_SEMANTIC_MODEL_TABLES = ['semantic-model-tables'] as const;
 export const KEY_WORKBOOK_MART_COLUMNS = ['workbook-mart-columns'] as const;
+export const KEY_WORKBOOK_MARTS = ['workbook-marts'] as const;
+export const KEY_SEMANTIC_MODELS = ['semantic-models'] as const;
+export const KEY_INDICATOR_DATES = ['indicator-dates'] as const;

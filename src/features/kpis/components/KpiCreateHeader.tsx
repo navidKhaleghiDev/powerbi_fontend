@@ -1,21 +1,31 @@
-import { useTranslations } from 'use-intl';
+import { Link, useParams } from '@tanstack/react-router';
+import { ChevronLeft } from 'lucide-react';
+import { useLocale, useTranslations } from 'use-intl';
 
 interface Props {
-  description: string;
+  title: string;
 }
 
-export function KpiCreateHeader({ description }: Props) {
+export function KpiCreateHeader({ title }: Props) {
+  const { locale } = useParams({ from: '/$locale' });
+  const language = useLocale();
   const t = useTranslations('kpiCreate');
 
   return (
-    <header className="mb-5">
-      <div dir="rtl" className="text-left">
-        <h1 className="m-0 text-[24px]! leading-[1.4] font-semibold text-[var(--text-primary)]">
-          {t('createTitle')}
-        </h1>
-        <p className="m-1 mt-1 max-w-3xl text-sm leading-6 text-[var(--text-tertiary)]">
-          {description}
-        </p>
+    <header
+      dir={language === 'fa' ? 'rtl' : 'ltr'}
+      className="flex min-h-16 shrink-0 items-center border-b border-border-subtle bg-surface-info-subtle px-5 sm:px-7"
+    >
+      <div className="flex items-center gap-3">
+        <Link
+          to="/$locale/kpi"
+          params={{ locale }}
+          aria-label={t('backToIndicators')}
+          className="grid size-8 place-items-center rounded-md text-icon-secondary transition-colors hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-brand"
+        >
+          <ChevronLeft size={18} aria-hidden="true" />
+        </Link>
+        <h1 className="m-0 text-lg font-semibold text-text-primary">{title}</h1>
       </div>
     </header>
   );

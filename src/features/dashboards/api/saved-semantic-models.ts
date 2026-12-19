@@ -1,3 +1,5 @@
+import { useQuery } from '@tanstack/react-query';
+
 import {
   normalizeKpiDimensions,
   toKpiQueryPayload,
@@ -7,6 +9,7 @@ import {
   type KpiResult,
   type KpiTable,
 } from '@/features/kpis/api/kpi-api';
+import { KEY_SEMANTIC_MODELS } from '@/features/kpis/api/query-keys';
 import {
   API_KPIS_SEMANTIC_MODELS_ID_AVAILABLE_TABLES,
   API_KPIS_SEMANTIC_MODELS_ID_QUERY,
@@ -27,6 +30,14 @@ export const createSemanticModel = (payload: {
 
 export const listSemanticModels = (signal?: AbortSignal): Promise<SavedSemanticModel[]> =>
   http.get<SavedSemanticModel[]>(API_KPIS_SEMANTIC_MODELS_LIST, { signal });
+
+export function useGetSemanticModels(enabled: boolean) {
+  return useQuery({
+    queryKey: KEY_SEMANTIC_MODELS,
+    queryFn: ({ signal }) => listSemanticModels(signal),
+    enabled,
+  });
+}
 
 export const getSemanticModelTables = async (
   id: number,
@@ -85,6 +96,7 @@ export const querySemanticModel = async (
         column: semanticFieldName(filter.column, 0),
       })),
       limit: query.limit ?? 100,
+      ...(query.order_direction ? { order_direction: query.order_direction } : {}),
     },
     { signal },
   );

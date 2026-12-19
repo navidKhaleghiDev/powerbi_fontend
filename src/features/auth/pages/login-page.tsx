@@ -43,19 +43,22 @@ export function LoginPage() {
   };
 
   return (
-    <main className="flex min-h-svh items-center justify-center px-4 py-8">
+    <main
+      dir={locale === 'fa' ? 'rtl' : 'ltr'}
+      className="login-page flex min-h-svh items-center justify-center bg-[#f7f9fc] px-4 py-8 text-[#172033]"
+    >
       <div className="w-full text-center">
         <Typography
           as="h1"
           variant={null}
           id="login-title"
           // we should have fix this when we added the custom desgin system that we have in action
-          className="mb-8 text-[clamp(34px,5.5vw,52px)]! leading-[1.3]! font-bold! tracking-[-0.03em]! text-white"
+          className="mb-8 text-[clamp(34px,5.5vw,52px)]! leading-[1.3]! font-bold! tracking-[-0.03em]! text-[#172033]!"
         >
           {t('welcome')}
         </Typography>
         <form
-          className="mx-auto grid w-full max-w-100 gap-5"
+          className="mx-auto grid w-full max-w-100 gap-5 text-right"
           aria-busy={isPending}
           noValidate
           onSubmit={handleSubmit(onSubmit)}
@@ -70,6 +73,7 @@ export function LoginPage() {
             disabled={isPending}
             spellCheck={false}
             autoCapitalize="none"
+            className="border-[#d1d9e6]! bg-white! text-[#172033]! scheme-light placeholder:text-[#8b98aa]! focus-visible:border-[#3156bf]! focus-visible:ring-[#3156bf]/18!"
           />
 
           <ControlledPasswordInput
@@ -83,6 +87,7 @@ export function LoginPage() {
             disabled={isPending}
             showPasswordLabel={t('showPassword')}
             hidePasswordLabel={t('hidePassword')}
+            className="border-[#d1d9e6]! bg-white! text-[#172033]! scheme-light placeholder:text-[#8b98aa]! focus-visible:border-[#3156bf]! focus-visible:ring-[#3156bf]/18!"
           />
           <Button type="submit" disabled={isPending}>
             {isPending && (

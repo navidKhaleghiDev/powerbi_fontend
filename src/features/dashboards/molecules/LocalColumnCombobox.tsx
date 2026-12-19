@@ -3,6 +3,7 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useOutsideClick } from '@/shared/hooks/useOutsideClick';
+import { Input } from '@/shared/ui/atoms/input/input';
 
 type Props = {
   value: string;
@@ -113,7 +114,7 @@ export function LocalColumnCombobox({
         ref={controlRef}
         className="flex min-h-[1.9rem] rounded-[0.25rem] border border-[#b9c3d0] bg-white"
       >
-        <input
+        <Input
           className="min-h-[1.8rem] min-w-0 flex-1 border-0 text-start [direction:ltr] rtl:text-right rtl:[direction:rtl] [.nb-mart-config_&]:border-0!"
           role="combobox"
           aria-label={label}

@@ -186,7 +186,7 @@ export function DashboardOverview({
   const analytics = useTranslations('analytics');
   const datasets = useTranslations('datasetsLanding');
   const locale = useLocale();
-  const profile = useGetUserProfile();
+  const { data: profile } = useGetUserProfile();
   const client = useQueryClient();
   const navigate = useNavigate();
   const [deleting, setDeleting] = useState<{ id: number; title: string } | null>(null);
@@ -204,7 +204,7 @@ export function DashboardOverview({
     meta: { errorPresentation: 'inline' },
   });
   const listing = useTranslations('dashboardListing');
-  const displayName = profile.data?.first_name?.trim() || profile.data?.username?.trim();
+  const displayName = profile?.first_name?.trim() || profile?.username?.trim();
   const formattedDate = new Intl.DateTimeFormat(locale === 'fa' ? 'fa-IR' : 'en-CA', {
     dateStyle: 'long',
   }).format(new Date());

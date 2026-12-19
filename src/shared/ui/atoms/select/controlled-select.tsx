@@ -12,12 +12,13 @@ export function ControlledSelect<T extends FieldValues>({
 }: ControlledSelectProps<T>) {
   const {
     field: { name: fieldName, ref, value: fieldValue, onBlur, onChange },
-    fieldState: { invalid },
+    fieldState: { invalid, error },
   } = useController({ control, name });
 
   return (
     <SelectField
       {...props}
+      error={props.error ?? error?.message}
       name={fieldName}
       ref={ref}
       value={fieldValue ?? ''}

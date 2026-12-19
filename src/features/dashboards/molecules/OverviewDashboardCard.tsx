@@ -86,7 +86,12 @@ export function OverviewDashboardCard({ dashboard }: OverviewDashboardCardProps)
   const locale = useLocale();
   const navigate = useNavigate();
 
-  const remove = useDeleteDashboard();
+  const {
+    isPending: removePending,
+    isError: removeError,
+    error: removeErrorDetails,
+    mutate: removeDashboard,
+  } = useDeleteDashboard();
 
   return (
     <>
@@ -99,7 +104,7 @@ export function OverviewDashboardCard({ dashboard }: OverviewDashboardCardProps)
         })}
         openLabel={t('kpis.openDashboard')}
         deleteLabel={t('overviewHome.deleteCard')}
-        deleteDisabled={remove.isPending}
+        deleteDisabled={removePending}
         onOpen={() =>
           void navigate({
             to: '/$locale/reports/dashboard/$dashboardId',
@@ -136,7 +141,7 @@ export function OverviewDashboardCard({ dashboard }: OverviewDashboardCardProps)
           })}
         </p>
 
-        {remove.isError && <p role="alert">{remove.error.message}</p>}
+        {removeError && <p role="alert">{removeErrorDetails.message}</p>}
 
         <footer className="mt-6 flex justify-end gap-2.5">
           <Button type="button" variant="outline" onClick={() => setDeleteOpen(false)}>
@@ -145,9 +150,9 @@ export function OverviewDashboardCard({ dashboard }: OverviewDashboardCardProps)
 
           <Button
             type="button"
-            disabled={remove.isPending}
+            disabled={removePending}
             onClick={() =>
-              remove.mutate(dashboard.id, {
+              removeDashboard(dashboard.id, {
                 onSuccess: () => setDeleteOpen(false),
               })
             }
