@@ -6,8 +6,10 @@
 - Saved-chart filter selections and ordering must be sent together when both are active.
 - The sort control is shown for bar, line, and area charts, including horizontal bars and spline lines. It is hidden for other visual types.
 - Line and area charts support multiple dimensions: the first dimension forms the category axis and each combination of subsequent dimensions forms a separate series. Missing category and series combinations remain gaps.
+- Bar, line, spline, and area charts show a zero baseline when values are negative; their value axis includes zero even when every value is negative. Negative bars, line segments, points, and area fills use the danger color. Percentage-stacked bars retain their existing nonnegative-value requirement.
 
 # Chart shelf placement
 
 - Chart creation and updates include the row and column shelf field names and the transpose setting in the existing chart `info` metadata. Dimension, measure, aggregation, and filter query fields retain their existing meaning.
 - Saved charts restore the transpose setting from metadata. Charts saved before this setting existed retain the default orientation.
+- Appearance settings for grid lines, line styles, and point shapes are saved in chart metadata and restored when reopening a chart. Older charts use the existing default appearance.

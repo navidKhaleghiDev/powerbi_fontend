@@ -24,6 +24,9 @@ import {
   barChartVariants,
   chartPickerTypes,
   circularChartVariants,
+  chartGridStyles,
+  chartLineStyles,
+  chartMarkerShapes,
   type Chart,
   type Sheet,
   type WorkbookFilter,
@@ -289,6 +292,22 @@ export function WorkbookSheetSettings({
                 <span>{t('showGrid')}</span>
               </label>
             )}
+            {supportsAxes && sheet.showGrid && (
+              <label className={settingLabelClassName}>
+                {t('gridStyle')}
+                <SelectField
+                  value={sheet.gridStyle}
+                  onValueChange={(value) => {
+                    const gridStyle = chartGridStyles.find((style) => style === value);
+                    if (gridStyle) onEdit({ gridStyle });
+                  }}
+                >
+                  <SelectOption value="Solid">{t('strokeSolid')}</SelectOption>
+                  <SelectOption value="ShortDash">{t('strokeDashed')}</SelectOption>
+                  <SelectOption value="ShortDot">{t('strokeDotted')}</SelectOption>
+                </SelectField>
+              </label>
+            )}
             <label className={settingCheckClassName}>
               <Checkbox
                 className={checkboxClassName}
@@ -319,7 +338,7 @@ export function WorkbookSheetSettings({
             )}
             {supportsAxes && (
               <>
-                {(isLineOrAreaChart || (isBarChart && sheet.barChartVariant !== 'standard')) && (
+                {(isLineOrAreaChart || isBarChart) && (
                   <label className={settingCheckClassName}>
                     <Checkbox
                       className={checkboxClassName}
@@ -366,6 +385,35 @@ export function WorkbookSheetSettings({
             )}
             {isLineOrAreaChart && (
               <>
+                <label className={settingLabelClassName}>
+                  {t('lineStyle')}
+                  <SelectField
+                    value={sheet.lineStyle}
+                    onValueChange={(value) => {
+                      const lineStyle = chartLineStyles.find((style) => style === value);
+                      if (lineStyle) onEdit({ lineStyle });
+                    }}
+                  >
+                    <SelectOption value="Solid">{t('strokeSolid')}</SelectOption>
+                    <SelectOption value="ShortDash">{t('strokeDashed')}</SelectOption>
+                    <SelectOption value="ShortDot">{t('strokeDotted')}</SelectOption>
+                  </SelectField>
+                </label>
+                <label className={settingLabelClassName}>
+                  {t('markerShape')}
+                  <SelectField
+                    value={sheet.markerShape}
+                    onValueChange={(value) => {
+                      const markerShape = chartMarkerShapes.find((shape) => shape === value);
+                      if (markerShape) onEdit({ markerShape });
+                    }}
+                  >
+                    <SelectOption value="circle">{t('markerCircle')}</SelectOption>
+                    <SelectOption value="square">{t('markerSquare')}</SelectOption>
+                    <SelectOption value="diamond">{t('markerDiamond')}</SelectOption>
+                    <SelectOption value="triangle">{t('markerTriangle')}</SelectOption>
+                  </SelectField>
+                </label>
                 <label className={settingCheckClassName}>
                   <Checkbox
                     className={checkboxClassName}

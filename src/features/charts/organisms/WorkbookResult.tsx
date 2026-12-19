@@ -655,6 +655,7 @@ export function WorkbookResult({
       : undefined;
   const missingStackDimensions = isStackedBar && selectedDimensions.length < 2;
   const invalidPercentValues = isPercentBar && rows.some(({ value }) => value < 0);
+  const showZeroBaseline = ['bar', 'line', 'spline', 'area'].includes(chart) && minValue < 0;
   const categories =
     stackedBar?.categories ?? groupedLine?.categories ?? chartRows.map(({ label }) => label);
   const selectedMaxBar = chartRows[maxIndex];
@@ -662,12 +663,16 @@ export function WorkbookResult({
     sheet.xAxisTitle.trim() || selectedDimensions.map(({ column }) => column).join(' / ');
   const measureTitle = sheet.yAxisTitle.trim() || valueLabel;
   const styles = getComputedStyle(document.body);
+  const negativeColor = styles.getPropertyValue('--action-danger-default').trim() || '#ef4444';
   const muted = '#334155';
   const border = dashboard
     ? '#dce5f1'
     : styles.getPropertyValue('--chart-border').trim() || '#e2e8f0';
   const surface = dashboard ? '#fff' : styles.getPropertyValue('--chart-surface').trim() || '#fff';
   const grid = '#e2e8f0';
+  const zeroBaseline: Highcharts.YAxisPlotLinesOptions[] = showZeroBaseline
+    ? [{ value: 0, color: muted, width: 1.5, zIndex: 3 }]
+    : [];
   const horizontal = sheet.transposed;
   const lineValueDataLabels: Highcharts.DataLabelsOptions = {
     enabled: sheet.showValues,
@@ -813,7 +818,7 @@ export function WorkbookResult({
       tickLength: 0,
       gridLineWidth: ['line', 'area'].includes(chart) && sheet.showGrid ? 1 : 0,
       gridLineColor: grid,
-      gridLineDashStyle: 'ShortDash',
+      gridLineDashStyle: sheet.gridStyle,
       crosshair: ['line', 'area'].includes(chart)
         ? {
             color: withOpacity(color, 0.72),
@@ -865,7 +870,10 @@ export function WorkbookResult({
           ? 100
           : chart === 'bar' && !isStackedBar && maxValue > 0
             ? barAxisMax
-            : undefined,
+            : showZeroBaseline && maxValue <= 0
+              ? 0
+              : undefined,
+      plotLines: zeroBaseline,
       tickInterval: isPercentBar ? 20 : undefined,
       title: {
         text:
@@ -880,7 +888,7 @@ export function WorkbookResult({
       gridLineInterpolation: chart === 'radar' ? 'polygon' : 'circle',
       gridLineWidth: sheet.showGrid ? 1 : 0,
       gridLineColor: grid,
-      gridLineDashStyle: 'ShortDash',
+      gridLineDashStyle: sheet.gridStyle,
       crosshair: ['line', 'area'].includes(chart)
         ? {
             color: withOpacity(color, 0.42),
@@ -968,7 +976,7 @@ export function WorkbookResult({
         stacking: isStackedBar ? (isPercentBar ? 'percent' : 'normal') : undefined,
         color,
         borderWidth: 0,
-        borderRadius: { radius: Math.max(8, sheet.barRadius), where: 'all' },
+        borderRadius: { radius: sheet.barRadius, where: 'all' },
         maxPointWidth: dashboard
           ? Math.max(
               12,
@@ -983,7 +991,7 @@ export function WorkbookResult({
         stacking: isStackedBar ? (isPercentBar ? 'percent' : 'normal') : undefined,
         color,
         borderWidth: 0,
-        borderRadius: { radius: Math.max(8, sheet.barRadius), where: 'all' },
+        borderRadius: { radius: sheet.barRadius, where: 'all' },
         maxPointWidth: dashboard
           ? Math.max(
               12,
@@ -997,11 +1005,11 @@ export function WorkbookResult({
       line: {
         color,
         lineWidth: sheet.lineWidth,
+        dashStyle: sheet.lineStyle,
         marker: {
           enabled: sheet.pointRadius > 0,
           radius: sheet.pointRadius,
-          symbol: 'circle',
-          fillColor: color,
+          symbol: sheet.markerShape,
           lineColor: surface,
           lineWidth: 2,
           states: { hover: { radius: sheet.pointRadius + 2 } },
@@ -1011,12 +1019,12 @@ export function WorkbookResult({
         color,
         lineColor: color,
         lineWidth: sheet.lineWidth,
+        dashStyle: sheet.lineStyle,
         fillColor: withOpacity(color, chart === 'radar' ? 0.2 : 0.22),
         marker: {
           enabled: sheet.pointRadius > 0,
           radius: sheet.pointRadius,
-          symbol: 'circle',
-          fillColor: color,
+          symbol: sheet.markerShape,
           lineColor: surface,
           lineWidth: 2,
         },
@@ -1026,6 +1034,7 @@ export function WorkbookResult({
         color,
         lineColor: color,
         lineWidth: sheet.lineWidth,
+        dashStyle: sheet.lineStyle,
         fillColor: {
           linearGradient: { x1: 0, y1: 0, x2: 0, y2: 1 },
           stops: [
@@ -1036,8 +1045,7 @@ export function WorkbookResult({
         marker: {
           enabled: sheet.pointRadius > 0,
           radius: sheet.pointRadius,
-          symbol: 'circle',
-          fillColor: color,
+          symbol: sheet.markerShape,
           lineColor: surface,
           lineWidth: 2,
           states: { hover: { radius: Math.max(6, sheet.pointRadius + 3) } },
@@ -1121,9 +1129,13 @@ export function WorkbookResult({
               type: chart === 'area' ? ('areaspline' as const) : ('line' as const),
               name: item.name,
               color: seriesColor,
-              lineColor: seriesColor,
-              ...(chart === 'area' ? { fillColor: withOpacity(seriesColor, 0.22) } : {}),
-              marker: { fillColor: seriesColor },
+              negativeColor,
+              ...(chart === 'area'
+                ? {
+                    fillColor: withOpacity(seriesColor, 0.22),
+                    negativeFillColor: withOpacity(negativeColor, 0.22),
+                  }
+                : {}),
               data: item.data,
               dataLabels: lineValueDataLabels,
             };
@@ -1133,6 +1145,7 @@ export function WorkbookResult({
               type: seriesType as 'bar' | 'column',
               name: item.name,
               color: categoryColors[index % categoryColors.length],
+              negativeColor,
               data: item.data,
               borderRadius: { radius: sheet.barRadius, where: 'end' as const },
             }))
@@ -1148,7 +1161,7 @@ export function WorkbookResult({
                         enableMouseTracking: false,
                         showInLegend: false,
                         borderWidth: 0,
-                        borderRadius: { radius: Math.max(8, sheet.barRadius), where: 'all' },
+                        borderRadius: { radius: sheet.barRadius, where: 'all' },
                         dataLabels: { enabled: false },
                         data: barTrackData,
                       },
@@ -1162,9 +1175,11 @@ export function WorkbookResult({
                   enableMouseTracking: true,
                   grouping: false,
                   borderWidth: 0,
-                  borderRadius: { radius: Math.max(8, sheet.barRadius), where: 'all' },
+                  borderRadius: { radius: sheet.barRadius, where: 'all' },
                   dataLabels: { enabled: sheet.showValues },
-                  data: barValueData,
+                  data: barValueData.map((point) =>
+                    point.y < 0 ? { ...point, color: negativeColor } : point,
+                  ),
                 },
                 ...(sheet.showMaxIndicator && selectedMaxBar
                   ? [
@@ -1219,6 +1234,7 @@ export function WorkbookResult({
                     type: seriesType,
                     name: valueLabel,
                     color,
+                    ...(['line', 'spline'].includes(chart) ? { negativeColor } : {}),
                     ...(['line', 'area'].includes(chart)
                       ? { dataLabels: lineValueDataLabels }
                       : {}),
@@ -1295,6 +1311,7 @@ export function WorkbookResult({
     options.yAxis = {
       ...(options.yAxis as Highcharts.YAxisOptions),
       plotLines: [
+        ...zeroBaseline,
         ...(sheet.showMaxIndicator && Number.isFinite(maxValue)
           ? [
               {
@@ -1323,10 +1340,13 @@ export function WorkbookResult({
   if (chart === 'bar' && !isStackedBar) {
     options.yAxis = {
       ...(options.yAxis as Highcharts.YAxisOptions),
-      plotLines: buildBarReferenceLines(
-        sheet,
-        sheet.showMaxIndicator ? selectedMaxBar?.value : undefined,
-      ),
+      plotLines: [
+        ...zeroBaseline,
+        ...buildBarReferenceLines(
+          sheet,
+          sheet.showMaxIndicator ? selectedMaxBar?.value : undefined,
+        ),
+      ],
     };
   }
   if (chart === 'area' && options.plotOptions?.series && !groupedLine) {
@@ -1336,8 +1356,10 @@ export function WorkbookResult({
         type: 'areaspline',
         name: valueLabel,
         color,
-        lineColor: color,
+        negativeColor,
+        negativeFillColor: withOpacity(negativeColor, 0.22),
         lineWidth: sheet.lineWidth,
+        dashStyle: sheet.lineStyle,
         fillColor: {
           linearGradient: { x1: 0, y1: 0, x2: 0, y2: 1 },
           stops: [
@@ -1348,8 +1370,7 @@ export function WorkbookResult({
         marker: {
           enabled: sheet.pointRadius > 0,
           radius: sheet.pointRadius,
-          symbol: 'circle',
-          fillColor: color,
+          symbol: sheet.markerShape,
           lineColor: surface,
           lineWidth: 2,
           states: { hover: { radius: Math.max(6, sheet.pointRadius + 3) } },

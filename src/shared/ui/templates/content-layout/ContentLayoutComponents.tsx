@@ -57,14 +57,14 @@ export function ContentLayoutRoot<T>({
   }
 
   if (isNotFound) {
-    throw notFound();
+    throw Object.assign(new Error('Content not found'), notFound());
   }
 
   let content: ReactNode;
 
   if (typeof children === 'function') {
     if (data == null) {
-      throw notFound();
+      throw Object.assign(new Error('Content not found'), notFound());
     }
 
     content = children(data);
@@ -196,15 +196,3 @@ export function PreviewItem({ children, title, className = '', ...rest }: Previe
     </section>
   );
 }
-
-export const MainContent = Object.assign(MainContentRoot, {
-  Header: ContentHeader,
-  Body: ContentBody,
-});
-
-export const ContentLayout = Object.assign(ContentLayoutRoot, {
-  Stepper,
-  MainContent,
-  PreviewSidebar,
-  PreviewItem,
-});

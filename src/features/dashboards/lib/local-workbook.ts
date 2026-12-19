@@ -40,6 +40,9 @@ export const barChartVariants = ['standard', 'stacked', 'percent'] as const;
 export type BarChartVariant = (typeof barChartVariants)[number];
 export const circularChartVariants = ['standard', 'semicircle', 'multiRing'] as const;
 export type CircularChartVariant = (typeof circularChartVariants)[number];
+export const chartLineStyles = ['Solid', 'ShortDash', 'ShortDot'] as const;
+export const chartMarkerShapes = ['circle', 'square', 'diamond', 'triangle'] as const;
+export const chartGridStyles = ['Solid', 'ShortDash', 'ShortDot'] as const;
 export const chartPickerTypes = [
   'automatic',
   'bar',
@@ -112,6 +115,9 @@ export interface Sheet {
   lineTension: number;
   pointRadius: number;
   lineWidth: number;
+  lineStyle: (typeof chartLineStyles)[number];
+  markerShape: (typeof chartMarkerShapes)[number];
+  gridStyle: (typeof chartGridStyles)[number];
   barChartVariant: BarChartVariant;
   barRadius: number;
   barMinLine: string;
@@ -169,6 +175,9 @@ export const blankSheet = (id: string, name: string): Sheet => ({
   lineTension: 0,
   pointRadius: 3,
   lineWidth: 2,
+  lineStyle: 'Solid',
+  markerShape: 'circle',
+  gridStyle: 'ShortDash',
   barChartVariant: 'standard',
   barRadius: 14,
   barMinLine: '',

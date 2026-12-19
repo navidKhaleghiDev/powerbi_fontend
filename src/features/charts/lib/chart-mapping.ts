@@ -3,6 +3,9 @@ import {
   barChartVariants,
   circularChartVariants,
   chartTypes,
+  chartGridStyles,
+  chartLineStyles,
+  chartMarkerShapes,
   isDateColumn,
   workbookFilterOperators,
   type Sheet,
@@ -98,6 +101,9 @@ export const toKpiChartCreate = (
       line_tension: sheet.lineTension,
       point_radius: sheet.pointRadius,
       line_width: sheet.lineWidth,
+      line_style: sheet.lineStyle,
+      marker_shape: sheet.markerShape,
+      grid_style: sheet.gridStyle,
     },
   };
 };
@@ -198,5 +204,8 @@ export const toChartSheet = (chart: KpiChart, id: string): Sheet => {
     lineTension: numberSetting('line_tension', 0, 0, 0.5),
     pointRadius: numberSetting('point_radius', 3, 0, 12),
     lineWidth: numberSetting('line_width', 2, 1, 5),
+    lineStyle: chartLineStyles.find((style) => style === info.line_style) ?? 'Solid',
+    markerShape: chartMarkerShapes.find((shape) => shape === info.marker_shape) ?? 'circle',
+    gridStyle: chartGridStyles.find((style) => style === info.grid_style) ?? 'ShortDash',
   };
 };
