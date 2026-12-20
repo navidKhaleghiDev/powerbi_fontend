@@ -1673,6 +1673,7 @@
     "filterTitle": "Filter title",
     "filterColumn": "Shared column",
     "saveFilter": "Create filter",
+    "filterSharedNotice": "Creating a filter saves it to all charts in this dashboard, including where they are used in other dashboards.",
     "fromDate": "From date",
     "toDate": "To date",
     "emptyValue": "Empty",

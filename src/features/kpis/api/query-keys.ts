@@ -1,4 +1,5 @@
 export const KEY_KPI_DASHBOARDS = ['kpi-dashboards'] as const;
+export const KEY_KPI_DASHBOARD = ['kpi-dashboard'] as const;
 export const KEY_KPI_CHARTS = ['kpi-charts'] as const;
 export const KEY_KPI_SHEETS = ['kpi-sheets'] as const;
 export const KEY_KPI_CHART = ['kpi-chart'] as const;

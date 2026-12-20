@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 
 import {
   API_KPIS_AVAILABLE_TABLES,
@@ -370,6 +370,9 @@ export const createKpiChartFilter = (input: {
   column: string;
 }): Promise<KpiChartFilter> =>
   http.post<KpiChartFilter>(API_KPIS_CHARTS_CREATE_CHART_FILTER, input);
+export function usePostKpiChartFilter() {
+  return useMutation({ mutationFn: createKpiChartFilter });
+}
 export const querySavedKpiChart = async (
   id: number,
   _limit?: number,

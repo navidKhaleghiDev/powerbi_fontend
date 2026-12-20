@@ -19,6 +19,7 @@ import { invalidateQueries } from '@/app/query-client';
 import { toChartSheet } from '@/features/charts/lib/chart-mapping';
 import { WorkbookResult } from '@/features/charts/organisms/WorkbookResult';
 import { KEY_DASHBOARDS } from '@/features/dashboards/api/dashboard-api';
+import { DashboardFilterForm } from '@/features/dashboards/components/DashboardFilterForm';
 import { defaultWorkbook } from '@/features/dashboards/lib/local-workbook';
 import { readWorkbook, saveWorkbook } from '@/features/dashboards/lib/workbook-storage';
 import {
@@ -60,6 +61,7 @@ import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
   const local = useTranslations('localWorkbook');
   const kpi = useTranslations('kpis');
+  const management = useTranslations('chartManagement');
   const builder = useTranslations('dashboardBuilder');
   const locale = useLocale();
   const navigate = useNavigate();
@@ -74,6 +76,7 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
   const [managedDashboardIds, setManagedDashboardIds] = useState<number[]>([]);
   const [hydratedDashboardId, setHydratedDashboardId] = useState<number | null>(null);
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
+  const [creatingFilter, setCreatingFilter] = useState(false);
   const [drawerView, setDrawerView] = useState<'filters' | 'widget'>('filters');
   const [activeWidgetId, setActiveWidgetId] = useState<number | null>(null);
   const [filterSelections, setFilterSelections] = useState<KpiChartFilterSelection[]>([]);
@@ -388,6 +391,7 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
   };
 
   const openFilterDrawer = () => {
+    setCreatingFilter(false);
     setDraftFilterSelections(filterSelections);
     setDraftWidgetEdits(widgetEdits);
     setDrawerView('filters');
@@ -502,6 +506,22 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
                 <Funnel size={16} aria-hidden />
               </Button>
             </div>
+
+            {drawerCharts.some((chart) => (chart.chart_filters ?? []).length > 0) && (
+              <section
+                aria-label={builder('filters')}
+                className="grid max-h-48 flex-none gap-2 overflow-y-auto rounded-md border border-border-subtle bg-surface-subtle p-3"
+              >
+                <h2 className="m-0 text-sm font-medium text-text-secondary">
+                  {builder('filters')}
+                </h2>
+                <DashboardFilterControls
+                  charts={drawerCharts}
+                  selections={filterSelections}
+                  onChange={setFilterSelections}
+                />
+              </section>
+            )}
 
             {isEditing && dashboard.isPending && <p role="status">{kpi('loading')}</p>}
             {isEditing && dashboardIndicators.isError && (
@@ -974,23 +994,21 @@ export function CreateDashboardPage({ dashboardId }: { dashboardId?: number }) {
                   ) : (
                     <p>{builder('filtersEmpty')}</p>
                   )}
-                </section>
-                <section className="grid gap-3 [&>h3]:m-0 [&>h3]:border-b [&>h3]:border-[#e5e7eb] [&>h3]:pb-2 [&>h3]:text-sm [&>h3]:font-medium [&>h3]:text-[#374151] [&>p]:m-0 [&>p]:text-[13px] [&>p]:text-[#64748b]">
-                  <h3>{builder('dashboardWidgets')}</h3>
-                  <ul className="m-0 grid list-none gap-2 p-0 [&_button]:flex [&_button]:min-h-12 [&_button]:w-full [&_button]:cursor-pointer [&_button]:items-center [&_button]:justify-between [&_button]:gap-3 [&_button]:rounded-md [&_button]:border [&_button]:border-[#e5e7eb] [&_button]:bg-white [&_button]:px-3 [&_button]:py-2 [&_button]:text-start [&_button]:text-[13px] [&_button]:text-[#111827] [&_button:hover]:border-[#93c5fd] [&_button:hover]:bg-[#f8fbff]">
-                    {selectedIds.map((id, index) => {
-                      const chart = selectedCharts[index]?.data?.chart;
-                      const name = widgetEdits[id]?.title ?? chart?.title ?? kpi('loading');
-                      return (
-                        <li key={id}>
-                          <button type="button" onClick={() => openWidgetEditor(id)}>
-                            <span>{name}</span>
-                            <Pencil size={16} aria-hidden />
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
+                  {creatingFilter ? (
+                    <DashboardFilterForm
+                      chartIds={selectedIds}
+                      onComplete={() => setCreatingFilter(false)}
+                    />
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={!selectedIds.length}
+                      onClick={() => setCreatingFilter(true)}
+                    >
+                      {management('createFilter')}
+                    </Button>
+                  )}
                 </section>
               </>
             ) : activeWidgetChart && activeWidgetEdit ? (
