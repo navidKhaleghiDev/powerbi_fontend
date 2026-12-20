@@ -73,15 +73,11 @@ vec2 corner(int n){
   return vec2((n==1||n==2||n==4)?1.:0.,(n==2||n==4||n==5)?1.:0.);
 }
 `;
-const screenVS =
-  common +
-  `
+const screenVS = `${common}
 void main(){
   gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,.945,1.);
 }`;
-const skyFS =
-  common +
-  `
+const skyFS = `${common}
 out vec4 color;
 float noise(vec2 p) {
   vec3 q=fract(p.xyx*vec3(.1031,.103,.0973));
@@ -123,9 +119,7 @@ void main() {
   col+=(noise(gl_FragCoord.xy)-.5)*.011;
   color=vec4(col,1.);
 }`;
-const baseVS =
-  common +
-  `
+const baseVS = `${common}
 out vec2 uv;
 flat out float idx;
 void main(){
@@ -135,9 +129,7 @@ void main(){
   vec2 pos=foot(idx)+uv*size;
   gl_Position=clipPoint(vec3(pos,-.84));
 }`;
-const baseFS =
-  common +
-  `
+const baseFS = `${common}
 in vec2 uv;
 flat in float idx;
 out vec4 color;
@@ -160,10 +152,7 @@ out float edgeLight;
 out float shape;
 out vec3 facet;
 `;
-const ringVS =
-  common +
-  varyings +
-  `
+const ringVS = `${common + varyings}
 void main(){
   int seg=gl_InstanceID;
   const float cuts[5]=float[5](0.,.345,.544,.66,1.);
@@ -210,10 +199,7 @@ void main(){
   edgeLight=cap?0.:min(1.,abs(n.x*n.y)*2.2);
   gl_Position=clipPoint(ringPoint(p));
 }`;
-const columnVS =
-  common +
-  varyings +
-  `
+const columnVS = `${common + varyings}
 float axis(float u, float halfSize,float r){
   float t=min(u,7.-u);
   return sign(u-3.5)*(halfSize-r*min(t/3.,1.));
@@ -252,9 +238,7 @@ void main(){
   facet=vec3(0.);
   localPos=p/extent;
 }`;
-const glassFS =
-  common +
-  `
+const glassFS = `${common}
 in vec3 normal;
 in vec3 material;
 in vec3 localPos;
@@ -377,10 +361,7 @@ float quietZone(vec2 p){
   return mix((.44+.56*smoothstep(.62,1.3,s))*(.11+.89*underForm),mobile,N);
 }
 `;
-const silkVS =
-  common +
-  current +
-  `
+const silkVS = `${common + current}
 out vec4 colour;
 out float side;
 void main(){
@@ -403,19 +384,14 @@ void main(){
   colour=vec4(c,alpha*quietZone(p.xy)*mix(.89,.8,night));
   gl_Position=clipPoint(p);
 }`;
-const lineFS =
-  common +
-  `
+const lineFS = `${common}
 in vec4 colour;
 in float side;
 out vec4 color;
 void main(){
   color=vec4(colour.rgb,colour.a*(1.-smoothstep(.04,1.,abs(side))));
 }`;
-const beadVS =
-  common +
-  current +
-  `
+const beadVS = `${common + current}
 out vec4 colour;
 out float glow;
 out vec2 particle;
@@ -438,9 +414,7 @@ void main(){
   particle=corner(gl_VertexID)*2.-1.;
   gl_Position=clipPoint(p+vec3((corner(gl_VertexID)*2.-1.)*radius/cssSize.y,0.));
 }`;
-const beadFS =
-  common +
-  `
+const beadFS = `${common}
 in vec4 colour;
 in float glow;
 in vec2 particle;
@@ -472,10 +446,7 @@ vec3 trackPos(float s,float size,float z) {
   return ringPoint(tilt(vec3(vec2(cos(s),sin(s))*size,z)));
 }
 `;
-const trackVS =
-  common +
-  path +
-  `
+const trackVS = `${common + path}
 out vec4 colour;
 out float side;
 void main(){
@@ -515,10 +486,7 @@ void main(){
   p.xy+=side*normalize(vec2(-slope.y,slope.x))*(max(1./pixelSize.y,width/cssSize.y));
   gl_Position=clipPoint(p);
 }`;
-const ticksVS =
-  common +
-  path +
-  `
+const ticksVS = `${common + path}
 out vec4 colour;
 out float side;
 void main(){
@@ -548,10 +516,7 @@ void main(){
   p.xy+=side*normalize(vec2(-s.y,s.x))*(max(1./pixelSize.y,w/cssSize.y));
   gl_Position=clipPoint(p);
 }`;
-const markerVS =
-  common +
-  path +
-  `
+const markerVS = `${common + path}
 out vec2 uv;
 flat out vec4 colour;
 flat out float lit;
@@ -588,9 +553,7 @@ void main(){
   p.xy+=uv*r/cssSize.y;
   gl_Position=clipPoint(p);
 }`;
-const markerFS =
-  common +
-  `
+const markerFS = `${common}
 in vec2 uv;
 flat in vec4 colour;
 flat in float lit;

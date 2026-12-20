@@ -36,10 +36,12 @@ export function mountFlow(
 
 function startRenderer(
   gl: WebGL2RenderingContext,
-  canvas: HTMLCanvasElement,
-  dark: boolean,
+  inputCanvas: HTMLCanvasElement,
+  initialDark: boolean,
   report: (status: FlowStatus) => void,
 ): FlowController {
+  const canvas = inputCanvas;
+  let dark = initialDark;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const events = new AbortController();
   const { signal } = events;
