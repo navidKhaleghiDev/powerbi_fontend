@@ -7,9 +7,9 @@ import {
   KEY_INDICATORS,
   usePostIndicator,
   usePostIndicatorPreview,
-  type IndicatorQuery,
 } from '@/features/kpis/api/indicator-api';
 import { useKpiCreate } from '@/features/kpis/context/useKpiCreate';
+import { mapIndicatorQuery } from '@/features/kpis/lib/indicator-query.mapper';
 import { KpiCreationFooter } from '@/features/kpis/organisms/KpiCreateionFooter';
 import { KpiIndicatorLayout } from '@/features/kpis/organisms/KpiIndicatorLayout';
 import { toast } from '@/shared/lib/toast';
@@ -32,43 +32,10 @@ export function KpiReviewPage() {
   const { draft, resetDraft } = useKpiCreate();
   const fa = lang === 'fa';
   const valid = formState.isValid;
-  const payload: IndicatorQuery = {
-    ...(draft.sourceType === 'semantic'
-      ? { semantic_model: Number(draft.sourceId) }
-      : { table_name: draft.tableName }),
-    measure: draft.measure,
-    aggregation: draft.aggregation,
-    ...(draft.aggregation === 'sum' && draft.measureOperator && draft.otherField
-      ? { operator: draft.measureOperator, other_field: draft.otherField }
-      : {}),
-    granularity: draft.granularity,
-    dimensions: [draft.period, ...(draft.comparison ? [draft.comparison] : [])].map((value) => ({
-      column: draft.dimension,
-      value,
-    })),
-    filters: draft.filters.map((filter) => {
-      if (filter.operator === 'is_null' || filter.operator === 'is_not_null')
-        return { column: filter.column, operator: filter.operator };
-      const convert = (raw: string): string | number | boolean => {
-        const value = raw.trim();
-        const type = draft.filterTypes[filter.column] ?? '';
-        if (/bool/i.test(type)) return value.toLowerCase() === 'true';
-        if (/(?:int|float|decimal)/i.test(type)) return Number(value);
-        return value;
-      };
-      return {
-        column: filter.column,
-        operator: filter.operator,
-        value:
-          filter.operator === 'in' || filter.operator === 'not_in'
-            ? filter.value.split(',').map(convert)
-            : convert(filter.value),
-      };
-    }),
-  };
+  const payload = mapIndicatorQuery(draft);
   return (
     <KpiIndicatorLayout
-      current={3}
+      current={4}
       title={t('createTitle')}
       description={t('reviewDescription')}
       footer={
@@ -78,6 +45,7 @@ export function KpiReviewPage() {
           isLastStep
           isSubmitting={createPending}
           isSubmitDisabled={!valid}
+          onPrevious={() => void navigate({ to: '/$locale/kpi/new/data', params: { locale } })}
           onCancel={() => void navigate({ to: '/$locale/kpi', params: { locale } })}
           onSubmit={() => {
             void handleSubmit((values) => {
@@ -112,8 +80,9 @@ export function KpiReviewPage() {
             <h2 className="font-semibold">{draft.name}</h2>
             <p>{draft.description}</p>
             <p>
-              {draft.measure} · {draft.aggregation}
-              {draft.measureOperator && draft.otherField && (
+              {draft.measureMode === 'custom' ? draft.customMeasureTitle : draft.measure} ·{' '}
+              {draft.aggregation}
+              {draft.measureMode === 'standard' && draft.measureOperator && draft.otherField && (
                 <span>
                   {' '}
                   · {draft.measureOperator} {draft.otherField}

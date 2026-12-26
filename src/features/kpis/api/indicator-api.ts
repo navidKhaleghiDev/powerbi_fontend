@@ -44,7 +44,8 @@ export type IndicatorGranularity = 'day' | 'week' | 'month' | 'quarter' | 'year'
 export interface IndicatorQuery {
   table_name?: string;
   semantic_model?: number;
-  measure: string;
+  measure?: string;
+  custom_measure?: number;
   aggregation: KpiAggregation;
   operator?: '+' | '-' | '*' | '/';
   other_field?: string;
@@ -92,10 +93,28 @@ export function getIndicatorDates(
   }>(API_KPIS_INDICATORS_LIST_DATE, { params: { granularity, offset, limit: 100 }, signal });
 }
 
-export function useGetIndicatorDates(granularity: IndicatorGranularity, offset: number) {
+export function useGetIndicatorDates(granularity: IndicatorGranularity) {
   return useQuery({
-    queryKey: [...KEY_INDICATOR_DATES, granularity, offset],
-    queryFn: ({ signal }) => getIndicatorDates(granularity, offset, signal),
+    queryKey: [...KEY_INDICATOR_DATES, granularity, 'all'],
+    meta: { errorPresentation: 'inline' },
+    queryFn: async ({ signal }) => {
+      const first = await getIndicatorDates(granularity, 0, signal);
+      const dates = [...first.results];
+      if (first.next && !first.results.length) throw new Error('Invalid period pagination');
+      for (let offset = 100; offset < first.count; offset += 800) {
+        const offsets = Array.from(
+          { length: Math.min(8, Math.ceil((first.count - offset) / 100)) },
+          (_, index) => offset + index * 100,
+        );
+        const pages = await Promise.all(
+          offsets.map((value) => getIndicatorDates(granularity, value, signal)),
+        );
+        if (pages.some((page) => page.results.length === 0))
+          throw new Error('Invalid period pagination');
+        dates.push(...pages.flatMap((page) => page.results));
+      }
+      return dates;
+    },
   });
 }
 export function attachIndicator(dashboardId: number, indicatorId: number) {

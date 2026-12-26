@@ -1,0 +1,12 @@
+# Indicator measure methods
+
+- KPI/indicator creation supports standard field calculations and saved custom measures. The active method controls validation and the preview/create payload.
+- Standard mode sends `measure`, with optional `operator` and `other_field` for sum calculations. Custom mode sends only the integer `custom_measure` ID in place of those fields. Aggregation, date periods, targets, and filters work in both modes.
+- Custom measures belong to exactly one saved mart (`mart_name`) or semantic model (`semantic_model`). Lists are filtered by the selected source and use page-number pagination. Arbitrary available tables may be used for standard indicators; the custom measure API validates whether a selected table is a saved mart.
+- Changing the source clears the selected custom measure. Switching measure tabs preserves each method's selection without sending inactive values.
+- Opening a saved measure retrieves its details. Selection is allowed only when the retrieved measure matches the current source. A newly created measure is selected automatically after a successful server response.
+- The custom-measure field picker offers numeric columns only, including supported nullable numeric types; expression validation remains the server’s responsibility.
+- Names and expressions are required. Expression syntax and source-column validity are validated by the API; semantic-model expressions retain column aliases.
+- Use the documented `/kpis/custom-measures/` list/create and `/kpis/custom-measures/{id}/` detail endpoints through the shared HTTP client and feature query hooks. The API requires an authenticated superuser, consistent with the existing indicator creation permissions.
+
+- Period start and optional comparison choices come from all pages of the indicator date endpoint for the selected granularity. Changing granularity clears both selections; choices display the corresponding Persian calendar period while requests retain Gregorian start dates.

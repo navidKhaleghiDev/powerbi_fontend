@@ -5,14 +5,16 @@ import { KPI_CREATION_STEPS, type KpiCreationStep } from '../lib/types';
 
 interface KpiCreationStepperProps {
   activeStep?: KpiCreationStep;
-  current?: 1 | 2 | 3;
+  current?: 1 | 2 | 3 | 4 | 5;
 }
 
 export function KpiCreationStepper({ activeStep, current }: KpiCreationStepperProps) {
   const locale = useLocale();
   const t = useTranslations('createKpi.steps');
   const indicatorT = useTranslations('kpiCreate');
-  const steps = current ? (['details', 'data', 'review'] as const) : KPI_CREATION_STEPS;
+  const steps = current
+    ? (['details', 'source', 'settings', 'review'] as const)
+    : KPI_CREATION_STEPS;
   const activeIndex = current
     ? current - 1
     : KPI_CREATION_STEPS.indexOf(activeStep ?? 'information');
@@ -58,9 +60,11 @@ export function KpiCreationStepper({ activeStep, current }: KpiCreationStepperPr
                   ? indicatorT(
                       step === 'details'
                         ? 'stepDetails'
-                        : step === 'data'
-                          ? 'stepData'
-                          : 'stepReview',
+                        : step === 'source'
+                          ? 'stepSourceMeasure'
+                          : step === 'settings'
+                            ? 'stepSettings'
+                            : 'stepReview',
                     )
                   : t(step as KpiCreationStep)}
               </span>

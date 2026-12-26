@@ -5,11 +5,7 @@ import { Fragment, useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { invalidateQueries } from '@/app/query-client';
-import {
-  deleteConnector,
-  getCdcConnections,
-  getConnectorConfig,
-} from '@/features/data-flows/api/data-flow-api';
+import { deleteConnector, getCdcConnections } from '@/features/data-flows/api/data-flow-api';
 import { CreateConsumerAction } from '@/features/data-flows/molecules/CreateConsumerAction';
 import { LoadingSkeleton } from '@/shared/components/molecules/LoadingSkeleton';
 import { Button } from '@/shared/ui/atoms/button/button';
@@ -20,29 +16,18 @@ export function DataFlowsPage() {
   const t = useTranslations('cdcConnections');
   const locale = useLocale();
   const isPersian = locale === 'fa';
-  const [configs, setConfigs] = useState<Record<string, unknown>>({});
-  const [configName, setConfigName] = useState<string | null>(null);
   const [deletingName, setDeletingName] = useState<string | null>(null);
   const connectionsQuery = useQuery({
     queryKey: ['cdc-connections'],
     queryFn: getCdcConnections,
   });
-  const configMutation = useMutation({ mutationFn: getConnectorConfig });
   const deleteMutation = useMutation({
     mutationFn: deleteConnector,
     onSuccess: () => {
       void invalidateQueries(['cdc-connections']);
       setDeletingName(null);
-      setConfigName(null);
     },
   });
-
-  const retrieveConfig = async (source: string) => {
-    setConfigName(source);
-    if (Object.prototype.hasOwnProperty.call(configs, source)) return;
-    const config = await configMutation.mutateAsync(source);
-    setConfigs((current) => ({ ...current, [source]: config }));
-  };
 
   return (
     <section
@@ -127,9 +112,18 @@ export function DataFlowsPage() {
                         {new Intl.NumberFormat(locale).format(index + 1)}
                       </td>
                       <th scope="row" className="px-4 py-4 text-start font-semibold text-slate-950">
-                        <span className="inline-block max-w-full break-all" dir="auto">
-                          {name || t('connectionNumber', { number: index + 1 })}
-                        </span>
+                        {name ? (
+                          <Link
+                            to="/$locale/cdc-connections/$connectorName"
+                            params={{ locale, connectorName: name }}
+                            className="inline-block max-w-full text-start break-all text-blue-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                            dir="auto"
+                          >
+                            {name}
+                          </Link>
+                        ) : (
+                          t('connectionNumber', { number: index + 1 })
+                        )}
                       </th>
                       <td className="px-4 py-4">
                         <span className="inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
@@ -156,21 +150,17 @@ export function DataFlowsPage() {
                         {name ? (
                           <div className="absolute inset-y-0 end-4 flex items-stretch justify-end gap-1">
                             <CreateConsumerAction connectorName={name} />
-                            <button
-                              type="button"
-                              disabled={configMutation.isPending}
-                              onClick={() => void retrieveConfig(name).catch(() => undefined)}
-                              aria-haspopup="dialog"
+                            <Link
+                              to="/$locale/cdc-connections/$connectorName"
+                              params={{ locale, connectorName: name }}
                               aria-label={t('retrieveConfig')}
-                              className="group inline-flex items-center gap-0 px-2 text-sm font-medium text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-600 disabled:opacity-50"
+                              className="group inline-flex items-center gap-0 px-2 text-sm font-medium text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-600"
                             >
                               <Settings2 size={15} aria-hidden="true" />
                               <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all group-hover:ms-1.5 group-hover:max-w-64 group-hover:opacity-100 group-focus-visible:ms-1.5 group-focus-visible:max-w-64 group-focus-visible:opacity-100">
-                                {configMutation.isPending && configMutation.variables === name
-                                  ? t('retrieving')
-                                  : t('retrieveConfig')}
+                                {t('retrieveConfig')}
                               </span>
-                            </button>
+                            </Link>
                             <button
                               type="button"
                               disabled={deleteMutation.isPending}
@@ -194,42 +184,6 @@ export function DataFlowsPage() {
           </table>
         </div>
       )}
-
-      <Dialog
-        open={configName !== null}
-        onClose={() => setConfigName(null)}
-        className="w-[min(48rem,calc(100vw-32px))]"
-      >
-        <DialogTitle className="pe-10 text-lg font-semibold text-slate-950">
-          {t('configTitle')}
-        </DialogTitle>
-        <p className="mt-2 mb-4 text-sm break-all text-slate-600" dir="auto">
-          {configName}
-        </p>
-        {configName && Object.prototype.hasOwnProperty.call(configs, configName) ? (
-          <pre
-            dir="ltr"
-            className="max-h-[60vh] overflow-auto rounded-lg border border-slate-200 bg-slate-50 p-4 text-start text-xs leading-6 text-slate-800"
-          >
-            {JSON.stringify(configs[configName], null, 2)}
-          </pre>
-        ) : configMutation.isError && configMutation.variables === configName ? (
-          <div className="space-y-3 py-4 text-sm text-red-700" role="alert">
-            <p>{t('configLoadError')}</p>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => configName && void retrieveConfig(configName).catch(() => undefined)}
-            >
-              {t('retry')}
-            </Button>
-          </div>
-        ) : (
-          <p className="py-6 text-sm text-slate-600" role="status">
-            {t('retrieving')}
-          </p>
-        )}
-      </Dialog>
 
       <Dialog
         open={Boolean(deletingName)}

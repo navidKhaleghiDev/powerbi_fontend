@@ -2,7 +2,7 @@ import * as Popover from '@radix-ui/react-popover';
 import { Command } from 'cmdk';
 import { Check, ChevronsUpDown } from 'lucide-react';
 import { Children, isValidElement, useId, useState, type ReactNode, type Ref } from 'react';
-import { useTranslations } from 'use-intl';
+import { useLocale, useTranslations } from 'use-intl';
 
 import { KPI_LIGHT_FIELD_CLASS } from '@/features/kpis/lib/kpi-field-style';
 import { cn } from '@/shared/lib/utils';
@@ -19,6 +19,7 @@ export interface KpiComboboxProps {
   onBlur?: () => void;
   disabled?: boolean;
   required?: boolean;
+  clearLabel?: string;
   className?: string;
   children: ReactNode;
   inputRef?: Ref<HTMLButtonElement>;
@@ -34,6 +35,7 @@ export function KpiCombobox({
   onBlur,
   disabled,
   required,
+  clearLabel,
   className,
   children,
   inputRef,
@@ -42,6 +44,7 @@ export function KpiCombobox({
 }: KpiComboboxProps) {
   const [open, setOpen] = useState(false);
   const t = useTranslations('kpiCreate');
+  const direction = useLocale() === 'fa' ? 'rtl' : 'ltr';
   const listId = useId();
   const options = Children.toArray(children).filter(
     (child): child is React.ReactElement<SelectOptionProps> =>
@@ -57,6 +60,7 @@ export function KpiCombobox({
       <Popover.Trigger asChild>
         <Button
           id={id}
+          dir={direction}
           ref={inputRef}
           type="button"
           variant="outline"
@@ -80,7 +84,7 @@ export function KpiCombobox({
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
-          dir="rtl"
+          dir={direction}
           align="start"
           sideOffset={4}
           className="z-150 w-(--radix-popover-trigger-width) max-w-[calc(100vw-1rem)] overflow-hidden rounded-md border border-gray-300 bg-white text-gray-900 [color-scheme:light] shadow-md"
@@ -88,12 +92,24 @@ export function KpiCombobox({
           <Command label={t('searchOptions')}>
             <Command.Input
               placeholder={t('searchOptions')}
-              className="h-10 w-full border-b border-gray-300 bg-white px-3 text-sm text-gray-900 outline-none placeholder:text-gray-500"
+              className="h-10 w-full border-b border-gray-300 bg-white px-3 text-start text-sm text-gray-900 outline-none placeholder:text-gray-500"
             />
             <Command.List id={listId} className="max-h-60 overflow-y-auto overscroll-contain p-1">
               <Command.Empty className="px-3 py-4 text-sm text-gray-600">
                 {t('noOptions')}
               </Command.Empty>
+              {clearLabel && value && (
+                <Command.Item
+                  value={clearLabel}
+                  onSelect={() => {
+                    onValueChange('');
+                    setOpen(false);
+                  }}
+                  className="cursor-pointer rounded-sm px-3 py-2 text-sm text-gray-600 data-[selected=true]:bg-gray-100"
+                >
+                  {clearLabel}
+                </Command.Item>
+              )}
               {options
                 .filter((option) => option.props.value !== '')
                 .map((option) => (

@@ -68,6 +68,11 @@ export const API_KPIS_DASHBOARD_CHART_ATTACH = (dashboardId: number, chartId: nu
 export const API_KPIS_DASHBOARD_CHART_DETACH = (dashboardId: number, chartId: number): string =>
   `/kpis/${dashboardId}/charts/${chartId}/detach/`;
 
+// Custom measures
+export const API_KPIS_CUSTOM_MEASURES = '/kpis/custom-measures/';
+export const API_KPIS_CUSTOM_MEASURES_ID = (id: number): string =>
+  `${API_KPIS_CUSTOM_MEASURES}${id}/`;
+
 //Analytic
 export const API_ANALYTICS = '/analytics/';
 

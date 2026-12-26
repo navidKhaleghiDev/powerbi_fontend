@@ -1,3 +1,5 @@
+import { useQuery } from '@tanstack/react-query';
+
 import {
   API_CONNECT,
   API_CONNECT_NAME,
@@ -305,6 +307,28 @@ export const getConnectorConfig = async (source: string): Promise<unknown> => {
   }
   return payload;
 };
+
+export async function getConnectorDetails(name: string): Promise<unknown> {
+  const payload = unwrapData(await http.get<unknown>(API_CONNECT_NAME(name)));
+  if (isRecord(payload) && payload.success === false) {
+    throw new Error(getMessage(payload) ?? 'Unable to load connector details');
+  }
+  return payload;
+}
+
+export function useGetConnectorDetails(name: string) {
+  return useQuery({
+    queryKey: ['cdc-connector-details', name],
+    queryFn: () => getConnectorDetails(name),
+  });
+}
+
+export function useGetConnectorConfig(name: string) {
+  return useQuery({
+    queryKey: ['cdc-connector-config', name],
+    queryFn: () => getConnectorConfig(name),
+  });
+}
 
 export const deleteConnector = async (name: string): Promise<void> => {
   const result = unwrapData(await http.delete<unknown>(API_CONNECT_NAME(name)));

@@ -9353,6 +9353,45 @@ body .app-dialog.consumer-mapping-dialog .consumer-map-remove-column:focus-visib
   background: #eaf1ff;
   color: #244cc2;
 }
+.cdc-detail-tabs .nb-segmented-tabs {
+  width: 100%;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  border: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.cdc-detail-tabs .nb-segmented-tab {
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.65rem 1rem;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--text-tertiary);
+  font-weight: 500;
+  box-shadow: none;
+  transition:
+    color 150ms ease,
+    border-color 150ms ease;
+}
+.cdc-detail-tabs .nb-segmented-tab[aria-selected='true'] {
+  border-bottom-color: var(--action-brand-default);
+  background: transparent;
+  color: var(--text-primary-color);
+  font-weight: 700;
+  box-shadow: none;
+}
+.cdc-detail-tabs .nb-segmented-tab:hover {
+  color: var(--text-primary-color);
+}
+.cdc-detail-tabs .nb-segmented-tab:focus-visible {
+  outline: 2px solid var(--border-brand);
+  outline-offset: -2px;
+}
 .nb-segmented-links {
   margin-inline: auto;
 }

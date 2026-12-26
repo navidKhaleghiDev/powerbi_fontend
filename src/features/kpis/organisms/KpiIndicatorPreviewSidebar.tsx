@@ -47,8 +47,13 @@ export function KpiIndicatorPreviewSidebar() {
       value: t(draft.sourceType === 'semantic' ? 'sourceSemantic' : 'tableOrMart'),
     },
     { key: 'source', label: t('summarySource'), value: sourceName.trim() || empty },
-    { key: 'measure', label: t('summaryMeasure'), value: draft.measure.trim() || empty },
-    ...(draft.measureOperator
+    {
+      key: 'measure',
+      label: t('summaryMeasure'),
+      value:
+        (draft.measureMode === 'custom' ? draft.customMeasureTitle : draft.measure).trim() || empty,
+    },
+    ...(draft.measureMode === 'standard' && draft.measureOperator
       ? [
           {
             key: 'calculation',

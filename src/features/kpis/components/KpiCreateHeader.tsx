@@ -23,7 +23,11 @@ export function KpiCreateHeader({ title }: Props) {
           aria-label={t('backToIndicators')}
           className="grid size-8 place-items-center rounded-md text-icon-secondary transition-colors hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-brand"
         >
-          <ChevronLeft size={18} aria-hidden="true" />
+          <ChevronLeft
+            size={18}
+            aria-hidden="true"
+            className={language === 'fa' ? 'rotate-180' : undefined}
+          />
         </Link>
         <h1 className="m-0 text-lg font-semibold text-text-primary">{title}</h1>
       </div>

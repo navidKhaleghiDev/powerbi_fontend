@@ -7,9 +7,9 @@ import { KpiIndicatorPreviewSidebar } from './KpiIndicatorPreviewSidebar';
 import type { ReactNode } from 'react';
 
 interface KpiIndicatorLayoutProps {
-  current: 1 | 2 | 3;
+  current: 1 | 2 | 3 | 4 | 5;
   title: string;
-  description: string;
+  description?: string;
   children: ReactNode;
   footer: ReactNode;
 }

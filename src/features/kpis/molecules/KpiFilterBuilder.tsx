@@ -118,13 +118,13 @@ export function KpiFilterBuilder({ columns, filters, onChange }: KpiFilterBuilde
             {kpiFilterNeedsValue(filter.operator) ? (
               <Input
                 id={`filter-value-${filter.id}`}
-                className={KPI_LIGHT_FIELD_CLASS}
+                className={`h-9 rounded-md ${KPI_LIGHT_FIELD_CLASS}`}
                 value={filter.value}
                 placeholder={kpiFilterPlaceholder(filter.operator)}
                 onChange={(event) => updateFilter(filter.id, { value: event.target.value })}
               />
             ) : (
-              <div className="flex h-10 items-center rounded-md border border-[var(--border-subtle)] px-3 text-sm text-[var(--text-tertiary)]">
+              <div className="flex h-9 items-center rounded-md border border-[var(--border-subtle)] px-3 text-sm text-[var(--text-tertiary)]">
                 {t('noValueNeeded')}
               </div>
             )}

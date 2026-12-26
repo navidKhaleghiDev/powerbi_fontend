@@ -20,6 +20,9 @@ export interface KpiCreateDraft {
   tableName: string;
   dimension: string;
   measure: string;
+  measureMode: 'standard' | 'custom';
+  customMeasureId: string;
+  customMeasureTitle: string;
   aggregation: KpiAggregation;
   measureOperator: '' | '+' | '-' | '*' | '/';
   otherField: string;
@@ -47,6 +50,9 @@ export const createEmptyKpiDraft = (): KpiCreateDraft => ({
   tableName: '',
   dimension: '',
   measure: '',
+  measureMode: 'standard',
+  customMeasureId: '',
+  customMeasureTitle: '',
   aggregation: 'sum',
   measureOperator: '',
   otherField: '',

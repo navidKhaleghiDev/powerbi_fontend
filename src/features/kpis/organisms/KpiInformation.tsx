@@ -2,6 +2,7 @@ import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 
 import { KPI_LIGHT_FIELD_CLASS } from '@/features/kpis/lib/kpi-field-style';
+import { FieldError } from '@/shared/ui/atoms/field-error/field-error';
 import { Input } from '@/shared/ui/atoms/input/input';
 import { Textarea } from '@/shared/ui/atoms/textarea/textarea';
 
@@ -91,15 +92,22 @@ export function KpiIndicatorInformationStep() {
 
   return (
     <div className="grid max-w-2xl gap-4">
-      <Input
-        id="indicator-name"
-        className={KPI_LIGHT_FIELD_CLASS}
-        label={t('indicatorName')}
-        error={errors.name?.message}
-        maxLength={100}
-        placeholder={t('namePlaceholder')}
-        {...register('name')}
-      />
+      <div className="grid gap-2">
+        <Input
+          id="indicator-name"
+          className={KPI_LIGHT_FIELD_CLASS}
+          label={t('indicatorName')}
+          required
+          aria-invalid={Boolean(errors.name)}
+          aria-describedby={errors.name ? 'indicator-name-error' : undefined}
+          maxLength={100}
+          placeholder={t('namePlaceholder')}
+          {...register('name')}
+        />
+        <FieldError id="indicator-name-error" className="not-sr-only text-xs text-text-danger">
+          {errors.name?.message}
+        </FieldError>
+      </div>
       <label className="flex flex-col gap-2" htmlFor="indicator-description">
         <span>{t('indicatorDescription')}</span>
         <Textarea
