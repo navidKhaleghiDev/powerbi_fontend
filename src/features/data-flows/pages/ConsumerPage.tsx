@@ -1,19 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, useParams } from '@tanstack/react-router';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  ChevronDown,
-  ChevronUp,
-  LoaderCircle,
-  Plus,
-  Trash2,
-  X,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, LoaderCircle, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { createContext, useContext, useId, useMemo, useState, type ReactNode } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useLocale, useTranslations } from 'use-intl';
 
 import {
@@ -32,11 +22,6 @@ import {
   createConsumerTablesSchema,
   type ConsumerFormValues,
 } from '@/features/data-flows/lib/consumer-form-schema';
-import {
-  createCredentialsSchema,
-  type CredentialsValues,
-} from '@/features/data-flows/lib/credentials-schema';
-import { AppDialog } from '@/shared/components/molecules/app-dialog';
 import { createId } from '@/shared/lib/create-id';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Checkbox } from '@/shared/ui/atoms/checkbox/checkbox';
@@ -44,7 +29,8 @@ import { FieldError } from '@/shared/ui/atoms/field-error/field-error';
 import { Input } from '@/shared/ui/atoms/input/input';
 import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
 import { Typography } from '@/shared/ui/atoms/typography/typography';
-import { DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
+import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
+import { ContentLayout } from '@/shared/ui/templates/content-layout/ContentLayout';
 
 interface EditableMapping extends ConsumerColumnMapping {
   id: string;
@@ -60,7 +46,8 @@ type DatabaseConnection = Omit<DatabaseCredentials, 'username' | 'password'>;
 interface ColumnCredentialsContextValue {
   credentials: DatabaseCredentials | null;
   revision: number;
-  requestCredentials: () => void;
+  requestCredentials: () => DatabaseCredentials | null;
+  credentialsFields: ReactNode;
 }
 
 const ColumnCredentialsContext = createContext<ColumnCredentialsContextValue | null>(null);
@@ -113,93 +100,90 @@ const getConnectorDetails = (
 
 function ColumnCredentialsProvider({
   connection,
+  disabled,
   children,
 }: {
   connection: DatabaseConnection;
+  disabled: boolean;
   children: (context: ColumnCredentialsContextValue) => ReactNode;
 }) {
   const t = useTranslations('cdcConnections.consumer');
-  const [open, setOpen] = useState(false);
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<CredentialsValues>({
-    resolver: zodResolver(createCredentialsSchema(t('validationError'))),
-    defaultValues: { username: '', password: '' },
-  });
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [credentials, setCredentials] = useState<DatabaseCredentials | null>(null);
   const [revision, setRevision] = useState(0);
-  const requestCredentials = () => setOpen(true);
-  const value = useMemo(
-    () => ({ credentials, revision, requestCredentials }),
-    [credentials, revision],
-  );
+  const [showError, setShowError] = useState(false);
 
-  const saveCredentials = ({ username, password }: CredentialsValues) => {
-    setCredentials({ ...connection, username, password });
+  const requestCredentials = (): DatabaseCredentials | null => {
+    if (!username.trim() || !password) {
+      setShowError(true);
+      document
+        .getElementById(!username.trim() ? 'consumer-username' : 'consumer-password')
+        ?.focus();
+      return null;
+    }
+    const next = { ...connection, username: username.trim(), password };
+    setCredentials(next);
+    setShowError(false);
     setRevision((current) => current + 1);
-    setOpen(false);
-    reset();
+    return next;
   };
+  const invalidateCredentials = () => {
+    setCredentials(null);
+    setRevision((current) => current + 1);
+  };
+  const credentialsFields = (
+    <>
+      <label>
+        <span>{t('username')}</span>
+        <Input
+          id="consumer-username"
+          className="rounded-lg border-slate-200 bg-white text-slate-900 focus-visible:border-blue-600 focus-visible:ring-0 focus-visible:outline-none"
+          value={username}
+          disabled={disabled}
+          autoComplete="username"
+          aria-invalid={showError && !username.trim()}
+          aria-describedby={showError && !username.trim() ? 'consumer-username-error' : undefined}
+          onChange={(event) => {
+            setUsername(event.target.value);
+            invalidateCredentials();
+          }}
+        />
+        {showError && !username.trim() && (
+          <FieldError id="consumer-username-error" className="not-sr-only text-xs text-red-700">
+            {t('credentialFieldRequired')}
+          </FieldError>
+        )}
+      </label>
+      <label>
+        <span>{t('password')}</span>
+        <Input
+          id="consumer-password"
+          type="password"
+          className="rounded-lg border-slate-200 bg-white text-slate-900 focus-visible:border-blue-600 focus-visible:ring-0 focus-visible:outline-none"
+          value={password}
+          disabled={disabled}
+          autoComplete="current-password"
+          aria-invalid={showError && !password}
+          aria-describedby={showError && !password ? 'consumer-password-error' : undefined}
+          onChange={(event) => {
+            setPassword(event.target.value);
+            invalidateCredentials();
+          }}
+        />
+        {showError && !password && (
+          <FieldError id="consumer-password-error" className="not-sr-only text-xs text-red-700">
+            {t('credentialFieldRequired')}
+          </FieldError>
+        )}
+      </label>
+    </>
+  );
+  const value = { credentials, revision, requestCredentials, credentialsFields };
 
   return (
     <ColumnCredentialsContext.Provider value={value}>
       {children(value)}
-      <AppDialog
-        open={open}
-        onClose={() => setOpen(false)}
-        className="consumer-credentials-dialog w-[min(440px,calc(100vw_-_32px))] rounded-(--workspace-radius-shell) border border-gray-300 bg-white p-[22px] text-gray-900 shadow-[0_24px_80px_#0f172a40] [&_h2]:m-0 [&_h2]:text-[17px] [&_h2]:font-[650] [body.workspace-canvas_&]:border-(--night-border) [body.workspace-canvas_&]:bg-(--night-panel) [body.workspace-canvas_&]:text-(--night-text) [body.workspace-canvas_&]:[color-scheme:dark]"
-        describedBy="consumer-credentials-description"
-      >
-        <header className="flex items-center justify-between gap-3 [&>h3]:m-0 [&>h3]:text-base [&>h3]:font-[650]">
-          <DialogTitle>{t('credentialsTitle')}</DialogTitle>
-        </header>
-        <p
-          id="consumer-credentials-description"
-          className="mx-0 mt-3 mb-0 inline-flex items-center gap-2 text-[13px] text-slate-500 [body.workspace-canvas_&]:text-(--night-muted)"
-        >
-          {t('credentialsDescription')}
-        </p>
-        <form
-          className="mt-4.5 grid gap-3.5 [&>label]:grid [&>label]:gap-1.5 [&>label]:text-[13px] [&>label]:text-slate-500 [body.workspace-canvas_&>label]:text-(--night-muted)"
-          noValidate
-          onSubmit={handleSubmit(saveCredentials)}
-        >
-          <label>
-            <span>{t('username')}</span>
-            <Input
-              autoComplete="username"
-              aria-invalid={!!errors.username}
-              aria-describedby={errors.username ? 'consumerpage-username-error' : undefined}
-              {...register('username')}
-              autoFocus
-            />
-            <FieldError id="consumerpage-username-error">{errors.username?.message}</FieldError>
-          </label>
-          <label>
-            <span>{t('password')}</span>
-            <Input
-              type="password"
-              autoComplete="current-password"
-              aria-invalid={!!errors.password}
-              aria-describedby={errors.password ? 'consumerpage-password-error' : undefined}
-              {...register('password')}
-            />
-            <FieldError id="consumerpage-password-error">{errors.password?.message}</FieldError>
-          </label>
-          <p className="inline-flex items-center gap-2 text-[13px] text-slate-500 [body.workspace-canvas_&]:text-(--night-muted)">
-            {t('credentialsMemoryNotice')}
-          </p>
-          <div className="app-dialog-actions mt-4 flex items-center justify-start gap-2 [direction:ltr]">
-            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
-              {t('cancel')}
-            </Button>
-            <Button type="submit">{t('saveCredentials')}</Button>
-          </div>
-        </form>
-      </AppDialog>
     </ColumnCredentialsContext.Provider>
   );
 }
@@ -218,6 +202,14 @@ const newTable = (sourceTable = ''): EditableTable => ({
   columns: [newMapping()],
   order_by: [],
 });
+
+function isEmptyTableMapping(table: EditableTable): boolean {
+  return (
+    !table.target_table.trim() &&
+    table.order_by.length === 0 &&
+    table.columns.every((column) => !column.source && !column.target && !column.type)
+  );
+}
 
 const clickHouseType = (column: SuggestedColumn): string => column.consumer_type ?? '';
 const columnRelationship = (
@@ -259,7 +251,6 @@ interface ConsumerTableEditorProps {
   tableNames: string[];
   connectorName: string;
   onChange: (next: EditableTable) => void;
-  onRemove: () => void;
 }
 
 function ConsumerTableEditor({
@@ -267,7 +258,6 @@ function ConsumerTableEditor({
   tableNames,
   connectorName,
   onChange,
-  onRemove,
 }: ConsumerTableEditorProps) {
   const t = useTranslations('cdcConnections.consumer');
   const typeListId = useId();
@@ -297,23 +287,11 @@ function ConsumerTableEditor({
     });
 
   return (
-    <section className="grid gap-3.5 rounded-(--workspace-radius-card) border border-gray-300 bg-gray-100 p-4 [body.workspace-canvas_&]:border-(--night-border) [body.workspace-canvas_&]:bg-(--night-raised) [body.workspace-canvas_&]:text-(--night-text)">
-      <div className="flex items-center justify-between gap-3 [&>h3]:m-0 [&>h3]:text-base [&>h3]:font-[650]">
-        <Typography as="h3" variant={null}>
-          {t('table')}
-        </Typography>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
-          aria-label={t('removeTable')}
-          title={t('removeTable')}
-          onClick={onRemove}
-        >
-          <Trash2 aria-hidden="true" />
-        </Button>
-      </div>
-      <div className="grid grid-cols-2 gap-3 [&>label]:grid [&>label]:gap-1.5 [&>label]:text-[13px] [&>label]:text-slate-500 [@media(max-width:640px)]:grid-cols-1 [body.workspace-canvas_&>label]:text-(--night-muted)">
+    <section className="grid gap-5 text-text-primary">
+      <Typography as="h3" variant={null} className="text-sm font-semibold">
+        {t('table')}
+      </Typography>
+      <div className="grid gap-4 sm:grid-cols-2 [&>label]:grid [&>label]:gap-2 [&>label]:text-sm [&>label]:font-medium [&>label]:text-text-secondary">
         <label>
           <span>{t('sourceTable')}</span>
           <SelectField
@@ -362,67 +340,88 @@ function ConsumerTableEditor({
         </p>
       )}
       {columnsQuery.isError && (
-        <p className="m-0 text-[13px] text-[color:var(--color-danger-700,#b91c1c)]" role="alert">
-          {t('columnsError')}
-        </p>
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+          role="alert"
+        >
+          <p>{t('columnsError')}</p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void columnsQuery.refetch()}
+          >
+            {t('retryColumns')}
+          </Button>
+        </div>
       )}
       {table.source_table && credentials && !columnsQuery.isFetching && !columnsQuery.isError && (
-        <div className="grid gap-2.5 [&>h4]:m-0 [&>h4]:text-base [&>h4]:font-[650]">
-          <Typography as="h4" variant={null}>
+        <div className="grid gap-3 border-t border-border-subtle pt-5">
+          <Typography as="h4" variant={null} className="text-sm font-semibold">
             {t('columns')}
           </Typography>
           {table.columns.map((column, index) => (
             <div
-              className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.8fr)_auto] gap-2 [@media(max-width:640px)]:grid-cols-1"
+              className="grid gap-3 rounded-lg border border-border-subtle bg-surface-muted p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.8fr)_auto] sm:items-end"
               key={column.id}
             >
-              <SelectField
-                aria-label={t('sourceColumn')}
-                value={column.source}
-                onValueChange={(selectedValue) => {
-                  const selected = availableColumns.find(
-                    (item) => item.column_name === selectedValue,
-                  );
-                  onChange({
-                    ...table,
-                    columns: table.columns.map((item, position) =>
-                      position === index
-                        ? {
-                            id: item.id,
-                            source: selectedValue,
-                            target: selectedValue,
-                            type: selected ? clickHouseType(selected) : item.type,
-                            ...columnRelationship(selected),
-                          }
-                        : item,
-                    ),
-                  });
-                }}
-              >
-                <SelectOption value="">{t('chooseColumn')}</SelectOption>
-                {availableColumns.map((item) => (
-                  <SelectOption key={item.column_name} value={item.column_name}>
-                    {item.column_name}
-                  </SelectOption>
-                ))}
-              </SelectField>
-              <Input
-                aria-label={t('targetColumn')}
-                value={column.target}
-                onChange={(event) => updateColumn(index, { target: event.target.value })}
-                placeholder={t('targetColumnPlaceholder')}
-              />
-              <Input
-                aria-label={t('columnType')}
-                value={column.type}
-                list={typeListId}
-                onChange={(event) => updateColumn(index, { type: event.target.value })}
-                placeholder={t('columnTypePlaceholder')}
-              />
+              <label className="grid min-w-0 gap-1.5 text-xs font-medium text-text-secondary">
+                <span>{t('sourceColumn')}</span>
+                <SelectField
+                  aria-label={t('sourceColumn')}
+                  value={column.source}
+                  onValueChange={(selectedValue) => {
+                    const selected = availableColumns.find(
+                      (item) => item.column_name === selectedValue,
+                    );
+                    onChange({
+                      ...table,
+                      columns: table.columns.map((item, position) =>
+                        position === index
+                          ? {
+                              id: item.id,
+                              source: selectedValue,
+                              target: selectedValue,
+                              type: selected ? clickHouseType(selected) : item.type,
+                              ...columnRelationship(selected),
+                            }
+                          : item,
+                      ),
+                    });
+                  }}
+                >
+                  <SelectOption value="">{t('chooseColumn')}</SelectOption>
+                  {availableColumns.map((item) => (
+                    <SelectOption key={item.column_name} value={item.column_name}>
+                      {item.column_name}
+                    </SelectOption>
+                  ))}
+                </SelectField>
+              </label>
+              <label className="grid min-w-0 gap-1.5 text-xs font-medium text-text-secondary">
+                <span>{t('targetColumn')}</span>
+                <Input
+                  aria-label={t('targetColumn')}
+                  value={column.target}
+                  onChange={(event) => updateColumn(index, { target: event.target.value })}
+                  placeholder={t('targetColumnPlaceholder')}
+                />
+              </label>
+              <label className="grid min-w-0 gap-1.5 text-xs font-medium text-text-secondary">
+                <span>{t('columnType')}</span>
+                <Input
+                  aria-label={t('columnType')}
+                  value={column.type}
+                  list={typeListId}
+                  onChange={(event) => updateColumn(index, { type: event.target.value })}
+                  placeholder={t('columnTypePlaceholder')}
+                />
+              </label>
               <Button
                 type="button"
                 variant="ghost"
-                size="icon-xs"
+                size="icon-sm"
+                className="consumer-map-remove-column self-end text-text-secondary"
                 aria-label={t('removeColumn')}
                 title={t('removeColumn')}
                 onClick={() => {
@@ -463,13 +462,14 @@ function ConsumerTableEditor({
             type="button"
             variant="outline"
             size="sm"
+            className="justify-self-start"
             onClick={() => onChange({ ...table, columns: [...table.columns, newMapping()] })}
           >
             <Plus aria-hidden="true" />
             {t('addColumn')}
           </Button>
           {targets.length > 0 && (
-            <fieldset className="mx-0 mt-0.5 mb-0 flex flex-wrap gap-x-4 gap-y-2.5 rounded-(--workspace-radius-card) border border-gray-300 px-3 py-2.5 [&_input]:accent-[#d4d4d8] [&>label]:inline-flex [&>label]:items-center [&>label]:gap-2 [&>label]:text-[13px] [&>label]:text-slate-500 [&>legend]:px-[5px] [&>legend]:py-0 [&>legend]:text-xs [&>legend]:text-slate-500 [body.workspace-canvas_&]:border-(--night-border) [body.workspace-canvas_&]:bg-(--night-raised) [body.workspace-canvas_&]:text-(--night-text) [body.workspace-canvas_&>legend]:text-(--night-muted)">
+            <fieldset className="flex flex-wrap gap-x-4 gap-y-3 rounded-lg border border-border-subtle px-4 py-3 [&>label]:inline-flex [&>label]:items-center [&>label]:gap-2 [&>label]:text-sm [&>label]:text-text-secondary [&>legend]:px-1 [&>legend]:text-xs [&>legend]:font-medium [&>legend]:text-text-secondary">
               <legend>{t('orderBy')}</legend>
               {targets.map((target) => (
                 <label key={target}>
@@ -495,29 +495,6 @@ function ConsumerTableEditor({
   );
 }
 
-function CompactConsumerTable(props: ConsumerTableEditorProps) {
-  const t = useTranslations('cdcConnections.consumer');
-  const [expanded, setExpanded] = useState(false);
-  return (
-    <div className="grid gap-2">
-      <Button
-        type="button"
-        variant="outline"
-        className="flex min-h-11 w-full justify-between gap-3"
-        aria-expanded={expanded}
-        onClick={() => setExpanded((current) => !current)}
-      >
-        <span>
-          <bdi>{props.table.source_table}</bdi> → <bdi>{props.table.target_table}</bdi>
-        </span>
-        <span>{t('mappedColumnsCount', { count: props.table.columns.length })}</span>
-        {expanded ? <ChevronUp size={16} aria-hidden /> : <ChevronDown size={16} aria-hidden />}
-      </Button>
-      {expanded && <ConsumerTableEditor {...props} />}
-    </div>
-  );
-}
-
 export function CreateConsumerPage() {
   const { connectorName } = useParams({ from: '/$locale/cdc-connections/$connectorName/consumer' });
   const locale = useLocale();
@@ -526,21 +503,25 @@ export function CreateConsumerPage() {
   const {
     register: registerConsumer,
     handleSubmit: handleConsumerSubmit,
+    control: consumerControl,
     formState: { errors: consumerErrors },
   } = useForm<ConsumerFormValues>({
     resolver: zodResolver(createConsumerFormSchema(t('validationError'))),
     defaultValues: { topicPrefix: 'bi' },
   });
+  const topicPrefix = useWatch({ control: consumerControl, name: 'topicPrefix' });
   const [tables, setTables] = useState<EditableTable[]>([]);
+  const [tableDraft, setTableDraft] = useState<EditableTable | null>(null);
+  const [draftError, setDraftError] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+  const [step, setStep] = useState<'details' | 'mapping'>('details');
   const configQuery = useQuery({
     queryKey: ['cdc-connector-config', connectorName],
     queryFn: () => getConnectorConfig(connectorName),
     retry: false,
   });
   const connectorDetails = useMemo(() => getConnectorDetails(configQuery.data), [configQuery.data]);
-  const TableEditor = tables.length > 10 ? CompactConsumerTable : ConsumerTableEditor;
   const reviewTypes = tables.reduce(
     (count, table) => count + table.columns.filter((column) => !column.type.trim()).length,
     0,
@@ -550,13 +531,18 @@ export function CreateConsumerPage() {
   ).length;
   const createMutation = useMutation({ mutationFn: createConsumer });
   const [bulkProgress, setBulkProgress] = useState(0);
+  const [bulkMappingEnabled, setBulkMappingEnabled] = useState(false);
   const bulkMapping = useMutation({
     mutationFn: async (credentials: DatabaseCredentials): Promise<EditableTable[]> => {
       const sources = connectorDetails.tableNames;
       const targets = targetTableNames(sources);
+      const existing = new Set(
+        tables.filter((table) => !isEmptyTableMapping(table)).map((table) => table.source_table),
+      );
+      const missing = sources.filter((source) => !existing.has(source));
       const mapped: EditableTable[] = [];
-      setBulkProgress(0);
-      for (const source of sources) {
+      setBulkProgress(sources.length - missing.length);
+      for (const source of missing) {
         const { columns } = await getDatabaseColumns(credentials, source);
         const primaryKeys = columns.filter(
           (column) =>
@@ -577,7 +563,7 @@ export function CreateConsumerPage() {
           })),
           order_by: primaryKeys.map((column) => column.column_name),
         });
-        setBulkProgress(mapped.length);
+        setBulkProgress(sources.length - missing.length + mapped.length);
       }
       return mapped;
     },
@@ -647,169 +633,560 @@ export function CreateConsumerPage() {
   };
 
   return (
-    <section
-      className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-5 md:p-8"
-      dir={isPersian ? 'rtl' : 'ltr'}
-    >
-      <header className="flex items-start gap-3">
+    <div dir={isPersian ? 'rtl' : 'ltr'} className="consumer-setup-page min-h-full bg-[#f5f8fc]">
+      <header className="flex min-h-16 items-center border-b border-border-subtle bg-surface-info-subtle px-5 sm:px-7">
         <Link
           to="/$locale/cdc-connections"
           params={{ locale }}
-          className="inline-flex size-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-50"
           aria-label={t('back')}
+          className="grid size-8 shrink-0 place-items-center rounded-md text-icon-secondary transition-colors hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-brand"
         >
           {isPersian ? (
-            <ArrowRight size={17} aria-hidden="true" />
+            <ArrowRight size={18} aria-hidden="true" />
           ) : (
-            <ArrowLeft size={17} aria-hidden="true" />
+            <ArrowLeft size={18} aria-hidden="true" />
           )}
         </Link>
-        <div>
-          <p className="text-sm font-medium text-blue-700">{t('pageEyebrow')}</p>
-          <Typography as="h1" variant={null} className="mt-1 text-2xl font-semibold text-slate-900">
-            {t('title')}
-          </Typography>
-          <p className="mt-2 text-sm text-slate-600">{t('description', { name: connectorName })}</p>
-        </div>
-      </header>
-      {configQuery.isPending ? (
-        <p className="inline-flex items-center gap-2 text-[13px] text-slate-500 [body.workspace-canvas_&]:text-(--night-muted)">
-          <LoaderCircle className="animate-spin" aria-hidden="true" />
-          {t('loadingSource')}
-        </p>
-      ) : configQuery.isError ? (
-        <p className="m-0 text-[13px] text-[color:var(--color-danger-700,#b91c1c)]" role="alert">
-          {t('configError')}
-        </p>
-      ) : !connectorDetails.databaseName || !connectorDetails.tableNames.length ? (
-        <p className="m-0 text-[13px] text-[color:var(--color-danger-700,#b91c1c)]" role="alert">
-          {t('tableListError')}
-        </p>
-      ) : !connectorDetails.connection ? (
-        <p className="m-0 text-[13px] text-[color:var(--color-danger-700,#b91c1c)]" role="alert">
-          {t('configError')}
-        </p>
-      ) : success ? (
-        <div
-          className="mx-0 my-6 inline-flex items-center gap-2 text-[13px] text-[color:var(--color-success-700,#646464)]"
-          role="status"
+        <Typography
+          as="h1"
+          variant={null}
+          className="m-0 ms-3 text-lg font-semibold text-text-primary"
         >
-          <Check aria-hidden="true" />
-          {t('created')}
-        </div>
-      ) : (
-        <ColumnCredentialsProvider connection={connectorDetails.connection}>
-          {({ credentials, requestCredentials }) => (
-            <form
-              className="mt-5 grid gap-4.5 [&>label]:grid [&>label]:gap-1.5 [&>label]:text-[13px] [&>label]:text-slate-500 [body.workspace-canvas_&>label]:text-(--night-muted)"
-              noValidate
-              onSubmit={handleConsumerSubmit(submit)}
-            >
-              <div className="grid grid-cols-2 gap-3 [&>label]:grid [&>label]:gap-1.5 [&>label]:text-[13px] [&>label]:text-slate-500 [@media(max-width:640px)]:grid-cols-1 [body.workspace-canvas_&>label]:text-(--night-muted)">
-                <label>
-                  <span>{t('database')}</span>
-                  <Input value={connectorDetails.databaseName} readOnly />
-                </label>
-                <label>
-                  <span>{t('topicPrefix')}</span>
-                  <Input
-                    aria-invalid={!!consumerErrors.topicPrefix}
-                    aria-describedby={
-                      consumerErrors.topicPrefix ? 'consumer-topic-prefix-error' : undefined
-                    }
-                    {...registerConsumer('topicPrefix')}
-                  />
-                  <FieldError id="consumer-topic-prefix-error">
-                    {consumerErrors.topicPrefix?.message}
-                  </FieldError>
-                </label>
-              </div>
-              {(reviewTypes > 0 || reviewKeys > 0) && (
-                <p
-                  className="inline-flex items-center gap-2 text-[13px] text-slate-500 [body.workspace-canvas_&]:text-(--night-muted)"
-                  role="status"
-                >
-                  {t('mappingReview', { columns: reviewTypes, tables: reviewKeys })}
-                </p>
-              )}
-              {tables.map((table) => (
-                <TableEditor
-                  key={table.id}
-                  table={table}
-                  tableNames={connectorDetails.tableNames}
-                  connectorName={connectorName}
-                  onChange={(next) =>
-                    setTables((current) =>
-                      current.map((item) => (item.id === next.id ? next : item)),
-                    )
-                  }
-                  onRemove={() =>
-                    setTables((current) => current.filter((item) => item.id !== table.id))
-                  }
-                />
-              ))}
-              <Button
-                type="button"
-                variant="outline"
-                disabled={bulkMapping.isPending}
-                onClick={() => {
-                  setError('');
-                  if (!credentials) {
-                    requestCredentials();
-                    return;
-                  }
-                  void bulkMapping
-                    .mutateAsync(credentials)
-                    .then(setTables)
-                    .catch((cause: unknown) =>
-                      setError(cause instanceof Error ? cause.message : t('bulkError')),
-                    );
-                }}
-              >
-                {bulkMapping.isPending && (
+          {t('title')}
+        </Typography>
+      </header>
+      <section className="flex min-h-[calc(100dvh-4rem)] w-full flex-col gap-4 p-3 sm:p-4 lg:p-6">
+        <ContentLayout className="flex-1 items-stretch xl:grid-cols-[minmax(0,1fr)_19.5rem] xl:grid-rows-[auto_minmax(0,1fr)]">
+          <ContentLayout.Stepper className="col-span-full px-4 py-3.5 sm:px-5">
+            <ol className="flex w-full items-start" aria-label={t('setupSteps')}>
+              {(['details', 'mapping'] as const).map((item, index) => {
+                const reached = item === 'details' || step === 'mapping';
+                return (
+                  <li key={item} className="flex min-w-0 flex-1 items-start last:flex-none">
+                    <button
+                      type="button"
+                      disabled={
+                        item === 'mapping' || bulkMapping.isPending || createMutation.isPending
+                      }
+                      onClick={() => setStep('details')}
+                      aria-current={step === item ? 'step' : undefined}
+                      className="flex shrink-0 flex-col items-center gap-1 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-default"
+                    >
+                      <span
+                        className={`flex size-5 items-center justify-center rounded-full border ${reached ? 'border-blue-600 bg-blue-600 text-white' : 'border-border-default bg-surface-default text-icon-secondary'}`}
+                      >
+                        {reached ? (
+                          <Check size={12} strokeWidth={2.5} aria-hidden="true" />
+                        ) : (
+                          <span className="size-1.5 rounded-full bg-icon-secondary" />
+                        )}
+                      </span>
+                      <span
+                        className={`max-w-32 text-center text-xs ${step === item ? 'font-semibold text-text-primary' : 'text-text-tertiary'}`}
+                      >
+                        {t(`step.${item}`)}
+                      </span>
+                    </button>
+                    {index === 0 && (
+                      <span
+                        aria-hidden="true"
+                        className={`mx-3 mt-2.5 h-px flex-1 ${step === 'mapping' ? 'bg-blue-600' : 'bg-divider-default'}`}
+                      />
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </ContentLayout.Stepper>
+          <ContentLayout.MainContent
+            className="min-h-0"
+            title={step === 'details' ? t('step.details') : t('step.mapping')}
+            description={
+              step === 'details'
+                ? t('description', { name: connectorName })
+                : t('mappingDescription')
+            }
+          >
+            <ContentLayout.MainContent.Body className="flex-1 p-5 md:p-6">
+              {configQuery.isPending ? (
+                <p className="inline-flex items-center gap-2 text-[13px] text-slate-500 [body.workspace-canvas_&]:text-(--night-muted)">
                   <LoaderCircle className="animate-spin" aria-hidden="true" />
-                )}
-                {bulkMapping.isPending
-                  ? t('mappingAllProgress', {
-                      done: bulkProgress,
-                      total: connectorDetails.tableNames.length,
-                    })
-                  : t('mapAllTables', { count: connectorDetails.tableNames.length })}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setTables((current) => [...current, newTable(connectorDetails.tableNames[0])]);
-                  if (!credentials) requestCredentials();
-                }}
-              >
-                <Plus aria-hidden="true" />
-                {t('addTable')}
-              </Button>
-              {error && (
+                  {t('loadingSource')}
+                </p>
+              ) : configQuery.isError ? (
                 <p
                   className="m-0 text-[13px] text-[color:var(--color-danger-700,#b91c1c)]"
                   role="alert"
                 >
-                  {error}
+                  {t('configError')}
                 </p>
-              )}
-              <div className="mt-4.5 flex items-center justify-end gap-3">
-                <Button
-                  type="submit"
-                  disabled={createMutation.isPending || bulkMapping.isPending || !tables.length}
+              ) : !connectorDetails.databaseName || !connectorDetails.tableNames.length ? (
+                <p
+                  className="m-0 text-[13px] text-[color:var(--color-danger-700,#b91c1c)]"
+                  role="alert"
                 >
-                  {createMutation.isPending && (
-                    <LoaderCircle className="animate-spin" aria-hidden="true" />
+                  {t('tableListError')}
+                </p>
+              ) : !connectorDetails.connection ? (
+                <p
+                  className="m-0 text-[13px] text-[color:var(--color-danger-700,#b91c1c)]"
+                  role="alert"
+                >
+                  {t('configError')}
+                </p>
+              ) : success ? (
+                <div
+                  className="mx-0 my-6 inline-flex items-center gap-2 text-[13px] text-[color:var(--color-success-700,#646464)]"
+                  role="status"
+                >
+                  <Check aria-hidden="true" />
+                  {t('created')}
+                </div>
+              ) : (
+                <ColumnCredentialsProvider
+                  connection={connectorDetails.connection}
+                  disabled={bulkMapping.isPending}
+                >
+                  {({ credentials, requestCredentials, credentialsFields }) => (
+                    <form
+                      id="consumer-setup-form"
+                      className="mt-5 grid gap-4.5 [&>label]:grid [&>label]:gap-1.5 [&>label]:text-[13px] [&>label]:text-slate-500 [body.workspace-canvas_&>label]:text-(--night-muted)"
+                      noValidate
+                      onSubmit={handleConsumerSubmit((values) => {
+                        if (tableDraft) return;
+                        if (step === 'details') {
+                          if (credentials || requestCredentials()) setStep('mapping');
+                          return;
+                        }
+                        void submit(values);
+                      })}
+                    >
+                      {step === 'details' && (
+                        <div className="grid grid-cols-2 gap-3 [&>label]:grid [&>label]:gap-1.5 [&>label]:text-[13px] [&>label]:text-slate-500 [@media(max-width:640px)]:grid-cols-1 [body.workspace-canvas_&>label]:text-(--night-muted)">
+                          <label>
+                            <span>{t('database')}</span>
+                            <Input
+                              className="rounded-lg border-slate-200 bg-white text-slate-900 focus-visible:border-blue-600 focus-visible:ring-0 focus-visible:outline-none"
+                              value={connectorDetails.databaseName}
+                              readOnly
+                            />
+                          </label>
+                          <label>
+                            <span>{t('topicPrefix')}</span>
+                            <Input
+                              className="rounded-lg border-slate-200 bg-white text-slate-900 placeholder:text-slate-500 focus-visible:border-blue-600 focus-visible:ring-0 focus-visible:outline-none"
+                              aria-invalid={!!consumerErrors.topicPrefix}
+                              aria-describedby={
+                                consumerErrors.topicPrefix
+                                  ? 'consumer-topic-prefix-error'
+                                  : undefined
+                              }
+                              {...registerConsumer('topicPrefix')}
+                            />
+                            <FieldError id="consumer-topic-prefix-error">
+                              {consumerErrors.topicPrefix?.message}
+                            </FieldError>
+                          </label>
+                          {credentialsFields}
+                        </div>
+                      )}
+                      {step === 'mapping' && (
+                        <>
+                          <section
+                            className="rounded-lg border border-border-subtle bg-surface-default p-4"
+                            aria-labelledby="consumer-bulk-heading"
+                          >
+                            <h3
+                              id="consumer-bulk-heading"
+                              className="text-sm font-semibold text-text-primary"
+                            >
+                              {t('bulkMappingTitle')}
+                            </h3>
+                            <label className="mt-3 flex cursor-pointer items-start gap-3 text-sm text-text-primary">
+                              <Checkbox
+                                checked={bulkMappingEnabled}
+                                disabled={bulkMapping.isPending}
+                                onCheckedChange={(checked) => {
+                                  if (checked !== true) {
+                                    setBulkMappingEnabled(false);
+                                    return;
+                                  }
+                                  setError('');
+                                  const currentCredentials = credentials ?? requestCredentials();
+                                  if (!currentCredentials) return;
+                                  void bulkMapping
+                                    .mutateAsync(currentCredentials)
+                                    .then((mapped) => {
+                                      setTables((current) => {
+                                        const next = [...current];
+                                        for (const table of mapped) {
+                                          const matching = next.filter(
+                                            (item) => item.source_table === table.source_table,
+                                          );
+                                          if (matching.some((item) => !isEmptyTableMapping(item)))
+                                            continue;
+                                          const index = next.findIndex(
+                                            (item) => item.source_table === table.source_table,
+                                          );
+                                          if (index >= 0) next[index] = table;
+                                          else next.push(table);
+                                        }
+                                        return next;
+                                      });
+                                      setBulkMappingEnabled(true);
+                                    })
+                                    .catch((cause: unknown) =>
+                                      setError(
+                                        cause instanceof Error ? cause.message : t('bulkError'),
+                                      ),
+                                    );
+                                }}
+                              />
+                              <span className="grid gap-1">
+                                <span className="font-medium">
+                                  {t('mapAllTables', { count: connectorDetails.tableNames.length })}
+                                </span>
+                                <span className="text-xs text-text-secondary">
+                                  {t('bulkMappingHint')}
+                                </span>
+                              </span>
+                            </label>
+                            {bulkMapping.isPending && (
+                              <p
+                                className="mt-3 flex items-center gap-2 text-xs text-text-secondary"
+                                role="status"
+                              >
+                                <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+                                {t('mappingAllProgress', {
+                                  done: bulkProgress,
+                                  total: connectorDetails.tableNames.length,
+                                })}
+                              </p>
+                            )}
+                          </section>
+                          {(reviewTypes > 0 || reviewKeys > 0) && (
+                            <p
+                              className="inline-flex items-center gap-2 text-[13px] text-slate-500 [body.workspace-canvas_&]:text-(--night-muted)"
+                              role="status"
+                            >
+                              {t('mappingReview', { columns: reviewTypes, tables: reviewKeys })}
+                            </p>
+                          )}
+                          <section
+                            className="overflow-hidden rounded-lg border border-border-subtle bg-surface-default"
+                            aria-labelledby="consumer-tables-heading"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-4 py-3">
+                              <h3
+                                id="consumer-tables-heading"
+                                className="text-sm font-semibold text-text-primary"
+                              >
+                                {t('mappedTablesTitle')}
+                              </h3>
+                            </div>
+                            <div className="max-h-[28rem] overflow-auto">
+                              <table className="w-full text-start text-sm">
+                                <thead className="sticky top-0 bg-surface-muted text-xs text-text-secondary">
+                                  <tr>
+                                    <th scope="col" className="px-4 py-3 text-start">
+                                      {t('sourceTable')}
+                                    </th>
+                                    <th scope="col" className="px-4 py-3 text-start">
+                                      {t('targetTable')}
+                                    </th>
+                                    <th scope="col" className="px-4 py-3 text-start">
+                                      {t('columns')}
+                                    </th>
+                                    <th scope="col" className="px-4 py-3 text-end">
+                                      <span className="sr-only">{t('tableActions')}</span>
+                                    </th>
+                                  </tr>
+                                </thead>
+                                <tbody className="divide-y divide-border-subtle">
+                                  {tables.map((table) => (
+                                    <tr key={table.id} className="hover:bg-surface-muted">
+                                      <td className="px-4 py-3 font-medium text-text-primary">
+                                        <span dir="ltr" className="inline-block break-all">
+                                          {table.source_table || '—'}
+                                        </span>
+                                      </td>
+                                      <td className="px-4 py-3 text-text-secondary">
+                                        <span dir="ltr" className="inline-block break-all">
+                                          {table.target_table || '—'}
+                                        </span>
+                                      </td>
+                                      <td className="px-4 py-3 text-text-secondary">
+                                        {t('mappedColumnsCount', {
+                                          count: table.columns.filter((column) => column.source)
+                                            .length,
+                                        })}
+                                      </td>
+                                      <td className="px-4 py-3">
+                                        <div className="flex justify-end gap-1">
+                                          <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon-sm"
+                                            className="consumer-map-edit"
+                                            disabled={bulkMapping.isPending}
+                                            onClick={() => {
+                                              setDraftError('');
+                                              setTableDraft(structuredClone(table));
+                                            }}
+                                            aria-label={t('editNamedTable', {
+                                              name: table.source_table,
+                                            })}
+                                          >
+                                            <Pencil size={16} aria-hidden="true" />
+                                          </Button>
+                                          <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon-sm"
+                                            className="consumer-map-delete"
+                                            disabled={bulkMapping.isPending}
+                                            onClick={() => {
+                                              setBulkMappingEnabled(false);
+                                              setTables((current) =>
+                                                current.filter((item) => item.id !== table.id),
+                                              );
+                                            }}
+                                            aria-label={t('removeNamedTable', {
+                                              name: table.source_table,
+                                            })}
+                                          >
+                                            <Trash2 size={16} aria-hidden="true" />
+                                          </Button>
+                                        </div>
+                                      </td>
+                                    </tr>
+                                  ))}
+                                  <tr>
+                                    <td
+                                      colSpan={4}
+                                      className={tables.length ? 'p-2' : 'px-4 py-8 text-center'}
+                                    >
+                                      {!tables.length && (
+                                        <p className="mb-3 text-sm text-text-secondary">
+                                          {t('noMappedTables')}
+                                        </p>
+                                      )}
+                                      <Button
+                                        type="button"
+                                        variant="ghost"
+                                        className={
+                                          tables.length
+                                            ? 'consumer-map-add w-full justify-start'
+                                            : 'consumer-map-add'
+                                        }
+                                        disabled={bulkMapping.isPending}
+                                        onClick={() => {
+                                          if (!credentials && !requestCredentials()) return;
+                                          setDraftError('');
+                                          setTableDraft(newTable());
+                                        }}
+                                      >
+                                        <Plus aria-hidden="true" />
+                                        {t('addTable')}
+                                      </Button>
+                                    </td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </div>
+                          </section>
+                          <Dialog
+                            open={tableDraft !== null}
+                            onClose={() => {
+                              setTableDraft(null);
+                              setDraftError('');
+                            }}
+                            className="consumer-mapping-dialog w-[min(60rem,calc(100vw-32px))]"
+                            describedBy="consumer-mapping-description"
+                          >
+                            <header>
+                              <div>
+                                <DialogTitle className="text-lg font-semibold text-text-primary">
+                                  {tables.some((table) => table.id === tableDraft?.id)
+                                    ? t('editTable')
+                                    : t('addTable')}
+                                </DialogTitle>
+                                <p
+                                  id="consumer-mapping-description"
+                                  className="mt-1 text-sm text-text-secondary"
+                                >
+                                  {t('tableDialogHelp')}
+                                </p>
+                              </div>
+                            </header>
+                            <div className="min-h-0 flex-1 overflow-y-auto pe-1">
+                              {tableDraft && (
+                                <ConsumerTableEditor
+                                  table={tableDraft}
+                                  tableNames={connectorDetails.tableNames}
+                                  connectorName={connectorName}
+                                  onChange={(next) => {
+                                    setDraftError('');
+                                    setTableDraft(next);
+                                  }}
+                                />
+                              )}
+                              {draftError && (
+                                <p
+                                  className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+                                  role="alert"
+                                >
+                                  {draftError}
+                                </p>
+                              )}
+                            </div>
+                            <footer className="shrink-0 border-t border-border-subtle pt-4">
+                              <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => {
+                                  setTableDraft(null);
+                                  setDraftError('');
+                                }}
+                              >
+                                {t('cancel')}
+                              </Button>
+                              <Button
+                                type="button"
+                                onClick={() => {
+                                  if (!tableDraft) return;
+                                  if (
+                                    !createConsumerTablesSchema(
+                                      t('tableValidationError'),
+                                    ).safeParse([tableDraft]).success
+                                  ) {
+                                    setDraftError(t('tableValidationError'));
+                                    return;
+                                  }
+                                  const previous = tables.find(
+                                    (table) => table.id === tableDraft.id,
+                                  );
+                                  if (
+                                    !previous ||
+                                    previous.source_table !== tableDraft.source_table
+                                  )
+                                    setBulkMappingEnabled(false);
+                                  setTables((current) =>
+                                    previous
+                                      ? current.map((item) =>
+                                          item.id === tableDraft.id ? tableDraft : item,
+                                        )
+                                      : [...current, tableDraft],
+                                  );
+                                  setTableDraft(null);
+                                  setDraftError('');
+                                }}
+                              >
+                                {t('saveTable')}
+                              </Button>
+                            </footer>
+                          </Dialog>
+                          {error && (
+                            <p
+                              className="m-0 text-[13px] text-[color:var(--color-danger-700,#b91c1c)]"
+                              role="alert"
+                            >
+                              {error}
+                            </p>
+                          )}
+                        </>
+                      )}
+                    </form>
                   )}
-                  {t('create')}
-                </Button>
-              </div>
-            </form>
+                </ColumnCredentialsProvider>
+              )}
+            </ContentLayout.MainContent.Body>
+          </ContentLayout.MainContent>
+          <ContentLayout.PreviewSidebar
+            title={t('summary.title')}
+            className="xl:static xl:h-full xl:self-stretch"
+          >
+            <ContentLayout.PreviewItem title={t('summary.connection')}>
+              <dl className="space-y-3 text-xs">
+                {[
+                  [t('summary.connector'), connectorName],
+                  [t('database'), connectorDetails.databaseName],
+                ].map(([label, value]) => (
+                  <div key={label} className="flex justify-between gap-3">
+                    <dt className="text-text-secondary">{label}</dt>
+                    <dd
+                      className="m-0 min-w-0 text-end font-medium break-all text-text-primary"
+                      dir="auto"
+                    >
+                      {value || '—'}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </ContentLayout.PreviewItem>
+            <ContentLayout.PreviewItem title={t('summary.mapping')}>
+              <dl className="space-y-3 text-xs">
+                {[
+                  [t('topicPrefix'), topicPrefix],
+                  [t('summary.availableTables'), String(connectorDetails.tableNames.length)],
+                  [t('summary.mappedTables'), String(tables.length)],
+                ].map(([label, value]) => (
+                  <div key={label} className="flex justify-between gap-3">
+                    <dt className="text-text-secondary">{label}</dt>
+                    <dd
+                      className="m-0 min-w-0 text-end font-medium break-all text-text-primary"
+                      dir="auto"
+                    >
+                      {value || '—'}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </ContentLayout.PreviewItem>
+          </ContentLayout.PreviewSidebar>
+        </ContentLayout>
+        <footer className="sticky bottom-0 z-20 flex flex-wrap items-center justify-end gap-3 rounded-lg border border-border-subtle bg-surface-default px-5 py-3">
+          {step === 'mapping' ? (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={bulkMapping.isPending || createMutation.isPending}
+              onClick={() => setStep('details')}
+            >
+              {t('footerBack')}
+            </Button>
+          ) : (
+            <Link
+              to="/$locale/cdc-connections"
+              params={{ locale }}
+              className="inline-flex min-h-10 items-center rounded-md border border-button-secondary-border-default px-5 text-sm font-medium text-button-secondary-text-default hover:bg-button-secondary-bg-hover"
+            >
+              {t('footerBack')}
+            </Link>
           )}
-        </ColumnCredentialsProvider>
-      )}
-    </section>
+          {!success && (
+            <Button
+              type="submit"
+              form="consumer-setup-form"
+              disabled={
+                configQuery.isPending ||
+                configQuery.isError ||
+                !connectorDetails.connection ||
+                !connectorDetails.databaseName ||
+                !connectorDetails.tableNames.length ||
+                createMutation.isPending ||
+                bulkMapping.isPending ||
+                (step === 'mapping' && (!tables.length || tableDraft !== null))
+              }
+            >
+              {createMutation.isPending && (
+                <LoaderCircle className="animate-spin" aria-hidden="true" />
+              )}
+              {step === 'details' ? t('footerNext') : t('footerCreate')}
+            </Button>
+          )}
+        </footer>
+      </section>
+    </div>
   );
 }

@@ -15,6 +15,7 @@ export function MainLayout({ children }: Props) {
       '/$locale/login',
       '/$locale/kpi/new',
       '/$locale/cdc-connections/new',
+      '/$locale/cdc-connections/$connectorName/consumer',
       '/$locale/dashboard/builder',
       '/$locale/datasource/semantic-layer',
       '/$locale/datasource/mart',
