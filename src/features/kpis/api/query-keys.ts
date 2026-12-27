@@ -8,3 +8,4 @@ export const KEY_WORKBOOK_MART_COLUMNS = ['workbook-mart-columns'] as const;
 export const KEY_WORKBOOK_MARTS = ['workbook-marts'] as const;
 export const KEY_SEMANTIC_MODELS = ['semantic-models'] as const;
 export const KEY_INDICATOR_DATES = ['indicator-dates'] as const;
+export const KEY_INDICATOR_PREVIEW = ['indicator-preview'] as const;

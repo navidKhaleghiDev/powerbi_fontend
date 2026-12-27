@@ -268,11 +268,10 @@ export function Sidebar() {
                 inert={!expandedSections.datasets}
               >
                 <div className={subnavClassName}>
+                  {/* Marts navigation is temporarily hidden.
                   <Link
                     to="/$locale/datasource/mart"
                     params={{ locale }}
-                    target="_blank"
-                    rel="noopener noreferrer"
                     className={sublinkClassName}
                     activeOptions={{
                       exact: false,
@@ -282,12 +281,11 @@ export function Sidebar() {
                   >
                     {nav('marts')}
                   </Link>
+                  */}
 
                   <Link
                     to="/$locale/datasource/semantic-layer"
                     params={{ locale }}
-                    target="_blank"
-                    rel="noopener noreferrer"
                     className={sublinkClassName}
                     activeOptions={{
                       exact: false,

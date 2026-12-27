@@ -12,7 +12,7 @@ import {
 } from '@/shared/network/endpoints';
 import { http } from '@/shared/network/http/http';
 
-import { KEY_INDICATOR_DATES } from './query-keys';
+import { KEY_INDICATOR_DATES, KEY_INDICATOR_PREVIEW } from './query-keys';
 
 import type {
   IndicatorCreate,
@@ -44,6 +44,16 @@ export function createIndicator(payload: IndicatorCreate) {
 
 export function usePostIndicatorPreview() {
   return useMutation({ mutationFn: queryIndicator });
+}
+
+export function useGetIndicatorPreview(payload: IndicatorQuery, enabled: boolean) {
+  return useQuery({
+    queryKey: [...KEY_INDICATOR_PREVIEW, payload],
+    queryFn: () => queryIndicator(payload),
+    enabled,
+    retry: false,
+    meta: { errorPresentation: 'inline' },
+  });
 }
 
 export function usePostIndicator() {

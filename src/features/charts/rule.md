@@ -13,3 +13,8 @@
 - Chart creation and updates include the row and column shelf field names and the transpose setting in the existing chart `info` metadata. Dimension, measure, aggregation, and filter query fields retain their existing meaning.
 - Saved charts restore the transpose setting from metadata. Charts saved before this setting existed retain the default orientation.
 - Appearance settings for grid lines, line styles, and point shapes are saved in chart metadata and restored when reopening a chart. Older charts use the existing default appearance.
+
+# Semantic-layer catalog search
+
+- Search results keep each matching field grouped under its source table, with the full table name visible while searching and a count of the matching fields.
+- Tables without matching fields are omitted during search. Filtering preserves each table's original semantic index so selecting or dragging a result still uses the correct source field.

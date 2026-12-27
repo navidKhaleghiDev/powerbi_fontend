@@ -14,6 +14,7 @@ import {
   type IndicatorDetailResponse,
 } from '@/features/kpis/api/indicator-api';
 import { listKpiDashboards, type KpiAggregation } from '@/features/kpis/api/kpi-api';
+import { KpiCalculationPreview } from '@/features/kpis/components/KpiCalculationPreview';
 import { Input } from '@/shared/ui/atoms/input/input';
 
 export const Route = createFileRoute('/$locale/kpi/$kpiId')({
@@ -47,23 +48,20 @@ function IndicatorDetail() {
     );
   const { indicator, query: result } = query.data;
   return (
-    <section className="space-y-5 text-text-primary">
+    <section className="space-y-5 p-4 text-text-primary sm:p-6">
       <h1 className="text-2xl font-semibold">{indicator.title}</h1>
       <p>{indicator.description || t('noDescription')}</p>
-      <div className="rounded-lg border border-border-subtle bg-surface-default p-5">
-        {!result.success && <p role="alert">{result.message || t('unavailable')}</p>}
-        {result.success &&
-          result.x.map((period, index) => (
-            <p key={period}>
-              <span>{period}: </span>
-              <strong>
-                {typeof result.y[index] === 'number' || typeof result.y[index] === 'string'
-                  ? result.y[index]
-                  : '—'}
-              </strong>
-            </p>
-          ))}
-      </div>
+      <KpiCalculationPreview
+        title={indicator.title}
+        target={indicator.target_value}
+        period={indicator.dimensions[0]?.value ?? ''}
+        comparison={indicator.dimensions[1]?.value}
+        granularity={indicator.granularity}
+        result={result}
+        isLoading={query.isFetching}
+        updatedAt={query.dataUpdatedAt}
+        onRefresh={() => void query.refetch()}
+      />
       <dl className="rounded-lg border border-border-subtle bg-surface-default p-5">
         <dt>{t('source')}</dt>
         <dd>{indicator.table_name ?? indicator.semantic_model ?? '—'}</dd>

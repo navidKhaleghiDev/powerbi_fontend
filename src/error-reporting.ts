@@ -2,8 +2,8 @@ import { globalHandlersIntegration, init } from '@sentry/browser';
 
 // Never send errors from localhost, customer appliances or unrecognized hosts.
 const environments: Record<string, string> = {
-  "bi.npd-co.com": "production",
-  "bi-dev.npd-co.com": "development"
+  'bi.npd-co.com': 'production',
+  'bi-dev.npd-co.com': 'development',
 };
 const environment = environments[window.location.hostname];
 
@@ -32,7 +32,11 @@ if (environment && window.location.protocol === 'https:') {
             value: 'Exception details withheld',
             stacktrace: {
               frames: (error.stacktrace?.frames || []).map((frame) => ({
-                filename: frame.filename?.split(/[?#]/)[0].split('/').pop()?.replace(/[^a-zA-Z0-9._-]/g, '_'),
+                filename: frame.filename
+                  ?.split(/[?#]/)[0]
+                  .split('/')
+                  .pop()
+                  ?.replace(/[^a-zA-Z0-9._-]/g, '_'),
                 function: frame.function,
                 lineno: frame.lineno,
                 colno: frame.colno,

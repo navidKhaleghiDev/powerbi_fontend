@@ -1,45 +1,41 @@
 import { useNavigate, useParams } from '@tanstack/react-router';
+import { useEffect } from 'react';
 import { useFormContext } from 'react-hook-form';
-import { useLocale, useTranslations } from 'use-intl';
+import { useTranslations } from 'use-intl';
 
 import { invalidateQueries } from '@/app/query-client';
 import {
   KEY_INDICATORS,
   usePostIndicator,
-  usePostIndicatorPreview,
+  useGetIndicatorPreview,
 } from '@/features/kpis/api/indicator-api';
+import { KpiCalculationPreview } from '@/features/kpis/components/KpiCalculationPreview';
 import { useKpiCreate } from '@/features/kpis/context/useKpiCreate';
 import { mapIndicatorQuery } from '@/features/kpis/lib/indicator-query.mapper';
 import { KpiCreationFooter } from '@/features/kpis/organisms/KpiCreateionFooter';
 import { KpiIndicatorLayout } from '@/features/kpis/organisms/KpiIndicatorLayout';
-import { toast } from '@/shared/lib/toast';
-import { Button } from '@/shared/ui/atoms/button/button';
 
 import type { KpiCreateDraft } from '@/features/kpis/lib/kpi-create-types';
 
-// Todo : in this compone that we have in here use the <ContnetLayout/> component for handling this in action in here not another logic
-
 export function KpiReviewPage() {
   const { locale } = useParams({ from: '/$locale' });
-  const lang = useLocale();
   const t = useTranslations('kpiCreate');
   const navigate = useNavigate();
-  const { handleSubmit, formState } = useFormContext<KpiCreateDraft>();
-  const {
-    data: previewData,
-    isPending: previewPending,
-    mutate: previewMutate,
-  } = usePostIndicatorPreview();
+  const { handleSubmit, formState, trigger } = useFormContext<KpiCreateDraft>();
   const { isPending: createPending, mutate: createMutate } = usePostIndicator();
   const { draft, resetDraft } = useKpiCreate();
-  const fa = lang === 'fa';
   const valid = formState.isValid;
   const payload = mapIndicatorQuery(draft);
+  const preview = useGetIndicatorPreview(payload, valid);
+
+  useEffect(() => {
+    void trigger();
+  }, [trigger]);
+
   return (
     <KpiIndicatorLayout
       current={4}
       title={t('createTitle')}
-      description={t('reviewDescription')}
       footer={
         <KpiCreationFooter
           variant="indicator"
@@ -77,55 +73,20 @@ export function KpiReviewPage() {
       {!valid ? (
         <p role="alert">{t('validationSource')}</p>
       ) : (
-        <div className="grid gap-6">
-          <div>
-            <h2 className="font-semibold">{draft.name}</h2>
-            <p>{draft.description}</p>
-            <p>
-              {draft.measureMode === 'custom' ? draft.customMeasureTitle : draft.measure} ·{' '}
-              {draft.aggregation}
-              {draft.measureMode === 'standard' && draft.measureOperator && draft.otherField && (
-                <span>
-                  {' '}
-                  · {draft.measureOperator} {draft.otherField}
-                </span>
-              )}
-            </p>
-            <p>
-              {draft.dimension}: {draft.period}
-              {draft.comparison && ` / ${draft.comparison}`}
-            </p>
-            <p>
-              {fa ? 'هدف' : 'Target'}: {draft.targetValue}
-            </p>
-            <Button
-              type="button"
-              disabled={previewPending}
-              onClick={() =>
-                previewMutate(payload, {
-                  onSuccess: (result) => {
-                    if (!result.success) toast.error(result.message || t('validationSource'));
-                  },
-                })
-              }
-            >
-              {fa ? 'محاسبه پیش‌نمایش' : 'Calculate preview'}
-            </Button>
-            {previewData?.success &&
-              previewData.x.map((period, index) => (
-                <p key={period}>
-                  {period}:{' '}
-                  {typeof previewData.y[index] === 'number' ||
-                  typeof previewData.y[index] === 'string'
-                    ? previewData.y[index]
-                    : '—'}
-                </p>
-              ))}
-            {previewData?.success && draft.comparison && (
-              <p role="status">{t('comparisonUnavailable')}</p>
-            )}
-          </div>
-        </div>
+        <KpiCalculationPreview
+          title={draft.name}
+          target={Number(draft.targetValue)}
+          period={draft.period}
+          comparison={draft.comparison}
+          granularity={draft.granularity}
+          result={preview.data}
+          isDraft
+          isLoading={preview.isFetching}
+          isError={preview.isError}
+          errorMessage={preview.error?.message}
+          updatedAt={preview.dataUpdatedAt}
+          onRefresh={() => void preview.refetch()}
+        />
       )}
     </KpiIndicatorLayout>
   );

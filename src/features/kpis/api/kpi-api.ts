@@ -26,6 +26,7 @@ import { http } from '@/shared/network/http/http';
 
 import { KEY_WORKBOOK_MART_COLUMNS, KEY_WORKBOOK_MARTS } from './query-keys';
 
+import type { DashboardLayout } from '@/features/dashboards/lib/dashboard-layout';
 import type { DimensionGranularity } from '@/features/dashboards/lib/local-workbook';
 
 export function useGetMarts() {
@@ -262,6 +263,7 @@ export interface KpiChartFilterValues {
   results: (string | number | boolean | null)[];
 }
 export interface KpiDashboard {
+  layout?: unknown;
   id: number;
   title: string;
   description: string | null;
@@ -387,6 +389,7 @@ export const listKpiCharts = async (
 ): Promise<{ id: number; title: string; description: string | null; dashboards: number[] }[]> =>
   http.get(API_KPIS_CHARTS, { signal });
 export const createKpiDashboard = (dashboard: {
+  layout?: DashboardLayout;
   title: string;
   description: string;
 }): Promise<KpiDashboard> => postJson(API_KPIS_CREATE_DASHBOARD, dashboard);

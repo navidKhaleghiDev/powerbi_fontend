@@ -27,6 +27,9 @@ import { confirmDestructiveAction } from '@/shared/lib/confirm-destructive-actio
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
+import { DashboardGrid, DashboardGridItem } from '../components/DashboardGrid';
+import { normalizeLayout } from '../lib/dashboard-layout';
+
 import type { Workbook } from '@/features/dashboards/lib/local-workbook';
 
 interface SavedChartCardProps {
@@ -320,160 +323,216 @@ export function SavedDashboardPanel({
                       selections={filterSelections}
                       onChange={setFilterSelections}
                     />
-                    <div className="nb-workbook-saved-chart-grid grid grid-cols-4 gap-[0.85rem] [@media(max-width:900px)]:grid-cols-2">
-                      {dashboardIndicators.isPending && <p role="status">{t('loading')}</p>}
-                      {dashboardIndicators.isError && (
-                        <p role="alert">{dashboardIndicators.error.message}</p>
-                      )}
-                      {!!dashboardIndicators.data?.length && (
-                        <div className="col-span-full grid min-w-0 grid-cols-12 gap-3">
-                          {dashboardIndicators.data.map((detail) => (
-                            <ResizableIndicatorCard
-                              key={detail.indicator.id}
-                              detail={detail}
-                              size={
-                                layout.dashboardCards[`indicator-${detail.indicator.id}`] ?? {
-                                  width: 1,
-                                  height: 1,
-                                }
-                              }
-                              onResize={
-                                editing
-                                  ? (size) =>
-                                      change((current) => ({
-                                        ...current,
-                                        dashboardCards: {
-                                          ...current.dashboardCards,
-                                          [`indicator-${detail.indicator.id}`]: size,
-                                        },
-                                      }))
-                                  : undefined
-                              }
-                            />
-                          ))}
-                        </div>
-                      )}
-                      {!dashboard.data.charts.length &&
-                        dashboardIndicators.isSuccess &&
-                        dashboardIndicators.data.length === 0 &&
-                        !layout.dashboard.length &&
-                        !layout.dashboardNotes.length && (
-                          <div
-                            className="col-span-full grid min-h-105 grid-cols-2 gap-3 rounded-[6px] border border-[#e5e7eb] bg-[#f9fafb] p-3 [.nb-workbook-dashboard-detail_.nb-workbook-dashboard--empty_&]:min-h-[clamp(28rem,calc(100dvh-15rem),60rem)] [@media(max-width:600px)]:grid-cols-1"
-                            role="status"
-                            aria-label={local('emptyDashboardHint')}
+                    {dashboard.data.layout &&
+                    typeof dashboard.data.layout === 'object' &&
+                    'version' in dashboard.data.layout &&
+                    dashboard.data.layout.version === 1 ? (
+                      <DashboardGrid
+                        layout={normalizeLayout(dashboard.data.layout, [
+                          ...(dashboardIndicators.data ?? []).map((detail) => ({
+                            type: 'indicator' as const,
+                            id: detail.indicator.id,
+                          })),
+                          ...dashboard.data.charts.map((chart) => ({
+                            type: 'chart' as const,
+                            id: chart.id,
+                          })),
+                        ])}
+                      >
+                        {(dashboardIndicators.data ?? []).map((detail) => (
+                          <DashboardGridItem
+                            key={`indicator-${detail.indicator.id}`}
+                            type="indicator"
+                            id={detail.indicator.id}
                           >
-                            {[0, 1, 2].map((slot) => (
-                              <div
-                                className="grid min-h-33 place-items-center rounded-[6px] border border-dashed border-[#b4c1d1] bg-[#f4f7fa] text-[#94a3b8] last:col-span-full last:min-h-65 [@media(max-width:600px)]:last:col-span-1"
-                                key={slot}
-                              >
-                                <ChartNoAxesCombined size={32} strokeWidth={1.5} aria-hidden />
-                              </div>
+                            <ResizableIndicatorCard
+                              detail={detail}
+                              size={{ width: 4, height: 1 }}
+                            />
+                          </DashboardGridItem>
+                        ))}
+                        {dashboard.data.charts.map((chart) => (
+                          <DashboardGridItem key={`chart-${chart.id}`} type="chart" id={chart.id}>
+                            <SavedChartCard
+                              chart={chart}
+                              refreshSeconds={layout.refreshSeconds}
+                              size={{ width: 4, height: 1 }}
+                              onResize={() => undefined}
+                              onDragStart={() => undefined}
+                              onDrop={() => undefined}
+                              onDetach={() => undefined}
+                              detaching={false}
+                              filterSelections={filterSelections}
+                              sharedSelection={sharedSelection}
+                              onSelectValue={(column, value) =>
+                                setSharedSelection({ column, value })
+                              }
+                              editing={false}
+                            />
+                          </DashboardGridItem>
+                        ))}
+                      </DashboardGrid>
+                    ) : (
+                      <div className="nb-workbook-saved-chart-grid grid grid-cols-4 gap-[0.85rem] [@media(max-width:900px)]:grid-cols-2">
+                        {dashboardIndicators.isPending && <p role="status">{t('loading')}</p>}
+                        {dashboardIndicators.isError && (
+                          <p role="alert">{dashboardIndicators.error.message}</p>
+                        )}
+                        {!!dashboardIndicators.data?.length && (
+                          <div className="col-span-full grid min-w-0 grid-cols-12 gap-3">
+                            {dashboardIndicators.data.map((detail) => (
+                              <ResizableIndicatorCard
+                                key={detail.indicator.id}
+                                detail={detail}
+                                size={
+                                  layout.dashboardCards[`indicator-${detail.indicator.id}`] ?? {
+                                    width: 1,
+                                    height: 1,
+                                  }
+                                }
+                                onResize={
+                                  editing
+                                    ? (size) =>
+                                        change((current) => ({
+                                          ...current,
+                                          dashboardCards: {
+                                            ...current.dashboardCards,
+                                            [`indicator-${detail.indicator.id}`]: size,
+                                          },
+                                        }))
+                                    : undefined
+                                }
+                              />
                             ))}
                           </div>
                         )}
-                      {(actionError || attach.isError || detach.isError) && (
-                        <p role="alert">
-                          {actionError || attach.error?.message || detach.error?.message}
-                        </p>
-                      )}
-                      {sharedSelection && (
-                        <div className="col-span-full flex items-center gap-[0.6rem] rounded-[0.55rem] border border-[#b6ccef] bg-[#edf4ff] px-[0.7rem] py-2 text-[#244f8f]">
-                          <span>
-                            {sharedSelection.column}: {sharedSelection.value}
-                          </span>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => setSharedSelection(null)}
-                          >
-                            {local('clearFilter')}
-                          </Button>
-                        </div>
-                      )}
-                      {[...dashboard.data.charts]
-                        .sort(
-                          (a, b) =>
-                            (layout.dashboardCards[`server-${a.id}`]?.order ??
-                              dashboard.data.charts.indexOf(a)) -
-                            (layout.dashboardCards[`server-${b.id}`]?.order ??
-                              dashboard.data.charts.indexOf(b)),
-                        )
-                        .map((chart) => (
-                          <SavedChartCard
-                            key={chart.id}
-                            chart={chart}
-                            filterSelections={filterSelections}
-                            sharedSelection={sharedSelection}
-                            onSelectValue={(column, value) => setSharedSelection({ column, value })}
-                            editing={editing}
-                            refreshSeconds={layout.refreshSeconds}
-                            size={
-                              layout.dashboardCards[`server-${chart.id}`] ?? { width: 2, height: 1 }
-                            }
-                            onDragStart={() => setDraggedChartId(chart.id)}
-                            detaching={detach.isPending}
-                            onDetach={() => {
-                              if (
-                                dashboardId === null ||
-                                !confirmDestructiveAction(t('confirmRemove'))
-                              )
-                                return;
-                              setActionError('');
-                              detach.mutate(chart.id, {
-                                onError: (error) => setActionError(error.message),
-                              });
-                            }}
-                            onDrop={() => {
-                              if (draggedChartId === null || draggedChartId === chart.id) return;
-                              change((current) => {
-                                const order = [...dashboard.data.charts]
-                                  .sort(
-                                    (a, b) =>
-                                      (current.dashboardCards[`server-${a.id}`]?.order ??
-                                        dashboard.data.charts.indexOf(a)) -
-                                      (current.dashboardCards[`server-${b.id}`]?.order ??
-                                        dashboard.data.charts.indexOf(b)),
-                                  )
-                                  .map(({ id }) => id);
-                                const from = order.indexOf(draggedChartId);
-                                const to = order.indexOf(chart.id);
-                                if (from < 0 || to < 0) return current;
-                                order.splice(to, 0, ...order.splice(from, 1));
-                                const dashboardCards = { ...current.dashboardCards };
-                                order.forEach((id, position) => {
-                                  const key = `server-${id}`;
-                                  dashboardCards[key] = {
-                                    width: dashboardCards[key]?.width ?? 2,
-                                    height: dashboardCards[key]?.height ?? 1,
-                                    order: position,
-                                  };
+                        {!dashboard.data.charts.length &&
+                          dashboardIndicators.isSuccess &&
+                          dashboardIndicators.data.length === 0 &&
+                          !layout.dashboard.length &&
+                          !layout.dashboardNotes.length && (
+                            <div
+                              className="col-span-full grid min-h-105 grid-cols-2 gap-3 rounded-[6px] border border-[#e5e7eb] bg-[#f9fafb] p-3 [.nb-workbook-dashboard-detail_.nb-workbook-dashboard--empty_&]:min-h-[clamp(28rem,calc(100dvh-15rem),60rem)] [@media(max-width:600px)]:grid-cols-1"
+                              role="status"
+                              aria-label={local('emptyDashboardHint')}
+                            >
+                              {[0, 1, 2].map((slot) => (
+                                <div
+                                  className="grid min-h-33 place-items-center rounded-[6px] border border-dashed border-[#b4c1d1] bg-[#f4f7fa] text-[#94a3b8] last:col-span-full last:min-h-65 [@media(max-width:600px)]:last:col-span-1"
+                                  key={slot}
+                                >
+                                  <ChartNoAxesCombined size={32} strokeWidth={1.5} aria-hidden />
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        {(actionError || attach.isError || detach.isError) && (
+                          <p role="alert">
+                            {actionError || attach.error?.message || detach.error?.message}
+                          </p>
+                        )}
+                        {sharedSelection && (
+                          <div className="col-span-full flex items-center gap-[0.6rem] rounded-[0.55rem] border border-[#b6ccef] bg-[#edf4ff] px-[0.7rem] py-2 text-[#244f8f]">
+                            <span>
+                              {sharedSelection.column}: {sharedSelection.value}
+                            </span>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              onClick={() => setSharedSelection(null)}
+                            >
+                              {local('clearFilter')}
+                            </Button>
+                          </div>
+                        )}
+                        {[...dashboard.data.charts]
+                          .sort(
+                            (a, b) =>
+                              (layout.dashboardCards[`server-${a.id}`]?.order ??
+                                dashboard.data.charts.indexOf(a)) -
+                              (layout.dashboardCards[`server-${b.id}`]?.order ??
+                                dashboard.data.charts.indexOf(b)),
+                          )
+                          .map((chart) => (
+                            <SavedChartCard
+                              key={chart.id}
+                              chart={chart}
+                              filterSelections={filterSelections}
+                              sharedSelection={sharedSelection}
+                              onSelectValue={(column, value) =>
+                                setSharedSelection({ column, value })
+                              }
+                              editing={editing}
+                              refreshSeconds={layout.refreshSeconds}
+                              size={
+                                layout.dashboardCards[`server-${chart.id}`] ?? {
+                                  width: 2,
+                                  height: 1,
+                                }
+                              }
+                              onDragStart={() => setDraggedChartId(chart.id)}
+                              detaching={detach.isPending}
+                              onDetach={() => {
+                                if (
+                                  dashboardId === null ||
+                                  !confirmDestructiveAction(t('confirmRemove'))
+                                )
+                                  return;
+                                setActionError('');
+                                detach.mutate(chart.id, {
+                                  onError: (error) => setActionError(error.message),
                                 });
-                                return { ...current, dashboardCards };
-                              });
-                              setDraggedChartId(null);
-                            }}
-                            onResize={(field, value) =>
-                              change((current) => {
-                                const key = `server-${chart.id}`;
-                                return {
-                                  ...current,
-                                  dashboardCards: {
-                                    ...current.dashboardCards,
-                                    [key]: {
-                                      width: current.dashboardCards[key]?.width ?? 2,
-                                      height: current.dashboardCards[key]?.height ?? 1,
-                                      order: current.dashboardCards[key]?.order,
-                                      [field]: value,
+                              }}
+                              onDrop={() => {
+                                if (draggedChartId === null || draggedChartId === chart.id) return;
+                                change((current) => {
+                                  const order = [...dashboard.data.charts]
+                                    .sort(
+                                      (a, b) =>
+                                        (current.dashboardCards[`server-${a.id}`]?.order ??
+                                          dashboard.data.charts.indexOf(a)) -
+                                        (current.dashboardCards[`server-${b.id}`]?.order ??
+                                          dashboard.data.charts.indexOf(b)),
+                                    )
+                                    .map(({ id }) => id);
+                                  const from = order.indexOf(draggedChartId);
+                                  const to = order.indexOf(chart.id);
+                                  if (from < 0 || to < 0) return current;
+                                  order.splice(to, 0, ...order.splice(from, 1));
+                                  const dashboardCards = { ...current.dashboardCards };
+                                  order.forEach((id, position) => {
+                                    const key = `server-${id}`;
+                                    dashboardCards[key] = {
+                                      width: dashboardCards[key]?.width ?? 2,
+                                      height: dashboardCards[key]?.height ?? 1,
+                                      order: position,
+                                    };
+                                  });
+                                  return { ...current, dashboardCards };
+                                });
+                                setDraggedChartId(null);
+                              }}
+                              onResize={(field, value) =>
+                                change((current) => {
+                                  const key = `server-${chart.id}`;
+                                  return {
+                                    ...current,
+                                    dashboardCards: {
+                                      ...current.dashboardCards,
+                                      [key]: {
+                                        width: current.dashboardCards[key]?.width ?? 2,
+                                        height: current.dashboardCards[key]?.height ?? 1,
+                                        order: current.dashboardCards[key]?.order,
+                                        [field]: value,
+                                      },
                                     },
-                                  },
-                                };
-                              })
-                            }
-                          />
-                        ))}
-                    </div>
+                                  };
+                                })
+                              }
+                            />
+                          ))}
+                      </div>
+                    )}
                   </>
                 )}
               </>

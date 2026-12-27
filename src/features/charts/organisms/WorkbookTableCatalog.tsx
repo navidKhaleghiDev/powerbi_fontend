@@ -513,18 +513,22 @@ export function WorkbookTableCatalog({
                                 ...column,
                                 name: semanticFieldName(column.name, index),
                               }));
+                            if (term && !columns.length) return null;
                             return (
                               <div
                                 className="nb-workbook-semantic-table [.nb-workbook-semantic-table+&]:mt-2 [.nb-workbook-semantic-table+&]:border-t [.nb-workbook-semantic-table+&]:border-[#edf1f6] [.nb-workbook-semantic-table+&]:pt-2"
                                 key={table.name}
                               >
-                                {!term && (
-                                  <strong className="flex min-w-0 items-center gap-1.5 px-1.5 py-1.25 text-[11px] text-[#455b79] [&>bdi]:min-w-0 [&>bdi]:flex-1 [&>bdi]:truncate [&>span]:flex-none [&>span]:rounded-lg [&>span]:bg-[#f0f4f9] [&>span]:px-1.5 [&>span]:py-px [&>span]:text-[10px] [&>span]:text-[#71809a]">
-                                    <Table2 size={13} aria-hidden />
-                                    <bdi>{table.name}</bdi>
-                                    <span>{columns.length}</span>
-                                  </strong>
-                                )}
+                                <strong className="flex min-w-0 items-center gap-1.5 px-1.5 py-1.25 text-[11px] text-[#455b79] [&>bdi]:min-w-0 [&>bdi]:flex-1 [&>span]:flex-none [&>span]:rounded-lg [&>span]:bg-[#f0f4f9] [&>span]:px-1.5 [&>span]:py-px [&>span]:text-[10px] [&>span]:text-[#71809a]">
+                                  <Table2 size={13} aria-hidden />
+                                  <bdi
+                                    className={term ? 'break-all whitespace-normal' : 'truncate'}
+                                    title={table.name}
+                                  >
+                                    {table.name}
+                                  </bdi>
+                                  <span>{columns.length}</span>
+                                </strong>
                                 <CatalogColumns
                                   tableName={`semantic:${model.id}`}
                                   columns={columns}
