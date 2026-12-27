@@ -93,6 +93,18 @@ export function Stepper({ children, className = '', ...rest }: ComponentPropsWit
   );
 }
 
+export function ContentFooter({
+  children,
+  className = '',
+  ...rest
+}: ComponentPropsWithoutRef<'div'>) {
+  return (
+    <div {...rest} className={`col-span-full min-w-0 ${className}`}>
+      {children}
+    </div>
+  );
+}
+
 export function MainContentRoot({
   children,
   className = '',

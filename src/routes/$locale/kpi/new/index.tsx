@@ -5,6 +5,7 @@ import { useTranslations } from 'use-intl';
 import { KpiCreationFooter } from '@/features/kpis/organisms/KpiCreateionFooter';
 import { KpiIndicatorLayout } from '@/features/kpis/organisms/KpiIndicatorLayout';
 import { KpiIndicatorInformationStep } from '@/features/kpis/organisms/KpiInformation';
+import { ContentLayout } from '@/shared/ui/templates/content-layout/ContentLayout';
 
 import type { KpiCreateDraft } from '@/features/kpis/lib/kpi-create-types';
 
@@ -24,7 +25,6 @@ function IndicatorInformation() {
     <KpiIndicatorLayout
       current={1}
       title={t('createTitle')}
-      description={t('detailsDescription')}
       footer={
         <KpiCreationFooter
           variant="indicator"
@@ -40,7 +40,14 @@ function IndicatorInformation() {
         />
       }
     >
-      <KpiIndicatorInformationStep />
+      <ContentLayout.MainContent
+        description={t('detailsDescription')}
+        className="min-h-0 lg:col-start-1 lg:row-start-2 lg:h-full lg:overflow-hidden"
+      >
+        <ContentLayout.MainContent.Body className="min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain">
+          <KpiIndicatorInformationStep />
+        </ContentLayout.MainContent.Body>
+      </ContentLayout.MainContent>
     </KpiIndicatorLayout>
   );
 }

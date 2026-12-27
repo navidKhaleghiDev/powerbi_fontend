@@ -79,7 +79,12 @@ export function createKpiDraftSchema(messages: ValidationMessages) {
           addIssue(['customMeasureId'], messages.measure);
         }
       } else if (!draft.measure.trim()) addIssue(['measure'], messages.measure);
-      if (draft.measureMode === 'standard' && draft.measureOperator && !draft.otherField.trim()) {
+      if (
+        draft.measureMode === 'standard' &&
+        draft.aggregation === 'sum' &&
+        draft.measureOperator &&
+        !draft.otherField.trim()
+      ) {
         addIssue(['otherField'], messages.measure);
       }
       if (!draft.dimension.trim()) addIssue(['dimension'], messages.source);

@@ -26,7 +26,10 @@ import { http } from '@/shared/network/http/http';
 
 import { KEY_WORKBOOK_MART_COLUMNS, KEY_WORKBOOK_MARTS } from './query-keys';
 
-import type { DashboardLayout } from '@/features/dashboards/lib/dashboard-layout';
+import type {
+  DashboardAttachmentLayout,
+  DashboardLayoutPosition,
+} from '@/features/dashboards/lib/dashboard-layout';
 import type { DimensionGranularity } from '@/features/dashboards/lib/local-workbook';
 
 export function useGetMarts() {
@@ -240,6 +243,7 @@ export type KpiChartUpdate = Omit<KpiChartCreate, 'table_name' | 'operator'> & {
 };
 export type KpiChart = Omit<KpiChartCreate, 'dimensions'> & {
   id: number;
+  layout?: unknown;
   dimensions?: KpiDimension[];
   dimension?: string;
   dimension_granularity?: DimensionGranularity;
@@ -389,12 +393,23 @@ export const listKpiCharts = async (
 ): Promise<{ id: number; title: string; description: string | null; dashboards: number[] }[]> =>
   http.get(API_KPIS_CHARTS, { signal });
 export const createKpiDashboard = (dashboard: {
-  layout?: DashboardLayout;
   title: string;
   description: string;
 }): Promise<KpiDashboard> => postJson(API_KPIS_CREATE_DASHBOARD, dashboard);
-export const attachKpiChart = async (dashboardId: number, chartId: number): Promise<void> => {
-  await http.post<KpiChart>(API_KPIS_DASHBOARD_CHART_ATTACH(dashboardId, chartId), undefined);
+export const attachKpiChart = async (
+  dashboardId: number,
+  chartId: number,
+  layout?: DashboardLayoutPosition,
+): Promise<void> => {
+  const body: { layout: DashboardAttachmentLayout } | undefined = layout
+    ? {
+        layout: [
+          [layout.w, layout.h],
+          [layout.x, layout.y],
+        ],
+      }
+    : undefined;
+  await http.post<KpiChart>(API_KPIS_DASHBOARD_CHART_ATTACH(dashboardId, chartId), body);
 };
 export const detachKpiChart = async (dashboardId: number, chartId: number): Promise<void> => {
   await http.delete<void>(API_KPIS_DASHBOARD_CHART_DETACH(dashboardId, chartId));
@@ -419,7 +434,11 @@ export const getKpiDashboard = async (id: number, signal?: AbortSignal): Promise
       if (filters && hasChartQuery(summary)) return { ...summary, chart_filters: filters };
 
       const { chart } = await getKpiChart(summary.id, signal);
-      return filters ? { ...chart, chart_filters: filters } : chart;
+      return {
+        ...chart,
+        ...(summary.layout !== undefined ? { layout: summary.layout } : {}),
+        ...(filters ? { chart_filters: filters } : {}),
+      };
     }),
   );
   return { ...dashboard, charts };

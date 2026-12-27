@@ -38,10 +38,10 @@ export function KpiCreationFooter({
     return (
       <footer
         dir="ltr"
-        className="mt-auto flex shrink-0 items-center justify-start gap-3 rounded-lg border border-border-subtle bg-surface-default px-5 py-3"
+        className="mt-auto flex shrink-0 flex-wrap items-center justify-start gap-3 rounded-lg border border-border-subtle bg-surface-default px-5 py-3"
       >
         <Button
-          type={isLastStep && !onSubmit ? 'submit' : 'button'}
+          type={(isLastStep ? !onSubmit : !onNext) ? 'submit' : 'button'}
           disabled={isSubmitting || (isLastStep && isSubmitDisabled)}
           onClick={isLastStep ? onSubmit : onNext}
           className={PRIMARY_BUTTON_CLASS_NAME}

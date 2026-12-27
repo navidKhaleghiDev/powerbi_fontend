@@ -28,7 +28,7 @@ import { Button } from '@/shared/ui/atoms/button/button';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
 import { DashboardGrid, DashboardGridItem } from '../components/DashboardGrid';
-import { normalizeLayout } from '../lib/dashboard-layout';
+import { restoreDashboardLayout } from '../lib/dashboard-layout';
 
 import type { Workbook } from '@/features/dashboards/lib/local-workbook';
 
@@ -219,6 +219,11 @@ export function SavedDashboardPanel({
     enabled: dashboardId !== null,
   });
   const dashboardIndicators = useGetDashboardIndicators(dashboardId ?? undefined);
+  const savedGridLayout = restoreDashboardLayout(
+    dashboard.data?.layout,
+    dashboard.data?.charts ?? [],
+    (dashboardIndicators.data ?? []).map(({ indicator }) => indicator.id),
+  );
   const availableSheetsToAdd = (availableSheets.data ?? []).filter(
     (chart) => !dashboard.data?.charts.some((attachedChart) => attachedChart.id === chart.id),
   );
@@ -323,22 +328,8 @@ export function SavedDashboardPanel({
                       selections={filterSelections}
                       onChange={setFilterSelections}
                     />
-                    {dashboard.data.layout &&
-                    typeof dashboard.data.layout === 'object' &&
-                    'version' in dashboard.data.layout &&
-                    dashboard.data.layout.version === 1 ? (
-                      <DashboardGrid
-                        layout={normalizeLayout(dashboard.data.layout, [
-                          ...(dashboardIndicators.data ?? []).map((detail) => ({
-                            type: 'indicator' as const,
-                            id: detail.indicator.id,
-                          })),
-                          ...dashboard.data.charts.map((chart) => ({
-                            type: 'chart' as const,
-                            id: chart.id,
-                          })),
-                        ])}
-                      >
+                    {savedGridLayout ? (
+                      <DashboardGrid layout={savedGridLayout}>
                         {(dashboardIndicators.data ?? []).map((detail) => (
                           <DashboardGridItem
                             key={`indicator-${detail.indicator.id}`}

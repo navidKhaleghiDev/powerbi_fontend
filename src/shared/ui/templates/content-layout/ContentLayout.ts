@@ -1,6 +1,7 @@
 import {
   ContentBody,
   ContentHeader,
+  ContentFooter,
   ContentLayoutRoot,
   MainContentRoot,
   PreviewItem,
@@ -11,6 +12,7 @@ import {
 export {
   ContentBody,
   ContentHeader,
+  ContentFooter,
   ContentLayoutRoot,
   MainContentRoot,
   PreviewItem,
@@ -25,6 +27,7 @@ export const MainContent = Object.assign(MainContentRoot, {
 
 export const ContentLayout = Object.assign(ContentLayoutRoot, {
   Stepper,
+  Footer: ContentFooter,
   MainContent,
   PreviewSidebar,
   PreviewItem,

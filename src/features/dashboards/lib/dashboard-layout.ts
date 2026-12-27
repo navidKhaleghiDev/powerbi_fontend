@@ -13,6 +13,58 @@ export interface DashboardLayout {
   columns: 4;
   items: DashboardLayoutItem[];
 }
+export type DashboardLayoutPosition = Pick<DashboardLayoutItem, 'x' | 'y' | 'w' | 'h'>;
+
+const positionSchema = z.object({
+  x: z.number().int(),
+  y: z.number().int(),
+  w: z.number().int().min(1).max(4),
+  h: z.number().int().min(1).max(16),
+});
+const attachmentLayoutSchema = z.tuple([
+  z.tuple([positionSchema.shape.w, positionSchema.shape.h]),
+  z.tuple([positionSchema.shape.x, positionSchema.shape.y]),
+]);
+export type DashboardAttachmentLayout = z.infer<typeof attachmentLayoutSchema>;
+
+const restoredPositionSchema = z.union([
+  attachmentLayoutSchema.transform(([[w, h], [x, y]]) => ({ x, y, w, h })),
+  positionSchema,
+]);
+
+export function getChartLayoutPosition(
+  layout: DashboardLayout,
+  chartId: number,
+): DashboardLayoutPosition | undefined {
+  const item = layout.items.find((entry) => entry.type === 'chart' && entry.id === chartId);
+  if (!item) return undefined;
+  return { x: item.x, y: item.y, w: item.w, h: item.h };
+}
+
+export function restoreDashboardLayout(
+  value: unknown,
+  charts: { id: number; layout?: unknown }[],
+  indicatorIds: number[],
+): DashboardLayout | undefined {
+  const legacy = z.object({ version: z.literal(1), items: z.array(z.unknown()) }).safeParse(value);
+  const positionedCharts = charts.flatMap((chart) => {
+    const position = restoredPositionSchema.safeParse(chart.layout);
+    return position.success ? [{ type: 'chart' as const, id: chart.id, ...position.data }] : [];
+  });
+  if (!positionedCharts.length && !legacy.success) return undefined;
+  const positionedIds = new Set(positionedCharts.map(({ id }) => id));
+  return normalizeLayout(
+    { version: 1, items: [...positionedCharts, ...(legacy.success ? legacy.data.items : [])] },
+    [
+      ...positionedCharts.map(({ type, id }) => ({ type, id })),
+      ...indicatorIds.map((id) => ({ type: 'indicator' as const, id })),
+      ...charts
+        .filter(({ id }) => !positionedIds.has(id))
+        .map(({ id }) => ({ type: 'chart' as const, id })),
+    ],
+  );
+}
+
 export function overlaps(a: DashboardLayoutItem, b: DashboardLayoutItem) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
@@ -32,14 +84,10 @@ export function normalizeLayout(
   const items: DashboardLayoutItem[] = [];
   for (const member of members) {
     if (items.some((item) => item.type === member.type && item.id === member.id)) continue;
-    const parsed = z
-      .object({
+    const parsed = positionSchema
+      .extend({
         type: z.enum(['chart', 'indicator']),
         id: z.number().int().positive(),
-        x: z.number().int(),
-        y: z.number().int(),
-        w: z.number().int().min(1).max(4),
-        h: z.number().int().min(1).max(16),
       })
       .safeParse(
         raw.find(

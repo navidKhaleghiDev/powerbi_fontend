@@ -8,12 +8,17 @@
 - Chart filters are saved against the selected charts and are available wherever those charts are used. A shared chart filter applies to the selected charts; indicator cards use a separate data source and are not affected by chart filters.
 - Filters created in the dashboard builder target all charts currently in the dashboard.
 
-# Persisted creation layout
+# Dashboard creation and preview layout
 
-- New dashboards send an opaque version-1 `layout` object with four columns and typed chart/indicator IDs, zero-based logical x/y coordinates, and w/h cell spans. Grid rows are 48px with 12px gaps.
-- Edited chart copies are resolved before dashboard creation so layout references final resource IDs. Existing attachment endpoints establish membership separately.
-- Supported API layouts control saved dashboard placement; unsupported or absent layouts retain legacy browser fallback. Narrow screens stack in saved reading order without rewriting coordinates.
-- Layout updates to existing dashboards are outside this create/reopen workflow. A missing layout in the verification response must not be reported as a successful layout save.
+- Saved dashboard preview headers show the saved title and description (or a localized preview subtitle), an icon-only back action, outlined Edit action, and a CSV download. Edit opens the existing builder for that dashboard.
+- Header downloads use the active displayed chart queries and attached indicator results from the query cache, preserving current chart filters and sorting. Loading, failed, or empty results produce feedback instead of a partial export. No extra data endpoint is assumed.
+- The builder uses a version-1 draft layout with four columns and typed chart/indicator IDs, zero-based logical x/y coordinates, and w/h cell spans. Grid rows are 48px with 12px gaps.
+- Dashboard creation sends title and description. When creating a dashboard, each chart attachment sends `{ layout: [[width, height], [x, y]] }` to `/kpis/{dashboardId}/charts/{chartId}/attach/`. The first pair is size; the second pair is the zero-based position from the preview.
+- Edited chart copies are resolved before attachment. The attach URL uses the final resource ID; layout coordinates come from the corresponding original preview widget.
+- Saved dashboards read each attached chart's `layout` as `[[width, height], [x, y]]` and map it back to the preview's w/h and x/y grid values. Resolving incomplete chart summaries must preserve this dashboard-specific layout over generic chart details. Positioned charts retain their cells while unpositioned members fill remaining space.
+- Older chart object layouts, dashboard-level layouts, and browser card sizes remain fallbacks for existing records. Narrow screens stack in saved reading order without rewriting coordinates.
+- The builder preview displays the current draft layout directly. Dashboard creation completes after the create and attachment requests succeed, without a follow-up dashboard fetch or a `layout.version` check. API layout storage is not a prerequisite for completing creation.
+- Layout updates to existing dashboards are outside this create/reopen workflow.
 
 # Dashboard grid interactions
 

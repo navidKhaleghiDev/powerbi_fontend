@@ -14,6 +14,7 @@ import { useKpiCreate } from '@/features/kpis/context/useKpiCreate';
 import { mapIndicatorQuery } from '@/features/kpis/lib/indicator-query.mapper';
 import { KpiCreationFooter } from '@/features/kpis/organisms/KpiCreateionFooter';
 import { KpiIndicatorLayout } from '@/features/kpis/organisms/KpiIndicatorLayout';
+import { ContentLayout } from '@/shared/ui/templates/content-layout/ContentLayout';
 
 import type { KpiCreateDraft } from '@/features/kpis/lib/kpi-create-types';
 
@@ -70,24 +71,28 @@ export function KpiReviewPage() {
         />
       }
     >
-      {!valid ? (
-        <p role="alert">{t('validationSource')}</p>
-      ) : (
-        <KpiCalculationPreview
-          title={draft.name}
-          target={Number(draft.targetValue)}
-          period={draft.period}
-          comparison={draft.comparison}
-          granularity={draft.granularity}
-          result={preview.data}
-          isDraft
-          isLoading={preview.isFetching}
-          isError={preview.isError}
-          errorMessage={preview.error?.message}
-          updatedAt={preview.dataUpdatedAt}
-          onRefresh={() => void preview.refetch()}
-        />
-      )}
+      <ContentLayout.MainContent className="min-h-0 lg:col-start-1 lg:row-start-2 lg:h-full lg:overflow-hidden">
+        <ContentLayout.MainContent.Body className="min-h-0 border-0 bg-transparent p-0 sm:p-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain">
+          {!valid ? (
+            <p role="alert">{t('validationSource')}</p>
+          ) : (
+            <KpiCalculationPreview
+              title={draft.name}
+              target={Number(draft.targetValue)}
+              period={draft.period}
+              comparison={draft.comparison}
+              granularity={draft.granularity}
+              result={preview.data}
+              isDraft
+              isLoading={preview.isFetching}
+              isError={preview.isError}
+              errorMessage={preview.error?.message}
+              updatedAt={preview.dataUpdatedAt}
+              onRefresh={() => void preview.refetch()}
+            />
+          )}
+        </ContentLayout.MainContent.Body>
+      </ContentLayout.MainContent>
     </KpiIndicatorLayout>
   );
 }

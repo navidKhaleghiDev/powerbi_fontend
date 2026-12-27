@@ -19,7 +19,7 @@ Power BI Control Center is an independent Power BI / Data Platform frontend appl
 - Tailwind CSS for styling.
 - TanStack Query for server-state management.
 - Axios through the centralized `Http` abstraction.
-- `react-hook-form` and Yup for forms and validation.
+- `react-hook-form` and Zod for forms and validation.
 - Zustand for global client-side state.
 - `use-intl` for English and Persian internationalization.
 - `react-toastify` for notifications.
@@ -44,7 +44,32 @@ Before working on a task, follow this order:
 3. Read any closer `AGENTS.md` files in the target directory.
 4. Read the nearest feature-specific `rule.md` or `SKILL.md`.
 5. Read relevant engineering documentation from `.agents/docs/`.
-6. Inspect existing implementations before introducing new abstractions.
+6. Read and apply the required task-specific skills listed below.
+7. Inspect existing implementations before introducing new abstractions.
+
+## Required Implementation Skills
+
+These skills are mandatory for relevant implementation and refactoring tasks. Agents must read their `SKILL.md`, follow relevant referenced guidance, and apply it in the implementation; installing or mentioning a skill alone is insufficient.
+
+| Work                                                      | Required skills             | Local instructions                                                                             |
+| --------------------------------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------- |
+| Form state, fields, submission, and form refactoring      | `react-hook-form`           | [SKILL.md](.agents/skills/react-hook-form/SKILL.md)                                            |
+| Form validation and schema changes                        | `react-hook-form` and `zod` | [React Hook Form](.agents/skills/react-hook-form/SKILL.md), [Zod](.agents/skills/zod/SKILL.md) |
+| Feature API queries, mutations, caching, and invalidation | `react-query`               | [SKILL.md](.agents/skills/react-query/SKILL.md)                                                |
+
+For new forms or changes spanning form state and validation, apply both `react-hook-form` and `zod`.
+
+Install missing skills from the repository root using the following project-local commands:
+
+```bash
+npx skills add https://github.com/pproenca/dot-skills --skill react-hook-form --agent codex --yes
+npx skills add https://github.com/pproenca/dot-skills --skill zod --agent codex --yes
+npx skills add https://github.com/mindrally/skills --skill react-query --agent codex --yes
+```
+
+Use the installed versions compatible with the project's dependencies. Adapt skill examples to this Vite application and its repository rules, including the shared `Http` transport, centralized endpoints and cache helpers, named feature hooks, internationalization, and protected shared components. Skill examples do not override these requirements or authorize unrelated dependency upgrades or migrations.
+
+The `react-query` skill includes legacy React Query examples. Use the project's installed `@tanstack/react-query` v5 API and object-form hook options; do not copy legacy `react-query` imports, positional hook arguments, or obsolete options such as `cacheTime`. Preserve the existing Query Client and its centralized helpers.
 
 ### Documentation ownership
 
@@ -510,6 +535,8 @@ Rules:
 
 TanStack Query is the single source of truth for server-state management.
 
+Before implementing or refactoring feature API queries, mutations, caching, or invalidation, read and apply the required `react-query` skill from Section 2.
+
 All feature API query operations must be implemented through named custom hooks in the corresponding feature API module.
 
 ## 7.1. Feature API Hooks
@@ -620,10 +647,12 @@ Rules:
 
 # 9. Forms and Validation
 
+Before implementing or refactoring forms, read and apply the required `react-hook-form` skill from Section 2. Apply the `zod` skill for validation and schema changes, and both skills when creating a form.
+
 Use:
 
 - `react-hook-form` for form state.
-- Yup for validation.
+- Zod for validation, integrated with React Hook Form through `zodResolver` from `@hookform/resolvers/zod`.
 - Existing form components and shared form utilities.
 
 Rules:
@@ -634,6 +663,8 @@ Rules:
 - Preserve existing error-message behavior.
 - Integrate validation messages with internationalization.
 - Do not bypass form-level validation with scattered manual checks.
+- Keep form input and validated output types aligned with the Zod schema, including any transformations.
+- Preserve existing validation behavior when refactoring; keep schema migrations scoped to the requested work.
 
 ---
 
@@ -778,7 +809,7 @@ Read only the documents relevant to the task.
 | -------------------------- | ---------------------------------------------- |
 | `api-and-data-fetching.md` | API endpoints, HTTP, TanStack Query, mutations |
 | `component-patterns.md`    | Component creation and composition             |
-| `forms.md`                 | Forms, validation, React Hook Form, Yup        |
+| `forms.md`                 | Forms, validation, React Hook Form, Zod        |
 | `hooks-and-utils.md`       | Custom hooks and utilities                     |
 | `table-component.md`       | Tables, pagination, table actions              |
 | `tailwind-layouts.md`      | Tailwind, responsive layouts, RTL/LTR          |
@@ -801,6 +832,7 @@ Every implementation task must follow this workflow.
 - Identify API dependencies.
 - Identify permission requirements.
 - Identify relevant domain rules.
+- Identify required implementation skills from Section 2.
 
 ## Phase 2 — Inspect
 
@@ -814,6 +846,7 @@ Before creating files:
 - Inspect relevant types and schemas.
 - Inspect translations.
 - Inspect relevant design tokens.
+- Read the required skills and relevant referenced guidance before editing forms, schemas, or feature API hooks.
 
 Do not make architectural decisions based only on filenames.
 
@@ -833,6 +866,7 @@ For tasks involving multiple architectural areas, establish a clear implementati
 ## Phase 4 — Implement
 
 - Follow existing conventions.
+- Apply the required skills to the implementation while preserving repository architecture and domain rules.
 - Keep changes focused.
 - Preserve existing behavior.
 - Reuse shared infrastructure.

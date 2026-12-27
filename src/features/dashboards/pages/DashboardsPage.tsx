@@ -12,17 +12,17 @@ export function DashboardsPage() {
   const navigate = useNavigate();
   const { data: dashboards, isPending } = useGetDashboards();
 
-  // TODO : Refactor the style and the desgin that we have for this page in action i mean the styles that we have with the tailwind
   return (
-    <main className="h-full overflow-auto bg-[#f4f7fa] p-6 text-[#111827] scheme-light">
-      <div className="flex flex-col gap-6">
-        <header className="flex items-center justify-between gap-4">
-          <p className="m-0 text-[24px] leading-[1.4] font-semibold text-[#111827]">
+    <main className="h-full min-w-0 overflow-auto bg-background-canvas p-4 text-text-primary sm:p-6">
+      <div className="flex min-w-0 flex-col gap-6">
+        <header className="flex flex-wrap items-center justify-between gap-4">
+          <h1 className="min-w-0 text-2xl font-semibold wrap-break-word">
             {t('overviewHome.dashboards')}
-          </p>
+          </h1>
           <Button
             type="button"
-            className="h-12! min-w-22.5! shrink-0 rounded-sm! border-0! bg-[#2647b1]! px-5! text-base! leading-none! font-semibold! text-white! shadow-none! hover:bg-[#1c3998]!"
+            size="lg"
+            className="bg-button-primary-bg-default text-text-on-brand hover:bg-button-primary-bg-hover focus-visible:border-border-brand focus-visible:ring-border-brand/50"
             onClick={() =>
               void navigate({ to: '/$locale/reports/dashboard/new', params: { locale } })
             }
@@ -33,7 +33,7 @@ export function DashboardsPage() {
         {isPending ? (
           <LoadingSkeleton isPending />
         ) : !dashboards?.length ? (
-          <p className="m-0 text-sm text-[#374151]">{t('kpis.noDashboards')}</p>
+          <p className="text-sm text-text-secondary">{t('kpis.noDashboards')}</p>
         ) : (
           <div className="grid grid-cols-[minmax(0,442px)] gap-4 min-[621px]:grid-cols-[repeat(2,minmax(0,442px))] min-[901px]:grid-cols-[repeat(3,minmax(0,442px))]">
             {dashboards.map((dashboard) => (
