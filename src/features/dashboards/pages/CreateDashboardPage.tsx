@@ -1,7 +1,6 @@
-import { Link } from '@tanstack/react-router';
-import { ArrowLeft, ArrowRight, ChartNoAxesCombined, Funnel } from 'lucide-react';
+import { ChartNoAxesCombined, Funnel } from 'lucide-react';
 import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { useLocale, useTranslations } from 'use-intl';
+import { useTranslations } from 'use-intl';
 
 import { useGetDashboardIndicators } from '@/features/kpis/api/indicator-api';
 import { ResizableIndicatorCard } from '@/features/kpis/components/ResizableIndicatorCard';
@@ -15,6 +14,7 @@ import {
   useGetBuilderIndicators,
   usePostBuilderDashboard,
 } from '../api/dashboard-builder-api';
+import { CreateDashboardPageHeader } from '../components/CreateDashboardPageHeader';
 import { DashboardBuilderChart } from '../components/DashboardBuilderChart';
 import {
   DashboardBuilderDrawer,
@@ -35,7 +35,6 @@ interface CreateDashboardPageProps {
 export function CreateDashboardPage({ dashboardId }: CreateDashboardPageProps) {
   const kpi = useTranslations('kpis');
   const builder = useTranslations('dashboardBuilder');
-  const locale = useLocale();
   const [title, setTitle] = useState(builder('defaultTitle'));
   const [selectedIndicatorIds, setSelectedIndicatorIds] = useState<number[]>([]);
   const [persistedIndicatorIds, setPersistedIndicatorIds] = useState<number[]>([]);
@@ -49,7 +48,7 @@ export function CreateDashboardPage({ dashboardId }: CreateDashboardPageProps) {
   const [indicatorSizes, setIndicatorSizes] = useState<Record<number, DashboardWidgetSize>>({});
   const [widgetSizes, setWidgetSizes] = useState<Record<number, DashboardWidgetSize>>({});
   const [libraryWidth, setLibraryWidth] = useState(360);
-  const resizeStart = useRef<{ clientX: number; width: number } | null>(null);
+  const resizeStart = useRef<{ clientX: number; width: number; multiplier: number } | null>(null);
   const isEditing = dashboardId !== undefined;
   const [gridDraft, setGridDraft] = useState<DashboardLayout>({
     version: 1,
@@ -149,66 +148,16 @@ export function CreateDashboardPage({ dashboardId }: CreateDashboardPageProps) {
     setChartOrders((current) => ({ ...current, [id]: direction }));
   }, []);
 
-  const backLink = (
-    <Link
-      to="/$locale/reports"
-      params={{ locale }}
-      aria-label={builder('back')}
-      className="grid size-9 place-items-center rounded-md text-[#64748b] no-underline hover:bg-[#e8edf5] hover:text-[#2647b1]"
-    >
-      {locale === 'fa' ? <ArrowRight size={20} aria-hidden /> : <ArrowLeft size={20} aria-hidden />}
-    </Link>
-  );
-  const titleHeading = <h1>{builder(isEditing ? 'editTitle' : 'title')}</h1>;
-
   return (
-    <div
-      className="nb-dashboard-builder-page flex h-full min-h-0 flex-col gap-4 overflow-hidden bg-[#f4f7fa] px-6 pt-5 pb-6 text-[#111827] [@media(max-width:720px)]:overflow-auto [@media(max-width:720px)]:px-3"
-      dir={locale === 'fa' ? 'rtl' : 'ltr'}
-    >
-      <header className="flex min-h-14 items-center justify-between gap-4 border-b border-[#e5e7eb] px-1 pb-2 [&>[data-slot=button]]:min-h-10! [&>[data-slot=button]]:rounded-lg [&>[data-slot=button]]:bg-[#2647b1]! [&>[data-slot=button]]:px-5! [&>[data-slot=button]]:text-sm [&>[data-slot=button]]:text-white! [&>button[data-slot=button]]:border-[#2647b1]! [&>button[data-slot=button]:hover]:bg-[#1c3998]! [@media(max-width:520px)]:items-start [@media(max-width:520px)]:pt-3 [@media(max-width:520px)]:[&>[data-slot=button]]:px-3!">
-        <div className="grid min-w-0 gap-0.5 [&>p]:m-0 [&>p]:text-xs [&>p]:leading-[1.3] [&>p]:text-[#4b5563] [@media(max-width:520px)]:[&>p]:max-w-96">
-          <div className="flex items-center gap-2 [&>h1]:m-0 [&>h1]:text-xl [&>h1]:leading-tight [&>h1]:font-semibold [&>h1]:text-[#111827]">
-            {locale === 'fa' ? (
-              <>
-                {backLink}
-                {titleHeading}
-              </>
-            ) : (
-              <>
-                {titleHeading}
-                {backLink}
-              </>
-            )}
-          </div>
-          <p>{builder(isEditing ? 'editSubtitle' : 'subtitle')}</p>
-        </div>
-        <Button
-          type="button"
-          disabled={
-            !title.trim() ||
-            (selectedIds.length === 0 && selectedIndicatorIds.length === 0) ||
-            selectedIndicators.some((query) => !query.data) ||
-            (isEditing && (!indicatorsHydrated || dashboardIndicators.isError)) ||
-            selectedCharts.some((query) => !query.data) ||
-            create.isPending ||
-            (isEditing &&
-              (dashboard.isPending || dashboard.isError || hydratedDashboardId !== dashboardId))
-          }
-          onClick={() => create.mutate()}
-        >
-          {builder(isEditing ? 'saveChanges' : 'finish')}
-        </Button>
-      </header>
-
+    <div className="nb-dashboard-builder-page flex h-full min-h-0 flex-col gap-4 overflow-hidden bg-[#f4f7fa] px-6 pt-5 pb-6 text-[#111827] [@media(max-width:720px)]:overflow-auto [@media(max-width:720px)]:px-3">
+      <CreateDashboardPageHeader isEditing={isEditing} onSave={() => create.mutate()} />
       <div
-        className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_8px_minmax(260px,var(--nb-dashboard-library-width,360px))] gap-2 [direction:ltr] [@media(max-width:720px)]:grid-cols-[minmax(0,1fr)]"
+        className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_8px_minmax(260px,var(--nb-dashboard-library-width,360px))] gap-2 [@media(max-width:720px)]:grid-cols-[minmax(0,1fr)]"
         style={{ '--nb-dashboard-library-width': `${libraryWidth}px` } as CSSProperties}
       >
         <main
           inert={create.isPending || (!isEditing && createdDashboardId !== null)}
           className="flex min-h-0 min-w-0 flex-col [@media(max-width:720px)]:row-start-1"
-          dir={locale === 'fa' ? 'rtl' : 'ltr'}
         >
           <section className="flex min-h-0 flex-1 flex-col gap-4 rounded-[4px] border border-[#e5e7eb] bg-white p-5 [@media(max-width:520px)]:p-3">
             <div className="flex items-end gap-4 [@media(max-width:520px)]:flex-col [@media(max-width:520px)]:items-stretch">
@@ -281,24 +230,28 @@ export function CreateDashboardPage({ dashboardId }: CreateDashboardPageProps) {
                   <div className="grid min-w-0 grid-cols-12 gap-3">
                     {selectedIndicatorIds.map((id, index) => {
                       const detail = selectedIndicators[index];
-                      const name = detail?.data?.indicator.title ?? kpi('loading');
-                      return detail?.data ? (
+                      const indicatorDetail = detail?.data;
+                      const name = indicatorDetail?.indicator.title ?? kpi('loading');
+                      return indicatorDetail ? (
                         <DashboardGridItem key={id} type="indicator" id={id}>
-                          <ResizableIndicatorCard
-                            detail={detail.data}
-                            size={indicatorSizes[id] ?? { width: 1, height: 1 }}
-                            onResize={
-                              isEditing
-                                ? (size) =>
-                                    setIndicatorSizes((current) => ({ ...current, [id]: size }))
-                                : undefined
-                            }
-                            onRemove={() =>
-                              setSelectedIndicatorIds((current) =>
-                                current.filter((item) => item !== id),
-                              )
-                            }
-                          />
+                          {(controls) => (
+                            <ResizableIndicatorCard
+                              layoutControls={controls}
+                              detail={indicatorDetail}
+                              size={indicatorSizes[id] ?? { width: 1, height: 1 }}
+                              onResize={
+                                isEditing
+                                  ? (size) =>
+                                      setIndicatorSizes((current) => ({ ...current, [id]: size }))
+                                  : undefined
+                              }
+                              onRemove={() =>
+                                setSelectedIndicatorIds((current) =>
+                                  current.filter((item) => item !== id),
+                                )
+                              }
+                            />
+                          )}
                         </DashboardGridItem>
                       ) : (
                         <p
@@ -316,21 +269,24 @@ export function CreateDashboardPage({ dashboardId }: CreateDashboardPageProps) {
                       const detail = selectedCharts[index];
                       return (
                         <DashboardGridItem key={chartId} type="chart" id={chartId}>
-                          <DashboardBuilderChart
-                            chartId={chartId}
-                            chart={detail?.data?.chart}
-                            result={detail?.data?.query}
-                            error={detail?.error ?? null}
-                            edit={widgetEdits[chartId]}
-                            size={widgetSizes[chartId]}
-                            isEditing={isEditing}
-                            filterSelections={filterSelections}
-                            orderDirection={chartOrders[chartId]}
-                            onEdit={openWidgetEditor}
-                            onRemove={removeChart}
-                            onResize={resizeChart}
-                            onOrderChange={changeChartOrder}
-                          />
+                          {(controls) => (
+                            <DashboardBuilderChart
+                              layoutControls={controls}
+                              chartId={chartId}
+                              chart={detail?.data?.chart}
+                              result={detail?.data?.query}
+                              error={detail?.error ?? null}
+                              edit={widgetEdits[chartId]}
+                              size={widgetSizes[chartId]}
+                              isEditing={isEditing}
+                              filterSelections={filterSelections}
+                              orderDirection={chartOrders[chartId]}
+                              onEdit={openWidgetEditor}
+                              onRemove={removeChart}
+                              onResize={resizeChart}
+                              onOrderChange={changeChartOrder}
+                            />
+                          )}
                         </DashboardGridItem>
                       );
                     })}
@@ -358,11 +314,16 @@ export function CreateDashboardPage({ dashboardId }: CreateDashboardPageProps) {
           onPointerDown={(event) => {
             event.preventDefault();
             event.currentTarget.setPointerCapture(event.pointerId);
-            resizeStart.current = { clientX: event.clientX, width: libraryWidth };
+            resizeStart.current = {
+              clientX: event.clientX,
+              width: libraryWidth,
+              multiplier: getComputedStyle(event.currentTarget).direction === 'rtl' ? -1 : 1,
+            };
           }}
           onPointerMove={(event) => {
             if (!resizeStart.current) return;
-            const delta = resizeStart.current.clientX - event.clientX;
+            const delta =
+              (resizeStart.current.clientX - event.clientX) * resizeStart.current.multiplier;
             setLibraryWidth(Math.min(640, Math.max(260, resizeStart.current.width + delta)));
           }}
           onPointerUp={() => {
@@ -372,12 +333,11 @@ export function CreateDashboardPage({ dashboardId }: CreateDashboardPageProps) {
             resizeStart.current = null;
           }}
           onKeyDown={(event) => {
-            if (event.key === 'ArrowLeft') {
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
               event.preventDefault();
-              setLibraryWidth((width) => Math.min(640, width + 16));
-            } else if (event.key === 'ArrowRight') {
-              event.preventDefault();
-              setLibraryWidth((width) => Math.max(260, width - 16));
+              const multiplier = getComputedStyle(event.currentTarget).direction === 'rtl' ? -1 : 1;
+              const delta = (event.key === 'ArrowLeft' ? 16 : -16) * multiplier;
+              setLibraryWidth((width) => Math.min(640, Math.max(260, width + delta)));
             } else if (event.key === 'Home') {
               event.preventDefault();
               setLibraryWidth(260);

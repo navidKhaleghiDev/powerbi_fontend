@@ -3,13 +3,15 @@ import { ChartNoAxesCombined, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'use-intl';
 
 import type { IndicatorDetailResponse } from '@/features/kpis/api/indicator-api';
+import type { ReactNode } from 'react';
 
 interface Props {
   detail: IndicatorDetailResponse;
   onRemove?: () => void;
+  layoutControls?: ReactNode;
 }
 
-export function DashboardIndicatorCard({ detail, onRemove }: Props) {
+export function DashboardIndicatorCard({ detail, onRemove, layoutControls }: Props) {
   const locale = useLocale();
   const t = useTranslations('kpiListing');
   const builder = useTranslations('dashboardBuilder');
@@ -58,6 +60,7 @@ export function DashboardIndicatorCard({ detail, onRemove }: Props) {
         )}
       </div>
       <div className="flex shrink-0 items-center gap-2">
+        {layoutControls}
         <Link
           to="/$locale/kpi/$kpiId"
           params={{ locale, kpiId: String(indicator.id) }}

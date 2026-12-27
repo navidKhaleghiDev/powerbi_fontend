@@ -26,6 +26,8 @@ import { http } from '@/shared/network/http/http';
 
 import { KEY_WORKBOOK_MART_COLUMNS, KEY_WORKBOOK_MARTS } from './query-keys';
 
+import type { ChartSummary } from '@/features/charts/api/type';
+import type { DashboardSummary } from '@/features/dashboards/api/type';
 import type {
   DashboardAttachmentLayout,
   DashboardLayoutPosition,
@@ -388,10 +390,72 @@ export const createKpiChart = (chart: KpiChartCreate): Promise<KpiChart> =>
   postJson(API_KPIS_CREATE_CHART, toKpiQueryPayload(chart));
 export const updateKpiChart = (id: number, chart: KpiChartUpdate): Promise<KpiChart> =>
   http.put<KpiChart>(API_KPIS_CHARTS_ID_UPDATE(id), chart);
-export const listKpiCharts = async (
+function isChartSummary(value: unknown): value is ChartSummary {
+  return (
+    value !== null &&
+    typeof value === 'object' &&
+    'id' in value &&
+    typeof value.id === 'number' &&
+    'title' in value &&
+    typeof value.title === 'string' &&
+    'description' in value &&
+    (value.description === null || typeof value.description === 'string') &&
+    'dashboards' in value &&
+    Array.isArray(value.dashboards) &&
+    value.dashboards.every((id: unknown) => typeof id === 'number')
+  );
+}
+
+export function normalizeKpiChartCatalog(response: unknown): ChartSummary[] {
+  const charts: unknown = Array.isArray(response)
+    ? response
+    : response && typeof response === 'object' && 'results' in response
+      ? response.results
+      : undefined;
+
+  if (!Array.isArray(charts) || !charts.every(isChartSummary))
+    throw new Error('The charts response has an unexpected format');
+
+  return charts;
+}
+
+interface KpiCatalogPage<T> {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: T[];
+}
+
+async function listKpiCatalog<T>(
+  endpoint: string,
+  normalize: (response: unknown) => T[],
   signal?: AbortSignal,
-): Promise<{ id: number; title: string; description: string | null; dashboards: number[] }[]> =>
-  http.get(API_KPIS_CHARTS, { signal });
+): Promise<T[]> {
+  const items: T[] = [];
+  const visited = new Set<string>(['']);
+  let params: Record<string, string> | undefined;
+
+  while (true) {
+    const response = await http.get<KpiCatalogPage<T> | T[]>(endpoint, { signal, params });
+    const page = normalize(response);
+    items.push(...page);
+    if (Array.isArray(response) || !response.next) return items;
+    if (typeof response.next !== 'string' || !page.length)
+      throw new Error('Invalid catalog pagination');
+
+    // Keep requests on the registered endpoint and shared API base URL.
+    const search = new URL(response.next, 'https://pagination.invalid').searchParams;
+    search.sort();
+    const key = search.toString();
+    if (visited.has(key)) throw new Error('Invalid catalog pagination');
+    visited.add(key);
+    params = Object.fromEntries(search);
+  }
+}
+
+export function listKpiCharts(signal?: AbortSignal): Promise<ChartSummary[]> {
+  return listKpiCatalog(API_KPIS_CHARTS, normalizeKpiChartCatalog, signal);
+}
 export const createKpiDashboard = (dashboard: {
   title: string;
   description: string;
@@ -419,10 +483,38 @@ export const deleteKpiChart = async (id: number): Promise<void> => {
 };
 export const deleteKpiDashboard = (id: number): Promise<void> =>
   http.delete<void>(API_KPIS_ID_DELETE_DASHBOARD(id));
-export const listKpiDashboards = async (
-  signal?: AbortSignal,
-): Promise<{ id: number; title: string; description: string | null; charts: number[] }[]> =>
-  http.get(API_KPIS_DASHBOARDS, { signal });
+function isDashboardSummary(value: unknown): value is DashboardSummary {
+  return (
+    value !== null &&
+    typeof value === 'object' &&
+    'id' in value &&
+    typeof value.id === 'number' &&
+    'title' in value &&
+    typeof value.title === 'string' &&
+    'description' in value &&
+    (value.description === null || typeof value.description === 'string') &&
+    'charts' in value &&
+    Array.isArray(value.charts) &&
+    value.charts.every((id: unknown) => typeof id === 'number')
+  );
+}
+
+export function normalizeKpiDashboardCatalog(response: unknown): DashboardSummary[] {
+  const dashboards: unknown = Array.isArray(response)
+    ? response
+    : response && typeof response === 'object' && 'results' in response
+      ? response.results
+      : undefined;
+
+  if (!Array.isArray(dashboards) || !dashboards.every(isDashboardSummary))
+    throw new Error('The dashboards response has an unexpected format');
+
+  return dashboards;
+}
+
+export function listKpiDashboards(signal?: AbortSignal): Promise<DashboardSummary[]> {
+  return listKpiCatalog(API_KPIS_DASHBOARDS, normalizeKpiDashboardCatalog, signal);
+}
 export const getKpiDashboard = async (id: number, signal?: AbortSignal): Promise<KpiDashboard> => {
   const dashboard = await http.get<Omit<KpiDashboard, 'charts'> & { charts: KpiDashboardChart[] }>(
     API_KPIS_DASHBOARDS_ID(id),

@@ -141,7 +141,7 @@ export function DashboardGrid({ layout, onChange, children, legacy }: GridProps)
 interface ItemProps {
   type: DashboardLayoutItem['type'];
   id: number;
-  children: ReactNode;
+  children: ReactNode | ((controls: ReactNode) => ReactNode);
 }
 export function DashboardGridItem({ type, id, children }: ItemProps) {
   const { layout, change, animate, dragging } = useContext(Context);
@@ -153,7 +153,23 @@ export function DashboardGridItem({ type, id, children }: ItemProps) {
     id: key,
     disabled: !change || !item,
   });
-  if (!item) return children;
+  if (!item) return typeof children === 'function' ? children(null) : children;
+  const controls = change ? (
+    <div className="flex shrink-0 items-center gap-1 max-sm:hidden">
+      <button
+        ref={setActivatorNodeRef}
+        type="button"
+        {...attributes}
+        {...listeners}
+        aria-label={t('moveItem')}
+        title={t('moveItem')}
+        className="inline-flex size-8 shrink-0 cursor-grab touch-none items-center justify-center rounded p-1 text-icon-secondary hover:bg-surface-neutral-hover focus-visible:outline-2 focus-visible:outline-offset-2 active:cursor-grabbing"
+      >
+        <GripVertical size={16} aria-hidden />
+      </button>
+      {!dragging && <DashboardResizeHandle item={item} layout={layout} onChange={change} />}
+    </div>
+  ) : null;
   return (
     <motion.section
       ref={setNodeRef}
@@ -167,25 +183,10 @@ export function DashboardGridItem({ type, id, children }: ItemProps) {
         order: item.y * 4 + item.x,
       }}
     >
-      {change && (
-        <div className="flex shrink-0 items-center justify-between rounded-t-md border-b border-border-subtle bg-surface-subtle px-1 max-sm:hidden">
-          <button
-            ref={setActivatorNodeRef}
-            type="button"
-            {...attributes}
-            {...listeners}
-            aria-label={t('moveItem')}
-            className="cursor-grab touch-none rounded p-1 text-icon-secondary hover:bg-surface-neutral-hover focus-visible:outline-2 focus-visible:outline-offset-2 active:cursor-grabbing"
-          >
-            <GripVertical size={16} aria-hidden />
-          </button>
-          {!dragging && <DashboardResizeHandle item={item} layout={layout} onChange={change} />}
-        </div>
-      )}
       <div
         className={`min-h-0 flex-1 [&>article]:h-full! [&>article]:min-h-0! [&>div]:h-full! [&>section]:h-full! [&>section]:min-h-0! ${isDragging ? 'pointer-events-none opacity-25' : ''}`}
       >
-        {children}
+        {typeof children === 'function' ? children(controls) : children}
       </div>
     </motion.section>
   );

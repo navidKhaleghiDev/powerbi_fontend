@@ -1,3 +1,8 @@
+# Dashboard catalog responses
+
+- Dashboard catalogs accept `{ count, next, previous, results }` responses and legacy plain arrays. Load every page before returning the dashboard-summary array to list, overview, and sheet consumers.
+- Follow `next` query parameters through the registered dashboard endpoint with the same cancellation signal. Invalid summaries, empty continuing pages, repeated pagination links, and failed pages fail the catalog load rather than returning a partial list.
+
 # Dashboard indicators
 
 - Dashboard charts and indicators are distinct resources and use their respective attach and detach endpoints.
@@ -23,6 +28,7 @@
 # Dashboard grid interactions
 
 - The version-1 dashboard grid uses the installed dnd-kit pointer and keyboard sensors. Native HTML drag/drop is not used in this grid. Dragging starts only from the dedicated handle after a 6px pointer activation threshold.
+- Move and resize handles are rendered inside each chart or indicator card beside its existing actions, with no separate control strip outside the card. They retain their keyboard labels and stay hidden in preview mode and on the stacked mobile layout.
 - Drag preview is temporary: positions snap in grid units and displace colliding widgets, commit on drop, and revert on Escape. Moves always preserve dimensions. Space or Enter picks up and drops a focused handle; arrows move one cell.
 - Resize uses a separate pointer-capture handle with an initial layout snapshot, so incremental previews do not accumulate collision shifts. Pointer cancellation restores the snapshot.
 - Preview mode disables move/resize controls. Reset packs the current members into the default layout; cancel restores initial positions while retaining current dashboard members.

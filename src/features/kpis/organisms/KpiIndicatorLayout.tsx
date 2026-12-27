@@ -18,7 +18,7 @@ export function KpiIndicatorLayout({ current, title, children, footer }: KpiIndi
   return (
     <ContentLayout className="h-full max-h-dvh min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-0! overflow-hidden bg-surface-muted text-text-primary xl:grid-cols-1!">
       <KpiCreateHeader title={title} />
-      <div className="flex min-h-0 flex-col p-3 sm:p-4 lg:p-6">
+      <div className="flex h-full min-h-0 flex-col p-3 sm:p-4 lg:p-6">
         <div
           className={`grid min-h-0 flex-1 grid-cols-1 items-start gap-4 overflow-y-auto overscroll-contain lg:grid-rows-[auto_minmax(0,1fr)_auto] lg:overflow-hidden ${isPreview ? '' : 'lg:grid-cols-[minmax(0,1fr)_19.5rem]'}`}
         >

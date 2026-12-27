@@ -21,6 +21,7 @@ import {
   getKpiChart,
   getKpiDashboard,
   listKpiCharts,
+  normalizeKpiChartCatalog,
   type KpiChart,
   type KpiChartFilterSelection,
   type KpiOrderDirection,
@@ -56,7 +57,11 @@ export function useGetBuilderDashboard(dashboardId: number | undefined) {
 }
 
 export function useGetBuilderCatalog() {
-  return useQuery({ queryKey: KEY_KPI_CHARTS, queryFn: ({ signal }) => listKpiCharts(signal) });
+  return useQuery({
+    queryKey: KEY_KPI_CHARTS,
+    queryFn: ({ signal }) => listKpiCharts(signal),
+    select: normalizeKpiChartCatalog,
+  });
 }
 
 export function useGetBuilderCharts(ids: number[]) {

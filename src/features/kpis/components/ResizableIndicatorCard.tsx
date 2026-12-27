@@ -1,5 +1,5 @@
 import { MoveDiagonal2 } from 'lucide-react';
-import { useRef, type CSSProperties } from 'react';
+import { useRef, type CSSProperties, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { DashboardIndicatorCard } from './DashboardIndicatorCard';
@@ -11,9 +11,16 @@ interface Props {
   size: { width: number; height: number };
   onResize?: (size: { width: number; height: number }) => void;
   onRemove?: () => void;
+  layoutControls?: ReactNode;
 }
 
-export function ResizableIndicatorCard({ detail, size, onResize, onRemove }: Props) {
+export function ResizableIndicatorCard({
+  detail,
+  size,
+  onResize,
+  onRemove,
+  layoutControls,
+}: Props) {
   const locale = useLocale();
   const builder = useTranslations('dashboardBuilder');
   const start = useRef<{
@@ -43,7 +50,7 @@ export function ResizableIndicatorCard({ detail, size, onResize, onRemove }: Pro
         } as CSSProperties
       }
     >
-      <DashboardIndicatorCard detail={detail} onRemove={onRemove} />
+      <DashboardIndicatorCard detail={detail} onRemove={onRemove} layoutControls={layoutControls} />
       {onResize && (
         <button
           type="button"

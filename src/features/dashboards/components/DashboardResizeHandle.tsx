@@ -33,8 +33,9 @@ export function DashboardResizeHandle({ item, layout, onChange }: Props) {
   return (
     <button
       type="button"
-      className="cursor-nwse-resize touch-none rounded p-1 text-icon-secondary hover:bg-surface-neutral-hover focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="inline-flex size-8 shrink-0 cursor-nwse-resize touch-none items-center justify-center rounded p-1 text-icon-secondary hover:bg-surface-neutral-hover focus-visible:outline-2 focus-visible:outline-offset-2"
       aria-label={t('resizeItem')}
+      title={t('resizeItem')}
       onPointerDown={(event) => {
         if (!event.isPrimary || event.button !== 0 || start.current) return;
         event.preventDefault();

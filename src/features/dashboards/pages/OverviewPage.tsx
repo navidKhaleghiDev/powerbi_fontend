@@ -1,7 +1,8 @@
-import { useFormatter, useTranslations } from 'use-intl';
+import { useTranslations } from 'use-intl';
 
 import { useGetCharts } from '@/features/charts/api/chart-api';
 import { useGetDashboards } from '@/features/dashboards/api/dashboard-api';
+import { OverviewSectionHeader } from '@/features/dashboards/components/OverviewSectionHeader';
 import { OverviewDashboardCard } from '@/features/dashboards/molecules/OverviewDashboardCard';
 import { OverviewSheetCard } from '@/features/dashboards/molecules/OverviewSheetCard';
 import { LoadingSkeleton } from '@/shared/components/molecules/LoadingSkeleton';
@@ -9,7 +10,6 @@ import { PageHeader } from '@/shared/components/molecules/PageHeader';
 
 export function OverviewPage() {
   const t = useTranslations();
-  const format = useFormatter();
 
   const { isPending: isDashboardsPending, data: dashboards } = useGetDashboards();
   const { isPending: isChartsPending, data: charts } = useGetCharts();
@@ -19,16 +19,7 @@ export function OverviewPage() {
       <PageHeader />
       {(isDashboardsPending || (dashboards?.length ?? 0) > 0) && (
         <section className="mb-8">
-          <header className="mb-4 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <h2 className="text-xl font-semibold">{t('overviewHome.dashboards')}</h2>
-            {dashboards && (
-              <span className="text-sm text-text-tertiary">
-                {t('overviewHome.itemCount', {
-                  count: format.number(dashboards.length),
-                })}
-              </span>
-            )}
-          </header>
+          <OverviewSectionHeader title={t('overviewHome.dashboards')} count={dashboards?.length} />
           {isDashboardsPending ? (
             <LoadingSkeleton isPending />
           ) : (
@@ -45,14 +36,7 @@ export function OverviewPage() {
       )}
       {(isChartsPending || (charts?.length ?? 0) > 0) && (
         <section className="mb-8">
-          <header className="mb-4 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <h2 className="text-xl font-semibold">{t('overviewHome.sheets')}</h2>
-            {charts && (
-              <span className="text-sm text-text-tertiary">
-                {t('overviewHome.itemCount', { count: format.number(charts.length) })}
-              </span>
-            )}
-          </header>
+          <OverviewSectionHeader title={t('overviewHome.sheets')} count={charts?.length} />
           {isChartsPending ? (
             <LoadingSkeleton isPending variant="carousel" />
           ) : charts?.length ? (

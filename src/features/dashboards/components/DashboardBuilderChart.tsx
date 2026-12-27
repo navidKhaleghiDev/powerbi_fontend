@@ -1,5 +1,5 @@
 import { MoveDiagonal2, Pencil, X } from 'lucide-react';
-import { memo, useCallback, useMemo, useRef } from 'react';
+import { memo, useCallback, useMemo, useRef, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { toChartSheet } from '@/features/charts/lib/chart-mapping';
@@ -26,6 +26,7 @@ interface DashboardBuilderChartProps {
   edit: DashboardWidgetEdit | undefined;
   size: DashboardWidgetSize | undefined;
   isEditing: boolean;
+  layoutControls?: ReactNode;
   filterSelections: KpiChartFilterSelection[];
   orderDirection: KpiOrderDirection | undefined;
   onEdit: (id: number) => void;
@@ -42,6 +43,7 @@ function DashboardBuilderChartContent({
   edit,
   size,
   isEditing,
+  layoutControls,
   filterSelections,
   orderDirection,
   onEdit,
@@ -89,6 +91,7 @@ function DashboardBuilderChartContent({
           gridRow: `span ${widgetHeight}`,
         }}
       >
+        {layoutControls ? <div className="absolute end-2 top-2">{layoutControls}</div> : null}
         {error ? (
           <p className="m-0 text-xs leading-normal text-[#b42332]" role="alert">
             {error.message}
@@ -113,6 +116,7 @@ function DashboardBuilderChartContent({
           <h3>{chartTitle}</h3>
         </div>
         <div className="flex flex-none items-center gap-1">
+          {layoutControls}
           <Button
             type="button"
             variant="ghost"
