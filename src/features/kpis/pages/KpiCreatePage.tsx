@@ -9,7 +9,9 @@ import { KpiIndicatorLayout } from '@/features/kpis/organisms/KpiIndicatorLayout
 
 import type { KpiCreateDraft } from '@/features/kpis/lib/kpi-create-types';
 
-export function KpiDataTargetPage() {
+// Todo : in this page that we have for the creat of the kpi we should have use the ContentLyout compoent that is compound use that in here
+
+export function KpiCreatePage() {
   const { locale } = useParams({ from: '/$locale' });
   const navigate = useNavigate();
   const t = useTranslations('kpiCreate');

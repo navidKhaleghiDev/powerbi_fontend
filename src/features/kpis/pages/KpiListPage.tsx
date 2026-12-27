@@ -9,12 +9,14 @@ import { LoadingSkeleton } from '@/shared/components/molecules/LoadingSkeleton';
 export function KpiListPage() {
   const { locale } = useParams({ from: '/$locale' });
   const t = useTranslations('kpiListing');
+  // for this we should have use the useGetPagination function or with the useInfinitscroll we should have provide that in here
   const { data, isLoading } = useGetIndicators(0);
 
   return (
     <section className="min-h-full bg-surface-muted p-6 text-text-primary">
       <header className="mb-8 flex flex-wrap items-center justify-between gap-6">
         <h1 className="m-0 text-2xl font-semibold">{t('title')}</h1>
+        {/* Todo : this can be a custom button for our layout we should have make component for this  */}
         <Link
           to="/$locale/kpi/new"
           params={{ locale }}
@@ -23,6 +25,7 @@ export function KpiListPage() {
           {t('addIndicator')}
         </Link>
       </header>
+      {/* // TODO : this can be also layout in action we should have provide for this also layout in action  */}
       <LoadingSkeleton isPending={isLoading} variant="grid" count={4} />
 
       {data?.results.length === 0 && (

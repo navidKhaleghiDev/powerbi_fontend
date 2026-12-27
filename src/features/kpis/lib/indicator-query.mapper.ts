@@ -1,5 +1,5 @@
 import type { KpiCreateDraft } from './kpi-create-types';
-import type { IndicatorQuery } from '../api/indicator-api';
+import type { IndicatorQuery } from '../api/types';
 
 export function mapIndicatorQuery(draft: KpiCreateDraft): IndicatorQuery {
   return {

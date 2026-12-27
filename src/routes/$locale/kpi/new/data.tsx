@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { KpiDataTargetPage } from '@/features/kpis/pages/KpiDataTargetPage';
+import { KpiCreatePage } from '@/features/kpis/pages/KpiCreatePage';
 
 export const Route = createFileRoute('/$locale/kpi/new/data')({
-  component: KpiDataTargetPage,
+  component: KpiCreatePage,
 });

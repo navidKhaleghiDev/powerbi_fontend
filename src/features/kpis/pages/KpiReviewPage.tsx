@@ -17,6 +17,8 @@ import { Button } from '@/shared/ui/atoms/button/button';
 
 import type { KpiCreateDraft } from '@/features/kpis/lib/kpi-create-types';
 
+// Todo : in this compone that we have in here use the <ContnetLayout/> component for handling this in action in here not another logic
+
 export function KpiReviewPage() {
   const { locale } = useParams({ from: '/$locale' });
   const lang = useLocale();

@@ -2,17 +2,21 @@ import { Link } from '@tanstack/react-router';
 import { ChartNoAxesCombined } from 'lucide-react';
 import { useLocale, useTranslations } from 'use-intl';
 
-import type { IndicatorSummary } from '@/features/kpis/api/indicator-api';
+import type { IndicatorSummary } from '../api/types';
 
+// TODO : for the text that we have in this component we should have use the typography component every where we should have fix this
 export function KpiCard({ indicator }: { indicator: IndicatorSummary }) {
   const locale = useLocale();
   const t = useTranslations('kpiListing');
+  // This code converts the number to the custom language that user has been chose for example fa and the en should provide different response for this.
+  // Memoize this for in action that that do not show that in the several renders in action.
   const formattedTarget = new Intl.NumberFormat(locale).format(indicator.target_value);
 
   return (
     <article className="flex min-h-31.5 w-full items-start justify-between gap-4 rounded-lg border border-border-subtle bg-surface-default px-5 py-4">
       <div className="flex min-w-0 items-start gap-3">
         <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-surface-warning-subtle">
+          {/* TODO :  Make this custom base icon in action that we have */}
           <ChartNoAxesCombined size={18} className="text-icon-secondary" aria-hidden="true" />
         </div>
         <div className="flex min-w-0 flex-col gap-1">
