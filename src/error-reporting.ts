@@ -201,7 +201,9 @@ function configure() {
       const endpoint = apiPath(event.request?.url);
       const status = Number(event.contexts?.response?.status_code);
       const pathname = page();
-      const replayId = event.contexts?.replay?.replay_id;
+      // The SDK uses this tag to flush the replay buffer on sampled errors.
+      const id = event.tags?.replayId;
+      const replayId = typeof id === 'string' && /^[a-f0-9]{32}$/.test(id) ? id : undefined;
       const trace = event.contexts?.trace;
       return {
         event_id: event.event_id,
@@ -215,6 +217,7 @@ function configure() {
         breadcrumbs: event.breadcrumbs,
         tags: {
           'browser.name': browser,
+          ...(replayId && replayAllowed ? { replayId } : {}),
           page: pathname,
           module: pathname.split('/')[0],
           ...(endpoint && status >= 500 ? { api: endpoint, status: String(status) } : {}),
