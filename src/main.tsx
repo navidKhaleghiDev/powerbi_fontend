@@ -4,6 +4,8 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { router } from '@/app/router';
+
+import SentryBoundary from './SentryBoundary';
 import '@fontsource-variable/vazirmatn';
 import '@/global.css';
 
@@ -13,6 +15,8 @@ if (!root) throw new Error('Missing application root the application html file s
 
 createRoot(root).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <SentryBoundary>
+      <RouterProvider router={router} />
+    </SentryBoundary>
   </StrictMode>,
 );
