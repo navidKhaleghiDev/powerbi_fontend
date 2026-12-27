@@ -9,6 +9,7 @@ export default defineConfig(({ mode }) => {
   const apiTarget = env.VITE_API_BASE_URL?.replace(/\/api\/?$/, '');
 
   return {
+    build: { sourcemap: process.env.NPD_SOURCE_MAPS === 'true' ? 'hidden' : false },
     plugins: [
       tanstackRouter({
         target: 'react',

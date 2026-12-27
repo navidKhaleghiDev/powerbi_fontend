@@ -27,7 +27,24 @@ ARG API_UPSTREAM=
 ENV VITE_API_BASE_URL=/api
 
 RUN test -n "$API_UPSTREAM" || (echo 'API_UPSTREAM is required; pass --build-arg API_UPSTREAM=https://your-backend/api' >&2; exit 1)
-RUN pnpm run build
+ARG SENTRY_RELEASE
+ARG NPD_SOURCE_MAPS=false
+RUN VITE_SENTRY_RELEASE="$SENTRY_RELEASE" pnpm run build
+# Only the build stage can see the upload credential. Never publish map files.
+RUN if [ "$NPD_SOURCE_MAPS" = true ]; then \
+      npm install --prefix /tmp/npd-cli --registry=https://nexus.npd-co.com/repository/npm/ --ignore-scripts --no-audit --no-fund @sentry/cli-linux-x64@2.58.4 && \
+      echo 'a4932b4315b192b3d037678a16eb2a5a8731609f671fc4008e643b85c3c74cb6  /tmp/npd-cli/node_modules/@sentry/cli-linux-x64/bin/sentry-cli' | sha256sum -c -; \
+    fi
+RUN --mount=type=secret,id=sentry_upload \
+    if [ "$NPD_SOURCE_MAPS" = true ]; then \
+      test -s /run/secrets/sentry_upload && \
+      export SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_upload)" SENTRY_URL=https://sentry.npd-co.com/ SENTRY_ORG=sentry SENTRY_PROJECT=bi-ui SENTRY_DISABLE_UPDATE_CHECK=1 && \
+      cli=/tmp/npd-cli/node_modules/@sentry/cli-linux-x64/bin/sentry-cli && \
+      "$cli" releases new "bi-ui@$SENTRY_RELEASE" && \
+      "$cli" sourcemaps inject dist && \
+      "$cli" sourcemaps upload --release "bi-ui@$SENTRY_RELEASE" dist && \
+      "$cli" releases finalize "bi-ui@$SENTRY_RELEASE"; \
+    fi && find dist -name '*.map' -delete
 
 FROM ${NGINX_IMAGE} AS runtime
 
