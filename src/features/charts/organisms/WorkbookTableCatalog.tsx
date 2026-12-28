@@ -321,9 +321,10 @@ export function WorkbookTableCatalog({
             role="search"
           >
             <label htmlFor={searchId}>{searchLabel}</label>
-            <div className="flex min-w-0 items-center gap-[0.3rem] rounded-[0.24rem] border border-[#aab7ca] bg-white ps-[0.42rem] pe-[0.15rem] text-(--nb-muted) focus-within:border-(--nb-accent) focus-within:shadow-[0_0_0_1px_var(--nb-accent)] [&_button]:min-h-[1.45rem] [&_button]:w-auto! [&_button]:p-[0.12rem]! [&_input]:min-h-[1.8rem] [&_input]:w-0! [&_input]:flex-1 [&_input]:rounded-none! [&_input]:border-0! [&_input]:bg-transparent! [&_input]:px-0! [&_input]:py-[0.18rem]! [&_input]:text-[0.82rem]! [&_input::-webkit-search-cancel-button]:hidden [&_input:focus-visible]:[outline:none] [.nb-workbook-catalog-semantic_&]:min-h-9 [.nb-workbook-catalog-semantic_&]:rounded-lg [.nb-workbook-catalog-semantic_&]:border-[#d7e1ee] [.nb-workbook-catalog-semantic_&]:px-2.5 [.nb-workbook-catalog-semantic_&]:text-[#7185a2]">
+            <div className="flex h-10! max-h-10! min-h-10! min-w-0 items-center gap-[0.3rem] rounded-[0.24rem] border border-[#aab7ca] bg-white ps-[0.42rem] pe-[0.15rem] text-(--nb-muted) focus-within:border-(--nb-accent) focus-within:shadow-[0_0_0_1px_var(--nb-accent)] [&_button]:min-h-[1.45rem] [&_button]:w-auto! [&_button]:p-[0.12rem]! [&_input]:min-h-[1.8rem] [&_input]:w-0! [&_input]:flex-1 [&_input]:rounded-none! [&_input]:border-0! [&_input]:bg-transparent! [&_input]:px-0! [&_input]:py-[0.18rem]! [&_input]:text-[0.82rem]! [&_input::-webkit-search-cancel-button]:hidden [&_input:focus-visible]:[outline:none] [.nb-workbook-catalog-semantic_&]:min-h-9 [.nb-workbook-catalog-semantic_&]:rounded-lg [.nb-workbook-catalog-semantic_&]:border-[#d7e1ee] [.nb-workbook-catalog-semantic_&]:px-2.5 [.nb-workbook-catalog-semantic_&]:text-[#7185a2]">
               <Search size={15} aria-hidden />
               <SearchInput
+                className="h-full! max-h-full! min-h-0!"
                 id={searchId}
                 ref={searchInput}
                 dir="auto"

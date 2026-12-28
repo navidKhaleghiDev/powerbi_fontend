@@ -9,3 +9,12 @@ export interface DashboardWidgetSize {
   width: number;
   height: number;
 }
+
+export function getBuilderFilterChartIds(
+  selectedIds: readonly number[],
+  targetChartId?: number | null,
+): number[] {
+  return targetChartId === undefined
+    ? [...selectedIds]
+    : selectedIds.filter((id) => id === targetChartId);
+}

@@ -7,6 +7,10 @@ type SearchInputProps = Omit<InputProps, 'type'>;
 
 export function SearchInput({ className, ...props }: SearchInputProps) {
   return (
-    <Input {...props} type="search" className={cn('focus-visible:outline-none!', className)} />
+    <Input
+      {...props}
+      type="search"
+      className={cn('h-10! max-h-10! min-h-10! py-0! focus-visible:outline-none!', className)}
+    />
   );
 }

@@ -1781,6 +1781,7 @@
     "filterColumn": "Shared column",
     "saveFilter": "Create filter",
     "filterSharedNotice": "Creating a filter saves it to all charts in this dashboard, including where they are used in other dashboards.",
+    "filterChartNotice": "This filter is saved to this chart and is available wherever the chart is used.",
     "fromDate": "From date",
     "toDate": "To date",
     "emptyValue": "Empty",
@@ -1791,7 +1792,12 @@
     "cancel": "Cancel",
     "mart": "Mart",
     "chooseMart": "Choose a mart",
-    "chooseFilterValue": "Choose a value"
+    "chooseFilterValue": "Choose a value",
+    "semanticLayer": "Semantic layer",
+    "filterRequired": "This field is required.",
+    "filterTitleTooLong": "Use at most 100 characters.",
+    "chartFilterColumn": "Filter column",
+    "filterSourceUnavailable": "The chart source is unavailable. Reopen the chart after checking its source."
   },
   "kpiListing": {
     "title": "Indicators",
@@ -1974,6 +1980,28 @@
     "noIndicators": "No indicators yet."
   },
   "dashboardBuilder": {
+    "saveDashboard": "Save dashboard",
+    "filterWidget": "Filters for {name}",
+    "createChartFilter": "Add chart filter",
+    "chartFilters": "Chart filters",
+    "resizeFromEdge": "Resize chart from the {edge}",
+    "resizeEdges": {
+      "n": "top edge",
+      "s": "bottom edge",
+      "e": "right edge",
+      "w": "left edge",
+      "ne": "top-right corner",
+      "nw": "top-left corner",
+      "se": "bottom-right corner",
+      "sw": "bottom-left corner"
+    },
+    "keyIndicators": "Key indicators",
+    "dashboardSheets": "Dashboard sheets",
+    "emptyIndicatorSection": "Choose “Add indicator” to display a card in this section.",
+    "emptySheetsTitle": "No sheets added yet",
+    "emptySheetsDescription": "Choose a sheet from the library to display it.",
+    "addIndicator": "Add indicator",
+    "addSheet": "Add sheet",
     "dragInstructions": "Press Space or Enter to pick up a widget. Use arrow keys to move one grid cell. Press Space or Enter to drop, or Escape to cancel.",
     "dragStarted": "Widget picked up. Use arrow keys to choose a destination.",
     "dragEnded": "Widget placement saved in the draft.",

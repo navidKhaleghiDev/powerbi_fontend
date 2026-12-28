@@ -96,7 +96,6 @@ function options(overrides = {}) {
     existingChartIds: [],
     chartsById: new Map(),
     widgetEdits: {},
-    widgetSizes: {},
     indicatorSizes: {},
     gridLayout: {
       version: 1,
@@ -213,7 +212,7 @@ test('editing preserves retained resources, replaces edited charts and detaches 
     },
     createKpiChartFilter: async () => {},
     attachKpiChart: async (...args) => {
-      calls.push(['attach', ...args]);
+      calls.push(['attach', ...structuredClone(args)]);
     },
     detachKpiChart: async (...args) => {
       calls.push(['detach', ...args]);
@@ -240,8 +239,9 @@ test('editing preserves retained resources, replaces edited charts and detaches 
   await builder.render(input).create.mutationFn();
   assert.deepEqual(calls, [
     ['copy'],
-    ['attach', 9, 101],
+    ['attach', 9, 101, { x: 1, y: 7, w: 3, h: 5 }],
     ['detach', 9, 1],
+    ['attach', 9, 2, { x: 0, y: 0, w: 4, h: 4 }],
     ['detach', 9, 3],
     ['attachIndicator', 9, 10],
     ['detachIndicator', 9, 11],
@@ -287,4 +287,17 @@ test('chart result queries send only applicable filters with the selected sort a
   assert.deepEqual(calls, [[1, 'abort-signal', [filters[0]], 'desc']]);
   assert.equal(builder.api.useGetBuilderChartResult(1, chart(1), [], undefined).enabled, false);
   assert.equal(builder.api.useGetBuilderChartResult(1, undefined, filters, 'desc').enabled, false);
+});
+
+test('editing saves moved and resized retained charts through attachment layouts', async () => {
+  const calls = [];
+  const builder = loadBuilder({
+    attachKpiChart: async (...args) => calls.push(structuredClone(args)),
+  });
+  const input = options({ dashboardId: 9, existingChartIds: [1, 2], managedDashboardIds: [1, 2] });
+  await builder.render(input).create.mutationFn();
+  assert.deepEqual(calls, [
+    [9, 1, { x: 1, y: 7, w: 3, h: 5 }],
+    [9, 2, { x: 0, y: 0, w: 4, h: 4 }],
+  ]);
 });

@@ -37,7 +37,7 @@ const semanticStyle0 = `col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col bo
 
 const semanticStyle1 = `grid grid-cols-2 gap-1 border-b border-[#d5dfec] bg-[#edf2f9] p-[0.4rem] [&>button]:flex [&>button]:min-w-0 [&>button]:min-h-8 [&>button]:items-center [&>button]:justify-center [&>button]:gap-[0.35rem] [&>button]:px-[0.4rem] [&>button]:py-1 [&>button]:rounded-[0.35rem] [&>button]:border [&>button]:border-transparent [&>button]:text-[0.7rem] [&>button]:font-bold [&>button]:cursor-pointer [&>button[aria-pressed=true]]:border-[#b9ccea] [&>button[aria-pressed=true]]:bg-white! [&>button[aria-pressed=true]]:text-[#1d5aad]! [&>button[aria-pressed=true]]:shadow-[0_1px_5px_#1c3d6c18]`;
 
-const semanticStyle3 = `mx-[0.7rem] my-[0.55rem] flex items-center gap-[0.4rem] border border-[#cfd5de] bg-white px-2 [&_input]:min-h-[1.8rem]! [&_input]:p-[0.15rem]! [&_input]:border-0! [&_input]:bg-white! [&_input]:shadow-none! [&_input]:text-[0.8rem]!`;
+const semanticStyle3 = `h-10 min-h-10 max-h-10 shrink-0 mx-[0.7rem] my-[0.55rem] flex items-center gap-[0.4rem] border border-[#cfd5de] bg-white px-2 [&_input]:min-h-[1.8rem]! [&_input]:p-[0.15rem]! [&_input]:border-0! [&_input]:bg-white! [&_input]:shadow-none! [&_input]:text-[0.8rem]!`;
 
 const semanticStyle4 = `group flex min-h-8 w-full cursor-pointer items-center gap-[0.55rem] border-0 border-b border-[#dce4ef] bg-transparent px-[0.9rem] py-[0.3rem] text-start text-[0.76rem] font-bold text-[#355277] disabled:cursor-not-allowed disabled:opacity-55`;
 
@@ -337,6 +337,7 @@ export function WorkbookSemanticLayer({
             <label className={semanticStyle3}>
               <Search size={15} aria-hidden />
               <SearchInput
+                className="h-full! max-h-full! min-h-0!"
                 value={query}
                 onChange={(event) => setQuery(event.currentTarget.value)}
                 placeholder={fa ? 'جست‌وجوی جدول' : 'Search tables'}

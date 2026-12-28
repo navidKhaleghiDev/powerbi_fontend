@@ -113,7 +113,6 @@ interface SaveDashboardOptions {
   existingChartIds: number[];
   chartsById: Map<number, KpiChart>;
   widgetEdits: Record<number, DashboardWidgetEdit>;
-  widgetSizes: Record<number, DashboardWidgetSize>;
   indicatorSizes: Record<number, DashboardWidgetSize>;
   gridLayout: DashboardLayout;
 }
@@ -129,7 +128,6 @@ export function usePostBuilderDashboard({
   existingChartIds,
   chartsById,
   widgetEdits,
-  widgetSizes,
   indicatorSizes,
   gridLayout,
 }: SaveDashboardOptions) {
@@ -196,8 +194,11 @@ export function usePostBuilderDashboard({
         for (const chartId of selectedIds) {
           if (attached.has(chartId)) continue;
           const targetChartId = await resolveChartId(chartId);
-          if (!existingIds.has(targetChartId))
-            await attachKpiChart(targetDashboardId, targetChartId);
+          await attachKpiChart(
+            targetDashboardId,
+            targetChartId,
+            getChartLayoutPosition(gridLayout, chartId),
+          );
           if (existingIds.has(chartId) && targetChartId !== chartId) {
             await detachKpiChart(targetDashboardId, chartId);
           }
@@ -255,12 +256,12 @@ export function usePostBuilderDashboard({
           (id) => [`indicator-${id}`, indicatorSizes[id] ?? { width: 1, height: 1 }] as const,
         ),
         ...selectedIds.map((chartId, order) => {
-          const size = widgetSizes[chartId];
+          const position = getChartLayoutPosition(gridLayout, chartId);
           return [
             `server-${chartIds[chartId] ?? chartId}`,
             {
-              width: size?.width ?? 4,
-              height: size?.height ?? 1,
+              width: position?.w ?? 2,
+              height: position ? Math.max(1, Math.ceil(position.h / 4)) : 1,
               order,
             },
           ] as const;

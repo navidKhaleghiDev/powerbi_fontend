@@ -15,6 +15,11 @@ export interface DashboardLayout {
 }
 export type DashboardLayoutPosition = Pick<DashboardLayoutItem, 'x' | 'y' | 'w' | 'h'>;
 
+export interface DashboardResizeEdges {
+  horizontal?: 'start' | 'end';
+  vertical?: 'top' | 'bottom';
+}
+
 const positionSchema = z.object({
   x: z.number().int(),
   y: z.number().int(),
@@ -65,6 +70,30 @@ export function restoreDashboardLayout(
   );
 }
 
+export function restoreBuilderDashboardLayout(
+  value: unknown,
+  charts: { id: number; layout?: unknown }[],
+  cards: Record<string, { width: number; height: number; order?: number }>,
+): DashboardLayout {
+  const restored = restoreDashboardLayout(value, charts, []);
+  if (restored) return restored;
+  const ordered = [...charts].sort(
+    (a, b) =>
+      (cards[`server-${a.id}`]?.order ?? charts.indexOf(a)) -
+      (cards[`server-${b.id}`]?.order ?? charts.indexOf(b)),
+  );
+  return normalizeLayout(
+    {
+      version: 1,
+      items: ordered.flatMap(({ id }) => {
+        const card = cards[`server-${id}`];
+        return card ? [{ type: 'chart', id, x: 0, y: 0, w: card.width, h: card.height * 4 }] : [];
+      }),
+    },
+    ordered.map(({ id }) => ({ type: 'chart', id })),
+  );
+}
+
 export function overlaps(a: DashboardLayoutItem, b: DashboardLayoutItem) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
@@ -105,7 +134,7 @@ export function normalizeLayout(
       ...member,
       x: 0,
       y: 0,
-      w: member.type === 'chart' ? 4 : 1,
+      w: member.type === 'chart' ? 2 : 1,
       h: member.type === 'chart' ? 4 : 2,
     };
     if (saved)
@@ -138,6 +167,32 @@ export function resizeLayout(
 ): DashboardLayout {
   return placeLayoutItem(layout, target);
 }
+export function resizeLayoutFromEdges(
+  layout: DashboardLayout,
+  item: DashboardLayoutItem,
+  edges: DashboardResizeEdges,
+  dx: number,
+  dy: number,
+): DashboardLayout {
+  const next = { ...item };
+  if (edges.horizontal === 'start') {
+    const end = item.x + item.w;
+    next.x = Math.max(0, Math.min(end - 1, item.x + dx));
+    next.w = end - next.x;
+  } else if (edges.horizontal === 'end') {
+    next.w = Math.max(1, Math.min(4 - item.x, item.w + dx));
+  }
+  if (edges.vertical === 'top') {
+    const bottom = item.y + item.h;
+    const minHeight = Math.min(2, bottom);
+    next.y = Math.max(0, bottom - 16, Math.min(bottom - minHeight, item.y + dy));
+    next.h = bottom - next.y;
+  } else if (edges.vertical === 'bottom') {
+    next.h = Math.max(2, Math.min(16, item.h + dy));
+  }
+  return resizeLayout(layout, next);
+}
+
 function placeLayoutItem(layout: DashboardLayout, target: DashboardLayoutItem): DashboardLayout {
   const rest = layout.items.filter((item) => item.type !== target.type || item.id !== target.id);
   return normalizeLayout({ ...layout, items: [target, ...rest] }, [target, ...rest]);

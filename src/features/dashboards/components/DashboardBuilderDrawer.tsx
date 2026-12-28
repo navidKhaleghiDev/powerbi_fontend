@@ -10,8 +10,8 @@ import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
 import { DashboardFilterForm } from './DashboardFilterForm';
+import { getBuilderFilterChartIds, type DashboardWidgetEdit } from '../lib/dashboard-builder';
 
-import type { DashboardWidgetEdit } from '../lib/dashboard-builder';
 import type { KpiChart, KpiChartFilterSelection, KpiChartType } from '@/features/kpis/api/kpi-api';
 
 const chartTypeOptions: KpiChartType[] = ['bar', 'line', 'pie', 'table', 'number'];
@@ -19,6 +19,7 @@ const chartTypeOptions: KpiChartType[] = ['bar', 'line', 'pie', 'table', 'number
 export interface DashboardBuilderDrawerState {
   view: 'filters' | 'widget';
   widgetId: number | null;
+  filterScope?: 'dashboard' | 'chart';
 }
 
 interface DashboardBuilderDrawerProps {
@@ -42,10 +43,16 @@ export function DashboardBuilderDrawer({
   onApply,
   onClose: closeDrawer,
 }: DashboardBuilderDrawerProps) {
-  const [creatingFilter, setCreatingFilter] = useState(false);
+  const [creatingFilter, setCreatingFilter] = useState(initialState.filterScope === 'chart');
   const [drawerView, setDrawerView] = useState(initialState.view);
   const [draftFilterSelections, setDraftFilterSelections] = useState(filterSelections);
   const activeWidgetChart = drawerCharts.find((chart) => chart.id === initialState.widgetId);
+  const chartScopedFilters = initialState.filterScope === 'chart';
+  const filterChartIds = getBuilderFilterChartIds(
+    selectedIds,
+    chartScopedFilters ? initialState.widgetId : undefined,
+  );
+  const filterCharts = drawerCharts.filter((chart) => filterChartIds.includes(chart.id));
   const activeWidgetEdit = activeWidgetChart
     ? (widgetEdits[activeWidgetChart.id] ?? {
         title: activeWidgetChart.title,
@@ -87,9 +94,15 @@ export function DashboardBuilderDrawer({
                 ? builder('editWidget', {
                     name: draftTitle ?? activeWidgetChart.title,
                   })
-                : builder('filters')}
+                : chartScopedFilters && activeWidgetChart
+                  ? builder('filterWidget', { name: activeWidgetChart.title })
+                  : builder('filters')}
             </DialogTitle>
-            <p>{drawerView === 'widget' && activeWidgetChart ? activeWidgetChart.title : title}</p>
+            <p>
+              {activeWidgetChart && (drawerView === 'widget' || chartScopedFilters)
+                ? activeWidgetChart.title
+                : title}
+            </p>
           </div>
           <Button
             type="button"
@@ -106,10 +119,10 @@ export function DashboardBuilderDrawer({
           {drawerView === 'filters' ? (
             <>
               <section className="grid gap-3 [&>h3]:m-0 [&>h3]:border-b [&>h3]:border-[#e5e7eb] [&>h3]:pb-2 [&>h3]:text-sm [&>h3]:font-medium [&>h3]:text-[#374151] [&>p]:m-0 [&>p]:text-[13px] [&>p]:text-[#64748b]">
-                <h3>{builder('filters')}</h3>
-                {drawerCharts.length ? (
+                <h3>{builder(chartScopedFilters ? 'chartFilters' : 'filters')}</h3>
+                {filterCharts.length ? (
                   <DashboardFilterControls
-                    charts={drawerCharts}
+                    charts={filterCharts}
                     selections={draftFilterSelections}
                     onChange={setDraftFilterSelections}
                   />
@@ -118,17 +131,19 @@ export function DashboardBuilderDrawer({
                 )}
                 {creatingFilter ? (
                   <DashboardFilterForm
-                    chartIds={selectedIds}
+                    chartIds={filterChartIds}
+                    chartScoped={chartScopedFilters}
+                    chart={chartScopedFilters ? activeWidgetChart : undefined}
                     onComplete={() => setCreatingFilter(false)}
                   />
                 ) : (
                   <Button
                     type="button"
                     variant="outline"
-                    disabled={!selectedIds.length}
+                    disabled={!filterChartIds.length}
                     onClick={() => setCreatingFilter(true)}
                   >
-                    {management('createFilter')}
+                    {chartScopedFilters ? builder('createChartFilter') : management('createFilter')}
                   </Button>
                 )}
               </section>

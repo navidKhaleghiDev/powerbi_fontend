@@ -34,8 +34,12 @@ import type {
 } from '@/features/dashboards/lib/dashboard-layout';
 import type { DimensionGranularity } from '@/features/dashboards/lib/local-workbook';
 
-export function useGetMarts() {
-  return useQuery({ queryKey: KEY_WORKBOOK_MARTS, queryFn: ({ signal }) => listMarts(signal) });
+export function useGetMarts(enabled = true) {
+  return useQuery({
+    queryKey: KEY_WORKBOOK_MARTS,
+    queryFn: ({ signal }) => listMarts(signal),
+    enabled,
+  });
 }
 
 export function useGetMartColumns(name: string, enabled: boolean) {

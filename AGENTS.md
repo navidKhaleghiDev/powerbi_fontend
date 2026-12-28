@@ -53,9 +53,12 @@ These skills are mandatory for relevant implementation and refactoring tasks. Ag
 
 | Work                                                      | Required skills             | Local instructions                                                                             |
 | --------------------------------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------- |
+| Frontend React/TypeScript implementation and refactoring  | `frontend-navid`            | [Skill.md](.agents/skills/frontend-navid/Skill.md)                                             |
 | Form state, fields, submission, and form refactoring      | `react-hook-form`           | [SKILL.md](.agents/skills/react-hook-form/SKILL.md)                                            |
 | Form validation and schema changes                        | `react-hook-form` and `zod` | [React Hook Form](.agents/skills/react-hook-form/SKILL.md), [Zod](.agents/skills/zod/SKILL.md) |
 | Feature API queries, mutations, caching, and invalidation | `react-query`               | [SKILL.md](.agents/skills/react-query/SKILL.md)                                                |
+
+For all frontend React/TypeScript implementation and refactoring, read and actively apply `frontend-navid`, which documents Navid's coding conventions. Follow its guidance in the code you write or change; mentioning the skill without applying it is insufficient. Apply the other required skills below alongside it when relevant. The skill's current filename is `Skill.md` (case-sensitive).
 
 For new forms or changes spanning form state and validation, apply both `react-hook-form` and `zod`.
 
@@ -391,16 +394,16 @@ Define component props using interfaces.
 For file-local props:
 
 ```tsx
-interface Props {
+interface PropsType {
   title: string;
 }
 
-export function PageHeader({ title }: Props) {
+export function PageHeader({ title }: PropsType) {
   return <h1>{title}</h1>;
 }
 ```
 
-For exported component APIs, use descriptive names such as `DashboardCardProps`.
+Use the `frontend-navid` convention of `PropsType` for file-local component props interfaces where possible. For exported component APIs, use descriptive names such as `DashboardCardProps`.
 
 ## 5.4. Exports
 
@@ -846,7 +849,7 @@ Before creating files:
 - Inspect relevant types and schemas.
 - Inspect translations.
 - Inspect relevant design tokens.
-- Read the required skills and relevant referenced guidance before editing forms, schemas, or feature API hooks.
+- Read and apply `frontend-navid` before editing frontend React/TypeScript code, along with the required skills and relevant referenced guidance for forms, schemas, or feature API hooks.
 
 Do not make architectural decisions based only on filenames.
 

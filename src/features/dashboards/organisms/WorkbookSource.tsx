@@ -44,7 +44,7 @@ const martConfigClassName = `nb-mart-config grid min-h-0 grid-cols-1 content-sta
 
 const sourceStyle1 = `grid grid-cols-2 gap-1 border-b border-[#d5dfec] bg-[#edf2f9] p-[0.4rem] [&>button]:flex [&>button]:min-w-0 [&>button]:min-h-8 [&>button]:items-center [&>button]:justify-center [&>button]:gap-[0.35rem] [&>button]:px-[0.4rem] [&>button]:py-1 [&>button]:rounded-[0.35rem] [&>button]:border [&>button]:border-transparent [&>button]:text-[0.7rem] [&>button]:font-bold [&>button]:cursor-pointer [&>button[aria-pressed=true]]:border-[#b9ccea] [&>button[aria-pressed=true]]:bg-white! [&>button[aria-pressed=true]]:text-[#1d5aad]! [&>button[aria-pressed=true]]:shadow-[0_1px_5px_#1c3d6c18]`;
 
-const sourceStyle2 = `mx-[0.7rem] my-[0.55rem] flex items-center gap-[0.4rem] border border-[#cfd5de] bg-white px-2 [&_input]:min-h-[1.8rem]! [&_input]:p-[0.15rem]! [&_input]:border-0! [&_input]:bg-white! [&_input]:shadow-none! [&_input]:text-[0.8rem]!`;
+const sourceStyle2 = `h-10 min-h-10 max-h-10 shrink-0 mx-[0.7rem] my-[0.55rem] flex items-center gap-[0.4rem] border border-[#cfd5de] bg-white px-2 [&_input]:min-h-[1.8rem]! [&_input]:p-[0.15rem]! [&_input]:border-0! [&_input]:bg-white! [&_input]:shadow-none! [&_input]:text-[0.8rem]!`;
 
 const sourceStyle3 = `min-h-16 flex-1 overflow-auto px-2 py-[0.15rem] [&>button]:flex [&>button]:w-full [&>button]:items-center [&>button]:gap-[0.55rem] [&>button]:px-[0.55rem] [&>button]:py-[0.35rem] [&>button]:border-0 [&>button]:bg-transparent [&>button]:text-start [&>button]:cursor-grab [&>button:hover]:bg-[#e7eef7] [&>button[aria-pressed=true]]:bg-[#e4efff]! [&>button[aria-pressed=true]]:text-[#174a9d]! [&_bdi]:truncate`;
 
@@ -496,6 +496,7 @@ export function WorkbookSource({
             <label className={sourceStyle2}>
               <Search size={15} aria-hidden />
               <SearchInput
+                className="h-full! max-h-full! min-h-0!"
                 value={query}
                 onChange={(event) => setQuery(event.currentTarget.value)}
                 placeholder={fa ? 'جست‌وجوی جدول' : 'Search tables'}

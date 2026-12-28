@@ -88,9 +88,10 @@ export function DashboardChartManager({
           <h2 className="font-semibold">{overview('sheets')}</h2>
           <span>{matchingCharts?.length ?? 0}</span>
         </div>
-        <label className="nb-dashboard-library-search">
+        <label className="nb-dashboard-library-search h-10! max-h-10! min-h-10! shrink-0">
           <Search size={16} aria-hidden />
           <SearchInput
+            className="h-full! max-h-full! min-h-0!"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder={local('searchCharts')}

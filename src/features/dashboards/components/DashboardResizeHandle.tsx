@@ -1,21 +1,34 @@
-import { MoveDiagonal2 } from 'lucide-react';
 import { useRef } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
 import {
-  resizeLayout,
+  resizeLayoutFromEdges,
   type DashboardLayout,
   type DashboardLayoutItem,
+  type DashboardResizeEdges,
 } from '../lib/dashboard-layout';
 
+type ResizeDirection = keyof typeof directionClasses;
+
+const directionClasses = {
+  n: 'inset-x-3 top-0 h-2 cursor-n-resize!',
+  s: 'inset-x-3 bottom-0 h-2 cursor-s-resize!',
+  e: 'inset-y-3 right-0 w-2 cursor-e-resize!',
+  w: 'inset-y-3 left-0 w-2 cursor-w-resize!',
+  ne: 'top-0 right-0 size-3 cursor-ne-resize!',
+  nw: 'top-0 left-0 size-3 cursor-nw-resize!',
+  se: 'bottom-0 right-0 size-3 cursor-se-resize!',
+  sw: 'bottom-0 left-0 size-3 cursor-sw-resize!',
+};
+
 interface Props {
+  direction: ResizeDirection;
   item: DashboardLayoutItem;
   layout: DashboardLayout;
   onChange: (layout: DashboardLayout, animate?: boolean) => void;
 }
-export function DashboardResizeHandle({ item, layout, onChange }: Props) {
-  const locale = useLocale();
-  const t = useTranslations('dashboardBuilder');
+
+export function DashboardResizeHandle({ direction, item, layout, onChange }: Props) {
   const start = useRef<{
     x: number;
     y: number;
@@ -23,23 +36,40 @@ export function DashboardResizeHandle({ item, layout, onChange }: Props) {
     layout: DashboardLayout;
     item: DashboardLayoutItem;
   } | null>(null);
-  function resized(base: DashboardLayout, original: DashboardLayoutItem, dx: number, dy: number) {
-    return resizeLayout(base, {
-      ...original,
-      w: Math.max(1, Math.min(4 - original.x, original.w + dx)),
-      h: Math.max(2, Math.min(16, original.h + dy)),
-    });
-  }
+  const locale = useLocale();
+  const t = useTranslations('dashboardBuilder');
+  const rtl = locale === 'fa';
+  const edges: DashboardResizeEdges = {
+    horizontal: direction.includes('e')
+      ? rtl
+        ? 'start'
+        : 'end'
+      : direction.includes('w')
+        ? rtl
+          ? 'end'
+          : 'start'
+        : undefined,
+    vertical: direction.includes('n') ? 'top' : direction.includes('s') ? 'bottom' : undefined,
+  };
+
   return (
     <button
       type="button"
-      className="inline-flex size-8 shrink-0 cursor-nwse-resize touch-none items-center justify-center rounded p-1 text-icon-secondary hover:bg-surface-neutral-hover focus-visible:outline-2 focus-visible:outline-offset-2"
-      aria-label={t('resizeItem')}
-      title={t('resizeItem')}
+      data-dashboard-resize={direction}
+      tabIndex={direction === (rtl ? 'sw' : 'se') ? 0 : -1}
+      className={`absolute z-20 touch-pan-y border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-brand ${directionClasses[direction]}`}
+      aria-label={t('resizeFromEdge', { edge: t(`resizeEdges.${direction}`) })}
       onPointerDown={(event) => {
-        if (!event.isPrimary || event.button !== 0 || start.current) return;
+        if (
+          !event.isPrimary ||
+          event.button !== 0 ||
+          event.pointerType === 'touch' ||
+          start.current
+        )
+          return;
         event.preventDefault();
         event.stopPropagation();
+        event.currentTarget.focus({ preventScroll: true });
         event.currentTarget.setPointerCapture(event.pointerId);
         const grid = event.currentTarget.closest('[data-dashboard-grid]');
         start.current = {
@@ -53,11 +83,9 @@ export function DashboardResizeHandle({ item, layout, onChange }: Props) {
       onPointerMove={(event) => {
         const initial = start.current;
         if (!initial) return;
-        const dx = Math.round(
-          ((event.clientX - initial.x) * (locale === 'fa' ? -1 : 1)) / initial.column,
-        );
+        const dx = Math.round(((event.clientX - initial.x) * (rtl ? -1 : 1)) / initial.column);
         const dy = Math.round((event.clientY - initial.y) / 60);
-        onChange(resized(initial.layout, initial.item, dx, dy), false);
+        onChange(resizeLayoutFromEdges(initial.layout, initial.item, edges, dx, dy), false);
       }}
       onPointerUp={() => {
         start.current = null;
@@ -68,6 +96,8 @@ export function DashboardResizeHandle({ item, layout, onChange }: Props) {
       }}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && start.current) {
+          event.preventDefault();
+          event.stopPropagation();
           onChange(start.current.layout, false);
           start.current = null;
           return;
@@ -77,11 +107,9 @@ export function DashboardResizeHandle({ item, layout, onChange }: Props) {
         if (dx || dy) {
           event.preventDefault();
           event.stopPropagation();
-          onChange(resized(layout, item, dx * (locale === 'fa' ? -1 : 1), dy), false);
+          onChange(resizeLayoutFromEdges(layout, item, edges, dx * (rtl ? -1 : 1), dy), false);
         }
       }}
-    >
-      <MoveDiagonal2 size={16} aria-hidden />
-    </button>
+    />
   );
 }
