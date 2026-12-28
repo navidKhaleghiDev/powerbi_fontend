@@ -1824,6 +1824,7 @@
     "periodEmpty": "No periods are available.",
     "periodRetry": "Try again",
 
+    "stepDetailsSourceMeasure": "Details, source and measure",
     "stepSourceMeasure": "Source and measure",
     "sourceMeasureDescription": "Choose a data source, then select or create its measure.",
     "stepSource": "Data source",
@@ -2059,6 +2060,11 @@
     "indicatorLoadError": "Could not load indicators. Try again later."
   },
   "kpis": {
+    "filterValuePlaceholder": "Enter a value",
+    "filterValuesPlaceholder": "Comma-separated values",
+    "fixedFilters": "Fixed filters",
+    "fixedFilterHint": "These conditions always apply when calculating the indicator.",
+    "filterField": "Field",
     "chartLoadError": "Could not load this chart.",
     "retry": "Try again",
     "customInfoJson": "Additional widget info (JSON)",
@@ -2185,6 +2191,8 @@
     "invalidUser": "Invalid user ID."
   },
   "customMeasures": {
+    "loading": "Loading measures…",
+    "chooseMeasure": "Choose a custom measure…",
     "noNumericFields": "No numeric fields are available for this source.",
     "parentheses": "Parentheses",
     "openParenthesis": "Opening parenthesis",

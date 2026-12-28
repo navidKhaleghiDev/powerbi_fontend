@@ -45,7 +45,7 @@ import { toast } from '@/shared/lib/toast';
 import type { CatalogField } from '@/features/dashboards/lib/workbook-drag';
 import type { MartTableDetails } from '@/features/kpis/api/kpi-api';
 
-interface LocalWorkbookPageProps {
+interface Props {
   initialDashboardEditing?: boolean;
   initialView?: string;
   reportsTab?: 'dashboards' | 'sheets';
@@ -53,13 +53,17 @@ interface LocalWorkbookPageProps {
   martId?: string;
 }
 
-export function LocalWorkbookPage({
+//TODO : refactor this component that we have in here that code split the thing that we need here should be better than this and make them
+// and check them if they are not needed remove them this page is just for showing the dashboard and noting elese this page just show the list of the
+// sheets in action and just have the button for the edit in the top of that and the fake downlad button and the edit button just redirect to the page createDashobrdPage with the excited if fix this for me
+
+export function DashboardViewPage({
   initialDashboardEditing = false,
   initialView = 'dashboard',
   reportsTab = 'dashboards',
   semanticModelId,
   martId,
-}: LocalWorkbookPageProps) {
+}: Props) {
   const t = useTranslations('localWorkbook');
   const locale = useLocale();
   const navigate = useNavigate();

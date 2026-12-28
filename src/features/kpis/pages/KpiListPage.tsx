@@ -1,12 +1,16 @@
 import { Link, useParams } from '@tanstack/react-router';
+import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 
-import { useGetIndicators } from '@/features/kpis/api/indicator-api';
+import { useGetIndicators, type IndicatorSummary } from '@/features/kpis/api/indicator-api';
+import { KpiIndicatorDetails } from '@/features/kpis/components/KpiIndicatorDetails';
 import { KpiCard } from '@/features/kpis/molecules/KpiCard';
 import { EmptyStateIllustration } from '@/shared/components/atoms/EmptyStateIllustration';
 import { LoadingSkeleton } from '@/shared/components/molecules/LoadingSkeleton';
+import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
 export function KpiListPage() {
+  const [selectedIndicator, setSelectedIndicator] = useState<IndicatorSummary | null>(null);
   const { locale } = useParams({ from: '/$locale' });
   const t = useTranslations('kpiListing');
   // for this we should have use the useGetPagination function or with the useInfinitscroll we should have provide that in here
@@ -37,9 +41,29 @@ export function KpiListPage() {
       )}
       <div className="grid gap-4 min-[621px]:grid-cols-2">
         {data?.results.map((indicator) => (
-          <KpiCard key={indicator.id} indicator={indicator} />
+          <KpiCard
+            key={indicator.id}
+            indicator={indicator}
+            onDetails={() => setSelectedIndicator(indicator)}
+          />
         ))}
       </div>
+      <Dialog
+        open={selectedIndicator !== null}
+        onClose={() => setSelectedIndicator(null)}
+        className="max-h-[90dvh] w-full overflow-y-auto sm:max-w-6xl"
+      >
+        <DialogTitle className="sr-only">
+          {selectedIndicator ? t('detailsFor', { title: selectedIndicator.title }) : t('details')}
+        </DialogTitle>
+        {selectedIndicator && (
+          <KpiIndicatorDetails
+            key={selectedIndicator.id}
+            indicatorId={selectedIndicator.id}
+            previewOnly
+          />
+        )}
+      </Dialog>
     </section>
   );
 }

@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
 
-import { LocalWorkbookPage } from '@/features/dashboards/pages/LocalWorkbookPage';
+import { DashboardViewPage } from '@/features/dashboards/pages/DashboardViewPage';
 
 export const Route = createFileRoute('/$locale/datasource/semantic-layer/$semanticModelId')({
   beforeLoad: ({ params }) => {
@@ -11,7 +11,7 @@ export const Route = createFileRoute('/$locale/datasource/semantic-layer/$semant
   component: function SemanticModelDetail() {
     const { semanticModelId } = Route.useParams();
     return (
-      <LocalWorkbookPage
+      <DashboardViewPage
         key={semanticModelId}
         initialView="semantic"
         semanticModelId={Number(semanticModelId)}

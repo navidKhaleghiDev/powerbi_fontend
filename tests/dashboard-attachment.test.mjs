@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
+import * as zod from 'zod';
 
 function compile(relativePath) {
   return ts.transpileModule(readFileSync(new URL(relativePath, import.meta.url), 'utf8'), {
@@ -10,6 +11,11 @@ function compile(relativePath) {
   }).outputText;
 }
 
+const layout = {};
+runInNewContext(compile('../src/features/dashboards/lib/dashboard-layout.ts'), {
+  exports: layout,
+  require: () => zod,
+});
 const endpointExports = {};
 runInNewContext(compile('../src/shared/network/endpoints.ts'), { exports: endpointExports });
 const compiledApi = compile('../src/features/kpis/api/kpi-api.ts');
@@ -18,6 +24,7 @@ function loadApi(http) {
   const exports = {};
   const imports = {
     '@tanstack/react-query': {},
+    '@/features/dashboards/lib/dashboard-layout': layout,
     '@/shared/network/endpoints': endpointExports,
     '@/shared/network/http/http': { http },
     './query-keys': {},
@@ -55,16 +62,96 @@ test('chart attachment sends size first and coordinates second in its layout arr
   ]);
 });
 
-test('existing attachment callers can still attach without an explicit layout', async () => {
-  let attachedBody;
+test('chart attachment derives a free position when legacy callers omit a layout', async () => {
+  const requests = [];
   const api = loadApi({
-    post: async (_url, body) => {
-      attachedBody = body;
-      return { id: 40 };
-    },
+    get: async () => ({
+      id: 39,
+      charts: [
+        {
+          id: 7,
+          title: 'Existing',
+          chart_filters: [],
+          dimensions: [],
+          table_name: 'sales',
+          aggregation: 'sum',
+          layout: [
+            [4, 4],
+            [0, 0],
+          ],
+        },
+      ],
+    }),
+    post: async (_url, body) => requests.push(structuredClone(body)),
   });
   await api.attachKpiChart(39, 40);
-  assert.equal(attachedBody, undefined);
+  assert.deepEqual(requests, [
+    {
+      layout: [
+        [2, 4],
+        [0, 4],
+      ],
+    },
+  ]);
+});
+
+function loadIndicatorApi(http, getDashboard = async () => ({ indicators: [] })) {
+  const exports = {};
+  const imports = {
+    '@tanstack/react-query': {},
+    '@/shared/network/endpoints': endpointExports,
+    '@/shared/network/http/http': { http },
+    '@/features/dashboards/lib/dashboard-layout': layout,
+    './kpi-api': { getKpiDashboard: getDashboard },
+    './query-keys': {},
+  };
+  runInNewContext(compile('../src/features/kpis/api/indicator-api.ts'), {
+    exports,
+    require: (name) => {
+      assert.ok(Object.hasOwn(imports, name), name);
+      return imports[name];
+    },
+  });
+  return exports;
+}
+
+test('indicator attachment always sends size and position with no extra fetch for explicit layouts', async () => {
+  const requests = [];
+  const api = loadIndicatorApi(
+    { post: async (url, body) => requests.push({ url, body: structuredClone(body) }) },
+    () => {
+      throw new Error('Unexpected dashboard lookup');
+    },
+  );
+  await api.attachIndicator(39, 8, { x: 2, y: 1, w: 1, h: 1 });
+  assert.deepEqual(requests, [
+    {
+      url: '/kpis/39/indicators/8/attach/',
+      body: {
+        layout: [
+          [1, 1],
+          [2, 1],
+        ],
+      },
+    },
+  ]);
+});
+
+test('standalone indicator attachments append to the current KPI order', async () => {
+  const requests = [];
+  const api = loadIndicatorApi(
+    { post: async (_url, body) => requests.push(structuredClone(body)) },
+    async () => ({ indicators: [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }] }),
+  );
+  await api.attachIndicator(39, 8);
+  assert.deepEqual(requests, [
+    {
+      layout: [
+        [1, 1],
+        [0, 1],
+      ],
+    },
+  ]);
 });
 
 test('resolving chart details retains the dashboard attachment layout and filters', async () => {

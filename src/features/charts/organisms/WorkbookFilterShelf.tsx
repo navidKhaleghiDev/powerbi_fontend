@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 
 import { getFilterValues } from '@/features/charts/api/filter-values';
+import { useGetSheetColumns } from '@/features/charts/api/sheet-columns';
+import { getColumnDisplayName } from '@/features/charts/lib/column-display-name';
 import {
   isDateColumn,
   isNumericColumn,
@@ -54,6 +56,7 @@ const operatorSymbols: Record<WorkbookFilter['operator'], string> = {
 
 interface FilterEditorProps {
   column: string;
+  displayName?: string;
   table: string;
   type: string;
   filter?: WorkbookFilter;
@@ -61,7 +64,15 @@ interface FilterEditorProps {
   onCancel: () => void;
 }
 
-function FilterEditor({ column, table, type, filter, onApply, onCancel }: FilterEditorProps) {
+function FilterEditor({
+  column,
+  displayName,
+  table,
+  type,
+  filter,
+  onApply,
+  onCancel,
+}: FilterEditorProps) {
   const t = useTranslations('localWorkbook');
   const [operator, setOperator] = useState<WorkbookFilter['operator']>(filter?.operator ?? 'eq');
   const [selected, setSelected] = useState<string[]>(
@@ -126,7 +137,7 @@ function FilterEditor({ column, table, type, filter, onApply, onCancel }: Filter
       }}
     >
       <bdi className={filterNameClassName} title={column}>
-        {column}
+        {displayName || column}
       </bdi>
       <label className="grid gap-1.5 text-[13px] font-semibold text-[#374151]">
         {t('filterOperator')}
@@ -264,6 +275,7 @@ function FilterEditor({ column, table, type, filter, onApply, onCancel }: Filter
 }
 
 interface WorkbookFilterShelfProps {
+  table: string;
   filters: WorkbookFilter[];
   editor?: { field: CatalogField; type: string; condition?: WorkbookFilter; error?: string };
   onPick: (field: CatalogField) => void;
@@ -275,6 +287,7 @@ interface WorkbookFilterShelfProps {
 }
 
 export function WorkbookFilterShelf({
+  table,
   filters,
   editor,
   onPick,
@@ -284,6 +297,7 @@ export function WorkbookFilterShelf({
   onConfigure,
 }: WorkbookFilterShelfProps) {
   const t = useTranslations('localWorkbook');
+  const { data: columns } = useGetSheetColumns(table);
   const [dragOver, setDragOver] = useState(false);
   const drop = receiveDrag(fieldType, (value) => {
     const field = parseCatalogField(value);
@@ -328,15 +342,16 @@ export function WorkbookFilterShelf({
           size="auto"
           variant="ghost"
           className={filterPillClassName}
-          title={editor.field.column}
+          title={getColumnDisplayName(editor.field.column, columns)}
           onClick={onCancel}
         >
-          <bdi>{editor.field.column}</bdi>
+          <bdi>{getColumnDisplayName(editor.field.column, columns)}</bdi>
           <X aria-hidden />
         </Button>
       )}
       {filters.length > 1 && <p className={filterHintClassName}>{t('filterMatchAll')}</p>}
       {filters.map((filter) => {
+        const columnLabel = getColumnDisplayName(filter.column, columns);
         const displayValue = (value: WorkbookFilterScalar) =>
           typeof value === 'boolean' ? t(value ? 'filterTrue' : 'filterFalse') : value;
         const value = Array.isArray(filter.value)
@@ -344,7 +359,7 @@ export function WorkbookFilterShelf({
           : filter.value === undefined
             ? undefined
             : displayValue(filter.value);
-        const condition = [filter.column, t(`filterOperations.${filter.operator}`), value]
+        const condition = [columnLabel, t(`filterOperations.${filter.operator}`), value]
           .filter((part) => part !== undefined)
           .join(' ');
         return (
@@ -357,7 +372,7 @@ export function WorkbookFilterShelf({
               aria-label={t('filterEdit', { condition })}
               onClick={() => onConfigure(filter)}
             >
-              <bdi>{filter.column}</bdi>
+              <bdi>{columnLabel}</bdi>
             </Button>
             <IconTooltip label={t('filterEdit', { condition })}>
               <Button
@@ -369,7 +384,7 @@ export function WorkbookFilterShelf({
                 <Settings2 aria-hidden />
               </Button>
             </IconTooltip>
-            <IconTooltip label={t('removeNamed', { name: filter.column })}>
+            <IconTooltip label={t('removeNamed', { name: columnLabel })}>
               <Button type="button" size="icon-xs" variant="ghost" onClick={() => onRemove(filter)}>
                 <X aria-hidden />
               </Button>
@@ -393,6 +408,7 @@ export function WorkbookFilterShelf({
                 editor.condition ? filters.indexOf(editor.condition) : -1,
               ])}
               column={editor.field.column}
+              displayName={getColumnDisplayName(editor.field.column, columns)}
               table={editor.field.table}
               type={editor.type}
               filter={editor.condition}

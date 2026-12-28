@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
 
-import { LocalWorkbookPage } from '@/features/dashboards/pages/LocalWorkbookPage';
+import { DashboardViewPage } from '@/features/dashboards/pages/DashboardViewPage';
 
 export const Route = createFileRoute('/$locale/datasource/mart/$martId')({
   beforeLoad: ({ params }) => {
@@ -10,6 +10,6 @@ export const Route = createFileRoute('/$locale/datasource/mart/$martId')({
   },
   component: function MartDetail() {
     const { martId } = Route.useParams();
-    return <LocalWorkbookPage key={martId} initialView="source" martId={martId} />;
+    return <DashboardViewPage key={martId} initialView="source" martId={martId} />;
   },
 });

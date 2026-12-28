@@ -216,6 +216,7 @@ export function ChartEditorPage({
 
             <WorkbookFilterShelf
               key={sheet.id}
+              table={sheet.table}
               filters={sheet.filters}
               editor={filterEditor}
               onPick={(field) => onAssignColumn(field, 'filters')}

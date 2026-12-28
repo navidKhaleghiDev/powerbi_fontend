@@ -1,5 +1,6 @@
 import { useTranslations } from 'use-intl';
 
+import { KpiMeasureTabs } from '@/features/kpis/components/KpiMeasureMethod';
 import { useKpiCreateStep } from '@/features/kpis/hooks/use-kpi-create-step';
 import { KpiCreationFooter } from '@/features/kpis/organisms/KpiCreateionFooter';
 import { KpiDataSourceStep } from '@/features/kpis/organisms/KpiDataTargetSteps';
@@ -8,7 +9,7 @@ import { ContentLayout } from '@/shared/ui/templates/content-layout/ContentLayou
 
 export function KpiCreatePage() {
   const t = useTranslations('kpiCreate');
-  const { step, isBusy, error, onNext, onPrevious, onCancel } = useKpiCreateStep();
+  const { step, isBusy, error, onNext, onCancel, onStepChange } = useKpiCreateStep();
 
   return (
     <form
@@ -21,11 +22,13 @@ export function KpiCreatePage() {
         void onNext();
       }}
     >
-      <KpiIndicatorLayout current={step === 'source' ? 2 : 3} title={t('createTitle')}>
-        <ContentLayout.MainContent
-          description={step === 'source' ? undefined : t('settingsStepDescription')}
-          className="min-h-0 lg:col-start-1 lg:row-start-2 lg:h-full lg:overflow-hidden"
-        >
+      <KpiIndicatorLayout
+        current={step === 'source' ? 1 : 2}
+        title={t('createTitle')}
+        onStepChange={(next) => void onStepChange(next)}
+        isBusy={isBusy}
+      >
+        <ContentLayout.MainContent className="min-h-0 lg:col-start-1 lg:row-start-2 lg:h-full lg:overflow-hidden">
           <ContentLayout.MainContent.Body className="min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain">
             <div className="grid gap-4">
               {error && (
@@ -33,6 +36,7 @@ export function KpiCreatePage() {
                   {error}
                 </p>
               )}
+              {step === 'source' && <KpiMeasureTabs />}
               <KpiDataSourceStep step={step} />
             </div>
           </ContentLayout.MainContent.Body>
@@ -40,10 +44,9 @@ export function KpiCreatePage() {
         <ContentLayout.Footer className="sticky bottom-0 z-20 order-last lg:row-start-3">
           <KpiCreationFooter
             variant="indicator"
-            isFirstStep={false}
+            isFirstStep={step === 'source'}
             isLastStep={false}
             isSubmitting={isBusy}
-            onPrevious={onPrevious}
             onCancel={onCancel}
           />
         </ContentLayout.Footer>

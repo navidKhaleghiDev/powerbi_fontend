@@ -9,8 +9,9 @@ import {
   type KpiChartFilterSelection,
 } from '@/features/kpis/api/kpi-api';
 import { Button } from '@/shared/ui/atoms/button/button';
-import { Input } from '@/shared/ui/atoms/input/input';
 import { SelectField, SelectOption } from '@/shared/ui/atoms/select/select';
+
+import { ChartFilterDatePicker } from '../molecules/ChartFilterDatePicker';
 
 interface FilterProps {
   chartId: number;
@@ -35,23 +36,24 @@ function DateFilter({ filter, selection, onChange }: FilterProps) {
     );
   return (
     <div className="grid grid-cols-2 gap-1">
-      <Input
-        type="date"
-        aria-label={`${filter.title} ${t('fromDate')}`}
+      <ChartFilterDatePicker
+        label={`${filter.title} ${t('fromDate')}`}
+        placeholder={t('fromDate')}
+        max={to || undefined}
         value={from}
-        onChange={(e) => {
-          setDraft({ from: e.target.value, to, base: selectionKey });
-          update(e.target.value, to);
+        onChange={(value) => {
+          setDraft({ from: value, to, base: selectionKey });
+          update(value, to);
         }}
       />
-      <Input
-        type="date"
-        aria-label={`${filter.title} ${t('toDate')}`}
+      <ChartFilterDatePicker
+        label={`${filter.title} ${t('toDate')}`}
+        placeholder={t('toDate')}
         value={to}
         min={from || undefined}
-        onChange={(e) => {
-          setDraft({ from, to: e.target.value, base: selectionKey });
-          update(from, e.target.value);
+        onChange={(value) => {
+          setDraft({ from, to: value, base: selectionKey });
+          update(from, value);
         }}
       />
     </div>
@@ -140,7 +142,14 @@ function FilterControl(props: FilterProps) {
   }[filter.filter_type];
   return (
     <div className="nb-chart-filter-control">
-      <Component {...props} />
+      <Component
+        key={
+          selection && 'from_date' in selection
+            ? `${selection.from_date}|${selection.to_date}`
+            : filter.id
+        }
+        {...props}
+      />
       {selection && (
         <Button
           className="nb-chart-filter-clear"

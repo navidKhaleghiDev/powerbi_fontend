@@ -45,7 +45,7 @@ export const createEmptyFilter = (): KpiFilterDraft => ({
 export const createEmptyKpiDraft = (): KpiCreateDraft => ({
   name: '',
   description: '',
-  sourceType: 'mart',
+  sourceType: 'semantic',
   sourceId: '',
   tableName: '',
   dimension: '',

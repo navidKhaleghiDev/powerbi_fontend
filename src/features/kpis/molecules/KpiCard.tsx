@@ -1,11 +1,17 @@
-import { Link } from '@tanstack/react-router';
 import { ChartNoAxesCombined } from 'lucide-react';
 import { useLocale, useTranslations } from 'use-intl';
+
+import { Button } from '@/shared/ui/atoms/button/button';
 
 import type { IndicatorSummary } from '../api/types';
 
 // TODO : for the text that we have in this component we should have use the typography component every where we should have fix this
-export function KpiCard({ indicator }: { indicator: IndicatorSummary }) {
+interface PropsType {
+  indicator: IndicatorSummary;
+  onDetails: () => void;
+}
+
+export function KpiCard({ indicator, onDetails }: PropsType) {
   const locale = useLocale();
   const t = useTranslations('kpiListing');
   // This code converts the number to the custom language that user has been chose for example fa and the en should provide different response for this.
@@ -29,14 +35,16 @@ export function KpiCard({ indicator }: { indicator: IndicatorSummary }) {
           </p>
         </div>
       </div>
-      <Link
-        to="/$locale/kpi/$kpiId"
-        params={{ locale, kpiId: String(indicator.id) }}
+      <Button
+        type="button"
+        variant="link"
+        aria-haspopup="dialog"
+        onClick={onDetails}
         aria-label={t('detailsFor', { title: indicator.title })}
         className="shrink-0 text-sm font-medium text-text-link underline underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-border-brand"
       >
         {t('details')}
-      </Link>
+      </Button>
     </article>
   );
 }

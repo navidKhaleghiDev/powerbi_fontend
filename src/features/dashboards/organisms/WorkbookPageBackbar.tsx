@@ -72,7 +72,10 @@ export function WorkbookPageBackbar({
           </span>
         </Button>
         <div className="flex min-w-0 flex-1 flex-col gap-1 text-start leading-[1.4]">
-          <h1 dir="auto" className="m-0 text-xl font-semibold wrap-anywhere text-(--text-primary)">
+          <h1
+            dir={locale === 'fa' ? 'rtl' : 'ltr'}
+            className="m-0 text-xl font-semibold wrap-anywhere text-(--text-primary)"
+          >
             {savedDashboard.title}
           </h1>
           <p dir="auto" className="text-sm wrap-anywhere text-(--text-secondary)">

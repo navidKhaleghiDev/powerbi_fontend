@@ -1,15 +1,15 @@
-import { Plus, X } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 
 import {
   kpiFilterNeedsValue,
   kpiFilterOperators,
-  kpiFilterPlaceholder,
   type KpiMockColumn,
 } from '@/features/kpis/lib/kpi-create-data';
 import { createEmptyFilter, type KpiFilterDraft } from '@/features/kpis/lib/kpi-create-types';
 import { KPI_LIGHT_FIELD_CLASS } from '@/features/kpis/lib/kpi-field-style';
 import { Button } from '@/shared/ui/atoms/button/button';
+import { IconButton } from '@/shared/ui/atoms/button/icon-button';
 import { Input } from '@/shared/ui/atoms/input/input';
 import { SelectOption } from '@/shared/ui/atoms/select/select';
 
@@ -38,20 +38,28 @@ export function KpiFilterBuilder({ columns, filters, onChange }: KpiFilterBuilde
   };
 
   return (
-    <div className="grid gap-3">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h3 className="m-0 text-sm font-semibold text-[var(--text-primary)]">{t('filters')}</h3>
-          <p className="m-1 text-xs text-[var(--text-tertiary)]">{t('filterHint')}</p>
+    <section className="grid gap-2" aria-labelledby="kpi-fixed-filters-title">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="grid gap-1">
+          <h3 id="kpi-fixed-filters-title" className="text-xs font-semibold text-text-primary">
+            {t('fixedFilters')}
+          </h3>
+          <p className="text-xs text-text-tertiary">{t('fixedFilterHint')}</p>
         </div>
-        <Button type="button" variant="outline" onClick={addFilter}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-7 px-2 text-xs text-text-link hover:bg-surface-info-subtle hover:text-text-link"
+          onClick={addFilter}
+        >
           <Plus size={16} aria-hidden="true" />
           {t('addFilter')}
         </Button>
       </div>
 
       {filters.length === 0 && (
-        <p className="rounded-lg border border-dashed border-[var(--border-default)] px-4 py-6 text-center text-sm text-[var(--text-tertiary)]">
+        <p className="rounded-md border border-border-subtle bg-surface-muted px-4 py-5 text-center text-xs text-text-tertiary">
           {t('noFilters')}
         </p>
       )}
@@ -59,14 +67,14 @@ export function KpiFilterBuilder({ columns, filters, onChange }: KpiFilterBuilde
       {filters.map((filter) => (
         <div
           key={filter.id}
-          className="grid gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-default)] p-3 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.4fr)_auto]"
+          className="grid items-end gap-2 rounded-md border border-border-subtle bg-surface-muted p-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
         >
           <div className="grid gap-1">
             <label
               htmlFor={`filter-column-${filter.id}`}
-              className="text-xs font-medium text-[var(--text-tertiary)]"
+              className="text-xs font-medium text-text-secondary"
             >
-              {t('filterColumn')}
+              {t('filterField')}
             </label>
             <KpiCombobox
               id={`filter-column-${filter.id}`}
@@ -85,7 +93,7 @@ export function KpiFilterBuilder({ columns, filters, onChange }: KpiFilterBuilde
           <div className="grid gap-1">
             <label
               htmlFor={`filter-operator-${filter.id}`}
-              className="text-xs font-medium text-[var(--text-tertiary)]"
+              className="text-xs font-medium text-text-secondary"
             >
               {t('operator')}
             </label>
@@ -111,7 +119,7 @@ export function KpiFilterBuilder({ columns, filters, onChange }: KpiFilterBuilde
           <div className="grid gap-1">
             <label
               htmlFor={`filter-value-${filter.id}`}
-              className="text-xs font-medium text-[var(--text-tertiary)]"
+              className="text-xs font-medium text-text-secondary"
             >
               {t('value')}
             </label>
@@ -120,7 +128,11 @@ export function KpiFilterBuilder({ columns, filters, onChange }: KpiFilterBuilde
                 id={`filter-value-${filter.id}`}
                 className={`h-9 rounded-md ${KPI_LIGHT_FIELD_CLASS}`}
                 value={filter.value}
-                placeholder={kpiFilterPlaceholder(filter.operator)}
+                placeholder={t(
+                  filter.operator === 'in' || filter.operator === 'not_in'
+                    ? 'filterValuesPlaceholder'
+                    : 'filterValuePlaceholder',
+                )}
                 onChange={(event) => updateFilter(filter.id, { value: event.target.value })}
               />
             ) : (
@@ -131,18 +143,19 @@ export function KpiFilterBuilder({ columns, filters, onChange }: KpiFilterBuilde
           </div>
 
           <div className="flex items-end">
-            <Button
+            <IconButton
               type="button"
               variant="ghost"
               size="icon-sm"
+              className="text-text-secondary hover:text-text-danger"
               aria-label={`${t('removeFilter')}: ${filter.column || t('filterColumn')}`}
               onClick={() => removeFilter(filter.id)}
             >
-              <X size={15} aria-hidden="true" />
-            </Button>
+              <Trash2 size={16} aria-hidden="true" />
+            </IconButton>
           </div>
         </div>
       ))}
-    </div>
+    </section>
   );
 }

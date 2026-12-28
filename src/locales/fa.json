@@ -1826,6 +1826,7 @@
     "periodEmpty": "دوره‌ای در دسترس نیست.",
     "periodRetry": "تلاش دوباره",
 
+    "stepDetailsSourceMeasure": "جزئیات، منبع داده و سنجه",
     "stepSourceMeasure": "منبع داده و سنجه",
     "sourceMeasureDescription": "منبع داده را انتخاب کنید، سپس سنجه آن را انتخاب یا ایجاد کنید.",
     "stepSource": "منبع داده",
@@ -2061,6 +2062,11 @@
     "indicatorLoadError": "بارگذاری شاخص‌ها ناموفق بود. دوباره تلاش کنید."
   },
   "kpis": {
+    "filterValuePlaceholder": "مقدار را وارد کنید",
+    "filterValuesPlaceholder": "مقادیر را با کاما جدا کنید",
+    "fixedFilters": "فیلترهای ثابت",
+    "fixedFilterHint": "این شرط‌ها هنگام محاسبهٔ شاخص اعمال می‌شوند.",
+    "filterField": "فیلد",
     "chartLoadError": "بارگذاری این نمودار انجام نشد.",
     "retry": "تلاش دوباره",
     "customInfoJson": "اطلاعات تکمیلی ویجت (JSON)",
@@ -2187,6 +2193,8 @@
     "invalidUser": "شناسه کاربر معتبر نیست."
   },
   "customMeasures": {
+    "loading": "در حال دریافت سنجه‌ها…",
+    "chooseMeasure": "سنجه سفارشی را انتخاب کنید…",
     "noNumericFields": "هیچ فیلد عددی برای این منبع در دسترس نیست.",
     "parentheses": "پرانتزها",
     "openParenthesis": "پرانتز باز",

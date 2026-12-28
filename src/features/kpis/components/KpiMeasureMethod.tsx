@@ -9,9 +9,10 @@ import type { ReactNode } from 'react';
 interface Props {
   columns: KpiTable['columns'];
   children: ReactNode;
+  aggregationField?: ReactNode;
 }
 
-export function KpiMeasureMethod({ columns, children }: Props) {
+export function KpiMeasureMethod({ columns, children, aggregationField }: Props) {
   const { draft } = useKpiCreate();
   return (
     <section className="grid min-w-0 gap-4">
@@ -28,6 +29,7 @@ export function KpiMeasureMethod({ columns, children }: Props) {
           <KpiCustomMeasures
             key={`${draft.sourceType}:${draft.sourceId}:${draft.tableName}`}
             columns={columns}
+            aggregationField={aggregationField}
           />
         )}
       </div>

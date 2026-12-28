@@ -25,6 +25,7 @@ const endpoints = loadModule('../src/shared/network/endpoints.ts');
 function loadApi(get) {
   return loadModule('../src/features/kpis/api/kpi-api.ts', {
     '@tanstack/react-query': {},
+    '@/features/dashboards/lib/dashboard-layout': {},
     '@/shared/network/endpoints': endpoints,
     '@/shared/network/http/http': { http: { get } },
     './query-keys': {},

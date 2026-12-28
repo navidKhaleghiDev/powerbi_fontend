@@ -2,6 +2,10 @@ import { useLocale, useTranslations } from 'use-intl';
 
 import { useGetUserProfile } from '@/features/auth/api/profile-api';
 import { useGetSemanticModels } from '@/features/dashboards/api/saved-semantic-models';
+import {
+  customMeasureMatchesSource,
+  useGetCustomMeasure,
+} from '@/features/kpis/api/custom-measure-api';
 import { useKpiCreate } from '@/features/kpis/context/useKpiCreate';
 import { ContentLayout } from '@/shared/ui/templates/content-layout/ContentLayout';
 
@@ -19,8 +23,21 @@ export function KpiIndicatorPreviewSidebar() {
   const t = useTranslations('kpiCreate');
   const kpis = useTranslations('kpis');
   const workbook = useTranslations('localWorkbook');
+  const customMeasures = useTranslations('customMeasures');
   const { data: profile } = useGetUserProfile();
   const { draft } = useKpiCreate();
+  const customMeasureId = Number(draft.customMeasureId);
+  const showCustomExpression =
+    draft.measureMode === 'custom' && Number.isInteger(customMeasureId) && customMeasureId > 0;
+  const customMeasure = useGetCustomMeasure(showCustomExpression ? customMeasureId : null);
+  const matchesSource =
+    customMeasure.data &&
+    customMeasureMatchesSource(
+      customMeasure.data,
+      draft.sourceType === 'semantic'
+        ? { semantic_model: Number(draft.sourceId) }
+        : { mart_name: draft.tableName },
+    );
   const { data: models } = useGetSemanticModels(
     draft.sourceType === 'semantic' && !!draft.sourceId,
   );
@@ -108,6 +125,29 @@ export function KpiIndicatorPreviewSidebar() {
               </dd>
             </div>
           ))}
+          {showCustomExpression && (
+            <div className="space-y-2 border-t border-border-subtle pt-3 text-xs">
+              <dt className="text-text-tertiary">{customMeasures('expression')}</dt>
+              <dd className="m-0 min-w-0">
+                {customMeasure.isLoading ? (
+                  <span className="text-text-tertiary">{customMeasures('loading')}</span>
+                ) : customMeasure.isError ? (
+                  <span role="status" className="text-text-danger">
+                    {customMeasures('detailError')}
+                  </span>
+                ) : matchesSource ? (
+                  <code
+                    dir="ltr"
+                    className="block rounded-md bg-surface-default p-2 text-start font-mono text-xs break-all whitespace-pre-wrap text-text-primary"
+                  >
+                    {customMeasure.data?.expression}
+                  </code>
+                ) : (
+                  <span className="text-text-tertiary">{empty}</span>
+                )}
+              </dd>
+            </div>
+          )}
         </dl>
       </ContentLayout.PreviewItem>
       <ContentLayout.PreviewItem title={t('summaryFilters')}>

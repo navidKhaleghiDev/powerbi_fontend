@@ -502,12 +502,14 @@ export function WorkbookTableCatalog({
                           </p>
                         ) : (
                           modelTables.data?.map((table, index) => {
+                            const tableLabel = table.display_name?.trim() || table.name;
                             const columns = table.columns
                               .filter(
                                 (column) =>
                                   !term ||
                                   matches(model.title) ||
                                   matches(table.name) ||
+                                  matches(tableLabel) ||
                                   matches(column.display_name?.trim() || column.name),
                               )
                               .map((column) => ({
@@ -524,9 +526,9 @@ export function WorkbookTableCatalog({
                                   <Table2 size={13} aria-hidden />
                                   <bdi
                                     className={term ? 'break-all whitespace-normal' : 'truncate'}
-                                    title={table.name}
+                                    title={tableLabel}
                                   >
-                                    {table.name}
+                                    {tableLabel}
                                   </bdi>
                                   <span>{columns.length}</span>
                                 </strong>

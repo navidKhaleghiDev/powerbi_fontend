@@ -23,3 +23,13 @@
 
 - Search results keep each matching field grouped under its source table, with the full table name visible while searching and a count of the matching fields.
 - Tables without matching fields are omitted during search. Filtering preserves each table's original semantic index so selecting or dragging a result still uses the correct source field.
+
+- Semantic table headings use the API `display_name` when nonblank, falling back to the technical `name`. Search matches both names; query and drag identifiers retain the technical table and field names.
+
+- Filter chips, condition tooltips, remove labels, and filter-editor headings use column display names from the sheet source metadata, falling back to technical names while metadata is unavailable. Saved conditions and value-lookup requests continue using the original column identifiers.
+
+# Responsive chart fitting
+
+- Chart plots fit the width and height allocated by the sheet or dashboard panel, regardless of category count. Category charts must not create a scrollable plot area.
+- Category labels thin out as available axis space decreases; all queried data points and exact-value tooltips remain available. Highcharts responsive rules simplify labels, titles, and legends in narrow or short panels.
+- Data and SQL views retain their existing independent overflow behavior.

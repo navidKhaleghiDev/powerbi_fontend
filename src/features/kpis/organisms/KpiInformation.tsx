@@ -83,7 +83,7 @@ export function KpiInformationStep() {
   );
 }
 
-export function KpiIndicatorInformationStep() {
+export function KpiIndicatorNameField() {
   const t = useTranslations('kpiCreate');
   const {
     register,
@@ -91,32 +91,37 @@ export function KpiIndicatorInformationStep() {
   } = useFormContext<KpiCreateDraft>();
 
   return (
-    <div className="grid max-w-2xl gap-4">
-      <div className="grid gap-2">
-        <Input
-          id="indicator-name"
-          className={KPI_LIGHT_FIELD_CLASS}
-          label={t('indicatorName')}
-          required
-          aria-invalid={Boolean(errors.name)}
-          aria-describedby={errors.name ? 'indicator-name-error' : undefined}
-          maxLength={100}
-          placeholder={t('namePlaceholder')}
-          {...register('name')}
-        />
-        <FieldError id="indicator-name-error" className="not-sr-only text-xs text-text-danger">
-          {errors.name?.message}
-        </FieldError>
-      </div>
-      <label className="flex flex-col gap-2" htmlFor="indicator-description">
-        <span>{t('indicatorDescription')}</span>
-        <Textarea
-          id="indicator-description"
-          placeholder={t('descriptionPlaceholder')}
-          {...register('description')}
-          className={`min-h-28 resize-y ${KPI_LIGHT_FIELD_CLASS}`}
-        />
-      </label>
+    <div className="grid gap-2">
+      <Input
+        id="indicator-name"
+        className="h-9 rounded-md border-border-default bg-surface-default px-3 text-text-primary shadow-xs placeholder:text-text-tertiary focus-visible:border-border-brand focus-visible:ring-border-brand/20"
+        label={t('indicatorName')}
+        required
+        aria-invalid={Boolean(errors.name)}
+        aria-describedby={errors.name ? 'indicator-name-error' : undefined}
+        maxLength={100}
+        placeholder={t('namePlaceholder')}
+        {...register('name')}
+      />
+      <FieldError id="indicator-name-error">{errors.name?.message}</FieldError>
     </div>
+  );
+}
+
+export function KpiIndicatorDescriptionField() {
+  const t = useTranslations('kpiCreate');
+  const { register } = useFormContext<KpiCreateDraft>();
+
+  return (
+    <label className="flex flex-col gap-2" htmlFor="indicator-description">
+      <span>{t('indicatorDescription')}</span>
+      <Textarea
+        id="indicator-description"
+        rows={4}
+        placeholder={t('descriptionPlaceholder')}
+        {...register('description')}
+        className={`min-h-28 resize-y ${KPI_LIGHT_FIELD_CLASS}`}
+      />
+    </label>
   );
 }

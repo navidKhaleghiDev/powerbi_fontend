@@ -9983,7 +9983,7 @@ body.workspace-canvas:has(.workspace-editor-shell) {
   height: 100%;
   min-height: 0;
   min-width: 0;
-  overflow: auto;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   container-type: inline-size;
@@ -10013,7 +10013,7 @@ body.workspace-canvas:has(.workspace-editor-shell) {
   min-width: 0;
   min-height: 0;
   flex-direction: column;
-  overflow: auto;
+  overflow: hidden;
 }
 .nb-workbook-sheet
   .nb-workbook-chart

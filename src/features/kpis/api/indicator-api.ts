@@ -1,6 +1,11 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 import {
+  getIndicatorLayoutPosition,
+  toDashboardAttachmentLayout,
+  type DashboardLayoutPosition,
+} from '@/features/dashboards/lib/dashboard-layout';
+import {
   API_CREATE_KPI,
   API_KPIS_INDICATORS,
   API_KPIS_INDICATORS_ID,
@@ -12,6 +17,7 @@ import {
 } from '@/shared/network/endpoints';
 import { http } from '@/shared/network/http/http';
 
+import { getKpiDashboard } from './kpi-api';
 import { KEY_INDICATOR_DATES, KEY_INDICATOR_PREVIEW } from './query-keys';
 
 import type {
@@ -102,8 +108,20 @@ export function useGetIndicatorDates(granularity: IndicatorGranularity) {
     },
   });
 }
-export function attachIndicator(dashboardId: number, indicatorId: number) {
-  return http.post(API_KPIS_INDICATORS_ATTACH(dashboardId, indicatorId), undefined);
+export async function attachIndicator(
+  dashboardId: number,
+  indicatorId: number,
+  layout?: DashboardLayoutPosition,
+) {
+  let position = layout;
+  if (!position) {
+    const dashboard = await getKpiDashboard(dashboardId);
+    const ids = [...new Set([...(dashboard.indicators ?? []).map(({ id }) => id), indicatorId])];
+    position = getIndicatorLayoutPosition(ids, indicatorId);
+  }
+  return http.post(API_KPIS_INDICATORS_ATTACH(dashboardId, indicatorId), {
+    layout: toDashboardAttachmentLayout(position),
+  });
 }
 export function detachIndicator(dashboardId: number, indicatorId: number) {
   return http.delete(API_KPIS_INDICATORS_DETACH(dashboardId, indicatorId));

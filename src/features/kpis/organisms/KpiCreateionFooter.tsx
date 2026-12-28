@@ -50,21 +50,9 @@ export function KpiCreationFooter({
             ? t('submitting')
             : isLastStep
               ? indicatorT('createIndicator')
-              : isFirstStep
-                ? indicatorT('continue')
-                : indicatorT('continue')}
+              : indicatorT('continue')}
         </Button>
-        {!isFirstStep && onPrevious && (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onPrevious}
-            disabled={isSubmitting}
-            className={SECONDARY_BUTTON_CLASS_NAME}
-          >
-            {indicatorT('back')}
-          </Button>
-        )}
+
         <Button
           type="button"
           variant="outline"

@@ -5,16 +5,21 @@ import { KPI_CREATION_STEPS, type KpiCreationStep } from '../lib/types';
 
 interface KpiCreationStepperProps {
   activeStep?: KpiCreationStep;
-  current?: 1 | 2 | 3 | 4 | 5;
+  current?: 1 | 2 | 3;
+  onStepChange?: (step: 1 | 2 | 3) => void;
+  isBusy?: boolean;
 }
 
-export function KpiCreationStepper({ activeStep, current }: KpiCreationStepperProps) {
+export function KpiCreationStepper({
+  activeStep,
+  current,
+  onStepChange,
+  isBusy,
+}: KpiCreationStepperProps) {
   const locale = useLocale();
   const t = useTranslations('createKpi.steps');
   const indicatorT = useTranslations('kpiCreate');
-  const steps = current
-    ? (['details', 'source', 'settings', 'review'] as const)
-    : KPI_CREATION_STEPS;
+  const steps = current ? (['details', 'settings', 'review'] as const) : KPI_CREATION_STEPS;
   const activeIndex = current
     ? current - 1
     : KPI_CREATION_STEPS.indexOf(activeStep ?? 'information');
@@ -29,6 +34,39 @@ export function KpiCreationStepper({ activeStep, current }: KpiCreationStepperPr
         const isActive = index === activeIndex;
         const isCompleted = index < activeIndex;
         const isReached = index <= activeIndex;
+        const stepContent = (
+          <>
+            <div
+              className={`flex size-5 shrink-0 items-center justify-center rounded-full border ${
+                isReached
+                  ? 'border-border-brand bg-action-brand-default text-text-on-brand'
+                  : 'border-border-default bg-surface-default text-icon-secondary'
+              } `}
+            >
+              {isReached ? (
+                <Check size={12} strokeWidth={2.5} aria-hidden="true" />
+              ) : (
+                <span className="size-1.5 rounded-full bg-icon-secondary" />
+              )}
+            </div>
+
+            <span
+              className={`max-w-28 text-center text-[10px] leading-4 ${
+                isActive ? 'font-semibold text-text-primary' : 'text-text-tertiary'
+              } `}
+            >
+              {current
+                ? indicatorT(
+                    step === 'details'
+                      ? 'stepDetailsSourceMeasure'
+                      : step === 'settings'
+                        ? 'stepSettings'
+                        : 'stepReview',
+                  )
+                : t(step as KpiCreationStep)}
+            </span>
+          </>
+        );
 
         return (
           <li
@@ -36,39 +74,19 @@ export function KpiCreationStepper({ activeStep, current }: KpiCreationStepperPr
             aria-current={isActive ? 'step' : undefined}
             className="flex min-w-0 flex-1 items-start last:flex-none"
           >
-            <div className="flex shrink-0 flex-col items-center gap-1">
-              <div
-                className={`flex size-5 shrink-0 items-center justify-center rounded-full border ${
-                  isReached
-                    ? 'border-border-brand bg-action-brand-default text-text-on-brand'
-                    : 'border-border-default bg-surface-default text-icon-secondary'
-                } `}
+            {onStepChange && current ? (
+              <button
+                type="button"
+                aria-current={isActive ? 'step' : undefined}
+                disabled={isBusy}
+                onClick={() => onStepChange(index === 0 ? 1 : index === 1 ? 2 : 3)}
+                className="flex shrink-0 flex-col items-center gap-1 rounded-md outline-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-brand disabled:cursor-wait disabled:opacity-50"
               >
-                {isReached ? (
-                  <Check size={12} strokeWidth={2.5} aria-hidden="true" />
-                ) : (
-                  <span className="size-1.5 rounded-full bg-icon-secondary" />
-                )}
-              </div>
-
-              <span
-                className={`max-w-28 text-center text-[10px] leading-4 ${
-                  isActive ? 'font-semibold text-text-primary' : 'text-text-tertiary'
-                } `}
-              >
-                {current
-                  ? indicatorT(
-                      step === 'details'
-                        ? 'stepDetails'
-                        : step === 'source'
-                          ? 'stepSourceMeasure'
-                          : step === 'settings'
-                            ? 'stepSettings'
-                            : 'stepReview',
-                    )
-                  : t(step as KpiCreationStep)}
-              </span>
-            </div>
+                {stepContent}
+              </button>
+            ) : (
+              <div className="flex shrink-0 flex-col items-center gap-1">{stepContent}</div>
+            )}
 
             {index < steps.length - 1 && (
               <span

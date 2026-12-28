@@ -35,3 +35,7 @@ function Component(Props:PropsType) {
 }
 
 ```
+
+## Task Done and finish
+
+every time that a task i done and finished you should have check the pre-commit and pre-push in action.

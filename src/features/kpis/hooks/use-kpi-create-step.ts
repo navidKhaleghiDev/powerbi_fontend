@@ -1,14 +1,15 @@
-import { useNavigate, useParams } from '@tanstack/react-router';
+import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { useFormContext, useFormState } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 
-import { getKpiSourceFields } from '../lib/kpi-create-steps';
+import { getKpiDetailsFields } from '../lib/kpi-create-steps';
 
 import type { KpiCreateDraft } from '../lib/kpi-create-types';
 
 export function useKpiCreateStep() {
-  const [step, setStep] = useState<'source' | 'settings'>('source');
+  const search = useSearch({ from: '/$locale/kpi/new/' });
+  const [step, setStep] = useState<'source' | 'settings'>(search.step ?? 'source');
   const [isAdvancing, setIsAdvancing] = useState(false);
   const [focusField, setFocusField] = useState<keyof KpiCreateDraft | null>(null);
   const advancing = useRef(false);
@@ -24,17 +25,22 @@ export function useKpiCreateStep() {
     if (focusField) setFocus(focusField);
   }, [focusField, setFocus, step]);
 
-  async function onNext() {
-    if (advancing.current || isSubmitting) return;
+  async function onStepChange(next: 1 | 2 | 3) {
+    if (advancing.current || isSubmitting || next === (step === 'source' ? 1 : 2)) return;
     advancing.current = true;
     setIsAdvancing(true);
     clearErrors('root');
     setFocusField(null);
 
     try {
-      if (step === 'source') {
-        const valid = await trigger(getKpiSourceFields(getValues()), { shouldFocus: true });
-        if (valid) setStep('settings');
+      if (next === 1) {
+        setStep('source');
+        return;
+      }
+
+      if (next === 2) {
+        const valid = await trigger(getKpiDetailsFields(getValues()), { shouldFocus: true });
+        setStep(valid ? 'settings' : 'source');
         return;
       }
 
@@ -42,17 +48,15 @@ export function useKpiCreateStep() {
         async () => {
           await navigate({ to: '/$locale/kpi/new/review', params: { locale } });
         },
-        async (invalidFields) => {
-          if (invalidFields.name) {
-            await navigate({ to: '/$locale/kpi/new', params: { locale } });
-            return;
-          }
-
-          const sourceField = getKpiSourceFields(getValues()).find((field) => invalidFields[field]);
-          if (sourceField) {
-            setStep('source');
-            setFocusField(sourceField);
-          }
+        (invalidFields) => {
+          const sourceField = getKpiDetailsFields(getValues()).find(
+            (field) => invalidFields[field],
+          );
+          setStep(sourceField ? 'source' : 'settings');
+          const invalidField = (Object.keys(getValues()) as (keyof KpiCreateDraft)[]).find(
+            (field) => invalidFields[field],
+          );
+          setFocusField(sourceField ?? invalidField ?? null);
         },
       )();
     } catch {
@@ -63,11 +67,14 @@ export function useKpiCreateStep() {
     }
   }
 
+  function onNext() {
+    return onStepChange(step === 'source' ? 2 : 3);
+  }
+
   function onPrevious() {
     if (isBusy || advancing.current) return;
     clearErrors('root');
-    if (step === 'source') void navigate({ to: '/$locale/kpi/new', params: { locale } });
-    else setStep('source');
+    setStep('source');
   }
 
   function onCancel() {
@@ -76,5 +83,13 @@ export function useKpiCreateStep() {
     }
   }
 
-  return { step, isBusy, error: errors.root?.transition?.message, onNext, onPrevious, onCancel };
+  return {
+    step,
+    isBusy,
+    error: errors.root?.transition?.message,
+    onNext,
+    onPrevious,
+    onCancel,
+    onStepChange,
+  };
 }

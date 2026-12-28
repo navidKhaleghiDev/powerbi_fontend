@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { LocalWorkbookPage } from '@/features/dashboards/pages/LocalWorkbookPage';
+import { DashboardViewPage } from '@/features/dashboards/pages/DashboardViewPage';
 
 export const Route = createFileRoute('/$locale/datasource/mart/')({
-  component: () => <LocalWorkbookPage initialView="source" />,
+  component: () => <DashboardViewPage initialView="source" />,
 });

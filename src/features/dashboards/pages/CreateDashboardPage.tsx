@@ -138,10 +138,6 @@ export function CreateDashboardPage({ dashboardId }: PropsType) {
   const removeChart = useCallback((id: number) => {
     setSelectedIds((current) => current.filter((chartId) => chartId !== id));
   }, []);
-  const openWidgetEditor = useCallback(
-    (id: number) => setDrawer({ view: 'widget', widgetId: id }),
-    [],
-  );
   const openChartFilters = useCallback(
     (id: number) => setDrawer({ view: 'filters', widgetId: id, filterScope: 'chart' }),
     [],
@@ -165,7 +161,6 @@ export function CreateDashboardPage({ dashboardId }: PropsType) {
           selectedIds={selectedIds}
           selectedIndicatorIds={selectedIndicatorIds}
           onAddChart={placeChart}
-          onEditChart={openWidgetEditor}
           onAddIndicator={placeIndicator}
         />
 
@@ -221,7 +216,7 @@ export function CreateDashboardPage({ dashboardId }: PropsType) {
         >
           <section className="flex min-h-0 flex-1 flex-col gap-4 rounded-[4px] border border-[#e5e7eb] bg-white p-5 [@media(max-width:520px)]:p-3">
             <div className="flex items-end gap-4 [@media(max-width:520px)]:flex-col [@media(max-width:520px)]:items-stretch">
-              <label className="grid w-full max-w-[366px] min-w-0 flex-1 gap-1 text-sm text-[#4b5563] [&_[data-slot=input]]:h-10 [&_[data-slot=input]]:rounded-lg [&_[data-slot=input]]:border-[#d1d5db]! [&_[data-slot=input]]:bg-white! [&_[data-slot=input]]:px-3 [&_[data-slot=input]]:py-2 [&_[data-slot=input]]:text-sm [&_[data-slot=input]]:text-[#111827]!">
+              <label className="grid w-full max-w-91.5 min-w-0 flex-1 gap-1 text-sm text-[#4b5563] **:data-[slot=input]:h-10 [&_[data-slot=input]]:rounded-lg [&_[data-slot=input]]:border-[#d1d5db]! [&_[data-slot=input]]:bg-white! [&_[data-slot=input]]:px-3 [&_[data-slot=input]]:py-2 [&_[data-slot=input]]:text-sm [&_[data-slot=input]]:text-[#111827]!">
                 <span>{builder('name')}</span>
                 <Input
                   value={title}

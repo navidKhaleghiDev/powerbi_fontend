@@ -1,6 +1,11 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 import {
+  getNextChartLayoutPosition,
+  toDashboardAttachmentLayout,
+  type DashboardLayoutPosition,
+} from '@/features/dashboards/lib/dashboard-layout';
+import {
   API_KPIS_AVAILABLE_TABLES,
   API_KPIS_CHARTS,
   API_KPIS_CHARTS_ID,
@@ -28,10 +33,6 @@ import { KEY_WORKBOOK_MART_COLUMNS, KEY_WORKBOOK_MARTS } from './query-keys';
 
 import type { ChartSummary } from '@/features/charts/api/type';
 import type { DashboardSummary } from '@/features/dashboards/api/type';
-import type {
-  DashboardAttachmentLayout,
-  DashboardLayoutPosition,
-} from '@/features/dashboards/lib/dashboard-layout';
 import type { DimensionGranularity } from '@/features/dashboards/lib/local-workbook';
 
 export function useGetMarts(enabled = true) {
@@ -56,6 +57,7 @@ export type KpiFilterOperator =
   'eq' | 'ne' | 'gt' | 'gte' | 'lt' | 'lte' | 'in' | 'not_in' | 'like' | 'is_null' | 'is_not_null';
 export interface KpiTable {
   name: string;
+  display_name?: string | null;
   engine: string;
   columns: { name: string; type: string; display_name?: string | null }[];
 }
@@ -278,6 +280,7 @@ export interface KpiDashboard {
   title: string;
   description: string | null;
   charts: KpiChart[];
+  indicators?: { id: number; layout?: unknown }[];
 }
 type KpiDashboardChart = Partial<KpiChart> &
   Pick<KpiChart, 'id' | 'title'> & { chart_filter?: KpiChartFilter[] };
@@ -469,15 +472,14 @@ export const attachKpiChart = async (
   chartId: number,
   layout?: DashboardLayoutPosition,
 ): Promise<void> => {
-  const body: { layout: DashboardAttachmentLayout } | undefined = layout
-    ? {
-        layout: [
-          [layout.w, layout.h],
-          [layout.x, layout.y],
-        ],
-      }
-    : undefined;
-  await http.post<KpiChart>(API_KPIS_DASHBOARD_CHART_ATTACH(dashboardId, chartId), body);
+  let position = layout;
+  if (!position) {
+    const dashboard = await getKpiDashboard(dashboardId);
+    position = getNextChartLayoutPosition(dashboard.layout, dashboard.charts, chartId);
+  }
+  await http.post<KpiChart>(API_KPIS_DASHBOARD_CHART_ATTACH(dashboardId, chartId), {
+    layout: toDashboardAttachmentLayout(position),
+  });
 };
 export const detachKpiChart = async (dashboardId: number, chartId: number): Promise<void> => {
   await http.delete<void>(API_KPIS_DASHBOARD_CHART_DETACH(dashboardId, chartId));

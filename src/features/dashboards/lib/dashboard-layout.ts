@@ -32,6 +32,36 @@ const attachmentLayoutSchema = z.tuple([
 ]);
 export type DashboardAttachmentLayout = z.infer<typeof attachmentLayoutSchema>;
 
+export function toDashboardAttachmentLayout(
+  position: DashboardLayoutPosition,
+): DashboardAttachmentLayout {
+  return [
+    [position.w, position.h],
+    [position.x, position.y],
+  ];
+}
+
+export function getIndicatorLayoutPosition(
+  indicatorIds: readonly number[],
+  indicatorId: number,
+): DashboardLayoutPosition {
+  const index = Math.max(0, indicatorIds.indexOf(indicatorId));
+  return { x: index % 4, y: Math.floor(index / 4), w: 1, h: 1 };
+}
+
+export function getNextChartLayoutPosition(
+  value: unknown,
+  charts: { id: number; layout?: unknown }[],
+  chartId: number,
+): DashboardLayoutPosition {
+  const members = [...new Set([...charts.map(({ id }) => id), chartId])].map((id) => ({
+    type: 'chart' as const,
+    id,
+  }));
+  const layout = normalizeLayout(restoreDashboardLayout(value, charts, []), members);
+  return getChartLayoutPosition(layout, chartId) ?? { x: 0, y: 0, w: 2, h: 4 };
+}
+
 const restoredPositionSchema = z.union([
   attachmentLayoutSchema.transform(([[w, h], [x, y]]) => ({ x, y, w, h })),
   positionSchema,

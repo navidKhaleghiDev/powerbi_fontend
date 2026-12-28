@@ -35,7 +35,11 @@ import {
 } from '@/features/kpis/api/query-keys';
 
 import { KEY_DASHBOARDS } from './dashboard-api';
-import { getChartLayoutPosition, type DashboardLayout } from '../lib/dashboard-layout';
+import {
+  getChartLayoutPosition,
+  getIndicatorLayoutPosition,
+  type DashboardLayout,
+} from '../lib/dashboard-layout';
 import { defaultWorkbook } from '../lib/local-workbook';
 import { readWorkbook, saveWorkbook } from '../lib/workbook-storage';
 
@@ -235,9 +239,14 @@ export function usePostBuilderDashboard({
       setCreatedWidgetIds(dashboardChartIds);
       let persistedIndicators = [...persistedIndicatorIds];
       for (const indicatorId of selectedIndicatorIds) {
-        if (persistedIndicators.includes(indicatorId)) continue;
-        await attachIndicator(targetDashboardId, indicatorId);
-        persistedIndicators = [...persistedIndicators, indicatorId];
+        await attachIndicator(
+          targetDashboardId,
+          indicatorId,
+          getIndicatorLayoutPosition(selectedIndicatorIds, indicatorId),
+        );
+        if (!persistedIndicators.includes(indicatorId)) {
+          persistedIndicators = [...persistedIndicators, indicatorId];
+        }
         setPersistedIndicatorIds([...persistedIndicators]);
       }
       for (const indicatorId of persistedIndicators) {

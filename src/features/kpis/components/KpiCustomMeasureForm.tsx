@@ -4,10 +4,13 @@ import { useForm, useWatch } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 
 import { isNumericColumn } from '@/features/dashboards/lib/local-workbook';
+import { KpiCombobox } from '@/features/kpis/molecules/KpiCombobox';
 import { toast } from '@/shared/lib/toast';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { FieldError } from '@/shared/ui/atoms/field-error/field-error';
-import { Input } from '@/shared/ui/atoms/input/input';
+import { ControlledInput } from '@/shared/ui/atoms/input/controlled-input';
+import { SelectOption } from '@/shared/ui/atoms/select/select';
+import { ControlledTextarea } from '@/shared/ui/atoms/textarea/controlled-textarea';
 import { Textarea } from '@/shared/ui/atoms/textarea/textarea';
 
 import {
@@ -84,23 +87,14 @@ export function KpiCustomMeasureForm({
     <div className="grid gap-4">
       <fieldset disabled={create.isPending} className="grid min-w-0 gap-4">
         <div className="grid gap-2">
-          <label htmlFor="custom-measure-title" className="text-sm font-medium text-text-secondary">
-            {t('title')}
-          </label>
-          <Input
-            className="border-border-default! bg-surface-default! text-text-primary! focus-visible:border-border-brand!"
+          <ControlledInput
+            control={control}
+            name="title"
+            label={t('title')}
+            className="h-9 rounded-md border-border-default bg-surface-default text-text-primary placeholder:text-text-tertiary focus-visible:border-border-brand focus-visible:ring-border-brand/20"
             id="custom-measure-title"
-            {...register('title')}
-            aria-invalid={!!errors.title}
-            aria-describedby="custom-measure-title-error"
             autoFocus
           />
-          <FieldError
-            className="not-sr-only text-xs text-text-danger"
-            id="custom-measure-title-error"
-          >
-            {errors.title?.message}
-          </FieldError>
         </div>
         <div className="grid min-w-0 gap-4 rounded-lg border border-border-default bg-surface-subtle p-4 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <div className="grid min-w-0 content-start gap-3">
@@ -187,54 +181,31 @@ export function KpiCustomMeasureForm({
             </FieldError>
           </div>
           <div className="grid min-w-0 content-start gap-3">
-            {
-              <span className="text-xs font-medium text-text-secondary">
-                {t('availableFields')}
-              </span>
-            }
-            {
-              <div
-                className="max-h-64 overflow-y-auto rounded-md border border-border-default bg-surface-default p-1"
-                aria-label={t('availableFields')}
-              >
-                {matchingColumns.length === 0 ? (
-                  <p className="p-3 text-sm text-text-tertiary" role="status">
-                    {t(numericColumns.length === 0 ? 'noNumericFields' : 'noMatchingFields')}
-                  </p>
-                ) : (
-                  matchingColumns.map((column) => (
-                    <Button
-                      key={column.name}
-                      type="button"
-                      variant="ghost"
-                      title={column.name}
-                      className="flex h-auto min-h-9 w-full justify-start text-start whitespace-normal text-text-primary hover:bg-surface-neutral-hover hover:text-text-primary"
-                      onClick={() => insertExpression(column.name, true)}
-                    >
-                      <span className="grid min-w-0 gap-0.5">
-                        <bdi className="truncate">{column.display_name || column.name}</bdi>
-                        {column.display_name && column.display_name !== column.name && (
-                          <bdi
-                            dir="ltr"
-                            className="truncate text-xs font-normal text-text-tertiary"
-                          >
-                            {column.name}
-                          </bdi>
-                        )}
-                      </span>
-                      {column.type && (
-                        <bdi
-                          dir="ltr"
-                          className="ms-auto max-w-[45%] shrink-0 rounded bg-surface-raised px-2 py-1 text-xs font-normal break-all text-text-tertiary"
-                        >
-                          {column.type}
-                        </bdi>
-                      )}
-                    </Button>
-                  ))
-                )}
-              </div>
-            }
+            <label
+              htmlFor="custom-measure-field"
+              className="text-xs font-medium text-text-secondary"
+            >
+              {t('availableFields')}
+            </label>
+            <KpiCombobox
+              id="custom-measure-field"
+              value=""
+              onValueChange={(value) => insertExpression(value, true)}
+              disabled={create.isPending || numericColumns.length === 0}
+              emptyLabel={t(numericColumns.length === 0 ? 'noNumericFields' : 'noMatchingFields')}
+            >
+              <SelectOption value="">{t('availableFields')}</SelectOption>
+              {matchingColumns.map((column) => (
+                <SelectOption key={column.name} value={column.name}>
+                  {column.display_name ? `${column.display_name} (${column.name})` : column.name}
+                </SelectOption>
+              ))}
+            </KpiCombobox>
+            {numericColumns.length === 0 && (
+              <p role="status" className="text-sm text-text-tertiary">
+                {t('noNumericFields')}
+              </p>
+            )}
           </div>
         </div>
         <div className="grid gap-2">
@@ -244,7 +215,12 @@ export function KpiCustomMeasureForm({
           >
             {t('description')}
           </label>
-          <Textarea id="custom-measure-description" {...register('description')} rows={2} />
+          <ControlledTextarea
+            control={control}
+            name="description"
+            id="custom-measure-description"
+            rows={3}
+          />
         </div>
       </fieldset>
       {create.isError && (

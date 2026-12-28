@@ -5,6 +5,7 @@ export function getKpiSourceFields(draft: KpiCreateDraft): (keyof KpiCreateDraft
     'sourceType',
     draft.sourceType === 'semantic' ? 'sourceId' : 'tableName',
     'measureMode',
+    'aggregation',
   ];
 
   if (draft.measureMode === 'custom') {
@@ -15,4 +16,8 @@ export function getKpiSourceFields(draft: KpiCreateDraft): (keyof KpiCreateDraft
   }
 
   return fields;
+}
+
+export function getKpiDetailsFields(draft: KpiCreateDraft): (keyof KpiCreateDraft)[] {
+  return ['name', ...getKpiSourceFields(draft)];
 }

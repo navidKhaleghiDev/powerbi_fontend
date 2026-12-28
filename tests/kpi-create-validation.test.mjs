@@ -16,7 +16,9 @@ async function loadModule(path) {
 }
 
 const { createKpiDraftSchema } = await loadModule('../src/features/kpis/lib/kpi-create-schema.ts');
-const { getKpiSourceFields } = await loadModule('../src/features/kpis/lib/kpi-create-steps.ts');
+const { getKpiSourceFields, getKpiDetailsFields } = await loadModule(
+  '../src/features/kpis/lib/kpi-create-steps.ts',
+);
 const schema = createKpiDraftSchema({
   name: 'name',
   source: 'source',
@@ -128,4 +130,15 @@ test('full validation enforces comparison periods, integer targets, and typed fi
 test('a complete valid draft can proceed to Preview', async () => {
   const { form } = formFor();
   assert.equal(await form.trigger(), true);
+});
+
+test('combined first step validates the name and active source together before settings', async () => {
+  const { draft, form } = formFor({ name: ' ', measure: '', period: '', targetValue: '' });
+  assert.equal(await form.trigger(getKpiDetailsFields(draft)), false);
+  assert.equal(form.getFieldState('name').invalid, true);
+  assert.equal(form.getFieldState('measure').invalid, true);
+  form.setValue('name', 'Revenue');
+  form.setValue('measure', 'revenue');
+  assert.equal(await form.trigger(getKpiDetailsFields(form.getValues())), true);
+  assert.equal(await form.trigger(), false);
 });

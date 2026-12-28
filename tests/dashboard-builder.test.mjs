@@ -144,7 +144,7 @@ test('creation copies edited charts and filters before attaching final IDs at or
       calls.push(['attach', ...structuredClone(args)]);
     },
     attachIndicator: async (...args) => {
-      calls.push(['indicator', ...args]);
+      calls.push(['indicator', ...structuredClone(args)]);
     },
   });
   const input = options({
@@ -163,6 +163,7 @@ test('creation copies edited charts and filters before attaching final IDs at or
   assert.deepEqual(calls[2][1], { title: 'Dashboard', description: '' });
   assert.deepEqual(calls[3], ['attach', 9, 101, { x: 1, y: 7, w: 3, h: 5 }]);
   assert.deepEqual(calls[4], ['attach', 9, 2, { x: 0, y: 0, w: 4, h: 4 }]);
+  assert.deepEqual(calls[5], ['indicator', 9, 8, { x: 0, y: 0, w: 1, h: 1 }]);
   assert.equal(result.dashboardId, 9);
   assert.deepEqual(input.persistedIndicatorIds, [8]);
 });
@@ -218,7 +219,7 @@ test('editing preserves retained resources, replaces edited charts and detaches 
       calls.push(['detach', ...args]);
     },
     attachIndicator: async (...args) => {
-      calls.push(['attachIndicator', ...args]);
+      calls.push(['attachIndicator', ...structuredClone(args)]);
     },
     detachIndicator: async (...args) => {
       calls.push(['detachIndicator', ...args]);
@@ -243,7 +244,8 @@ test('editing preserves retained resources, replaces edited charts and detaches 
     ['detach', 9, 1],
     ['attach', 9, 2, { x: 0, y: 0, w: 4, h: 4 }],
     ['detach', 9, 3],
-    ['attachIndicator', 9, 10],
+    ['attachIndicator', 9, 8, { x: 0, y: 0, w: 1, h: 1 }],
+    ['attachIndicator', 9, 10, { x: 1, y: 0, w: 1, h: 1 }],
     ['detachIndicator', 9, 11],
   ]);
   assert.deepEqual(input.persistedIndicatorIds, [8, 10]);
@@ -300,4 +302,17 @@ test('editing saves moved and resized retained charts through attachment layouts
     [9, 1, { x: 1, y: 7, w: 3, h: 5 }],
     [9, 2, { x: 0, y: 0, w: 4, h: 4 }],
   ]);
+});
+
+test('KPI-only dashboards attach every selected item with a layout without creating chart placeholders', async () => {
+  const calls = [];
+  const builder = loadBuilder({
+    createKpiDashboard: async () => ({ id: 9 }),
+    attachIndicator: async (...args) => calls.push(structuredClone(args)),
+  });
+  await builder
+    .render(options({ selectedIds: [], selectedIndicatorIds: [1, 2, 3, 4, 5] }))
+    .create.mutationFn();
+  assert.equal(calls.length, 5);
+  assert.deepEqual(calls[4], [9, 5, { x: 0, y: 1, w: 1, h: 1 }]);
 });

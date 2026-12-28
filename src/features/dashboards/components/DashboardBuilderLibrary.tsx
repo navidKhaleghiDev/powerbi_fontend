@@ -1,4 +1,4 @@
-import { ChartNoAxesCombined, LineChart, Pencil, Plus, Search } from 'lucide-react';
+import { ChartNoAxesCombined, LineChart, Plus, Search } from 'lucide-react';
 import { memo, useMemo, useState, type Ref } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
@@ -16,7 +16,6 @@ interface DashboardBuilderLibraryProps {
   selectedIds: number[];
   selectedIndicatorIds: number[];
   onAddChart: (id: number) => void;
-  onEditChart: (id: number) => void;
   onAddIndicator: (id: number) => void;
 }
 
@@ -28,7 +27,6 @@ function DashboardBuilderLibraryContent({
   selectedIds,
   selectedIndicatorIds,
   onAddChart,
-  onEditChart,
   onAddIndicator,
 }: DashboardBuilderLibraryProps) {
   const [search, setSearch] = useState('');
@@ -117,7 +115,10 @@ function DashboardBuilderLibraryContent({
                     aria-label={builder(selected ? 'widgetSelected' : 'addWidget', {
                       name: chart.title,
                     })}
-                    onClick={() => (selected ? onEditChart(chart.id) : onAddChart(chart.id))}
+                    aria-disabled={selected}
+                    onClick={() => {
+                      if (!selected) onAddChart(chart.id);
+                    }}
                   >
                     <span className="grid flex-none place-items-center text-[#64748b]" aria-hidden>
                       <LineChart size={17} />
@@ -126,12 +127,14 @@ function DashboardBuilderLibraryContent({
                       <strong>{chart.title}</strong>
                       <small>{chart.description || builder('chartDescription')}</small>
                     </span>
-                    <span
-                      className="grid size-8 flex-none place-items-center text-[#2647b1]"
-                      aria-hidden
-                    >
-                      {selected ? <Pencil size={15} /> : <Plus size={18} />}
-                    </span>
+                    {!selected && (
+                      <span
+                        className="grid size-8 flex-none place-items-center text-[#2647b1]"
+                        aria-hidden
+                      >
+                        <Plus size={18} />
+                      </span>
+                    )}
                   </button>
                 </li>
               );

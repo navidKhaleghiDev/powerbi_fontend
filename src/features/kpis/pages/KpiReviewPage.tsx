@@ -35,8 +35,18 @@ export function KpiReviewPage() {
 
   return (
     <KpiIndicatorLayout
-      current={4}
+      current={3}
       title={t('createTitle')}
+      isBusy={createPending}
+      onStepChange={(next) => {
+        if (next !== 3 && !createPending) {
+          void navigate({
+            to: '/$locale/kpi/new',
+            params: { locale },
+            search: next === 2 ? { step: 'settings' } : {},
+          });
+        }
+      }}
       footer={
         <KpiCreationFooter
           variant="indicator"
@@ -44,7 +54,6 @@ export function KpiReviewPage() {
           isLastStep
           isSubmitting={createPending}
           isSubmitDisabled={!valid}
-          onPrevious={() => void navigate({ to: '/$locale/kpi/new/data', params: { locale } })}
           onCancel={() => void navigate({ to: '/$locale/kpi', params: { locale } })}
           onSubmit={() => {
             void handleSubmit((values) => {
@@ -88,7 +97,6 @@ export function KpiReviewPage() {
               isError={preview.isError}
               errorMessage={preview.error?.message}
               updatedAt={preview.dataUpdatedAt}
-              onRefresh={() => void preview.refetch()}
             />
           )}
         </ContentLayout.MainContent.Body>

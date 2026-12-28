@@ -718,11 +718,14 @@ export function WorkbookResult({
     color,
     ...accessibleCategoryColors.filter((item) => item !== color),
   ].slice(0, 7);
-  const scrollableCategoryChart = !horizontal && ['bar', 'line', 'area'].includes(chart);
-  const minimumPlotWidth = scrollableCategoryChart
-    ? categories.length * (dashboard ? 48 : 72) + (dashboard ? 80 : 120)
-    : 0;
-  const scrollsHorizontally = Boolean(chartSize && minimumPlotWidth > chartSize.width);
+  const categoryAxisLength = horizontal ? chartSize?.height : chartSize?.width;
+  const categoryLabelStep = Math.max(
+    1,
+    Math.ceil(
+      categories.length /
+        Math.max(1, Math.floor((categoryAxisLength ?? 360) / (horizontal ? 32 : 72))),
+    ),
+  );
   const options: Highcharts.Options = {
     colorAxis: chart === 'heatmap' ? { minColor: '#eef4ff', maxColor: color } : undefined,
     chart: {
@@ -731,9 +734,7 @@ export function WorkbookResult({
       backgroundColor: 'transparent',
       width: chartSize?.width,
       height: chartSize?.height,
-      scrollablePlotArea: scrollableCategoryChart
-        ? { minWidth: minimumPlotWidth, scrollPositionX: 0 }
-        : undefined,
+      reflow: true,
       marginBottom:
         chart === 'bar'
           ? seriesType === 'bar'
@@ -790,6 +791,33 @@ export function WorkbookResult({
     credits: { enabled: false },
     accessibility: { enabled: true, description: chartLabel },
     colors: categoryColors,
+    responsive: {
+      rules: [
+        {
+          condition: { maxWidth: 480 },
+          chartOptions: {
+            chart: { spacing: [8, 8, 8, 8] },
+            legend: { padding: 4, itemStyle: { fontSize: '10px' } },
+            xAxis: {
+              title: { text: undefined },
+              labels: { style: { fontSize: '10px' } },
+            },
+            yAxis: { title: { text: undefined } },
+            plotOptions: { series: { dataLabels: { enabled: false } } },
+          },
+        },
+        {
+          condition: { maxHeight: 260 },
+          chartOptions: {
+            chart: { marginBottom: 32, spacing: [4, 4, 4, 4] },
+            legend: { enabled: false },
+            xAxis: { title: { text: undefined } },
+            yAxis: { title: { text: undefined } },
+            plotOptions: { series: { dataLabels: { enabled: false } } },
+          },
+        },
+      ],
+    },
     legend: {
       enabled: ['pie', 'donut'].includes(chart) ? false : sheet.showLegend,
       align: 'right',
@@ -840,13 +868,7 @@ export function WorkbookResult({
             : ['bar', 'line', 'area'].includes(chart)
               ? [-35]
               : [-45],
-        step: scrollsHorizontally
-          ? 1
-          : ['line', 'area'].includes(chart) && (dateDimension || chartRows.length > 10)
-            ? Math.ceil(chartRows.length / (dateDimension ? 8 : 10))
-            : chart === 'bar' && chartRows.length > 24
-              ? Math.ceil(chartRows.length / 16)
-              : 1,
+        step: categoryLabelStep,
         formatter() {
           if (!dateDimension) {
             const label = String(this.value);
@@ -1465,7 +1487,7 @@ export function WorkbookResult({
       ) : (
         <div
           id="workbook-result-panel-plot"
-          className="nb-workbook-chart relative h-full min-h-52 min-w-0 p-[0.35rem] [.nb-workbook-result--dashboard_&]:@container [.nb-workbook-result--dashboard_&]:flex [.nb-workbook-result--dashboard_&]:h-auto [.nb-workbook-result--dashboard_&]:min-h-0 [.nb-workbook-result--dashboard_&]:flex-1 [.nb-workbook-result--dashboard_&]:flex-col [.nb-workbook-result--dashboard_&]:overflow-hidden [.nb-workbook-result--dashboard_&]:bg-transparent! [.nb-workbook-sheet_&]:@container [.nb-workbook-sheet_&]:flex [.nb-workbook-sheet_&]:min-h-0 [.nb-workbook-sheet_&]:flex-1 [.nb-workbook-sheet_&]:flex-col [.nb-workbook-sheet_&]:justify-start [.nb-workbook-sheet_&]:overflow-auto [.nb-workbook-sheet_&]:rounded-lg [.nb-workbook-sheet_&]:border [.nb-workbook-sheet_&]:border-white/88 [.nb-workbook-sheet_&]:bg-[linear-gradient(145deg,rgba(255,255,255,0.86),rgba(237,244,255,0.72))] [.nb-workbook-sheet_&]:shadow-[inset_0_1px_0_rgba(255,255,255,0.96),inset_0_0_0_1px_rgba(148,163,184,0.08),0_12px_30px_rgba(40,67,110,0.055)] [.nb-workbook-sheet_&]:backdrop-blur-[18px] [.nb-workbook-sheet_&]:backdrop-saturate-[1.12]"
+          className="nb-workbook-chart relative h-full min-h-52 min-w-0 p-[0.35rem] [.nb-workbook-result--dashboard_&]:@container [.nb-workbook-result--dashboard_&]:flex [.nb-workbook-result--dashboard_&]:h-auto [.nb-workbook-result--dashboard_&]:min-h-0 [.nb-workbook-result--dashboard_&]:flex-1 [.nb-workbook-result--dashboard_&]:flex-col [.nb-workbook-result--dashboard_&]:overflow-hidden [.nb-workbook-result--dashboard_&]:bg-transparent! [.nb-workbook-sheet_&]:@container [.nb-workbook-sheet_&]:flex [.nb-workbook-sheet_&]:min-h-0 [.nb-workbook-sheet_&]:flex-1 [.nb-workbook-sheet_&]:flex-col [.nb-workbook-sheet_&]:justify-start [.nb-workbook-sheet_&]:overflow-hidden [.nb-workbook-sheet_&]:rounded-lg [.nb-workbook-sheet_&]:border [.nb-workbook-sheet_&]:border-white/88 [.nb-workbook-sheet_&]:bg-[linear-gradient(145deg,rgba(255,255,255,0.86),rgba(237,244,255,0.72))] [.nb-workbook-sheet_&]:shadow-[inset_0_1px_0_rgba(255,255,255,0.96),inset_0_0_0_1px_rgba(148,163,184,0.08),0_12px_30px_rgba(40,67,110,0.055)] [.nb-workbook-sheet_&]:backdrop-blur-[18px] [.nb-workbook-sheet_&]:backdrop-saturate-[1.12]"
           role="tabpanel"
           aria-labelledby="workbook-result-tab-plot"
           aria-label={chartLabel}
@@ -1513,7 +1535,7 @@ export function WorkbookResult({
             >
               <div
                 ref={attachChartCanvas}
-                className="nb-workbook-chart-canvas [.nb-workbook-result--dashboard_&]:flex [.nb-workbook-result--dashboard_&]:min-h-0 [.nb-workbook-result--dashboard_&]:min-w-0 [.nb-workbook-result--dashboard_&]:flex-1 [.nb-workbook-result--dashboard_&]:flex-col [.nb-workbook-result--dashboard_&]:overflow-hidden [.nb-workbook-result--dashboard_&]:bg-transparent! [.nb-workbook-sheet_&]:flex [.nb-workbook-sheet_&]:min-h-0 [.nb-workbook-sheet_&]:min-w-0 [.nb-workbook-sheet_&]:flex-1 [.nb-workbook-sheet_&]:flex-col [.nb-workbook-sheet_&]:overflow-auto"
+                className="nb-workbook-chart-canvas [.nb-workbook-result--dashboard_&]:flex [.nb-workbook-result--dashboard_&]:min-h-0 [.nb-workbook-result--dashboard_&]:min-w-0 [.nb-workbook-result--dashboard_&]:flex-1 [.nb-workbook-result--dashboard_&]:flex-col [.nb-workbook-result--dashboard_&]:overflow-hidden [.nb-workbook-result--dashboard_&]:bg-transparent! [.nb-workbook-sheet_&]:flex [.nb-workbook-sheet_&]:min-h-0 [.nb-workbook-sheet_&]:min-w-0 [.nb-workbook-sheet_&]:flex-1 [.nb-workbook-sheet_&]:flex-col [.nb-workbook-sheet_&]:overflow-hidden"
               >
                 {chartSize && (
                   <Chart

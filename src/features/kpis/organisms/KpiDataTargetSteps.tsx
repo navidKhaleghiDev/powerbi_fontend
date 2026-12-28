@@ -6,7 +6,6 @@ import {
   semanticCatalogTable,
   useGetSemanticModels,
 } from '@/features/dashboards/api/saved-semantic-models';
-import { isNumericColumn } from '@/features/dashboards/lib/local-workbook';
 import { useWorkbookCatalog } from '@/features/dashboards/lib/use-workbook-catalog';
 import { useGetIndicatorDates } from '@/features/kpis/api/indicator-api';
 import { useGetMartColumns, useGetMarts, type KpiTable } from '@/features/kpis/api/kpi-api';
@@ -19,7 +18,8 @@ import { FieldError } from '@/shared/ui/atoms/field-error/field-error';
 import { Input } from '@/shared/ui/atoms/input/input';
 import { SelectOption } from '@/shared/ui/atoms/select/select';
 
-import { KpiMeasureMethod, KpiMeasureTabs } from '../components/KpiMeasureMethod';
+import { KpiIndicatorDescriptionField, KpiIndicatorNameField } from './KpiInformation';
+import { KpiMeasureMethod } from '../components/KpiMeasureMethod';
 
 import type { KpiCreateDraft } from '@/features/kpis/lib/kpi-create-types';
 
@@ -58,44 +58,9 @@ export function KpiDataSourceStep({ step }: { step: 'source' | 'settings' }) {
   ];
   return (
     <>
-      {errors.name && (
-        <p role="alert" className="text-xs text-red-700">
-          {errors.name.message}
-        </p>
-      )}
-      {step === 'source' && <KpiMeasureTabs />}
       {step === 'source' && (
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="grid gap-2">
-            <label
-              htmlFor="indicator-source-type"
-              className="text-sm font-medium text-text-secondary"
-            >
-              {t('sourceTitle')}
-            </label>
-            <KpiDraftSelect
-              id="indicator-source-type"
-              name="sourceType"
-              className={fieldClass}
-              onValueChange={() =>
-                updateDraft({
-                  sourceId: '',
-                  tableName: '',
-                  dimension: '',
-                  measure: '',
-                  customMeasureId: '',
-                  customMeasureTitle: '',
-                  measureOperator: '',
-                  otherField: '',
-                  filters: [],
-                  filterTypes: {},
-                })
-              }
-            >
-              <SelectOption value="mart">{t('tableOrMart')}</SelectOption>
-              <SelectOption value="semantic">{t('sourceSemantic')}</SelectOption>
-            </KpiDraftSelect>
-          </div>
+          <KpiIndicatorNameField />
           <div className="grid gap-2">
             <label htmlFor="indicator-source" className="text-sm font-medium text-text-secondary">
               {draft.sourceType === 'semantic' ? t('sourceSemantic') : kpis('table')}
@@ -146,15 +111,19 @@ export function KpiDataSourceStep({ step }: { step: 'source' | 'settings' }) {
           <p role="alert">{t('sourceLoadError')}</p>
         )}
       {step === 'source' && (
-        <KpiMeasureMethod columns={columns}>
-          <KpiCalculationFields columns={columns} />
+        <KpiMeasureMethod columns={columns} aggregationField={<KpiAggregationField />}>
+          <div className="grid items-start gap-4 sm:grid-cols-2">
+            <KpiCalculationFields columns={columns} />
+            <KpiAggregationField />
+          </div>
         </KpiMeasureMethod>
       )}
+      {step === 'source' && <KpiIndicatorDescriptionField />}
       {step === 'settings' && (
         <>
           <div className="grid gap-4 sm:grid-cols-2">
-            <KpiAggregationField />
             <KpiDateColumnField columns={columns} />
+            <KpiGranularityField />
           </div>
           <KpiPeriodStep />
           <div className="grid gap-4 sm:grid-cols-2">
@@ -173,13 +142,11 @@ interface CalculationProps {
 
 function KpiCalculationFields({ columns }: CalculationProps) {
   const kpis = useTranslations('kpis');
-  const workbook = useTranslations('localWorkbook');
-  const { draft, updateDraft } = useKpiCreate();
   const {
     formState: { errors },
   } = useFormContext<KpiCreateDraft>();
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-4">
       <div className="grid gap-2">
         <label htmlFor="indicator-measure" className="text-sm font-medium text-text-secondary">
           {kpis('measure')}
@@ -199,53 +166,6 @@ function KpiCalculationFields({ columns }: CalculationProps) {
         </KpiDraftSelect>
         <FieldError id="indicator-measure-error">{errors.measure?.message}</FieldError>
       </div>
-      {draft.aggregation === 'sum' && (
-        <div className="grid gap-2">
-          <label htmlFor="indicator-operator" className="text-sm font-medium text-text-secondary">
-            {workbook('measureCalculation')}
-          </label>
-          <KpiDraftSelect
-            id="indicator-operator"
-            name="measureOperator"
-            className={fieldClass}
-            onValueChange={(value) => {
-              if (!value) updateDraft({ otherField: '' });
-            }}
-          >
-            <SelectOption value="">{workbook('measureOnly')}</SelectOption>
-            <SelectOption value="+">{workbook('measureAdd')}</SelectOption>
-            <SelectOption value="-">{workbook('measureSubtract')}</SelectOption>
-            <SelectOption value="*">{workbook('measureMultiply')}</SelectOption>
-            <SelectOption value="/">{workbook('measureDivide')}</SelectOption>
-          </KpiDraftSelect>
-        </div>
-      )}
-      {draft.aggregation === 'sum' && draft.measureOperator && (
-        <div className="grid gap-2">
-          <label
-            htmlFor="indicator-other-field"
-            className="text-sm font-medium text-text-secondary"
-          >
-            {workbook('measureOtherField')}
-          </label>
-          <KpiDraftSelect
-            id="indicator-other-field"
-            name="otherField"
-            className={fieldClass}
-            aria-describedby={errors.otherField ? 'indicator-other-field-error' : undefined}
-          >
-            <SelectOption value="">{workbook('measureChooseField')}</SelectOption>
-            {columns
-              .filter((column) => isNumericColumn(column.type))
-              .map((column) => (
-                <SelectOption key={column.name} value={column.name}>
-                  {column.display_name || column.name}
-                </SelectOption>
-              ))}
-          </KpiDraftSelect>
-          <FieldError id="indicator-other-field-error">{errors.otherField?.message}</FieldError>
-        </div>
-      )}
     </div>
   );
 }
@@ -313,6 +233,30 @@ function formatPeriod(value: string, granularity: KpiCreateDraft['granularity'],
   }).format(date);
 }
 
+function KpiGranularityField() {
+  const t = useTranslations('kpiCreate');
+  const { updateDraft } = useKpiCreate();
+  return (
+    <div className="grid gap-2">
+      <label htmlFor="indicator-granularity" className="text-sm font-medium text-text-secondary">
+        {t('period')}
+      </label>
+      <KpiDraftSelect
+        id="indicator-granularity"
+        name="granularity"
+        className={fieldClass}
+        onValueChange={() => updateDraft({ period: '', comparison: '' })}
+      >
+        {(['day', 'week', 'month', 'quarter', 'year'] as const).map((value) => (
+          <SelectOption key={value} value={value}>
+            {t(`periodNames.${value}`)}
+          </SelectOption>
+        ))}
+      </KpiDraftSelect>
+    </div>
+  );
+}
+
 export function KpiPeriodStep() {
   const t = useTranslations('kpiCreate');
   const locale = useLocale();
@@ -320,27 +264,10 @@ export function KpiPeriodStep() {
     control,
     formState: { errors },
   } = useFormContext<KpiCreateDraft>();
-  const { draft, updateDraft } = useKpiCreate();
+  const { draft } = useKpiCreate();
   const { data: dates, isLoading, isError, refetch } = useGetIndicatorDates(draft.granularity);
   return (
     <div className="grid gap-4">
-      <div className="grid gap-2 sm:max-w-sm">
-        <label htmlFor="indicator-granularity" className="text-sm font-medium text-text-secondary">
-          {t('period')}
-        </label>
-        <KpiDraftSelect
-          id="indicator-granularity"
-          name="granularity"
-          className={fieldClass}
-          onValueChange={() => updateDraft({ period: '', comparison: '' })}
-        >
-          {(['day', 'week', 'month', 'quarter', 'year'] as const).map((value) => (
-            <SelectOption key={value} value={value}>
-              {t(`periodNames.${value}`)}
-            </SelectOption>
-          ))}
-        </KpiDraftSelect>
-      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         {(['period', 'comparison'] as const).map((name) => (
           <div className="grid min-w-0 gap-2" key={name}>
