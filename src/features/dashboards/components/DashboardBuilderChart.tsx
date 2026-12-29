@@ -57,6 +57,9 @@ function DashboardBuilderChartContent({
         {error ? (
           <p className="m-0 text-xs leading-normal text-[#b42332]" role="alert">
             {error.message}
+            <Button type="button" variant="outline" onClick={() => onRemove(chartId)}>
+              {builder('removeItem')}
+            </Button>
           </p>
         ) : (
           <div className="w-full [&>div]:grid-cols-1">

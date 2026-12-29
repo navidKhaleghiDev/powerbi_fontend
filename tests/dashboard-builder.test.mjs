@@ -22,6 +22,9 @@ runInNewContext(compile('../src/features/dashboards/lib/dashboard-layout.ts'), {
 const queryKeys = {};
 runInNewContext(compile('../src/features/kpis/api/query-keys.ts'), { exports: queryKeys });
 const source = compile('../src/features/dashboards/api/dashboard-builder-api.ts');
+const persistenceSource = compile(
+  '../src/features/dashboards/api/dashboard-builder-persistence.ts',
+);
 
 function loadBuilder(api = {}, storage = {}) {
   const states = [];
@@ -37,15 +40,10 @@ function loadBuilder(api = {}, storage = {}) {
       },
     },
     react: {
-      useState: (initial) => {
+      useRef: (initial) => {
         const index = cursor++;
-        if (!(index in states)) states[index] = initial;
-        return [
-          states[index],
-          (value) => {
-            states[index] = value;
-          },
-        ];
+        if (!(index in states)) states[index] = { current: initial };
+        return states[index];
       },
     },
     'use-intl': { useLocale: () => 'fa', useTranslations: () => () => 'Sheet 1' },
@@ -68,6 +66,15 @@ function loadBuilder(api = {}, storage = {}) {
     },
     '../lib/workbook-storage': { readWorkbook: () => null, saveWorkbook: () => {}, ...storage },
   };
+  const persistence = {};
+  runInNewContext(persistenceSource, {
+    exports: persistence,
+    require: (name) => {
+      assert.ok(Object.hasOwn(imports, name), `Unexpected persistence import: ${name}`);
+      return imports[name];
+    },
+  });
+  imports['./dashboard-builder-persistence'] = persistence;
   runInNewContext(source, {
     exports,
     require: (name) => {
@@ -81,7 +88,40 @@ function loadBuilder(api = {}, storage = {}) {
     navigations,
     render: (options) => {
       cursor = 0;
-      return exports.usePostBuilderDashboard(options);
+      const input = {
+        values: {
+          title: options.title,
+          selectedIds: options.selectedIds,
+          selectedIndicatorIds: options.selectedIndicatorIds,
+          gridLayout: options.gridLayout,
+          indicatorLayout: options.indicatorLayout ?? {
+            version: 1,
+            columns: 4,
+            items: options.selectedIndicatorIds.map((id) => ({
+              type: 'indicator',
+              id,
+              ...layout.getIndicatorLayoutPosition(options.selectedIndicatorIds, id),
+            })),
+          },
+          widgetEdits: options.widgetEdits,
+          filterSelections: [],
+        },
+        existingChartIds: options.existingChartIds,
+        existingIndicatorIds: options.persistedIndicatorIds,
+        chartsById: options.chartsById,
+      };
+      const mutation =
+        options.dashboardId === undefined
+          ? exports.usePostBuilderDashboard()
+          : exports.usePutBuilderDashboard(options.dashboardId);
+      return {
+        create: {
+          ...mutation,
+          mutationFn: () => mutation.mutationFn(input),
+          onSuccess: (result) => mutation.onSuccess(result, input),
+        },
+        createdDashboardId: states[0].current.dashboardId,
+      };
     },
   };
 }
@@ -165,7 +205,6 @@ test('creation copies edited charts and filters before attaching final IDs at or
   assert.deepEqual(calls[4], ['attach', 9, 2, { x: 0, y: 0, w: 4, h: 4 }]);
   assert.deepEqual(calls[5], ['indicator', 9, 8, { x: 0, y: 0, w: 1, h: 1 }]);
   assert.equal(result.dashboardId, 9);
-  assert.deepEqual(input.persistedIndicatorIds, [8]);
 });
 
 test('creation retry reuses the dashboard and chart copies and skips successful attachments', async () => {
@@ -248,7 +287,6 @@ test('editing preserves retained resources, replaces edited charts and detaches 
     ['attachIndicator', 9, 10, { x: 1, y: 0, w: 1, h: 1 }],
     ['detachIndicator', 9, 11],
   ]);
-  assert.deepEqual(input.persistedIndicatorIds, [8, 10]);
 });
 
 test('successful save keeps localized navigation and invalidates caches when browser storage fails', () => {
@@ -315,4 +353,121 @@ test('KPI-only dashboards attach every selected item with a layout without creat
     .create.mutationFn();
   assert.equal(calls.length, 5);
   assert.deepEqual(calls[4], [9, 5, { x: 0, y: 1, w: 1, h: 1 }]);
+});
+
+test('resized and moved KPI cards save their own grid geometry', async () => {
+  const calls = [];
+  const builder = loadBuilder({
+    attachIndicator: async (...args) => calls.push(structuredClone(args)),
+  });
+  const input = options({
+    dashboardId: 9,
+    selectedIds: [],
+    selectedIndicatorIds: [8],
+    indicatorLayout: {
+      version: 1,
+      columns: 4,
+      items: [{ type: 'indicator', id: 8, x: 1, y: 5, w: 3, h: 4 }],
+    },
+  });
+  await builder.render(input).create.mutationFn();
+  assert.deepEqual(calls, [[9, 8, { x: 1, y: 5, w: 3, h: 4 }]]);
+});
+
+test('edit retry resumes a copied chart filter failure without creating another copy', async () => {
+  let copies = 0;
+  let filters = 0;
+  let fail = true;
+  const builder = loadBuilder({
+    createKpiChart: async () => {
+      copies++;
+      return { id: 101 };
+    },
+    createKpiChartFilter: async () => {
+      filters++;
+      if (fail) {
+        fail = false;
+        throw new Error('Filter failed');
+      }
+    },
+    attachKpiChart: async () => {},
+    detachKpiChart: async () => {},
+  });
+  const input = options({
+    dashboardId: 9,
+    selectedIds: [1],
+    existingChartIds: [1],
+    chartsById: new Map([[1, chart(1)]]),
+    widgetEdits: { 1: { title: 'Changed', type: 'line' } },
+  });
+  await assert.rejects(builder.render(input).create.mutationFn(), /Filter failed/);
+  await builder.render(input).create.mutationFn();
+  assert.equal(copies, 1);
+  assert.equal(filters, 2);
+});
+
+test('edit retry skips successful attachments when a later detach fails', async () => {
+  let attaches = 0;
+  let detaches = 0;
+  const builder = loadBuilder({
+    attachKpiChart: async () => {
+      attaches++;
+    },
+    detachKpiChart: async () => {
+      detaches++;
+      if (detaches === 1) throw new Error('Detach failed');
+    },
+  });
+  const input = options({ dashboardId: 9, selectedIds: [1], existingChartIds: [1, 2] });
+  await assert.rejects(builder.render(input).create.mutationFn(), /Detach failed/);
+  await builder.render(input).create.mutationFn();
+  assert.equal(attaches, 1);
+  assert.equal(detaches, 2);
+});
+
+test('builder indicator catalog loads all pages and fails rather than returning a partial catalog', async () => {
+  const offsets = [];
+  const builder = loadBuilder({
+    listIndicators: async (offset, signal, limit) => {
+      offsets.push(offset);
+      assert.equal(signal, 'signal');
+      assert.equal(limit, 100);
+      return offset === 0
+        ? { results: [{ id: 1, title: 'First' }], next: '/next' }
+        : { results: [{ id: 2, title: 'Second' }], next: null };
+    },
+  });
+  const query = builder.api.useGetBuilderIndicatorCatalog();
+  const items = await query.queryFn({ signal: 'signal' });
+  assert.deepEqual(offsets, [0, 1]);
+  assert.equal(items.length, 2);
+  const broken = loadBuilder({ listIndicators: async () => ({ results: [], next: '/next' }) });
+  await assert.rejects(
+    broken.api.useGetBuilderIndicatorCatalog().queryFn({}),
+    /Invalid indicator pagination/,
+  );
+});
+
+test('successful save persists separate layouts and remaps copied sheet IDs', () => {
+  let saved;
+  const builder = loadBuilder(
+    {},
+    {
+      saveWorkbook: (value) => {
+        saved = structuredClone(value);
+      },
+    },
+  );
+  const input = options({
+    selectedIndicatorIds: [8],
+    indicatorLayout: {
+      version: 1,
+      columns: 4,
+      items: [{ type: 'indicator', id: 8, x: 2, y: 3, w: 2, h: 5 }],
+    },
+  });
+  builder.render(input).create.onSuccess({ dashboardId: 9, chartIds: { 1: 101 } });
+  const draft = saved.dashboardDrafts['9'];
+  assert.equal(draft.builderLayouts.sheets.items[0].id, 101);
+  assert.deepEqual(draft.builderLayouts.kpis, input.indicatorLayout);
 });

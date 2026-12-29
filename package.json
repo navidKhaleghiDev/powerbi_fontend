@@ -48,6 +48,7 @@
     "react": "19.3.0",
     "react-date-object": "2.1.9",
     "react-dom": "19.3.0",
+    "react-grid-layout": "3.1.0",
     "react-hook-form": "7.92.0",
     "react-multi-date-picker": "4.5.2",
     "use-intl": "4.14.5",

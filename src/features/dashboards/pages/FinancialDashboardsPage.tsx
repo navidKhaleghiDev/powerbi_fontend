@@ -76,7 +76,7 @@ export function FinancialDashboardsPage() {
             <section
               aria-label={t('browse')}
               tabIndex={0}
-              className="min-h-0 min-w-0 flex-1 [scrollbar-width:thin] overflow-y-auto overscroll-contain rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-info"
+              className="subtle-scrollbar min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-info"
             >
               <div className="grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {templates.map((template) => (

@@ -511,7 +511,6 @@
       "slotName": "نام شکاف تکثیر",
       "publicationName": "نام انتشار"
     },
-
     "testConnection": "آزمایش اتصال",
     "continue": "ادامه",
     "back": "بازگشت",
@@ -1527,7 +1526,10 @@
         "mappedTables": "جدول‌های نگاشت‌شده"
       },
       "setupSteps": "مراحل تنظیم مصرف‌کننده",
-      "step": { "details": "اطلاعات اتصال", "mapping": "پیکربندی جدول‌ها" },
+      "step": {
+        "details": "اطلاعات اتصال",
+        "mapping": "پیکربندی جدول‌ها"
+      },
       "mappingDescription": "جدول‌های مبدأ و نگاشت ستون‌های آن‌ها را پیکربندی کنید.",
       "footerNext": "بعدی",
       "footerBack": "بازگشت",
@@ -1825,7 +1827,6 @@
     "periodLoading": "در حال دریافت دوره‌ها…",
     "periodEmpty": "دوره‌ای در دسترس نیست.",
     "periodRetry": "تلاش دوباره",
-
     "stepDetailsSourceMeasure": "جزئیات، منبع داده و سنجه",
     "stepSourceMeasure": "منبع داده و سنجه",
     "sourceMeasureDescription": "منبع داده را انتخاب کنید، سپس سنجه آن را انتخاب یا ایجاد کنید.",
@@ -1835,7 +1836,6 @@
     "sourceStepDescription": "منبع داده و جدول را انتخاب کنید.",
     "measureStepDescription": "سنجه این منبع را انتخاب یا ایجاد کنید.",
     "settingsStepDescription": "تجمیع، تاریخ، هدف و فیلترها را تنظیم کنید.",
-
     "comparisonUnavailable": "این مقادیر مربوط به دوره‌ها هستند. درصد مقایسه هنوز در دسترس نیست.",
     "progress": "مراحل ساخت شاخص",
     "stepDetails": "جزئیات",
@@ -1987,7 +1987,7 @@
     "filterWidget": "فیلترهای {name}",
     "createChartFilter": "افزودن فیلتر برگه",
     "chartFilters": "فیلترهای برگه",
-    "resizeFromEdge": "تغییر اندازهٔ برگه از {edge}",
+    "resizeFromEdge": "تغییر اندازه مورد از {edge}",
     "resizeEdges": {
       "n": "لبهٔ بالا",
       "s": "لبهٔ پایین",
@@ -2009,12 +2009,10 @@
     "dragStarted": "جزء برداشته شد. با کلیدهای جهت‌نما مقصد را انتخاب کنید.",
     "dragEnded": "جای جزء در پیش‌نویس ثبت شد.",
     "dragCancelled": "جابجایی لغو و چیدمان اولیه بازیابی شد.",
-
     "previewLayout": "پیش‌نمایش داشبورد",
     "editLayout": "ویرایش چیدمان",
     "resetLayout": "بازنشانی چیدمان",
     "cancelLayout": "لغو تغییرات چیدمان",
-
     "moveItem": "جابجایی جزء با کلیدهای جهت‌نما",
     "resizeItem": "تغییر اندازه جزء با کلیدهای جهت‌نما",
     "previousPage": "قبلی",
@@ -2059,7 +2057,15 @@
     "availableIndicators": "شاخص‌های موجود",
     "emptyLibrary": "هنوز برگهٔ ذخیره‌شده‌ای وجود ندارد. برای افزودن برگه، نموداری را از یک برگه ذخیره کنید.",
     "emptyIndicators": "هنوز شاخص KPI ذخیره‌شده‌ای وجود ندارد.",
-    "indicatorLoadError": "بارگذاری شاخص‌ها ناموفق بود. دوباره تلاش کنید."
+    "indicatorLoadError": "بارگذاری شاخص‌ها ناموفق بود. دوباره تلاش کنید.",
+    "retry": "تلاش دوباره",
+    "titleRequired": "عنوان داشبورد را وارد کنید.",
+    "titleTooLong": "حداکثر ۱۰۰ نویسه وارد کنید.",
+    "addSelected": "افزودن انتخاب‌شده‌ها ({count})",
+    "selectItem": "انتخاب {name}",
+    "moveNamedItem": "جابه‌جایی {name}",
+    "noSearchResults": "موردی پیدا نشد.",
+    "removeItem": "حذف مورد"
   },
   "kpis": {
     "filterValuePlaceholder": "مقدار را وارد کنید",
@@ -2199,7 +2205,6 @@
     "parentheses": "پرانتزها",
     "openParenthesis": "پرانتز باز",
     "closeParenthesis": "پرانتز بسته",
-
     "noMatchingFields": "فیلدی مطابق جستجو یافت نشد",
     "expressionPlaceholder": "عبارت محاسباتی را وارد کنید…",
     "operators": "عملگرهای ریاضی",
@@ -2207,7 +2212,6 @@
     "subtract": "تفریق",
     "multiply": "ضرب",
     "divide": "تقسیم",
-
     "methodTitle": "روش محاسبه سنجه",
     "methodHelp": "از محاسبه روی یک فیلد یا عبارت سفارشی ذخیره‌شده استفاده کنید.",
     "standard": "سنجه معمولی",

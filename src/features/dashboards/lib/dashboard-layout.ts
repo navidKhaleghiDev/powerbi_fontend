@@ -26,6 +26,25 @@ const positionSchema = z.object({
   w: z.number().int().min(1).max(4),
   h: z.number().int().min(1).max(16),
 });
+export const dashboardLayoutSchema = z.object({
+  version: z.literal(1),
+  columns: z.literal(4),
+  items: z.array(
+    positionSchema.extend({
+      type: z.enum(['chart', 'indicator']),
+      id: z.number().int().positive(),
+    }),
+  ),
+});
+
+export function getLayoutPosition(
+  layout: DashboardLayout,
+  type: DashboardLayoutItem['type'],
+  id: number,
+): DashboardLayoutPosition | undefined {
+  const item = layout.items.find((entry) => entry.type === type && entry.id === id);
+  return item ? { x: item.x, y: item.y, w: item.w, h: item.h } : undefined;
+}
 const attachmentLayoutSchema = z.tuple([
   z.tuple([positionSchema.shape.w, positionSchema.shape.h]),
   z.tuple([positionSchema.shape.x, positionSchema.shape.y]),

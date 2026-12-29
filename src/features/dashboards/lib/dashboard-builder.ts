@@ -5,11 +5,6 @@ export interface DashboardWidgetEdit {
   type: KpiChartType;
 }
 
-export interface DashboardWidgetSize {
-  width: number;
-  height: number;
-}
-
 export function getBuilderFilterChartIds(
   selectedIds: readonly number[],
   targetChartId?: number | null,

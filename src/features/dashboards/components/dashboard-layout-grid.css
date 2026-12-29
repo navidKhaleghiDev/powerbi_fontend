@@ -1,0 +1,29 @@
+.nb-layout-grid .react-grid-item {
+  transition-duration: 260ms;
+}
+
+.nb-layout-grid .react-grid-placeholder {
+  background: var(--surface-info-subtle);
+  outline: 1px dashed var(--border-info);
+  opacity: 1;
+}
+
+.nb-layout-grid .react-resizable-handle {
+  z-index: 20;
+  color: var(--text-info);
+}
+
+.nb-layout-grid .react-resizable-handle::after {
+  border-color: var(--border-info);
+}
+
+.nb-layout-grid[data-keyboard-drag] .react-grid-item {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nb-layout-grid .react-grid-layout,
+  .nb-layout-grid .react-grid-item {
+    transition: none;
+  }
+}

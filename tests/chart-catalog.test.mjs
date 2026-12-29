@@ -76,6 +76,7 @@ test('builder catalog normalizes an existing cached envelope through its query s
     '@/features/kpis/api/kpi-api': api,
     '@/features/kpis/api/query-keys': { KEY_KPI_CHARTS: ['kpi-charts'] },
     './dashboard-api': {},
+    './dashboard-builder-persistence': {},
     '../lib/dashboard-layout': {},
     '../lib/local-workbook': {},
     '../lib/workbook-storage': {},

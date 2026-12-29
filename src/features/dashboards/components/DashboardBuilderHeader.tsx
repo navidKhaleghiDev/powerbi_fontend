@@ -1,15 +1,20 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { useFormContext, useFormState } from 'react-hook-form';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { Button } from '@/shared/ui/atoms/button/button';
 
-interface CreateDashboardPageHeaderProps {
+import type { DashboardBuilderValues } from '../lib/dashboard-builder-form';
+
+interface PropsType {
   isEditing: boolean;
-  onSave: () => void;
+  disabled: boolean;
 }
 
-export function CreateDashboardPageHeader({ isEditing, onSave }: CreateDashboardPageHeaderProps) {
+export function DashboardBuilderHeader({ isEditing, disabled }: PropsType) {
+  const { control } = useFormContext<DashboardBuilderValues>();
+  const { isSubmitting } = useFormState({ control });
   const locale = useLocale();
   const builder = useTranslations('dashboardBuilder');
 
@@ -42,7 +47,7 @@ export function CreateDashboardPageHeader({ isEditing, onSave }: CreateDashboard
           )}
         </div>
       </div>
-      <Button type="button" onClick={onSave}>
+      <Button type="submit" disabled={disabled || isSubmitting} aria-busy={isSubmitting}>
         {builder('saveDashboard')}
       </Button>
     </header>

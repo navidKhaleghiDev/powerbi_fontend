@@ -25,15 +25,6 @@ import { useOutsideClick } from '@/shared/hooks/useOutsideClick';
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
-const overviewCreateClassName = `
-  relative flex-none [&>button]:inline-flex [&>button]:items-center
-  [&>button]:justify-center [&>button]:gap-[9px] [&>button]:min-w-29.5 [&>button]:min-h-11.5!
-  [&>button]:px-4! [&>button]:py-2.5! [&>button]:rounded-[10px]! [&>button]:border-0!
-  [&>button]:bg-[#2647b1]! [&>button]:text-white! [&>button]:text-base [&>button]:font-bold
-  [&>button]:shadow-[0_4px_12px_rgb(38_71_177/20%)] [&>button:hover]:bg-[#1c3998]! [&>button[aria-expanded=true]]:bg-[#1c3998]! [&>button:focus-visible]:outline-3
-  [&>button:focus-visible]:outline-[#9db8f1] [&>button:focus-visible]:outline-offset-3
-`;
-
 const overviewCreateMenuClassName = `
   absolute left-0 top-[calc(100%+6px)] z-20
   grid min-w-52.5 rounded-lg border
@@ -238,9 +229,11 @@ export function DashboardOverview({
               : 'mb-7 flex min-h-21 items-center justify-between gap-4 border-b border-[#dce5f0] pb-6 rtl:flex-row-reverse [@media(max-width:620px)]:items-start'
           }
         >
-          <div ref={createMenuRef} className={overviewCreateClassName}>
+          <div ref={createMenuRef} className="relative shrink-0">
             <Button
               type="button"
+              size="lg"
+              className="bg-button-primary-bg-default text-text-on-brand hover:bg-button-primary-bg-hover focus-visible:border-border-brand focus-visible:ring-border-brand/50 aria-expanded:bg-button-primary-bg-hover"
               aria-expanded={createMenuOpen}
               onClick={() => setCreateMenuOpen((open) => !open)}
             >

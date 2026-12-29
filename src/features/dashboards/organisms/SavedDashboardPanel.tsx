@@ -17,6 +17,7 @@ import {
   type KpiOrderDirection,
 } from '@/features/kpis/api/kpi-api';
 import { KEY_KPI_CHART, KEY_KPI_CHARTS, KEY_KPI_SHEETS } from '@/features/kpis/api/query-keys';
+import { DashboardIndicatorCard } from '@/features/kpis/components/DashboardIndicatorCard';
 import { ResizableIndicatorCard } from '@/features/kpis/components/ResizableIndicatorCard';
 import { DashboardFilterControls } from '@/features/kpis/organisms/ChartFilterControls';
 import {
@@ -27,8 +28,10 @@ import { confirmDestructiveAction } from '@/shared/lib/confirm-destructive-actio
 import { Button } from '@/shared/ui/atoms/button/button';
 import { Dialog, DialogTitle } from '@/shared/ui/molecules/dialog/dialog';
 
-import { DashboardGrid, DashboardGridItem } from '../components/DashboardGrid';
-import { restoreDashboardLayout } from '../lib/dashboard-layout';
+import { DashboardLayoutGrid } from '../components/DashboardLayoutGrid';
+import { restoreIndicatorLayout } from '../lib/dashboard-builder-form';
+import { restoreDashboardLayout, restoreBuilderDashboardLayout } from '../lib/dashboard-layout';
+import { readWorkbook } from '../lib/workbook-storage';
 
 import type { Workbook } from '@/features/dashboards/lib/local-workbook';
 
@@ -195,6 +198,7 @@ export function SavedDashboardPanel({
   const t = useTranslations('kpis');
   const management = useTranslations('chartManagement');
   const local = useTranslations('localWorkbook');
+  const builder = useTranslations('dashboardBuilder');
   const overview = useTranslations('overviewHome');
   const locale = useLocale();
   const client = useQueryClient();
@@ -223,6 +227,18 @@ export function SavedDashboardPanel({
     dashboard.data?.layout,
     dashboard.data?.charts ?? [],
     (dashboardIndicators.data ?? []).map(({ indicator }) => indicator.id),
+  );
+  const builderDraft = readWorkbook()?.dashboardDrafts[String(dashboardId)];
+  const sheetLayout = restoreBuilderDashboardLayout(
+    dashboard.data?.layout ?? builderDraft?.builderLayouts?.sheets,
+    dashboard.data?.charts ?? [],
+    builderDraft?.dashboardCards ?? {},
+  );
+  const indicatorLayout = restoreIndicatorLayout(
+    (dashboardIndicators.data ?? []).map(({ indicator }) => indicator.id),
+    dashboard.data?.indicators ?? [],
+    builderDraft?.builderLayouts?.kpis,
+    builderDraft?.dashboardCards ?? {},
   );
   const availableSheetsToAdd = (availableSheets.data ?? []).filter(
     (chart) => !dashboard.data?.charts.some((attachedChart) => attachedChart.id === chart.id),
@@ -328,41 +344,70 @@ export function SavedDashboardPanel({
                       selections={filterSelections}
                       onChange={setFilterSelections}
                     />
-                    {savedGridLayout ? (
-                      <DashboardGrid layout={savedGridLayout}>
-                        {(dashboardIndicators.data ?? []).map((detail) => (
-                          <DashboardGridItem
-                            key={`indicator-${detail.indicator.id}`}
-                            type="indicator"
-                            id={detail.indicator.id}
-                          >
-                            <ResizableIndicatorCard
-                              detail={detail}
-                              size={{ width: 4, height: 1 }}
-                            />
-                          </DashboardGridItem>
-                        ))}
-                        {dashboard.data.charts.map((chart) => (
-                          <DashboardGridItem key={`chart-${chart.id}`} type="chart" id={chart.id}>
-                            <SavedChartCard
-                              chart={chart}
-                              refreshSeconds={layout.refreshSeconds}
-                              size={{ width: 4, height: 1 }}
-                              onResize={() => undefined}
-                              onDragStart={() => undefined}
-                              onDrop={() => undefined}
-                              onDetach={() => undefined}
-                              detaching={false}
-                              filterSelections={filterSelections}
-                              sharedSelection={sharedSelection}
-                              onSelectValue={(column, value) =>
-                                setSharedSelection({ column, value })
+                    {savedGridLayout || builderDraft?.builderLayouts ? (
+                      <div className="flex flex-col gap-4">
+                        {indicatorLayout.items.length > 0 && (
+                          <section aria-label={builder('keyIndicators')}>
+                            <h2 className="mb-2 text-base font-semibold">
+                              {builder('keyIndicators')}
+                            </h2>
+                            <DashboardLayoutGrid
+                              type="indicator"
+                              layout={indicatorLayout}
+                              titleFor={(id) =>
+                                dashboardIndicators.data?.find(
+                                  ({ indicator }) => indicator.id === id,
+                                )?.indicator.title ?? ''
                               }
-                              editing={false}
-                            />
-                          </DashboardGridItem>
-                        ))}
-                      </DashboardGrid>
+                            >
+                              {(item) => {
+                                const detail = dashboardIndicators.data?.find(
+                                  ({ indicator }) => indicator.id === item.id,
+                                );
+                                return detail ? <DashboardIndicatorCard detail={detail} /> : null;
+                              }}
+                            </DashboardLayoutGrid>
+                          </section>
+                        )}
+                        {sheetLayout.items.length > 0 && (
+                          <section aria-label={builder('dashboardSheets')}>
+                            <h2 className="mb-2 text-base font-semibold">
+                              {builder('dashboardSheets')}
+                            </h2>
+                            <DashboardLayoutGrid
+                              type="chart"
+                              layout={sheetLayout}
+                              titleFor={(id) =>
+                                dashboard.data?.charts.find((chart) => chart.id === id)?.title ?? ''
+                              }
+                            >
+                              {(item) => {
+                                const chart = dashboard.data?.charts.find(
+                                  (entry) => entry.id === item.id,
+                                );
+                                return chart ? (
+                                  <SavedChartCard
+                                    chart={chart}
+                                    refreshSeconds={layout.refreshSeconds}
+                                    size={{ width: 4, height: 1 }}
+                                    onResize={() => undefined}
+                                    onDragStart={() => undefined}
+                                    onDrop={() => undefined}
+                                    onDetach={() => undefined}
+                                    detaching={false}
+                                    filterSelections={filterSelections}
+                                    sharedSelection={sharedSelection}
+                                    onSelectValue={(column, value) =>
+                                      setSharedSelection({ column, value })
+                                    }
+                                    editing={false}
+                                  />
+                                ) : null;
+                              }}
+                            </DashboardLayoutGrid>
+                          </section>
+                        )}
+                      </div>
                     ) : (
                       <div className="nb-workbook-saved-chart-grid grid grid-cols-4 gap-[0.85rem] [@media(max-width:900px)]:grid-cols-2">
                         {dashboardIndicators.isPending && <p role="status">{t('loading')}</p>}

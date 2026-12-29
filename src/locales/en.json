@@ -1525,7 +1525,10 @@
         "mappedTables": "Mapped tables"
       },
       "setupSteps": "Consumer setup steps",
-      "step": { "details": "Connection details", "mapping": "Table configuration" },
+      "step": {
+        "details": "Connection details",
+        "mapping": "Table configuration"
+      },
       "mappingDescription": "Configure the source tables and their column mappings.",
       "footerNext": "Next",
       "footerBack": "Back",
@@ -1823,7 +1826,6 @@
     "periodLoading": "Loading periods…",
     "periodEmpty": "No periods are available.",
     "periodRetry": "Try again",
-
     "stepDetailsSourceMeasure": "Details, source and measure",
     "stepSourceMeasure": "Source and measure",
     "sourceMeasureDescription": "Choose a data source, then select or create its measure.",
@@ -1833,7 +1835,6 @@
     "sourceStepDescription": "Choose a data source and table.",
     "measureStepDescription": "Choose or create the measure for this source.",
     "settingsStepDescription": "Configure aggregation, dates, target and filters.",
-
     "comparisonUnavailable": "These are period amounts. A comparison percentage is not available yet.",
     "progress": "Create indicator steps",
     "stepDetails": "Details",
@@ -1985,7 +1986,7 @@
     "filterWidget": "Filters for {name}",
     "createChartFilter": "Add chart filter",
     "chartFilters": "Chart filters",
-    "resizeFromEdge": "Resize chart from the {edge}",
+    "resizeFromEdge": "Resize item from the {edge}",
     "resizeEdges": {
       "n": "top edge",
       "s": "bottom edge",
@@ -2007,12 +2008,10 @@
     "dragStarted": "Widget picked up. Use arrow keys to choose a destination.",
     "dragEnded": "Widget placement saved in the draft.",
     "dragCancelled": "Movement cancelled. Original layout restored.",
-
     "previewLayout": "Preview dashboard",
     "editLayout": "Edit layout",
     "resetLayout": "Reset layout",
     "cancelLayout": "Cancel layout changes",
-
     "moveItem": "Move item with arrow keys",
     "resizeItem": "Resize item with arrow keys",
     "previousPage": "Previous",
@@ -2057,7 +2056,15 @@
     "availableIndicators": "Available indicators",
     "emptyLibrary": "No saved sheets are available yet. Save a chart from a sheet to add it here.",
     "emptyIndicators": "No saved KPI indicators are available yet.",
-    "indicatorLoadError": "Could not load indicators. Try again later."
+    "indicatorLoadError": "Could not load indicators. Try again later.",
+    "retry": "Try again",
+    "titleRequired": "Enter a dashboard title.",
+    "titleTooLong": "Use at most 100 characters.",
+    "addSelected": "Add selected ({count})",
+    "selectItem": "Select {name}",
+    "moveNamedItem": "Move {name}",
+    "noSearchResults": "No matching items.",
+    "removeItem": "Remove item"
   },
   "kpis": {
     "filterValuePlaceholder": "Enter a value",
@@ -2197,7 +2204,6 @@
     "parentheses": "Parentheses",
     "openParenthesis": "Opening parenthesis",
     "closeParenthesis": "Closing parenthesis",
-
     "noMatchingFields": "No matching fields",
     "expressionPlaceholder": "Enter an expression…",
     "operators": "Arithmetic operators",
@@ -2205,7 +2211,6 @@
     "subtract": "Subtract",
     "multiply": "Multiply",
     "divide": "Divide",
-
     "methodTitle": "Measure method",
     "methodHelp": "Choose a field calculation or reuse a saved custom expression.",
     "standard": "Standard measure",

@@ -1,23 +1,17 @@
 import { useMutation, useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useRef } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { invalidateQueries } from '@/app/query-client';
 import {
-  attachIndicator,
-  detachIndicator,
   getIndicator,
+  listIndicators,
   KEY_INDICATOR,
   KEY_INDICATORS,
   type IndicatorDetailResponse,
 } from '@/features/kpis/api/indicator-api';
 import {
-  attachKpiChart,
-  createKpiChart,
-  createKpiChartFilter,
-  createKpiDashboard,
-  detachKpiChart,
   getKpiChart,
   getKpiDashboard,
   listKpiCharts,
@@ -36,14 +30,12 @@ import {
 
 import { KEY_DASHBOARDS } from './dashboard-api';
 import {
-  getChartLayoutPosition,
-  getIndicatorLayoutPosition,
-  type DashboardLayout,
-} from '../lib/dashboard-layout';
+  createSaveProgress,
+  persistBuilderDashboard,
+  type SaveBuilderDashboardInput,
+} from './dashboard-builder-persistence';
 import { defaultWorkbook } from '../lib/local-workbook';
 import { readWorkbook, saveWorkbook } from '../lib/workbook-storage';
-
-import type { DashboardWidgetEdit, DashboardWidgetSize } from '../lib/dashboard-builder';
 
 type ChartDetail = Awaited<ReturnType<typeof getKpiChart>>;
 
@@ -60,9 +52,10 @@ export function useGetBuilderDashboard(dashboardId: number | undefined) {
   });
 }
 
-export function useGetBuilderCatalog() {
+export function useGetBuilderCatalog(enabled = true) {
   return useQuery({
     queryKey: KEY_KPI_CHARTS,
+    enabled,
     queryFn: ({ signal }) => listKpiCharts(signal),
     select: normalizeKpiChartCatalog,
   });
@@ -106,206 +99,108 @@ export function useGetBuilderChartResult(
   });
 }
 
-interface SaveDashboardOptions {
-  dashboardId?: number;
-  title: string;
-  selectedIds: number[];
-  selectedIndicatorIds: number[];
-  persistedIndicatorIds: number[];
-  onPersistedIndicatorIdsChange: (ids: number[]) => void;
-  managedDashboardIds: number[];
-  existingChartIds: number[];
-  chartsById: Map<number, KpiChart>;
-  widgetEdits: Record<number, DashboardWidgetEdit>;
-  indicatorSizes: Record<number, DashboardWidgetSize>;
-  gridLayout: DashboardLayout;
+export function useGetBuilderIndicatorCatalog(enabled = true) {
+  return useQuery({
+    queryKey: [...KEY_INDICATORS, 'builder-catalog'],
+    enabled,
+    meta: { errorPresentation: 'inline' },
+    queryFn: async ({ signal }) => {
+      const items = [];
+      const visited = new Set<number>();
+      let offset = 0;
+      while (true) {
+        const page = await listIndicators(offset, signal, 100);
+        if (page.results.some(({ id }) => visited.has(id)) || (page.next && !page.results.length)) {
+          throw new Error('Invalid indicator pagination');
+        }
+        items.push(...page.results);
+        page.results.forEach(({ id }) => {
+          visited.add(id);
+        });
+        if (!page.next) return items;
+        offset += page.results.length;
+      }
+    },
+  });
 }
 
-export function usePostBuilderDashboard({
-  dashboardId,
-  title,
-  selectedIds,
-  selectedIndicatorIds,
-  persistedIndicatorIds,
-  onPersistedIndicatorIdsChange: setPersistedIndicatorIds,
-  managedDashboardIds,
-  existingChartIds,
-  chartsById,
-  widgetEdits,
-  indicatorSizes,
-  gridLayout,
-}: SaveDashboardOptions) {
-  const [createdDashboardId, setCreatedDashboardId] = useState<number | null>(null);
-  const [attachedIds, setAttachedIds] = useState<number[]>([]);
-  const [createdWidgetIds, setCreatedWidgetIds] = useState<Record<number, number>>({});
+function useSaveBuilderDashboard(dashboardId?: number) {
+  const progress = useRef(createSaveProgress(dashboardId));
   const local = useTranslations('localWorkbook');
   const locale = useLocale();
   const navigate = useNavigate();
-  const isEditing = dashboardId !== undefined;
-  const create = useMutation({
-    mutationFn: async () => {
-      let targetDashboardId = dashboardId ?? createdDashboardId ?? 0;
-      const attached = new Set(attachedIds);
-      const dashboardChartIds = { ...createdWidgetIds };
-      async function resolveChartId(chartId: number) {
-        const chart = chartsById.get(chartId);
-        const edit = widgetEdits[chartId];
-        let targetChartId = dashboardChartIds[chartId] ?? chartId;
-        if (
-          chart &&
-          edit &&
-          dashboardChartIds[chartId] === undefined &&
-          (edit.title.trim() !== chart.title || edit.type !== (chart.info?.chart_type ?? 'bar'))
-        ) {
-          const createdChart = await createKpiChart({
-            table_name: chart.table_name,
-            dimensions: chart.dimensions ?? [],
-            measure: chart.measure,
-            other_field: chart.other_field,
-            operator: chart.operator,
-            aggregation: chart.aggregation,
-            join_table_name: chart.join_table_name,
-            join_type: chart.join_type,
-            join_left_column: chart.join_left_column,
-            join_right_column: chart.join_right_column,
-            limit: chart.limit,
-            filters: chart.filters,
-            title: edit.title.trim() || chart.title,
-            description: chart.description ?? '',
-            info: {
-              ...chart.info,
-              chart_type: edit.type,
-              ...(edit.type !== (chart.info?.chart_type ?? chart.info?.type ?? 'bar')
-                ? { editor_chart_type: edit.type === 'number' ? 'text' : edit.type }
-                : {}),
-            },
-          });
-          targetChartId = createdChart.id;
-          dashboardChartIds[chartId] = targetChartId;
-          if (!isEditing) setCreatedWidgetIds({ ...dashboardChartIds });
-          for (const filter of chart.chart_filters ?? []) {
-            await createKpiChartFilter({
-              charts: [createdChart.id],
-              title: filter.title,
-              column: filter.column,
-            });
-          }
-        }
-        return targetChartId;
-      }
-      if (isEditing) {
-        const existingIds = new Set(existingChartIds);
-        for (const chartId of selectedIds) {
-          if (attached.has(chartId)) continue;
-          const targetChartId = await resolveChartId(chartId);
-          await attachKpiChart(
-            targetDashboardId,
-            targetChartId,
-            getChartLayoutPosition(gridLayout, chartId),
-          );
-          if (existingIds.has(chartId) && targetChartId !== chartId) {
-            await detachKpiChart(targetDashboardId, chartId);
-          }
-          attached.add(chartId);
-          setAttachedIds([...attached]);
-        }
-        for (const chartId of managedDashboardIds) {
-          if (selectedIds.includes(chartId) || attached.has(chartId)) continue;
-          await detachKpiChart(targetDashboardId, chartId);
-          attached.add(chartId);
-          setAttachedIds([...attached]);
-        }
-      } else {
-        for (const chartId of selectedIds) {
-          if (attached.has(chartId)) continue;
-          await resolveChartId(chartId);
-        }
-        if (!targetDashboardId) {
-          targetDashboardId = (await createKpiDashboard({ title: title.trim(), description: '' }))
-            .id;
-          setCreatedDashboardId(targetDashboardId);
-        }
-        for (const chartId of selectedIds) {
-          if (attached.has(chartId)) continue;
-          await attachKpiChart(
-            targetDashboardId,
-            dashboardChartIds[chartId] ?? chartId,
-            getChartLayoutPosition(gridLayout, chartId),
-          );
-          attached.add(chartId);
-          setAttachedIds([...attached]);
-        }
-      }
-      setCreatedWidgetIds(dashboardChartIds);
-      let persistedIndicators = [...persistedIndicatorIds];
-      for (const indicatorId of selectedIndicatorIds) {
-        await attachIndicator(
-          targetDashboardId,
-          indicatorId,
-          getIndicatorLayoutPosition(selectedIndicatorIds, indicatorId),
-        );
-        if (!persistedIndicators.includes(indicatorId)) {
-          persistedIndicators = [...persistedIndicators, indicatorId];
-        }
-        setPersistedIndicatorIds([...persistedIndicators]);
-      }
-      for (const indicatorId of persistedIndicators) {
-        if (selectedIndicatorIds.includes(indicatorId)) continue;
-        await detachIndicator(targetDashboardId, indicatorId);
-        persistedIndicators = persistedIndicators.filter((id) => id !== indicatorId);
-        setPersistedIndicatorIds([...persistedIndicators]);
-      }
-      return { dashboardId: targetDashboardId, chartIds: dashboardChartIds };
-    },
-    onSuccess: ({ dashboardId, chartIds }) => {
-      const currentWorkbook =
-        readWorkbook() ?? defaultWorkbook(local('sheetNumber', { number: 1 }));
+  return useMutation({
+    retry: false,
+    meta: { errorPresentation: 'inline' },
+    mutationFn: (input: SaveBuilderDashboardInput) =>
+      persistBuilderDashboard(input, progress.current),
+    onSuccess: ({ dashboardId: savedId, chartIds }, { values }) => {
+      const current = readWorkbook() ?? defaultWorkbook(local('sheetNumber', { number: 1 }));
+      const sheets = {
+        ...values.gridLayout,
+        items: values.gridLayout.items.map((item) => ({
+          ...item,
+          id: chartIds[item.id] ?? item.id,
+        })),
+      };
       const dashboardCards = Object.fromEntries([
-        ...selectedIndicatorIds.map(
-          (id) => [`indicator-${id}`, indicatorSizes[id] ?? { width: 1, height: 1 }] as const,
+        ...values.indicatorLayout.items.map(
+          (item, order) =>
+            [
+              `indicator-${item.id}`,
+              { width: item.w, height: Math.max(1, Math.ceil(item.h / 4)), order },
+            ] as const,
         ),
-        ...selectedIds.map((chartId, order) => {
-          const position = getChartLayoutPosition(gridLayout, chartId);
-          return [
-            `server-${chartIds[chartId] ?? chartId}`,
-            {
-              width: position?.w ?? 2,
-              height: position ? Math.max(1, Math.ceil(position.h / 4)) : 1,
-              order,
-            },
-          ] as const;
-        }),
+        ...sheets.items.map(
+          (item, order) =>
+            [
+              `server-${item.id}`,
+              { width: item.w, height: Math.max(1, Math.ceil(item.h / 4)), order },
+            ] as const,
+        ),
       ]);
       try {
         saveWorkbook({
-          ...currentWorkbook,
+          ...current,
           dashboardDrafts: {
-            ...currentWorkbook.dashboardDrafts,
-            [String(dashboardId)]: {
+            ...current.dashboardDrafts,
+            [String(savedId)]: {
               dashboard: [],
               dashboardCards,
               dashboardNotes: [],
-              refreshSeconds: currentWorkbook.refreshSeconds,
+              refreshSeconds: current.refreshSeconds,
+              builderLayouts: { sheets, kpis: values.indicatorLayout },
             },
           },
         });
       } catch {
-        // The dashboard remains created even when browser layout storage is unavailable.
+        // Confirmed server writes remain successful if browser layout storage is unavailable.
       }
-      void invalidateQueries(KEY_DASHBOARDS);
-      void invalidateQueries(KEY_INDICATORS);
-      void invalidateQueries(KEY_INDICATOR);
-      void invalidateQueries(KEY_KPI_DASHBOARDS);
-      void invalidateQueries([...KEY_KPI_DASHBOARD, dashboardId]);
-      void invalidateQueries(KEY_KPI_CHARTS);
-      void invalidateQueries(KEY_KPI_SHEETS);
+      for (const key of [
+        KEY_DASHBOARDS,
+        KEY_INDICATORS,
+        KEY_INDICATOR,
+        KEY_KPI_DASHBOARDS,
+        [...KEY_KPI_DASHBOARD, savedId],
+        KEY_KPI_CHARTS,
+        KEY_KPI_SHEETS,
+      ]) {
+        void invalidateQueries(key);
+      }
       void navigate({
         to: '/$locale/reports/dashboard/$dashboardId',
-        params: { locale, dashboardId: String(dashboardId) },
+        params: { locale, dashboardId: String(savedId) },
         replace: true,
       });
     },
   });
+}
 
-  return { create, createdDashboardId };
+export function usePostBuilderDashboard() {
+  return useSaveBuilderDashboard();
+}
+
+// Editing uses the existing attach/detach endpoints; there is no dashboard metadata PUT API.
+export function usePutBuilderDashboard(dashboardId?: number) {
+  return useSaveBuilderDashboard(dashboardId);
 }

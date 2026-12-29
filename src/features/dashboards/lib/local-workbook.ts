@@ -1,3 +1,4 @@
+import type { DashboardLayout } from './dashboard-layout';
 import type { KpiAggregation } from '@/features/kpis/api/kpi-api';
 
 export const chartTypes = [
@@ -135,6 +136,7 @@ export interface Workbook {
 }
 
 export interface DashboardDraft {
+  builderLayouts?: { sheets: DashboardLayout; kpis: DashboardLayout };
   dashboard: string[];
   dashboardCards: Record<string, { width: number; height: number; order?: number }>;
   dashboardNotes: { id: string; title: string; text: string }[];

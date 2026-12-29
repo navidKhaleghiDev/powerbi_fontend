@@ -1,119 +1,115 @@
+import { Funnel } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 
-import { DashboardIndicatorCard } from '@/features/kpis/components/DashboardIndicatorCard';
-import { LoadingSkeleton } from '@/shared/components/molecules/LoadingSkeleton';
+import { DashboardFilterControls } from '@/features/kpis/organisms/ChartFilterControls';
 import { Button } from '@/shared/ui/atoms/button/button';
+import { Input } from '@/shared/ui/atoms/input/input';
 
-import emptyChartIcon from '../assets/builder-empty-chart.svg';
-import plusIcon from '../assets/builder-plus.svg';
+import { DashboardBuilderDrawer, type DashboardBuilderDrawerState } from './DashboardBuilderDrawer';
+import { KpisCanvas } from './KpisCanvas';
+import { SheetsCanvas } from './SheetsCanvas';
 
-import type { IndicatorDetailResponse } from '@/features/kpis/api/indicator-api';
-import type { ReactNode } from 'react';
+import type { useGetBuilderCharts } from '../api/dashboard-builder-api';
+import type { DashboardBuilderValues } from '../lib/dashboard-builder-form';
 
-interface DashboardBuilderCanvasProps {
-  indicators: { id: number; detail?: IndicatorDetailResponse; error?: Error | null }[];
-  hasCharts: boolean;
-  indicatorsPending?: boolean;
-  chartsPending?: boolean;
-  onAddIndicator: () => void;
-  onAddChart: () => void;
-  onRemoveIndicator: (id: number) => void;
-  children: ReactNode;
+interface PropsType {
+  charts: ReturnType<typeof useGetBuilderCharts>;
+  isEditing: boolean;
+  disabled: boolean;
+  onOpenLibrary: (tab: 'sheets' | 'indicators') => void;
 }
 
-const addButtonClassName =
-  'min-h-10 gap-2 rounded border-border-info bg-surface-default px-5 text-sm text-text-info hover:bg-surface-info-subtle hover:text-text-info';
-
-export function DashboardBuilderCanvas({
-  indicators,
-  hasCharts,
-  indicatorsPending = false,
-  chartsPending = false,
-  onAddIndicator,
-  onAddChart,
-  onRemoveIndicator,
-  children,
-}: DashboardBuilderCanvasProps) {
-  const builder = useTranslations('dashboardBuilder');
+export function DashboardBuilderCanvas({ charts, isEditing, disabled, onOpenLibrary }: PropsType) {
+  const [drawer, setDrawer] = useState<DashboardBuilderDrawerState | null>(null);
+  const {
+    register,
+    control,
+    getValues,
+    setValue,
+    formState: { errors },
+  } = useFormContext<DashboardBuilderValues>();
+  const selectedIds = useWatch({ control, name: 'selectedIds' });
+  const filters = useWatch({ control, name: 'filterSelections' });
+  const t = useTranslations('dashboardBuilder');
+  const drawerCharts = useMemo(
+    () => charts.flatMap((query) => (query.data ? [query.data.chart] : [])),
+    [charts],
+  );
 
   return (
-    <section
-      className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto rounded border border-border-subtle bg-surface-muted p-4 [@media(max-width:720px)]:min-h-120"
-      aria-label={builder('canvas')}
-    >
-      <section className="flex shrink-0 flex-col gap-2" aria-label={builder('keyIndicators')}>
-        <h2 className="m-0 flex min-h-10 items-center text-base leading-snug font-semibold text-text-primary">
-          {builder('keyIndicators')}
-        </h2>
-        {indicatorsPending ? (
-          <LoadingSkeleton isPending count={3} />
-        ) : indicators.length === 0 ? (
-          <div className="flex min-h-18 flex-wrap items-center justify-between gap-2 rounded border border-dashed border-border-subtle bg-surface-default p-4 max-sm:flex-col max-sm:items-stretch">
-            <p className="m-0 min-w-0 flex-1 text-sm leading-snug text-text-secondary">
-              {builder('emptyIndicatorSection')}
-            </p>
-            <Button
-              type="button"
-              variant="outline"
-              className={`${addButtonClassName} max-sm:self-start`}
-              onClick={onAddIndicator}
-            >
-              <img src={plusIcon} alt="" aria-hidden width={18} height={18} />
-              {builder('addIndicator')}
-            </Button>
+    <div className="flex min-h-0 min-w-0 flex-col [@media(max-width:720px)]:row-start-1">
+      <section className="flex min-h-0 flex-1 flex-col gap-4 rounded border border-border-subtle bg-surface-default p-5 [@media(max-width:520px)]:p-3">
+        <div className="flex items-end gap-4 max-sm:flex-col max-sm:items-stretch">
+          <div className="grid w-full max-w-91.5 min-w-0 flex-1 gap-1 text-sm text-text-secondary">
+            <label htmlFor="dashboard-builder-title">{t('name')}</label>
+            <Input
+              id="dashboard-builder-title"
+              className="h-10 rounded-lg border-border-default! bg-surface-default! text-text-primary! scheme-light"
+              {...register('title')}
+              maxLength={100}
+              readOnly={isEditing}
+              error={
+                errors.title
+                  ? t(errors.title.message === 'titleTooLong' ? 'titleTooLong' : 'titleRequired')
+                  : undefined
+              }
+            />
           </div>
-        ) : (
-          <div className="flex flex-wrap gap-3">
-            {indicators.map(({ id, detail, error }) => (
-              <div key={id} className="min-w-0 flex-1 basis-full sm:basis-48">
-                {detail ? (
-                  <DashboardIndicatorCard detail={detail} onRemove={() => onRemoveIndicator(id)} />
-                ) : error ? (
-                  <p role="alert" className="m-0 text-sm text-text-secondary">
-                    {builder('indicatorLoadError')}
-                  </p>
-                ) : (
-                  <div className="[&>div]:grid-cols-1">
-                    <LoadingSkeleton isPending count={1} />
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+          <Button
+            type="button"
+            variant="outline"
+            className="ms-auto"
+            disabled={selectedIds.length === 0}
+            onClick={() => setDrawer({ view: 'filters', widgetId: selectedIds[0] ?? null })}
+          >
+            <Funnel size={16} aria-hidden />
+            {t('filters')}
+          </Button>
+        </div>
+        {drawerCharts.some((chart) => (chart.chart_filters ?? []).length > 0) && (
+          <section
+            aria-label={t('filters')}
+            className="grid max-h-48 shrink-0 gap-2 overflow-auto rounded-md border border-border-subtle bg-surface-subtle p-3"
+          >
+            <h2 className="m-0 text-sm font-medium">{t('filters')}</h2>
+            <DashboardFilterControls
+              charts={drawerCharts}
+              selections={filters}
+              onChange={(next) => setValue('filterSelections', next, { shouldDirty: true })}
+            />
+          </section>
         )}
+        <section
+          className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto rounded border border-border-subtle bg-surface-muted p-4 [@media(max-width:720px)]:min-h-120"
+          aria-label={t('canvas')}
+        >
+          <KpisCanvas disabled={disabled} onAdd={() => onOpenLibrary('indicators')} />
+          <SheetsCanvas
+            charts={charts}
+            disabled={disabled}
+            onAdd={() => onOpenLibrary('sheets')}
+            onFilter={(id) => setDrawer({ view: 'filters', widgetId: id, filterScope: 'chart' })}
+          />
+        </section>
       </section>
-      <section
-        className={`flex min-h-64 flex-col gap-2 ${hasCharts ? 'flex-none' : 'flex-1'}`}
-        aria-label={builder('dashboardSheets')}
-      >
-        <h2 className="m-0 text-base leading-snug font-semibold text-text-primary">
-          {builder('dashboardSheets')}
-        </h2>
-        {chartsPending ? (
-          <LoadingSkeleton isPending count={2} />
-        ) : hasCharts ? (
-          children
-        ) : (
-          <div className="flex min-h-56 flex-1 flex-col items-center justify-center gap-2 rounded border border-dashed border-border-subtle bg-surface-default p-4 text-center">
-            <img src={emptyChartIcon} alt="" aria-hidden width={36} height={36} />
-            <h3 className="m-0 text-base leading-snug font-semibold text-text-primary">
-              {builder('emptySheetsTitle')}
-            </h3>
-            <p className="m-0 text-sm leading-snug text-text-secondary">
-              {builder('emptySheetsDescription')}
-            </p>
-            <Button
-              type="button"
-              variant="outline"
-              className={addButtonClassName}
-              onClick={onAddChart}
-            >
-              <img src={plusIcon} alt="" aria-hidden width={18} height={18} />
-              {builder('addSheet')}
-            </Button>
-          </div>
-        )}
-      </section>
-    </section>
+      {drawer && (
+        <DashboardBuilderDrawer
+          title={getValues('title')}
+          initialState={drawer}
+          selectedIds={selectedIds}
+          drawerCharts={drawerCharts}
+          filterSelections={filters}
+          widgetEdits={getValues('widgetEdits')}
+          onApply={(nextFilters, edits) => {
+            setValue('filterSelections', nextFilters, { shouldDirty: true });
+            setValue('widgetEdits', edits, { shouldDirty: true });
+            setDrawer(null);
+          }}
+          onClose={() => setDrawer(null)}
+        />
+      )}
+    </div>
   );
 }

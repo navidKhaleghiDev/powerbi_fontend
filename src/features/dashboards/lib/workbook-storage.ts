@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { dashboardLayoutSchema } from './dashboard-layout';
 import {
   blankSheet,
   barChartVariants,
@@ -112,6 +113,9 @@ const layoutSchema = z.object({
       z.string(),
       z.object({
         dashboard: z.array(z.string()),
+        builderLayouts: z
+          .object({ sheets: dashboardLayoutSchema, kpis: dashboardLayoutSchema })
+          .optional(),
         dashboardCards: z.record(
           z.string(),
           z.object({

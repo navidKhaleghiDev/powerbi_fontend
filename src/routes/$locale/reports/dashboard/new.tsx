@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { DashboardBuilderRoute } from '@/features/dashboards/pages/DashboardBuilderRoute';
+import { DashboardBuilderPage } from '@/features/dashboards/pages/DashboardBuilderPage';
 
 export const Route = createFileRoute('/$locale/reports/dashboard/new')({
   validateSearch: (search: Record<string, unknown>): { dashboardId?: number } => ({
@@ -13,5 +13,5 @@ export const Route = createFileRoute('/$locale/reports/dashboard/new')({
           ? Number(search.dashboardId)
           : undefined,
   }),
-  component: DashboardBuilderRoute,
+  component: DashboardBuilderPage,
 });

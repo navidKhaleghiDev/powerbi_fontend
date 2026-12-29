@@ -8,9 +8,9 @@
 - Dashboard charts and indicators are distinct resources and use their respective attach and detach endpoints.
 - Indicator detail responses contain dashboard membership. Dashboard detail responses list charts, so indicator cards are discovered from indicator details and display their query results and targets.
 - A dashboard may contain charts, indicators, or both. Editing must preserve attached indicators unless the user removes them.
-- Indicator attachments send `{ layout: [[1, 1], [column, row]] }` from their order in the fixed KPI section (four logical columns). These metadata do not make KPI cards draggable or resizable. Saving also refreshes retained indicator attachment layouts. Standalone attach actions derive a free chart position or append the indicator to the KPI order before posting; no attachment sends an empty body.
+- Indicator attachments send `{ layout: [[width, height], [x, y]] }` from the independent four-column KPI grid. Saving refreshes retained attachments. Standalone attach actions retain their order-based fallback; no attachment sends an empty body.
 - Indicator card sizes are stored in the browser dashboard layout, independently of chart sizes, and remain responsive on narrow screens.
-- In the builder, indicator cards always occupy a separate wrapping flex section above chart sheets. Cards use equal flex growth to fill each row and wrap responsively. They have no move or resize controls and do not consume chart grid coordinates. Saved dashboard indicator sizing remains separate from this builder presentation.
+- The builder and positioned saved previews show an independent KPI grid above the sheet grid. Both support movement and resizing in the builder; KPI positions never consume sheet coordinates. Saved previews remain non-draggable.
 - Date filters use calendar popovers with Persian calendar labels in Persian mode and Gregorian labels in English. Complete ordered ranges retain Gregorian `YYYY-MM-DD` dates in API selections; choosing dates outside the opposite endpoint is disabled.
 - Preview titles follow the interface direction, including Latin titles in Persian mode.
 - Chart filters are saved against the selected charts and are available wherever those charts are used. A shared chart filter applies to the selected charts; indicator cards use a separate data source and are not affected by chart filters.
@@ -19,7 +19,7 @@
 
 # Dashboard creation and preview layout
 
-- New dashboard titles start empty. Opening an existing dashboard for editing restores its saved title.
+- New dashboard titles start empty and require a trimmed title of at most 100 characters. Opening an existing dashboard restores its saved title as read-only; existing endpoints support membership/layout edits, not dashboard metadata updates.
 - The desktop builder places the component library at the reading start (right in Persian, left in English), followed by the resize separator and canvas. Pointer and keyboard resizing follow the library's physical edge. Narrow screens keep the canvas above the library.
 - The dashboard title field is at most 366px wide and contracts on narrower screens. Populated chart sections grow with their grid inside the scrollable canvas, preserving the canvas bottom padding after the last row.
 - The builder navbar shows a title and Save dashboard action without a descriptive subtitle. The library lists Sheets before Indicators and omits catalog headings and counts. Selected sheet library entries indicate membership and do not show or open an edit action.
@@ -41,11 +41,15 @@
 - Builder chart cards do not show chart sorting controls, including while editing item layout. Saved dashboard views retain chart sorting.
 - KPI and chart sections each retain their own empty state when that resource has not been selected. Their add actions select and focus the corresponding existing library tab; no placeholder metrics are generated.
 - New and existing dashboard charts can be dragged directly from their card surface, with a grab cursor and no layout-edit toggle, dedicated move button, or reset/cancel toolbar.
-- The version-1 dashboard grid uses the installed dnd-kit pointer and keyboard sensors. Native HTML drag/drop is not used in this grid. Pointer dragging starts after a 6px activation threshold and excludes buttons, links, inputs, and editable content. Chart actions and resizing retain their existing interactions.
-- A focused chart card supports keyboard movement. Touch scrolling and the stacked mobile layout do not initiate chart dragging. Saved dashboard views without layout changes remain non-draggable; KPI cards remain outside the editable chart grid.
+- A single builder dnd-kit context handles library additions and canvas movement with pointer and keyboard sensors. Native HTML drag/drop is not used. Pointer dragging starts after 6px and excludes buttons, links, inputs, checkboxes, resize controls, and editable content. Resource types can only drop into their own grid. React-grid-layout renders and resizes each grid with its native dragging disabled.
+- A focused chart card supports keyboard movement. Touch scrolling and the stacked mobile layout do not initiate chart dragging. Saved dashboard views without layout changes remain non-draggable; KPI cards use their own editable grid.
 - Drag preview is temporary: positions snap in grid units and displace colliding widgets, commit on drop, and revert on Escape. Moves always preserve dimensions. Space or Enter picks up and drops a focused handle; arrows move one cell.
 - Chart edges and corners expose directional resize cursors and resize in the corresponding direction. Resizing keeps the opposite edge anchored, respects grid boundaries and minimum dimensions, and handles physical left/right correctly in both RTL and LTR. Pointer capture uses an initial layout snapshot so incremental previews do not accumulate collision shifts; Escape or pointer cancellation restores that snapshot. One corner remains keyboard-focusable for arrow-key resizing. Touch and stacked mobile layouts retain their reading layout without border resizing.
-- Layout movement uses a 260ms transition and respects reduced-motion preferences. Keyboard positioning is immediate. Existing visualization components, data queries and create/read layout persistence are retained.
+- Layout movement uses a 260ms transition and respects reduced-motion preferences. Existing visualization components, data queries and attachment payloads are retained.
+- The builder form owns title, membership, separate layouts, filters, and widget edits. Search, library checkboxes, tabs, drawers, and sidebar sizing are temporary UI state. Editing waits for complete dashboard and indicator membership data and initializes the form once; background refetches never reset the draft.
+- Each library tab loads its complete catalog, shares the same item presentation, and supports individual addition and checkbox-based Add selected. Selection survives tab/search changes. Added members are excluded from bulk addition, and membership is deduplicated. Local title search normalizes case, whitespace, Arabic/Persian letter variants, and diacritics, and matches every search token.
+- Saving freezes a validated draft and retains confirmed dashboard creation, chart copies, copied filters, attachments, and detachments in the component session. Explicit retries resume that snapshot without repeating confirmed operations; automatic mutation retries are disabled. Lost responses still require backend idempotency support.
+- Separate version-1 sheet/KPI layouts are stored in the browser dashboard draft as fallback geometry. Server attachment positions take precedence when available; legacy browser card sizes remain a fallback. Copied chart IDs are remapped before storing sheet positions.
 
 # Filter management API boundary
 
