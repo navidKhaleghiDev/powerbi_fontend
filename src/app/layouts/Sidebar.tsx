@@ -1,5 +1,14 @@
 import { Link, useParams } from '@tanstack/react-router';
-import { BarChart3, ChevronDown, Database, House, LayoutGrid, Users, Workflow } from 'lucide-react';
+import {
+  BarChart3,
+  ChevronDown,
+  Database,
+  FlaskConical,
+  House,
+  LayoutGrid,
+  Users,
+  Workflow,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'use-intl';
 
@@ -96,6 +105,7 @@ export function Sidebar() {
 
   const studio = useTranslations('studio');
   const nav = useTranslations('sidebar');
+  const financial = useTranslations('financialDashboards');
 
   const { locale } = useParams({
     from: '/$locale',
@@ -224,6 +234,23 @@ export function Sidebar() {
                     activeProps={{ 'aria-current': 'page' }}
                   >
                     {nav('dashboardPages')}
+                  </Link>
+                  <Link
+                    to="/$locale/reports/financial"
+                    params={{ locale }}
+                    search={{}}
+                    className={`${sublinkClassName} gap-2`}
+                    title={financial('experimental')}
+                    aria-label={`${financial('title')} (${financial('experimental')})`}
+                    activeOptions={{ exact: false, includeSearch: false }}
+                    activeProps={{ 'aria-current': 'page' }}
+                  >
+                    {financial('title')}
+                    <FlaskConical
+                      className="ms-auto size-3.5 shrink-0 text-text-warning"
+                      strokeWidth={1.7}
+                      aria-hidden
+                    />
                   </Link>
                 </div>
               </div>

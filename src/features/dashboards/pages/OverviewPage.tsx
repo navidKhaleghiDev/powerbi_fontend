@@ -2,6 +2,7 @@ import { useTranslations } from 'use-intl';
 
 import { useGetCharts } from '@/features/charts/api/chart-api';
 import { useGetDashboards } from '@/features/dashboards/api/dashboard-api';
+import { FinancialDashboardEntry } from '@/features/dashboards/components/FinancialDashboardEntry';
 import { OverviewSectionHeader } from '@/features/dashboards/components/OverviewSectionHeader';
 import { OverviewDashboardCard } from '@/features/dashboards/molecules/OverviewDashboardCard';
 import { OverviewSheetCard } from '@/features/dashboards/molecules/OverviewSheetCard';
@@ -17,6 +18,7 @@ export function OverviewPage() {
   return (
     <main className="h-full min-w-0 overflow-auto bg-background-canvas p-4 text-sm leading-6 text-text-primary sm:px-5 sm:py-8">
       <PageHeader />
+      <FinancialDashboardEntry />
       {(isDashboardsPending || (dashboards?.length ?? 0) > 0) && (
         <section className="mb-8">
           <OverviewSectionHeader title={t('overviewHome.dashboards')} count={dashboards?.length} />

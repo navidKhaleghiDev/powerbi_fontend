@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
-import { ChevronDown, Database, FilePlus2, Layers3, LayoutGrid } from 'lucide-react';
+import { ChevronDown, Database, FilePlus2, Layers3, LayoutGrid, WalletCards } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
@@ -7,6 +7,11 @@ import { useOutsideClick } from '@/shared/hooks/useOutsideClick';
 import { Button } from '@/shared/ui/atoms/button/button';
 
 const createMenuItems = [
+  {
+    label: 'financialDashboards.title',
+    to: '/$locale/reports/financial',
+    icon: WalletCards,
+  },
   {
     label: 'kpis.createDashboard',
     to: '/$locale/reports/dashboard/new',

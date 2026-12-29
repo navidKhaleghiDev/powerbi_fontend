@@ -31,6 +31,7 @@ import { Route as LocaleKpiNewRouteRouteImport } from './routes/$locale/kpi/new/
 import { Route as LocaleReportsIndexRouteImport } from './routes/$locale/reports/index'
 import { Route as LocaleReportsDashboardRouteRouteImport } from './routes/$locale/reports/dashboard/route'
 import { Route as LocaleReportsDashboardsRouteImport } from './routes/$locale/reports/dashboards'
+import { Route as LocaleReportsFinancialRouteImport } from './routes/$locale/reports/financial'
 import { Route as LocaleReportsSheetRouteRouteImport } from './routes/$locale/reports/sheet/route'
 import { Route as LocaleUsersIndexRouteImport } from './routes/$locale/users/index'
 import { Route as LocaleUsersUserIdRouteImport } from './routes/$locale/users/$userId'
@@ -168,6 +169,11 @@ const LocaleReportsDashboardsRoute = LocaleReportsDashboardsRouteImport.update({
   path: '/dashboards',
   getParentRoute: () => LocaleReportsRouteRoute,
 } as any)
+const LocaleReportsFinancialRoute = LocaleReportsFinancialRouteImport.update({
+  id: '/financial',
+  path: '/financial',
+  getParentRoute: () => LocaleReportsRouteRoute,
+} as any)
 const LocaleReportsSheetRouteRoute = LocaleReportsSheetRouteRouteImport.update({
   id: '/sheet',
   path: '/sheet',
@@ -300,6 +306,7 @@ export interface FileRoutesByFullPath {
   '/$locale/cdc-connections/new': typeof LocaleCdcConnectionsNewRoute
   '/$locale/kpi/$kpiId': typeof LocaleKpiKpiIdRoute
   '/$locale/reports/dashboards': typeof LocaleReportsDashboardsRoute
+  '/$locale/reports/financial': typeof LocaleReportsFinancialRoute
   '/$locale/users/$userId': typeof LocaleUsersUserIdRoute
   '/$locale/users/new': typeof LocaleUsersNewRoute
   '/$locale/cdc-connections/': typeof LocaleCdcConnectionsIndexRoute
@@ -333,6 +340,7 @@ export interface FileRoutesByTo {
   '/$locale/cdc-connections/new': typeof LocaleCdcConnectionsNewRoute
   '/$locale/kpi/$kpiId': typeof LocaleKpiKpiIdRoute
   '/$locale/reports/dashboards': typeof LocaleReportsDashboardsRoute
+  '/$locale/reports/financial': typeof LocaleReportsFinancialRoute
   '/$locale/users/$userId': typeof LocaleUsersUserIdRoute
   '/$locale/users/new': typeof LocaleUsersNewRoute
   '/$locale/cdc-connections': typeof LocaleCdcConnectionsIndexRoute
@@ -378,6 +386,7 @@ export interface FileRoutesById {
   '/$locale/cdc-connections/new': typeof LocaleCdcConnectionsNewRoute
   '/$locale/kpi/$kpiId': typeof LocaleKpiKpiIdRoute
   '/$locale/reports/dashboards': typeof LocaleReportsDashboardsRoute
+  '/$locale/reports/financial': typeof LocaleReportsFinancialRoute
   '/$locale/users/$userId': typeof LocaleUsersUserIdRoute
   '/$locale/users/new': typeof LocaleUsersNewRoute
   '/$locale/cdc-connections/': typeof LocaleCdcConnectionsIndexRoute
@@ -424,6 +433,7 @@ export interface FileRouteTypes {
     | '/$locale/cdc-connections/new'
     | '/$locale/kpi/$kpiId'
     | '/$locale/reports/dashboards'
+    | '/$locale/reports/financial'
     | '/$locale/users/$userId'
     | '/$locale/users/new'
     | '/$locale/cdc-connections/'
@@ -457,6 +467,7 @@ export interface FileRouteTypes {
     | '/$locale/cdc-connections/new'
     | '/$locale/kpi/$kpiId'
     | '/$locale/reports/dashboards'
+    | '/$locale/reports/financial'
     | '/$locale/users/$userId'
     | '/$locale/users/new'
     | '/$locale/cdc-connections'
@@ -501,6 +512,7 @@ export interface FileRouteTypes {
     | '/$locale/cdc-connections/new'
     | '/$locale/kpi/$kpiId'
     | '/$locale/reports/dashboards'
+    | '/$locale/reports/financial'
     | '/$locale/users/$userId'
     | '/$locale/users/new'
     | '/$locale/cdc-connections/'
@@ -685,6 +697,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboards'
       fullPath: '/$locale/reports/dashboards'
       preLoaderRoute: typeof LocaleReportsDashboardsRouteImport
+      parentRoute: typeof LocaleReportsRouteRoute
+    }
+    '/$locale/reports/financial': {
+      id: '/$locale/reports/financial'
+      path: '/financial'
+      fullPath: '/$locale/reports/financial'
+      preLoaderRoute: typeof LocaleReportsFinancialRouteImport
       parentRoute: typeof LocaleReportsRouteRoute
     }
     '/$locale/reports/sheet': {
@@ -991,6 +1010,7 @@ interface LocaleReportsRouteRouteChildren {
   LocaleReportsDashboardRouteRoute: typeof LocaleReportsDashboardRouteRouteWithChildren
   LocaleReportsSheetRouteRoute: typeof LocaleReportsSheetRouteRouteWithChildren
   LocaleReportsDashboardsRoute: typeof LocaleReportsDashboardsRoute
+  LocaleReportsFinancialRoute: typeof LocaleReportsFinancialRoute
   LocaleReportsIndexRoute: typeof LocaleReportsIndexRoute
 }
 
@@ -999,6 +1019,7 @@ const LocaleReportsRouteRouteChildren: LocaleReportsRouteRouteChildren = {
     LocaleReportsDashboardRouteRouteWithChildren,
   LocaleReportsSheetRouteRoute: LocaleReportsSheetRouteRouteWithChildren,
   LocaleReportsDashboardsRoute: LocaleReportsDashboardsRoute,
+  LocaleReportsFinancialRoute: LocaleReportsFinancialRoute,
   LocaleReportsIndexRoute: LocaleReportsIndexRoute,
 }
 

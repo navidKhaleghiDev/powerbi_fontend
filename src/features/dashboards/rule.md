@@ -50,3 +50,16 @@
 # Filter management API boundary
 
 - The development OpenAPI schema currently exposes only filter creation and value lookup. Editing or deleting persisted filter definitions requires documented backend endpoints; do not simulate these operations by clearing a selected value or removing a filter only from client state.
+
+# Financial dashboard templates
+
+- `/reports/financial` provides 15 financial dashboard templates and 160 localized widget definitions from the financial reporting requirements. Templates are definitions, not live dashboards or generated sample data.
+- Users explicitly select a semantic model, measure fields, aggregation and category/series fields. Changing the source resets the mapping form. Only selected widgets are validated and saved. Numeric aggregations require numeric columns; count and distinct count may use other field types.
+- Previews query the existing semantic-model endpoint; failures block initial creation. Empty results remain empty. A card is an ordinary number chart so the same persisted chart filters apply to cards and other visualizations.
+- Comparisons require prepared measures and a period or actual/budget series dimension. The frontend does not infer account mappings, calculate aging buckets, allocate overhead, predict future values, detect anomalies or reconcile accounts. Balances and ratios must be prepared at the correct reporting grain.
+- Financial tables use the existing grouped chart query and its 100-group limit; they are not document drill-through or full financial-statement engines.
+- Creation uses the existing dashboard, semantic-chart, chart-attachment and chart-filter APIs. Each attachment includes its four-column layout. Optional date and organization filter definitions target every created chart; users select filter values in the saved dashboard.
+- The save operation retains confirmed dashboard, chart, attachment and filter checkpoints in the current component session. Editing is locked after creation starts, and explicit retries resume the same draft. No automatic mutation retry, fabricated backend capability or rollback of confirmed resources is used. Network responses lost after a successful server write still require backend idempotency support.
+- Saved resources remain standard dashboards and sheets editable through the existing builder. Backend authorization remains authoritative. No new backend service or endpoint is introduced.
+- On small screens the financial workspace uses the full viewport width without the desktop sidebar and navbar. The catalog has no back-to-dashboards link; template setup retains its back-to-templates link.
+- The catalog header and search field stay outside the independently scrollable, keyboard-focusable template list. Template setup retains its normal page scrolling. Each card uses a plain configuration link without button padding, background or a trailing icon.

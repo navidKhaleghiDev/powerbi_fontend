@@ -2240,5 +2240,378 @@
     "created": "Custom measure saved and selected.",
     "saving": "Saving…",
     "saveAndUse": "Save and use measure"
+  },
+  "financialDashboards": {
+    "experimental": "Experimental",
+    "title": "Financial dashboards",
+    "description": "Build financial dashboards from your semantic models using ready-to-configure widgets.",
+    "eyebrow": "FINANCIAL REPORTING",
+    "browse": "Browse financial templates",
+    "templateCount": "{count} dashboard templates",
+    "widgetCount": "{count} widgets",
+    "search": "Search dashboards and widgets",
+    "noResults": "No matching dashboards. Try a different search.",
+    "configure": "Configure widgets",
+    "back": "Back to templates",
+    "source": "Semantic model",
+    "chooseSource": "Choose a semantic model",
+    "sourceHelp": "Use a model with the required accounts, dates and organizational fields. You choose the fields; no financial mappings are assumed.",
+    "requirements": "Required data",
+    "name": "Dashboard name",
+    "namePlaceholder": "Enter a dashboard name",
+    "widgets": "Widgets",
+    "selectAll": "Select all",
+    "clearAll": "Clear selection",
+    "selectedCount": "{count} widgets selected",
+    "measure": "Measure field",
+    "chooseMeasure": "Choose a field",
+    "dimension": "Category or date",
+    "chooseDimension": "Choose a grouping field",
+    "series": "Series (optional)",
+    "noSeries": "No additional series",
+    "aggregation": "Aggregation",
+    "chooseAggregation": "Choose aggregation",
+    "chartType": "Display",
+    "granularity": "Date grouping",
+    "noDimension": "No grouping",
+    "filters": "Dashboard filters (optional)",
+    "dateFilter": "Date filter field",
+    "organizationFilter": "Organization filter field",
+    "noFilter": "No filter",
+    "filterHelp": "These filters are added to every selected widget. Select their values after opening the saved dashboard.",
+    "preview": "Preview dashboard",
+    "previewTitle": "Review your dashboard",
+    "previewDescription": "These results come from your selected semantic model. Review the values before saving.",
+    "editSetup": "Edit configuration",
+    "save": "Create dashboard",
+    "saving": "Creating dashboard…",
+    "saveFailed": "Dashboard creation was interrupted. Retry to continue from the last successful step in this session. Saved resources remain if you leave.",
+    "resume": "Resume creation",
+    "openPartial": "Open saved dashboard",
+    "saveProgress": "{count} of {total} widgets attached",
+    "loadingSources": "Loading semantic models…",
+    "noSources": "No semantic models are available. Create a model and return here to connect your financial data.",
+    "createSource": "Create a semantic model",
+    "retry": "Try again",
+    "columnsError": "Could not load the model fields.",
+    "noColumns": "This model has no available fields.",
+    "noNumericFields": "No numeric measure fields are available in this model.",
+    "dataNote": "Financial definitions come from your data model. For balances, use the correct as-of snapshot; for ratios, use a correctly prepared measure. Verify the aggregation at the selected reporting grain.",
+    "advancedNote": "Forecast and control widgets display prepared forecast or exception measures from your source. They do not generate predictions, detect anomalies or reconcile accounts themselves.",
+    "platformNote": "Document drill-through, scheduled notifications, PDF/XLSX exports and data access rules need their corresponding backend capabilities. Saved dashboards use the existing chart filters and CSV export.",
+    "fieldLabel": "{table} · {column}",
+    "widgetLabel": "Include {name}",
+    "emptyPreview": "No data returned for this widget.",
+    "previewFailed": "Preview failed. Review the source and field mapping, then retry.",
+    "previewPending": "Loading widget previews…",
+    "previewLimit": "Preview and saved charts return up to 100 groups per widget; these tables are grouped summaries.",
+    "validation": {
+      "required": "This field is required.",
+      "title": "Enter a name of 1–100 characters.",
+      "widgets": "Select at least one widget.",
+      "dimension": "Choose a category or date for this display.",
+      "numeric": "Choose a numeric measure for this aggregation.",
+      "field": "Choose a field from the current model.",
+      "duplicate": "Choose different fields for category and series.",
+      "aggregation": "Choose how this measure should be aggregated.",
+      "date": "Choose a date field.",
+      "mapping": "Check the highlighted widget fields."
+    },
+    "types": {
+      "number": "KPI card",
+      "bar": "Bar chart",
+      "line": "Trend line",
+      "table": "Summary table"
+    },
+    "aggregations": {
+      "sum": "Sum",
+      "avg": "Average",
+      "min": "Minimum",
+      "max": "Maximum",
+      "count": "Count non-null values",
+      "uniqExact": "Distinct count"
+    },
+    "granularities": {
+      "exact": "Exact value",
+      "day": "Day",
+      "week": "Week",
+      "month": "Month",
+      "quarter": "Quarter",
+      "year": "Year"
+    },
+    "requirementLabels": {
+      "measure": "Source measure",
+      "balance": "As-of balance",
+      "ratio": "Prepared ratio",
+      "budget": "Budget measures",
+      "forecast": "Prepared forecast",
+      "aging": "Prepared aging buckets",
+      "control": "Prepared control results",
+      "records": "Grouped records"
+    },
+    "requirementHelp": {
+      "measure": "Map the financial measure and any category or period fields. Comparisons need a prepared period or actual/budget series field.",
+      "balance": "Use balances prepared for one as-of date. Do not sum the same balance across multiple snapshots.",
+      "ratio": "Use a prepared ratio or duration at the reporting grain. Summing ratios or averaging them without weights may give incorrect results.",
+      "budget": "Use matched budget and actual values, or prepared variance measures. Map an actual/budget series field for comparisons.",
+      "forecast": "Requires a forecast produced by your source system or analytics service, with forecast dates and scenario fields.",
+      "aging": "Requires outstanding invoice amounts and prepared 30/60/90/over-90-day buckets as of the reporting date.",
+      "control": "Requires prepared exception flags, counts or amounts and the relevant document, user or transaction grouping.",
+      "records": "Select a count or amount and group by document, due date, status or other relevant fields. This is a summary, not an original-document viewer."
+    },
+    "templates": {
+      "executive": {
+        "title": "Executive financial overview",
+        "source": "Ledger, sales, budgets, banks and open balances",
+        "widgets": {
+          "w01": "Company financial summary",
+          "w02": "Formal and informal revenue vs previous period",
+          "w03": "Current revenue vs previous period",
+          "w04": "Total expenses and breakdown",
+          "w05": "Gross, operating and net profit",
+          "w06": "Profit margin",
+          "w07": "Actual performance vs approved budget",
+          "w08": "Monthly revenue and expense trends",
+          "w09": "Liquidity and bank balances",
+          "w10": "Total customer receivables",
+          "w11": "Total supplier payables",
+          "w12": "Liquidity forecast",
+          "w13": "Financial KPIs"
+        }
+      },
+      "revenue": {
+        "title": "Revenue and sales",
+        "source": "Invoices, customers, products, collections and sales budgets",
+        "widgets": {
+          "w01": "Revenue by month, quarter and year",
+          "w02": "Revenue by customer",
+          "w03": "Revenue by product and service",
+          "w04": "Actual revenue vs budget",
+          "w05": "Revenue vs same period last year",
+          "w06": "Customer revenue concentration (80/20)",
+          "w07": "Revenue growth and decline",
+          "w08": "Collected vs recognized revenue",
+          "w09": "Discounts and sales returns"
+        }
+      },
+      "expenses": {
+        "title": "Expenses",
+        "source": "Expense postings, accounts, cost centers, units, projects and budgets",
+        "widgets": {
+          "w01": "Total company expenses",
+          "w02": "Expenses by accounting heading",
+          "w03": "Expenses by cost center",
+          "w04": "Expenses by organizational unit",
+          "w05": "Expenses by project",
+          "w06": "Actual expenses vs budget",
+          "w07": "Out-of-budget expenses",
+          "w08": "Expense trends",
+          "w09": "Unusual expenses and sudden increases",
+          "w10": "Unit share of total expenses"
+        }
+      },
+      "cashflow": {
+        "title": "Liquidity and cash flow",
+        "source": "Cash and bank transactions, cash-flow classifications and payment schedules",
+        "widgets": {
+          "w01": "Cash and bank balances by account",
+          "w02": "Cashbox balances",
+          "w03": "Daily, monthly and yearly cash inflows",
+          "w04": "Daily, monthly and yearly cash outflows",
+          "w05": "Operating, investing and financing cash flow",
+          "w06": "Cash inflow and outflow forecast",
+          "w07": "Upcoming payment schedule",
+          "w08": "Upcoming receipt schedule",
+          "w09": "Cash surplus or shortfall",
+          "w10": "Bank reconciliation differences",
+          "w11": "Cash movements by bank and account"
+        }
+      },
+      "receivables": {
+        "title": "Receivables and collections",
+        "source": "Open customer invoices, due dates, allocations and collection forecasts",
+        "widgets": {
+          "w01": "Total customer receivables",
+          "w02": "Outstanding balance by customer",
+          "w03": "Invoices due",
+          "w04": "Overdue receivables",
+          "w05": "Receivables aging report",
+          "w06": "Receivables in 30, 60, 90 and over-90-day buckets",
+          "w07": "Collections-to-sales ratio",
+          "w08": "Days sales outstanding (DSO)",
+          "w09": "Customers with highest balances",
+          "w10": "Collection trend",
+          "w11": "Collection forecast"
+        }
+      },
+      "payables": {
+        "title": "Payables and liabilities",
+        "source": "Open supplier bills, due dates, payments and planned commitments",
+        "widgets": {
+          "w01": "Total supplier payables",
+          "w02": "Balance by supplier",
+          "w03": "Unpaid bills",
+          "w04": "Liabilities due",
+          "w05": "Overdue payables",
+          "w06": "Payables aging report",
+          "w07": "Scheduled payments",
+          "w08": "Days payable outstanding (DPO)",
+          "w09": "Suppliers with highest balances",
+          "w10": "Payment commitment forecast",
+          "w11": "Actual vs scheduled payments"
+        }
+      },
+      "budget": {
+        "title": "Budget and performance",
+        "source": "Approved budgets, versions and actuals at matching financial and organizational grain",
+        "widgets": {
+          "w01": "Approved annual budget",
+          "w02": "Budget by organizational unit",
+          "w03": "Budget by cost center",
+          "w04": "Budget by accounting heading",
+          "w05": "Actual performance vs budget",
+          "w06": "Absolute and percentage budget variance",
+          "w07": "Consumed and remaining budget",
+          "w08": "Year-end expense forecast",
+          "w09": "Units exceeding budget",
+          "w10": "Budget variance causes"
+        }
+      },
+      "profitloss": {
+        "title": "Profit and loss",
+        "source": "Classified ledger accounts, cost of sales, allocations and reporting periods",
+        "widgets": {
+          "w01": "Management P&L statement",
+          "w02": "Operating revenue",
+          "w03": "Cost of goods and services sold",
+          "w04": "Gross profit",
+          "w05": "General and administrative expenses",
+          "w06": "Sales and marketing expenses",
+          "w07": "Finance costs",
+          "w08": "Operating profit",
+          "w09": "Profit before tax",
+          "w10": "Net profit",
+          "w11": "Monthly and yearly P&L comparison",
+          "w12": "Profit margin by product, customer and unit"
+        }
+      },
+      "balance": {
+        "title": "Balance sheet and financial position",
+        "source": "Opening balances, account classifications, inventory and fixed assets",
+        "widgets": {
+          "w01": "Current and non-current assets",
+          "w02": "Current and non-current liabilities",
+          "w03": "Equity",
+          "w04": "Cash and bank balances",
+          "w05": "Accounts receivable",
+          "w06": "Inventory (when connected)",
+          "w07": "Fixed assets",
+          "w08": "Short-term and long-term liabilities",
+          "w09": "Current ratio",
+          "w10": "Quick ratio",
+          "w11": "Debt-to-assets ratio",
+          "w12": "Asset and liability trends"
+        }
+      },
+      "documents": {
+        "title": "Accounting documents and controls",
+        "source": "Journal headers and lines, users, approvals, timestamps and attachment metadata",
+        "widgets": {
+          "w01": "Posted document count",
+          "w02": "Documents by type",
+          "w03": "Unapproved documents",
+          "w04": "Provisional and final documents",
+          "w05": "Adjusting and reversing documents",
+          "w06": "Documents by user",
+          "w07": "Unusual posting or approval dates",
+          "w08": "Late-posted documents",
+          "w09": "Documents without attachments",
+          "w10": "Unbalanced debit and credit documents",
+          "w11": "Account movements and balances",
+          "w12": "Documents outside approved procedures"
+        }
+      },
+      "costcenters": {
+        "title": "Management accounting and cost centers",
+        "source": "Unit and cost-center postings, allocation rules, budgets and production volumes",
+        "widgets": {
+          "w01": "Financial performance by unit",
+          "w02": "Revenue and expense by cost center",
+          "w03": "P&L by unit",
+          "w04": "Direct and indirect costs",
+          "w05": "Unit share of overhead",
+          "w06": "Cost-center performance comparison",
+          "w07": "Unit cost variance",
+          "w08": "High-cost units",
+          "w09": "Cost per product or service unit"
+        }
+      },
+      "projects": {
+        "title": "Projects and contracts",
+        "source": "Project and contract ledger, budgets, certificates, receipts and commitments",
+        "widgets": {
+          "w01": "Revenue by project",
+          "w02": "Actual cost by project",
+          "w03": "Approved project budget",
+          "w04": "Remaining project budget",
+          "w05": "P&L by project",
+          "w06": "Project financial progress",
+          "w07": "Issued payment certificates",
+          "w08": "Approved payment certificates",
+          "w09": "Collected and unpaid amounts",
+          "w10": "Future financial commitments",
+          "w11": "Actual cost vs original estimate",
+          "w12": "Final project profit forecast"
+        }
+      },
+      "tax": {
+        "title": "Tax and statutory obligations",
+        "source": "Tax ledger, filings, payment records and statutory due dates",
+        "widgets": {
+          "w01": "VAT payable and recoverable",
+          "w02": "Corporate income tax",
+          "w03": "Withholding tax",
+          "w04": "Tax liabilities",
+          "w05": "Tax payments",
+          "w06": "Tax filings",
+          "w07": "Statutory obligation deadlines",
+          "w08": "Tax-to-ledger differences",
+          "w09": "Tax settlement status"
+        }
+      },
+      "payroll": {
+        "title": "Payroll and personnel costs",
+        "source": "Payroll, benefits, insurance, tax, units, cost centers and personnel budgets",
+        "widgets": {
+          "w01": "Total payroll cost",
+          "w02": "Salary and benefits by unit",
+          "w03": "Overtime and travel allowances",
+          "w04": "Bonuses and incentives",
+          "w05": "Payroll insurance and tax",
+          "w06": "Personnel costs by cost center",
+          "w07": "Actual personnel cost vs budget",
+          "w08": "Payroll cost growth",
+          "w09": "Personnel cost per unit of revenue"
+        }
+      },
+      "risk": {
+        "title": "Internal controls and financial risk",
+        "source": "Payments, invoices, journal entries, audit logs, approvals and access records",
+        "widgets": {
+          "w01": "Payments outside procedure",
+          "w02": "Duplicate payments",
+          "w03": "Duplicate invoices",
+          "w04": "Unusual accounting entries",
+          "w05": "Unusually large transactions",
+          "w06": "Payments without full approval",
+          "w07": "Unauthorized financial data changes",
+          "w08": "Subsystem-to-ledger differences",
+          "w09": "Users with sensitive access",
+          "w10": "Transactions outside business hours"
+        }
+      }
+    },
+    "connectWidgets": "Connect a semantic model to select widgets and map their fields.",
+    "backDashboards": "Back to dashboards"
   }
 }

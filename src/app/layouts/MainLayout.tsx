@@ -9,6 +9,9 @@ interface Props {
 
 export function MainLayout({ children }: Props) {
   const matches = useMatches();
+  const financialWorkspace = matches.some(
+    (match) => match.routeId === '/$locale/reports/financial',
+  );
 
   const fullscreen = matches.some((match) =>
     [
@@ -28,7 +31,9 @@ export function MainLayout({ children }: Props) {
   );
 
   return (
-    <div className="flex h-dvh w-full overflow-hidden">
+    <div
+      className={`flex h-dvh w-full overflow-hidden ${financialWorkspace ? 'max-[760px]:[&>aside]:hidden max-[760px]:[&>div>header]:hidden' : ''}`}
+    >
       {!fullscreen && <Sidebar />}
 
       <div className="flex min-w-0 flex-1 flex-col">
